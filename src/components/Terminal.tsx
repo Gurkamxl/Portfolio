@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enableKeyBlips, keyBlip } from "./audio";
+import WorldWelcome, { type WelcomeAction } from "./WorldWelcome";
+import { CatSvg } from "./CatCompanion";
 
 /* Portfolio terminal — a real inline terminal: the prompt lives inside the
    output flow, commands type after it, output prints below, a fresh
@@ -15,7 +17,7 @@ const ALL_COMMANDS = [
   "about", "ls", "cat", "pwd", "cd", "echo", "date", "uptime", "history", "clear",
   "banner", "music", "enter", "open", "retro", "exit", "sudo", "rm", "matrix",
   "coffee", "fortune", "cowsay", "sl", "vim", "nano", "ping", "hack", "meow",
-  "konami", "secret",
+  "konami", "secret", "tour",
 ];
 const FILES: Record<string, string[]> = {
   "about.txt": [
@@ -43,7 +45,7 @@ const FILES: Record<string, string[]> = {
 };
 const DIRS = ["projects", "retro", "paper-world", "home"];
 const TOUR = ["whoami", "fastfetch", "skills", "projects", "contact"];
-const CHIPS = ["help", "fastfetch", "top", "skills", "projects", "meow", "matrix", "clear"];
+const CHIPS = ["tour", "help", "fastfetch", "top", "skills", "projects", "meow", "matrix", "clear"];
 
 const BANNER = [
   "Welcome.",
@@ -187,6 +189,86 @@ function MatrixRain() {
   );
 }
 
+/* The cat helper lives on the right side of the terminal (where the
+   old rail was). Its note keeps rotating terminal tips; clicking the
+   cat makes it jump/spin with a fresh tip, clicking the note advances
+   the tip. It hands over to the site cat when you enter the site. */
+const CAT_TIPS = [
+  "type `help` for every command",
+  "try `fastfetch` — system + human info",
+  "press Tab to autocomplete a command",
+  "`top` shows the live processes (q exits)",
+  "type `meow`. trust me.",
+  "↑ / ↓ walks your command history",
+  "`ls -la` shows hidden things…",
+  "Ctrl+L clears the screen",
+  "type `tour` and I'll drive",
+  "`secret` lists the easter eggs",
+];
+
+function CatHelper() {
+  const [tip, setTip] = useState(0);
+  const [noteOpen, setNoteOpen] = useState(true);
+  const [blink, setBlink] = useState(false);
+  const [jumpKey, setJumpKey] = useState(0);
+  const clicks = useRef(0);
+  const [milestone, setMilestone] = useState<string | null>(null);
+
+  useEffect(() => {
+    const id = setInterval(() => { setMilestone(null); setTip((t) => (t + 1) % CAT_TIPS.length); }, 5200);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    const id = setInterval(() => {
+      setBlink(true);
+      setTimeout(() => setBlink(false), 160);
+    }, 3800);
+    return () => clearInterval(id);
+  }, []);
+
+  const nextTip = () => { setMilestone(null); setTip((t) => (t + 1) % CAT_TIPS.length); };
+
+  return (
+    <div className="absolute bottom-[4.25rem] right-3 z-20 flex items-end gap-2 sm:right-6 lg:bottom-24 lg:right-10">
+      {noteOpen ? (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={(e) => { e.stopPropagation(); nextTip(); }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextTip(); } }}
+          aria-label="Next cat tip"
+          className="relative mb-9 max-w-[168px] cursor-pointer border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3 py-2.5 text-left text-[12px] leading-snug text-gruv-fg transition hover:border-gruv-yellow lg:max-w-[224px] lg:text-[13px]"
+        >
+          <span className="mb-1 block text-[9px] uppercase tracking-[0.3em] text-gruv-purple">cat says · tap for next</span>
+          {milestone ?? CAT_TIPS[tip]}
+          <button
+            aria-label="Hide the cat note"
+            onClick={(e) => { e.stopPropagation(); setNoteOpen(false); }}
+            className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-gruv-gray/45 bg-gruv-bg text-[10px] text-gruv-gray hover:text-gruv-fg"
+          >×</button>
+        </div>
+      ) : null}
+      <button
+        key={jumpKey}
+        onClick={(e) => {
+          e.stopPropagation();
+          clicks.current += 1;
+          setJumpKey((k) => k + 1);
+          setNoteOpen(true);
+          if (clicks.current === 5) setMilestone("five clicks. terminal staff, honorary.");
+          else if (clicks.current === 10) setMilestone("ten. we run this terminal together now.");
+          else nextTip();
+        }}
+        aria-label="Ask the terminal cat for a tip"
+        data-cursor-label="Meow"
+        className={`h-[58px] w-[65px] shrink-0 lg:h-[92px] lg:w-[104px] ${jumpKey > 0 ? "cat-jump" : ""}`}
+      >
+        <CatSvg blink={blink} />
+      </button>
+    </div>
+  );
+}
+
 export default function Terminal({
   onEnter, onToggleMusic, musicOn, overlay = false, onClose,
 }: {
@@ -203,6 +285,8 @@ export default function Terminal({
   const [mode, setMode] = useState<"shell" | "top" | "matrix" | "crash">("shell");
   const [tour, setTour] = useState<{ step: number; total: number } | null>(null);
   const [tourDone, setTourDone] = useState(false);
+  /* welcome shutter: only on first arrival, never in the overlay */
+  const [shutterOpen, setShutterOpen] = useState(!overlay);
   const [clock, setClock] = useState("");
   const idRef = useRef(2);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -213,6 +297,7 @@ export default function Terminal({
   const tourTokenRef = useRef(0);
   const bootRef = useRef(Date.now());
   const busyRef = useRef(false);
+  const tourStarterRef = useRef<() => Promise<void>>(async () => {});
 
   const print = useCallback((newLines: Omit<Line, "id">[]) => {
     setLines((l) => [...l, ...newLines.map((n) => ({ ...n, id: idRef.current++ }))]);
@@ -220,7 +305,7 @@ export default function Terminal({
 
   const focusInput = useCallback(() => inputRef.current?.focus({ preventScroll: true }), []);
 
-  useEffect(() => { focusInput(); }, [focusInput, mode]);
+  useEffect(() => { if (!shutterOpen) focusInput(); }, [focusInput, mode, shutterOpen]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -304,7 +389,7 @@ export default function Terminal({
     const groups: [string, [string, string][]][] = [
       ["about me", [["whoami", "who is this"], ["fastfetch", "system + human info"], ["about", "the short story"], ["skills", "the stack"], ["projects", "what's built"], ["contact", "reach me"]]],
       ["shell", [["ls", "list files (try -la)"], ["cat", "read a file"], ["pwd", "where am I"], ["cd", "wander"], ["echo", "say it back"], ["date", "India time"], ["uptime", "session uptime"], ["history", "your commands"], ["clear", "clean slate"], ["banner", "the welcome"]]],
-      ["play", [["top", "live processes"], ["matrix", "rain"], ["meow", "summon cat"], ["coffee", "brew"], ["fortune", "wisdom"], ["cowsay", "cow says"], ["sl", "choo choo"], ["hack", "very serious"], ["ping", "are we live"], ["secret", "hints"]]],
+      ["play", [["tour", "guided tour"], ["top", "live processes"], ["matrix", "rain"], ["meow", "summon cat"], ["coffee", "brew"], ["fortune", "wisdom"], ["cowsay", "cow says"], ["sl", "choo choo"], ["hack", "very serious"], ["ping", "are we live"], ["secret", "hints"]]],
       ["site", [["enter", "go inside"], ["music", "on / off"], ["retro", "arcade status"], ["exit", "leave terminal"]]],
     ];
     return (
@@ -492,6 +577,10 @@ export default function Terminal({
           print([{ kind: "dim", text: overlay ? "closing terminal — back to the site." : "logout. (taking you inside instead)" }]);
           setTimeout(enterSite, reducedMotion() ? 30 : 380);
           break;
+        case "tour":
+          print([{ kind: "purple", text: "starting the guided tour…" }]);
+          setTimeout(() => void tourStarterRef.current(), 60);
+          break;
         case "retro":
           print([
             { kind: "accent", text: "insert coin…" },
@@ -610,6 +699,7 @@ export default function Terminal({
             { kind: "out", text: "  · type meow or hire on the page · click the cat a lot" },
             { kind: "out", text: "  · click the GS logo 5 times · triple-click the machine core" },
             { kind: "out", text: "  · ls -la, then cat what you find" },
+            { kind: "out", text: "  · pet the cat on the welcome shutter" },
           ]);
           break;
         default: {
@@ -676,6 +766,18 @@ export default function Terminal({
     focusInput();
   }, [print, typeAndRun, focusInput]);
 
+  tourStarterRef.current = startTour;
+
+  /* welcome shutter resolved: play = tour, anything else = manual */
+  const onShutterDone = useCallback((action: WelcomeAction) => {
+    setShutterOpen(false);
+    if (action === "tour") {
+      window.setTimeout(() => void startTour(), 120);
+    } else {
+      window.setTimeout(focusInput, 60);
+    }
+  }, [startTour, focusInput]);
+
   const stopTour = useCallback((why: string) => {
     tourTokenRef.current += 1;
     busyRef.current = false;
@@ -718,6 +820,7 @@ export default function Terminal({
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (shutterOpen) return;
     if (mode === "top" || mode === "matrix") {
       if (e.key === "q" || e.key === "Escape" || (e.ctrlKey && e.key.toLowerCase() === "c")) {
         e.preventDefault();
@@ -794,64 +897,50 @@ export default function Terminal({
     return () => window.removeEventListener("keydown", onKey);
   }, [mode, print, focusInput]);
 
+  /* tour controls float above the chips row, left side, only while
+     the tour runs or just finished (idle: play lives on the shutter,
+     `tour` chip/command restarts it any time) */
   const tourControls = tour ? (
-    <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-4">
+    <div className="absolute bottom-[4.25rem] left-4 z-20 flex items-center gap-3 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-24 lg:left-16">
       <span className="flex items-center gap-2.5 text-sm text-gruv-yellow">
         <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-gruv-yellow" aria-hidden />
         tour {tour.step}/{tour.total}
       </span>
-      <span className="hidden gap-1.5 lg:flex" aria-hidden>
+      <span className="hidden gap-1.5 sm:flex" aria-hidden>
         {TOUR.map((_, i) => (
-          <span key={i} className={`h-1.5 w-8 ${i < tour.step ? "bg-gruv-green" : "bg-gruv-gray/35"}`} />
+          <span key={i} className={`h-1.5 w-7 ${i < tour.step ? "bg-gruv-green" : "bg-gruv-gray/35"}`} />
         ))}
       </span>
-      <span className="flex gap-2">
-        <button onClick={(e) => { e.stopPropagation(); stopTour("tour stopped. the keyboard is yours."); }}
-          className="border border-gruv-gray/45 px-3.5 py-2 text-[13px] text-gruv-fg transition hover:bg-gruv-red hover:text-gruv-bg0h active:scale-95">
-          ■ stop
-        </button>
-        <button onClick={(e) => { e.stopPropagation(); stopTour("tour skipped."); enterSite(); }}
-          className="border border-gruv-gray/45 px-3.5 py-2 text-[13px] text-gruv-fg transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95">
-          skip →
-        </button>
-      </span>
+      <button onClick={(e) => { e.stopPropagation(); stopTour("tour stopped. the keyboard is yours."); }}
+        className="border border-gruv-gray/45 px-3 py-1.5 text-[13px] text-gruv-fg transition hover:bg-gruv-red hover:text-gruv-bg0h active:scale-95">
+        ■ stop
+      </button>
+      <button onClick={(e) => { e.stopPropagation(); stopTour("tour skipped."); enterSite(); }}
+        className="border border-gruv-gray/45 px-3 py-1.5 text-[13px] text-gruv-fg transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95">
+        skip →
+      </button>
     </div>
   ) : tourDone ? (
-    <div className="flex items-center gap-2.5 lg:flex-col lg:items-stretch">
+    <div className="absolute bottom-[4.25rem] left-4 z-20 flex flex-wrap items-center gap-2.5 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-24 lg:left-16">
       <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
-        className="bg-gruv-green px-5 py-3 text-sm font-bold text-gruv-bg0h transition hover:bg-gruv-yellow active:scale-95">
+        className="bg-gruv-green px-5 py-2.5 text-sm font-bold text-gruv-bg0h transition hover:bg-gruv-yellow active:scale-95">
         ↵ Enter the site
       </button>
       <button onClick={(e) => { e.stopPropagation(); setTourDone(false); focusInput(); }}
-        className="hidden border border-gruv-gray/45 px-5 py-3 text-sm text-gruv-fg transition hover:bg-gruv-aqua hover:text-gruv-bg0h active:scale-95 lg:block">
-        stay &amp; explore — type `help`
+        className="border border-gruv-gray/45 px-4 py-2.5 text-sm text-gruv-fg transition hover:bg-gruv-aqua hover:text-gruv-bg0h active:scale-95">
+        stay &amp; explore
       </button>
       <button onClick={(e) => { e.stopPropagation(); void startTour(); }}
         className="px-2 py-2 text-[13px] text-gruv-gray underline decoration-dotted underline-offset-4 transition hover:text-gruv-yellow">
         ↻ replay
       </button>
     </div>
-  ) : (
-    <div className="flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-5">
-      <button
-        onClick={(e) => { e.stopPropagation(); void startTour(); }}
-        aria-label="Run the guided terminal tour"
-        className="group flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-full border-2 border-gruv-green text-gruv-green transition hover:bg-gruv-green hover:text-gruv-bg0h active:scale-95 lg:h-36 lg:w-36"
-      >
-        <span aria-hidden className="text-xl leading-none transition group-hover:scale-125 lg:text-4xl">▶</span>
-        <span className="text-[8px] font-bold uppercase tracking-[0.18em] lg:text-[11px]">run tour</span>
-      </button>
-      <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
-        className="border border-gruv-orange px-4 py-2.5 text-sm text-gruv-orange transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95 lg:w-full lg:py-3">
-        ↵ enter site
-      </button>
-    </div>
-  );
+  ) : null;
 
   return (
     <div
       className="scanlines relative flex h-dvh w-full flex-col overflow-hidden bg-gruv-bg font-mono text-gruv-fg"
-      onClick={focusInput}
+      onClick={() => { if (!shutterOpen) focusInput(); }}
     >
       {/* background composition: grid, ghost initial, corner marks */}
       <div className="gridlines pointer-events-none absolute inset-0 opacity-70" aria-hidden />
@@ -898,7 +987,7 @@ export default function Terminal({
         <div className="flex min-w-0 flex-1 flex-col">
           <div
             ref={scrollRef}
-            className="term-glow w-full flex-1 overflow-y-auto px-5 py-6 text-[15px] leading-[1.8] sm:px-10 sm:py-9 sm:text-base lg:px-16 lg:text-lg"
+            className="term-glow w-full flex-1 overflow-y-auto px-5 pb-44 pt-6 text-[15px] leading-[1.8] sm:px-10 sm:pt-9 sm:text-base lg:pb-40 lg:pl-16 lg:pr-[330px] lg:text-lg"
             aria-live="polite"
             aria-label="Terminal output"
           >
@@ -933,9 +1022,10 @@ export default function Terminal({
                   </div>
                 </dl>
                 <p className="mt-5 text-sm leading-relaxed text-gruv-gray">
-                  Three ways in: <span className="text-gruv-green">▶ run the tour</span> and watch,
+                  Three ways in: type <span className="text-gruv-green">tour</span> and watch it drive,
                   press <span className="text-gruv-yellow">Enter</span> to go straight inside,
                   or type a command below — <span className="text-gruv-aqua">help</span> lists everything.
+                  The cat on the right has tips.
                 </p>
               </div>
             )}
@@ -989,45 +1079,27 @@ export default function Terminal({
             )}
           </div>
 
-          {/* mobile choices: slim row, no dock */}
-          <div className="flex shrink-0 items-center gap-3 border-t border-dashed border-gruv-gray/30 px-4 py-3 lg:hidden">
-            {tourControls}
-            <div className="flex gap-1.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Terminal commands">
+          {/* slim command row, every size — no dock, no rail */}
+          <div className="flex shrink-0 items-center gap-2 border-t border-dashed border-gruv-gray/30 px-4 py-2 sm:px-10 lg:pl-16 lg:pr-[330px]">
+            <span aria-hidden className="hidden shrink-0 text-[10px] uppercase tracking-[0.3em] text-gruv-purple sm:inline">try</span>
+            <div className="flex flex-1 gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Terminal commands">
               {CHIPS.map((c) => (
                 <button key={c} onClick={(e) => { e.stopPropagation(); void typeAndRun(c); }}
-                  className="shrink-0 px-2 py-2 text-[13px] text-gruv-aqua underline decoration-dotted underline-offset-4 transition active:scale-95">
+                  className="shrink-0 px-2 py-1.5 text-[13px] text-gruv-aqua underline decoration-dotted underline-offset-4 transition hover:text-gruv-yellow active:scale-95">
                   {c}
                 </button>
               ))}
             </div>
+            <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
+              className="shrink-0 border border-gruv-orange px-3.5 py-1.5 text-[13px] text-gruv-orange transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95">
+              ↵ enter
+            </button>
           </div>
         </div>
-
-        {/* right rail: choices + session, desktop */}
-        <aside className="hidden w-[300px] shrink-0 flex-col gap-7 overflow-y-auto border-l border-dashed border-gruv-gray/30 px-7 py-9 lg:flex">
-          <div>
-            <p className="mb-4 text-[10px] uppercase tracking-[0.35em] text-gruv-purple">start here</p>
-            {tourControls}
-          </div>
-          <div>
-            <p className="mb-2 text-[10px] uppercase tracking-[0.35em] text-gruv-purple">try a command</p>
-            <div role="group" aria-label="Terminal commands">
-              {CHIPS.map((c) => (
-                <button key={c} onClick={(e) => { e.stopPropagation(); void typeAndRun(c); }}
-                  className="group flex w-full items-baseline gap-2 py-1.5 text-left text-[15px] text-gruv-aqua transition hover:text-gruv-yellow">
-                  <span aria-hidden className="text-gruv-gray transition group-hover:translate-x-1 group-hover:text-gruv-orange">→</span>
-                  <span className="underline decoration-dotted underline-offset-4">{c}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="mt-auto text-[11px] leading-[2] text-gruv-gray">
-            <p><span className="text-gruv-yellow">{clock}</span> IST · India</p>
-            <p>session: guest · cat: present</p>
-            <p className="uppercase tracking-[0.18em]">[enter] inside · [↑↓] history<br />[tab] complete · [ctrl+l] clear</p>
-          </div>
-        </aside>
       </div>
+
+      {tourControls}
+      <CatHelper />
 
       {mode === "matrix" && <MatrixRain />}
 
@@ -1040,6 +1112,23 @@ export default function Terminal({
           <p className="mt-2 text-sm text-gruv-gray">collecting cat hair… rebooting… nothing was harmed.</p>
           <p className="caret-blink mt-6 text-gruv-yellow" aria-hidden>▊</p>
         </div>
+      )}
+
+      {shutterOpen && (
+        <WorldWelcome
+          storageKey="gs-welcome-terminal"
+          eyebrow="world 00 · the terminal · guest@portfolio"
+          subtitle="to Gurkamalpreet Singh's terminal"
+          theme={{
+            bg: "#282828", bgAlt: "#242424", fg: "#ebdbb2",
+            muted: "#a89984", accent: "#b8bb26",
+            line: "rgba(168,153,132,0.28)", mono: true,
+          }}
+          play
+          autoMs={5200}
+          eggCat
+          onDone={onShutterDone}
+        />
       )}
     </div>
   );

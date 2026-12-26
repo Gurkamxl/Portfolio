@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useAnimationFrame, useScroll, useSpring, useTr
 import gsap from "gsap";
 import Lenis from "lenis";
 import Terminal from "./Terminal";
+import WorldWelcome from "./WorldWelcome";
 import EasterEggs from "./EasterEggs";
 import CatCompanion from "./CatCompanion";
 import DotCursor from "./DotCursor";
@@ -92,6 +93,11 @@ export default function Experience() {
   const [wipe, setWipe] = useState(false);
   const [wipeLabel, setWipeLabel] = useState("01 — about");
   const [termOverlay, setTermOverlay] = useState(false);
+  /* world-welcome shutters: hero on first entry, paper on first
+     scroll into About — each once per visitor (WorldWelcome) */
+  const [heroWelcome, setHeroWelcome] = useState(true);
+  const [paperWelcome, setPaperWelcome] = useState(false);
+  const paperSeenRef = useRef(false);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const [vh, setVh] = useState(900);
   useEffect(() => {
@@ -174,6 +180,25 @@ export default function Experience() {
   }, [phase]);
 
   useEffect(() => { if (musicOn) setAmbientWorld(inPaper ? "paper" : "hero"); }, [inPaper, musicOn]);
+
+  /* paper-world welcome: first time About scrolls into view */
+  useEffect(() => {
+    if (phase !== "hero" || paperSeenRef.current) return;
+    const el = document.getElementById("about");
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !paperSeenRef.current) {
+          paperSeenRef.current = true;
+          setPaperWelcome(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.22 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [phase]);
 
   // deep links: /#about, /#stack, /#credentials land in the paper world
   useEffect(() => {
@@ -580,6 +605,36 @@ export default function Experience() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* world-welcome shutters (once per visitor, skippable) */}
+      {phase === "hero" && heroWelcome && !termOverlay && (
+        <WorldWelcome
+          storageKey="gs-welcome-hero"
+          eyebrow="the 3d world · drag the machine"
+          subtitle="to the orbit machine — Gurkamalpreet Singh, software engineer"
+          theme={{
+            bg: "#f2ead9", bgAlt: "#e9dfc9", fg: "#23201b",
+            muted: "rgba(35,32,27,0.62)", accent: "#c25e2e",
+            line: "rgba(35,32,27,0.16)",
+          }}
+          autoMs={2400}
+          onDone={() => setHeroWelcome(false)}
+        />
+      )}
+      {phase === "hero" && paperWelcome && !heroWelcome && !termOverlay && (
+        <WorldWelcome
+          storageKey="gs-welcome-paper"
+          eyebrow="the paper world · story · stack · credentials"
+          subtitle="to the paper world — slower here, the cat approves"
+          theme={{
+            bg: "#e9dfc9", bgAlt: "#ded0b2", fg: "#23201b",
+            muted: "rgba(35,32,27,0.62)", accent: "#6b7245",
+            line: "rgba(35,32,27,0.18)",
+          }}
+          autoMs={2400}
+          onDone={() => setPaperWelcome(false)}
+        />
+      )}
     </main>
   );
 }
