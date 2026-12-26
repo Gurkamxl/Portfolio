@@ -35,7 +35,7 @@ export default function DotCursor() {
       if (dot.current) {
         dot.current.style.transform =
           `translate(${x}px, ${y}px) translate(-50%,-50%) scale(${down ? 0.6 : hover ? 0.4 : 1})`;
-        dot.current.style.opacity = labelText ? "0" : "1";
+        dot.current.style.opacity = "1";
       }
       if (ring.current) {
         const r = ring.current;
@@ -45,7 +45,9 @@ export default function DotCursor() {
           r.style.padding = "0 16px";
           r.style.background = "#ffffff";
           r.style.borderColor = "#ffffff";
-          r.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%) scale(${down ? 0.92 : 1})`;
+          /* label anchored at the pointer point: dot marks the exact
+             spot, pill sits just above-right of it, no lag */
+          r.style.transform = `translate(${x + 14}px, ${y - 30}px) scale(${down ? 0.92 : 1})`;
           r.style.opacity = "1";
         } else {
           r.style.width = "32px";

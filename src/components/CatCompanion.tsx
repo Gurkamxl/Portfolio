@@ -30,11 +30,11 @@ const TIPS: Record<Zone, string[]> = {
   ],
 };
 
-export function CatSvg({ blink }: { blink: boolean }) {
-  const body = "#f2ead9";
-  const line = "#23201b";
+export function CatSvg({ blink, dark = false }: { blink: boolean; dark?: boolean }) {
+  const body = dark ? "#33291d" : "#f2ead9";
+  const line = dark ? "#e8dcc0" : "#23201b";
   const accent = "#c25e2e";
-  const whisker = "#6b7245";
+  const whisker = dark ? "#e8a33d" : "#6b7245";
   return (
     <svg viewBox="0 0 72 64" className="h-full w-full" role="img" aria-label="Cat companion">
       <path className="cat-tail" d="M18 52 Q4 50 6 34" fill="none" stroke={accent} strokeWidth="3.4" strokeLinecap="round" />
@@ -179,7 +179,7 @@ export default function CatCompanion() {
       <button
         onClick={() => { setGone(false); setOpen(true); }}
         aria-label="Bring the cat back"
-        className={`fixed bottom-5 right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full border transition ${zone === "hero" ? "border-[#f2ead9]/35 bg-[#171410] text-[#e8a33d] hover:border-[#e8a33d]" : "border-ink/30 bg-paper text-rust hover:border-rust"}`}
+        className={`fixed bottom-16 right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full border transition ${zone === "hero" ? "border-[#f2ead9]/35 bg-[#171410] text-[#e8a33d] hover:border-[#e8a33d]" : "border-ink/30 bg-paper text-rust hover:border-rust"}`}
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
           <circle cx="7" cy="8" r="2.2" /><circle cx="12" cy="6" r="2.2" /><circle cx="17" cy="8" r="2.2" />
@@ -201,7 +201,7 @@ export default function CatCompanion() {
         </span>
       ))}
     <motion.div style={{ x: catX, y: catY, rotate: catRotate }}
-      className="fixed bottom-4 right-4 z-40 flex items-end gap-2 sm:bottom-6 sm:right-6">
+      className="fixed bottom-14 right-4 z-40 flex items-end gap-2 sm:bottom-16 sm:right-6">
       <AnimatePresence mode="wait">
         {open && (
           <motion.div
@@ -246,9 +246,9 @@ export default function CatCompanion() {
           data-cursor-label="Meow"
           className="h-[56px] w-[63px] sm:h-[80px] sm:w-[90px]"
         >
-          <CatSvg blink={blink || asleep} />
+          <CatSvg blink={blink || asleep} dark={zone === "hero"} />
         </motion.button>
-        <button onClick={() => setGone(true)} className={`font-mono text-[9px] uppercase tracking-[0.18em] ${zone === "hero" ? "text-[#f2ead9]/55 hover:text-[#f2ead9]" : "text-ink/50 hover:text-ink"}`}>
+        <button onClick={() => setGone(true)} className={`rounded-full px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] transition ${zone === "hero" ? "border border-[#f2ead9]/25 bg-[#171410]/85 text-[#f2ead9]/70 hover:border-[#e8a33d] hover:text-[#e8a33d]" : "border border-ink/20 bg-paper/90 text-ink/55 hover:text-ink"}`}>
           dismiss
         </button>
       </div>

@@ -61,7 +61,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
-    camera.position.set(0, 0, 15);
+    camera.position.set(0, 0, 13.2);
 
     const machine = new THREE.Group();
     scene.add(machine);
@@ -70,11 +70,11 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
 
     // core: faceted ink sculpture, rust wireframe skin, amber heart
     const core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.25, 0),
+      new THREE.IcosahedronGeometry(1.38, 0),
       new THREE.MeshStandardMaterial({ color: INK, flatShading: true, roughness: 0.38, metalness: 0.42 })
     );
     const coreWire = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.34, 1),
+      new THREE.IcosahedronGeometry(1.48, 1),
       new THREE.MeshBasicMaterial({ color: AMBER, wireframe: true, transparent: true, opacity: 0.32 })
     );
     const heart = new THREE.Mesh(
@@ -144,6 +144,18 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
 
     pickables.push(core);
 
+    // HUD rings behind the machine — stage graphics, not dead space
+    for (const [r, color, op] of [[5.1, AMBER, 0.22], [5.7, PAPER, 0.12], [4.55, RUST, 0.3]] as const) {
+      const hud = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.008, 8, 180),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op })
+      );
+      hud.rotation.x = Math.PI / 2.6;
+      hud.userData.hud = true;
+      machine.add(hud);
+      rings.push(hud as THREE.Mesh);
+    }
+
     // small orbiting cubes — spare parts of the machine
     const cubes: THREE.Mesh[] = [];
     const cubeColors = [RUST, OLIVE, AMBER, INK, PAPER];
@@ -165,7 +177,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     }
 
     // particle shell
-    const COUNT = coarse ? 380 : 850;
+    const COUNT = coarse ? 420 : 1150;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
     const palette = [new THREE.Color("#f2ead9"), new THREE.Color("#fe8019"), new THREE.Color("#e8a33d")];
@@ -183,7 +195,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     pgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     pgeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const points = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      size: 0.04, vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false,
+      size: 0.045, vertexColors: true, transparent: true, opacity: 0.65, depthWrite: false,
     }));
     machine.add(points);
 
@@ -245,6 +257,8 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
         } else if (target) navRef.current(target);
       }
     };
+    const onLeave = () => { hovered = null; delete el.dataset.cursorLabel; };
+    dom.addEventListener("pointerleave", onLeave);
     dom.addEventListener("pointerdown", onDown);
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerup", onUp);
@@ -262,10 +276,11 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      const mobile = w < 768;
-      machine.position.x = mobile ? 1.35 : 0;
-      machine.position.y = mobile ? 5.1 : 0.15;
-      machine.scale.setScalar(mobile ? 0.34 : 0.78);
+      const mobile = w < 1024;
+      machine.position.x = mobile ? 0.9 : 0;
+      machine.position.y = 0;
+      /* fill the stage box: scale from the smaller dimension */
+      machine.scale.setScalar(mobile ? 0.52 : Math.min(1.0, Math.max(0.74, Math.min(w, h) / 500)));
     };
     resize();
     window.addEventListener("resize", resize);
@@ -299,7 +314,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       }
       machine.rotation.y = rotY + scrollP * 1.9;
       machine.rotation.x = rotX + scrollP * 0.35;
-      machine.position.y = (el.clientWidth < 768 ? 5.1 : 0.15) + scrollP * 1.7 + Math.sin(t * 0.8) * 0.07;
+      machine.position.y = scrollP * 1.7 + Math.sin(t * 0.8) * 0.07;
 
       core.rotation.y = t * 0.25;
       core.rotation.x = Math.sin(t * 0.4) * 0.18;
@@ -314,7 +329,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
 
       rings.forEach((ring, i) => {
         ring.rotation.z = t * (i % 2 ? -0.05 : 0.07) * (1 + scrollP * 2.2);
-        ring.rotation.x = ring.userData.baseTilt + scrollP * (i - 1.5) * 0.16;
+        ring.rotation.x = (ring.userData.baseTilt ?? Math.PI / 2.6) + scrollP * (i - 1.5) * 0.16;
         const spread = 1 + scrollP * 0.14 * (i + 1);
         ring.scale.setScalar(spread);
       });
@@ -341,7 +356,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       }
 
       points.rotation.y = t * 0.03;
-      camera.position.z = 15 - scrollP * 4.2;
+      camera.position.z = 13.2 - scrollP * 3.6;
       camera.position.x = parX * 0.55;
       camera.position.y = -parY * 0.4;
       camera.lookAt(machine.position.x * 0.55, machine.position.y * 0.4, 0);
@@ -355,6 +370,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      dom.removeEventListener("pointerleave", onLeave);
       dom.removeEventListener("pointerdown", onDown);
       dom.removeEventListener("pointermove", onMove);
       dom.removeEventListener("pointerup", onUp);

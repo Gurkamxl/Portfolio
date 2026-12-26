@@ -47,7 +47,7 @@ function Magnetic({ children, strength = 0.35 }: { children: ReactNode; strength
 
 /* Marquee that runs on its own, speeds up with scroll, flips direction
    when you scroll back up, and rests under the pointer. */
-function VelocityMarquee() {
+function VelocityMarquee({ onWord }: { onWord: (w: string) => void }) {
   const track = useRef<HTMLDivElement>(null);
   const x = useRef(0);
   const hovering = useRef(false);
@@ -68,15 +68,18 @@ function VelocityMarquee() {
   });
   const words = ["Full-stack", "Cloud systems", "Live products", "Motion & 3D", "Terminal native", "Cat supervised"];
   return (
-    <div aria-hidden
+    <div
       onMouseEnter={() => { hovering.current = true; }}
       onMouseLeave={() => { hovering.current = false; }}
-      className="absolute inset-x-0 bottom-0 z-[8] overflow-hidden border-t border-[#f2ead9]/15 bg-[#100e0b] py-2.5 text-[#f2ead9]/80">
+      className="absolute inset-x-0 bottom-0 z-[8] overflow-hidden border-t border-[#f2ead9]/15 bg-[#100e0b] py-3 text-[#f2ead9]/80">
       <div ref={track} className="flex w-max whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] will-change-transform">
         {[0, 1].map((n) => (
           <span key={n} className="flex">
             {words.map((w) => (
-              <span key={w} className="mx-6 flex items-center gap-6">{w}<span className="text-[#fe8019]">✦</span></span>
+              <button key={w} type="button" tabIndex={n === 0 ? 0 : -1} onClick={() => onWord(w)}
+                className="marquee-word mx-6 flex items-center gap-6 uppercase" aria-label={`${w} — ask the cat`}>
+                {w}<span className="text-[#fe8019]" aria-hidden>✦</span>
+              </button>
             ))}
           </span>
         ))}
@@ -100,6 +103,10 @@ export default function Experience() {
   const [paperWelcome, setPaperWelcome] = useState(false);
   const paperSeenRef = useRef(false);
   const nameRef = useRef<HTMLHeadingElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const catSay = useCallback((message: string) => {
+    window.dispatchEvent(new CustomEvent("gs-cat", { detail: { message } }));
+  }, []);
   const [vh, setVh] = useState(900);
   useEffect(() => {
     const onResize = () => setVh(window.innerHeight);
@@ -274,25 +281,82 @@ export default function Experience() {
     gsap.fromTo(letters,
       { yPercent: 115, rotate: 4 },
       { yPercent: 0, rotate: 0, duration: 0.95, stagger: 0.035, ease: "power4.out", delay: 0.15 });
-    /* letters jump when the pointer brushes them */
+    /* proximity wave: letters near the pointer lift, tilt, swell and
+       warm from cream through rust to amber; click = glyph burst */
+    const name = nameRef.current;
+    const glyphs = "#%&@$!?/<>*+=GS01";
+    const mix = (a: number[], b: number[], t: number) =>
+      `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+    const CREAM = [242, 234, 217], RUST = [254, 128, 25], AMBER = [232, 163, 61];
+    const onMove = (e: PointerEvent) => {
+      letters.forEach((letter) => {
+        const el = letter as HTMLElement;
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy);
+        const f = Math.max(0, 1 - d / 240);
+        const eased = f * f * (3 - 2 * f);
+        gsap.to(el, {
+          y: -26 * eased,
+          rotate: (dx >= 0 ? 1 : -1) * 9 * eased,
+          scale: 1 + 0.16 * eased,
+          color: el.dataset.dot ? undefined : mix(CREAM, eased > 0.55 ? AMBER : RUST, Math.min(1, eased * 1.5)),
+          duration: 0.45, ease: "power3.out", overwrite: "auto",
+        });
+      });
+    };
+    const onLeave = () => {
+      gsap.to(letters, { y: 0, rotate: 0, scale: 1, duration: 0.9, ease: "elastic.out(1, 0.45)", overwrite: "auto" });
+      letters.forEach((l) => { (l as HTMLElement).style.color = ""; });
+    };
     const cleanups: (() => void)[] = [];
     letters.forEach((letter) => {
       const el = letter as HTMLElement;
-      const onEnter = () => {
-        gsap.to(el, {
-          y: -14 - Math.random() * 10,
-          rotate: (Math.random() - 0.5) * 14,
-          color: "#fe8019",
-          duration: 0.22, ease: "power2.out",
-          onComplete: () => {
-            gsap.to(el, { y: 0, rotate: 0, color: "inherit", duration: 0.7, ease: "elastic.out(1, 0.45)" });
-          },
-        });
+      const original = el.textContent ?? "";
+      const burst = () => {
+        if (el.dataset.dot) {
+          gsap.fromTo(el, { scale: 1 }, { scale: 2.4, rotate: 90, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" });
+          catSay("That square is the full stop. He is very proud of it.");
+          return;
+        }
+        let n = 0;
+        const id = setInterval(() => {
+          el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+          if (++n > 7) { clearInterval(id); el.textContent = original; }
+        }, 45);
+        gsap.fromTo(el, { scale: 1 }, { scale: 1.35, rotate: -8, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" });
       };
-      el.addEventListener("mouseenter", onEnter);
-      cleanups.push(() => el.removeEventListener("mouseenter", onEnter));
+      const onKey = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); burst(); } };
+      el.addEventListener("click", burst);
+      el.addEventListener("keydown", onKey);
+      cleanups.push(() => { el.removeEventListener("click", burst); el.removeEventListener("keydown", onKey); });
     });
-    return () => cleanups.forEach((fn) => fn());
+    name.addEventListener("pointermove", onMove);
+    name.addEventListener("pointerleave", onLeave);
+    return () => {
+      name.removeEventListener("pointermove", onMove);
+      name.removeEventListener("pointerleave", onLeave);
+      cleanups.forEach((fn) => fn());
+    };
+  }, [phase, catSay]);
+
+  /* background parallax: layered HUD/contour art drifts against pointer */
+  useEffect(() => {
+    if (phase !== "hero" || !heroRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const hero = heroRef.current;
+    const layers = hero.querySelectorAll<HTMLElement>("[data-depth]");
+    const onMove = (e: PointerEvent) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      layers.forEach((el) => {
+        const depth = Number(el.dataset.depth ?? 0);
+        gsap.to(el, { x: -nx * depth, y: -ny * depth, duration: 0.9, ease: "power3.out", overwrite: "auto" });
+      });
+    };
+    hero.addEventListener("pointermove", onMove);
+    return () => hero.removeEventListener("pointermove", onMove);
   }, [phase]);
 
   const musicButton = (
@@ -301,7 +365,7 @@ export default function Experience() {
       onClick={toggleMusic}
       aria-pressed={musicOn}
       aria-label={musicOn ? "Turn music off" : "Turn music on"}
-      className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition ${
+      className={`music-pill flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition ${
         phase === "terminal"
           ? "border-gruv-gray/45 text-gruv-fg hover:bg-gruv-yellow hover:text-gruv-bg0h"
           : inPaper
@@ -366,31 +430,86 @@ export default function Experience() {
 
             {/* pinned hero: 220vh of scroll, everything scrubs */}
             <div className="relative h-[210dvh] sm:h-[225dvh]">
-              <motion.section aria-label="Introduction" style={{ backgroundColor: heroBg }}
+              <motion.section ref={heroRef} aria-label="Introduction" style={{ backgroundColor: heroBg }}
                 className="grain gridlines-dark sticky top-0 flex h-dvh flex-col overflow-hidden text-[#f2ead9]">
-                {/* 3D layer: scales, rotates, drifts on scroll */}
-                <motion.div className="absolute inset-0 z-[3] lg:left-[56%]"
+                {/* layered dark-stage background: contours, orbit lines,
+                    glow discs, star field — parallax against the pointer */}
+                <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+                  <div data-depth="14" className="hero-stars absolute -inset-10" />
+                  <div data-depth="26" className="absolute -left-40 top-1/4 h-[34rem] w-[34rem] rounded-full border border-[#f2ead9]/8" />
+                  <div data-depth="26" className="absolute -left-24 top-1/4 h-[24rem] w-[24rem] rounded-full border border-dashed border-[#e8a33d]/14" />
+                  <div data-depth="18" className="absolute left-[38%] -top-48 h-[26rem] w-[26rem] rounded-full border border-[#f2ead9]/7" />
+                  <div data-depth="34" className="hero-glow absolute right-[6%] top-[16%] h-96 w-96 rounded-full" />
+                  <div data-depth="20" className="hero-glow-rust absolute bottom-[8%] left-[30%] h-72 w-72 rounded-full" />
+                  <svg data-depth="22" className="absolute inset-0 h-full w-full opacity-60" preserveAspectRatio="none" viewBox="0 0 1440 900">
+                    <path d="M-40 720 C 360 560, 720 860, 1480 620" fill="none" stroke="rgba(232,163,61,.16)" strokeDasharray="3 7" />
+                    <path d="M-40 180 C 420 320, 900 60, 1480 240" fill="none" stroke="rgba(242,234,217,.10)" strokeDasharray="2 8" />
+                    <circle cx="1180" cy="420" r="250" fill="none" stroke="rgba(254,128,25,.12)" />
+                    <circle cx="1180" cy="420" r="330" fill="none" stroke="rgba(242,234,217,.06)" strokeDasharray="4 10" />
+                  </svg>
+                </div>
+                {([["left-3 top-40", "grid origin"], ["left-[54%] top-32", "orbit ring"], ["left-3 bottom-40", "south mark"]] as const).map(([pos, label]) => (
+                  <button key={label} type="button" aria-label={`Background mark — ${label}`}
+                    onClick={() => catSay(`That plus is the ${label}. Everything here does something.`)}
+                    className={`absolute ${pos} z-[6] hidden font-mono text-sm text-[#e8a33d]/60 transition hover:rotate-90 hover:text-[#e8a33d] lg:block`}>+</button>
+                ))}
+
+                {/* 3D stage: balanced framed panel, machine centred inside,
+                    legend directly under it — no dead space */}
+                <motion.div className="absolute inset-x-0 top-32 z-[3] h-[40dvh] lg:inset-x-auto lg:right-8 lg:top-[9.75rem] lg:h-[min(54dvh,540px)] lg:min-h-[420px] lg:w-[36vw] lg:max-w-[540px]"
                   style={{ scale: canvasScale, rotate: canvasRotate, x: canvasX, opacity: canvasOpacity }}>
-                  <HeroCanvas onNavigate={onNodeNavigate} />
+                  <div className="absolute inset-0 lg:bottom-16">
+                    <HeroCanvas onNavigate={onNodeNavigate} />
+                  </div>
+                  <motion.div style={{ opacity: stageOpacity }}
+                    className="pointer-events-none absolute inset-0 hidden border border-[#f2ead9]/16 bg-[#100e0b]/35 lg:block">
+                    <span className="absolute -left-px -top-px h-5 w-5 border-l-2 border-t-2 border-[#e8a33d]" />
+                    <span className="absolute -right-px -top-px h-5 w-5 border-r-2 border-t-2 border-[#e8a33d]" />
+                    <span className="absolute -bottom-px -left-px h-5 w-5 border-b-2 border-l-2 border-[#e8a33d]" />
+                    <span className="absolute -bottom-px -right-px h-5 w-5 border-b-2 border-r-2 border-[#e8a33d]" />
+                    <span aria-hidden className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#f2ead9]/8" />
+                    <span aria-hidden className="absolute inset-y-0 left-1/2 border-l border-dashed border-[#f2ead9]/8" />
+                  </motion.div>
+                  <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("gs-core-burst"))}
+                    className="absolute left-4 top-3 z-[15] hidden font-mono text-[10px] uppercase tracking-[0.3em] text-[#f2ead9]/55 transition hover:text-[#e8a33d] lg:block">
+                    gs-core · live
+                  </button>
+                  <button type="button" onClick={() => catSay("Drag the machine. It has inertia and feelings.")}
+                    className="absolute right-4 top-3 z-[15] hidden font-mono text-[10px] uppercase tracking-[0.3em] text-[#e8a33d]/85 transition hover:text-[#fe8019] lg:block">
+                    drag ↺
+                  </button>
+                  <span aria-hidden className="absolute bottom-[4.6rem] left-4 z-[15] hidden font-mono text-[9px] tracking-[0.22em] text-[#f2ead9]/35 lg:block">N 30.7° · E 76.7°</span>
+                  <span aria-hidden className="absolute bottom-[4.6rem] right-4 z-[15] hidden font-mono text-[9px] tracking-[0.22em] text-[#f2ead9]/35 lg:block">orbit 04 · stable</span>
+                  {/* planet legend inside the stage, under the machine */}
+                  <motion.div style={{ opacity: cueOpacity }}
+                    className="absolute inset-x-0 bottom-4 z-[15] hidden flex-col items-center gap-2 lg:flex">
+                    <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-[#f2ead9]/50">tap a planet to travel</p>
+                    <div className="flex gap-2">
+                      {([
+                        ["about", "About", "bg-rust"],
+                        ["stack", "Stack", "bg-[#b8bb26]"],
+                        ["credentials", "Credentials", "bg-amber"],
+                        ["github", "GitHub", "bg-[#f2ead9]"],
+                      ] as [NodeTarget, string, string][]).map(([id, label, dot]) => (
+                        <button key={id} onClick={() => onNodeNavigate(id)}
+                          className="chip-dark flex items-center gap-2 rounded-full border border-[#f2ead9]/30 bg-[#171410]/80 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#f2ead9]">
+                          <span aria-hidden className={`h-2 w-2 rounded-full ${dot}`} />
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
                 </motion.div>
-                {/* framed 3D stage, right side (desktop) */}
-                <motion.div aria-hidden style={{ opacity: stageOpacity }}
-                  className="pointer-events-none absolute bottom-24 right-8 top-28 z-[2] hidden w-[34vw] max-w-[520px] border border-[#f2ead9]/14 lg:block">
-                  <span className="absolute -left-px -top-px h-4 w-4 border-l-2 border-t-2 border-[#e8a33d]" />
-                  <span className="absolute -right-px -top-px h-4 w-4 border-r-2 border-t-2 border-[#e8a33d]" />
-                  <span className="absolute -bottom-px -left-px h-4 w-4 border-b-2 border-l-2 border-[#e8a33d]" />
-                  <span className="absolute -bottom-px -right-px h-4 w-4 border-b-2 border-r-2 border-[#e8a33d]" />
-                  <span className="absolute left-4 top-3 font-mono text-[10px] uppercase tracking-[0.3em] text-[#f2ead9]/45">gs-core · live</span>
-                  <span className="absolute right-4 top-3 font-mono text-[10px] uppercase tracking-[0.3em] text-[#e8a33d]/80">drag ↺</span>
-                </motion.div>
-                {/* ghost word fitted to the full width — never cut off */}
-                <motion.div aria-hidden style={{ y: ghostY, opacity: ghostOpacity }}
-                  className="ghost-word-dark pointer-events-none absolute inset-x-0 bottom-14 z-[1] flex select-none justify-between px-4 font-black uppercase leading-none sm:px-8">
+
+                {/* ghost word: fully inside the hero, above the marquee */}
+                <motion.div style={{ y: ghostY, opacity: ghostOpacity }}
+                  className="ghost-word-dark absolute inset-x-0 bottom-12 z-[1] flex select-none justify-between px-4 font-black uppercase leading-[0.82] sm:px-8">
                   {"ENGINEER".split("").map((ch, i) => (
-                    <span key={i} className="text-[8.5vw]">{ch}</span>
+                    <button key={i} type="button" aria-label={`Ghost letter ${ch}`}
+                      onClick={() => catSay(`E-N-G-I-N-E-E-R. Letter ${i + 1} of 8. He built the machine that spells it.`)}
+                      className="ghost-letter text-[7vw]">{ch}</button>
                   ))}
                 </motion.div>
-                <span aria-hidden className="absolute left-4 top-24 z-[6] hidden font-mono text-[10px] tracking-[0.25em] text-[#f2ead9]/40 sm:block">N 30.7° — E 76.7°</span>
 
                 {/* nav shell */}
                 <header className="relative z-20 flex items-center justify-between px-4 py-5 sm:px-8">
@@ -417,40 +536,51 @@ export default function Experience() {
                   <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" data-index="↗" className="nav-pill shrink-0">GitHub</a>
                 </nav>
 
-                {/* live status strip */}
+                {/* live status strip — single clean line, every item acts */}
                 <motion.div style={{ opacity: cueOpacity }}
-                  className="relative z-20 mx-4 hidden items-center gap-6 border-y border-[#f2ead9]/12 py-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/55 sm:mx-8 sm:flex">
-                  <span className="flex items-center gap-2"><span className="pulse-dot-amber inline-block h-1.5 w-1.5 rounded-full bg-[#b8bb26]" aria-hidden />available for work</span>
-                  <span className="hidden md:inline">india · remote worldwide</span>
-                  <span className="hidden lg:inline">flagship gym platform — live</span>
-                  <span className="ml-auto text-[#e8a33d]"><LiveClock /></span>
+                  className="relative z-20 mx-4 hidden items-center gap-7 border-y border-[#f2ead9]/12 py-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/60 sm:mx-8 sm:flex">
+                  <button type="button" onClick={() => setWorld(WORLDS[3])}
+                    className="flex items-center gap-2 transition hover:text-[#b8bb26]">
+                    <span className="pulse-dot-amber inline-block h-1.5 w-1.5 rounded-full bg-[#b8bb26]" aria-hidden />available for work
+                  </button>
+                  <button type="button" onClick={() => catSay("Based in India, building for anywhere with a timezone.")}
+                    className="hidden transition hover:text-[#e8a33d] md:inline">india · remote worldwide</button>
+                  <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer"
+                    className="hidden transition hover:text-[#e8a33d] lg:inline">flagship gym platform — live ↗</a>
+                  <button type="button" onClick={() => catSay("That is India time, live. The cat runs on it.")}
+                    className="ml-auto text-[#e8a33d] transition hover:text-[#fe8019]"><LiveClock /></button>
                 </motion.div>
 
                 {/* hero copy */}
-                <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center px-4 pb-44 pt-2 sm:px-8 sm:pb-36">
-                  <motion.p style={{ x: kickerX, opacity: kickerOpacity }}
-                    className="flex w-fit items-center gap-2.5 rounded-full border border-[#e8a33d]/40 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.3em] text-[#e8a33d] sm:text-xs">
+                <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center px-4 pb-36 pt-2 sm:px-8 sm:pb-32">
+                  <motion.button type="button" style={{ x: kickerX, opacity: kickerOpacity }}
+                    onClick={() => catSay("Software engineer, class of 2026. The badge is load-bearing.")}
+                    className="hero-badge flex w-fit items-center gap-2.5 rounded-full border border-[#e8a33d]/45 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.3em] text-[#e8a33d] sm:text-xs">
                     <span className="pulse-dot-amber inline-block h-2 w-2 rounded-full bg-[#b8bb26]" aria-hidden />
                     <ScrambleText text="Software engineer · 2026" />
-                  </motion.p>
+                  </motion.button>
 
                   <motion.h1 ref={nameRef} style={{ scale: nameScale, y: nameY, opacity: nameOpacity, skewX: nameSkew }}
                     className="mt-5 origin-left font-black uppercase leading-[0.92] tracking-[-0.02em]">
-                    <motion.span style={{ x: line1X }} className="block overflow-hidden whitespace-nowrap text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
+                    <motion.span style={{ x: line1X }} className="-my-[0.12em] block overflow-hidden whitespace-nowrap py-[0.12em] text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
                       {"Gurkamalpreet".split("").map((ch, i) => (
-                        <span key={i} className="hero-letter inline-block">{ch}</span>
+                        <span key={i} role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
+                          className="hero-letter inline-block">{ch}</span>
                       ))}
                     </motion.span>
-                    <motion.span style={{ x: line2X }} className="mt-1 flex items-end gap-5 overflow-hidden whitespace-nowrap">
+                    <motion.span style={{ x: line2X }} className="-my-[0.12em] mt-1 flex items-baseline gap-5 overflow-hidden whitespace-nowrap py-[0.12em]">
                       <span className="text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
                         {"Singh".split("").map((ch, i) => (
-                          <span key={i} className="hero-letter inline-block">{ch}</span>
+                          <span key={i} role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
+                            className="hero-letter inline-block">{ch}</span>
                         ))}
-                        <span className="hero-letter inline-block text-[#fe8019]">.</span>
+                        <span role="button" tabIndex={0} aria-label="Full stop — click it" data-dot="1"
+                          className="hero-letter ml-[0.08em] inline-block h-[0.16em] w-[0.16em] bg-[#fe8019]" />
                       </span>
-                      <span className="mb-3 hidden font-serif text-2xl font-normal normal-case italic tracking-normal text-[#e8a33d] sm:inline-block lg:mb-5 lg:text-3xl">
+                      <button type="button" onClick={() => setWorld(WORLDS[1])}
+                        className="hidden font-serif text-2xl font-normal normal-case italic tracking-normal text-[#e8a33d] transition hover:text-[#fe8019] sm:inline-block lg:text-3xl">
                         builds live products
-                      </span>
+                      </button>
                     </motion.span>
                   </motion.h1>
 
@@ -489,54 +619,36 @@ export default function Experience() {
                     </div>
                   </motion.div>
 
-                  <motion.dl style={{ y: metaY, opacity: metaOpacity }}
-                    className="mt-12 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 border-t border-[#f2ead9]/15 pt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#f2ead9]/50 sm:grid-cols-4">
-                    <div><dt className="text-[#e8a33d]">Role</dt><dd className="mt-1 normal-case tracking-normal text-[#f2ead9]/88">Software Engineer</dd></div>
-                    <div><dt className="text-[#e8a33d]">Degree</dt><dd className="mt-1 normal-case tracking-normal text-[#f2ead9]/88">B.E. CSE · Cloud, 2026</dd></div>
-                    <div><dt className="text-[#e8a33d]">Base</dt><dd className="mt-1 normal-case tracking-normal text-[#f2ead9]/88">India · remote</dd><dd className="mt-0.5 normal-case tracking-normal text-[#b8bb26]"><LiveClock /></dd></div>
-                    <div><dt className="text-[#e8a33d]">Flagship</dt><dd className="mt-1 normal-case tracking-normal text-[#f2ead9]/88">Gym platform, live</dd></div>
-                  </motion.dl>
-                </div>
-
-                {/* machine legend: same planets, plain clickable chips */}
-                <motion.div style={{ opacity: cueOpacity }}
-                  className="absolute bottom-28 right-12 z-[15] hidden w-[34vw] max-w-[520px] flex-col items-center gap-2.5 lg:flex">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/50">
-                    tap a planet to travel
-                  </p>
-                  <div className="flex gap-2">
+                  <motion.div style={{ y: metaY, opacity: metaOpacity }}
+                    className="mt-10 grid w-full max-w-3xl grid-cols-2 gap-x-6 gap-y-3 border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
                     {([
-                      ["about", "About", "bg-rust"],
-                      ["stack", "Stack", "bg-[#b8bb26]"],
-                      ["credentials", "Credentials", "bg-amber"],
-                      ["github", "GitHub", "bg-[#f2ead9]"],
-                    ] as [NodeTarget, string, string][]).map(([id, label, dot]) => (
-                      <button key={id} onClick={() => onNodeNavigate(id)}
-                        className="chip-dark flex items-center gap-2 rounded-full border border-[#f2ead9]/30 bg-[#171410]/70 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#f2ead9]">
-                        <span aria-hidden className={`h-2 w-2 rounded-full ${dot}`} />
-                        {label}
+                      ["Role", "Software Engineer", () => goAbout()],
+                      ["Degree", "B.E. CSE Cloud ’26", () => goTo("credentials", "03 — credentials")],
+                      ["Base", "India · remote", () => catSay("India base, remote worldwide. The clock up top is live.")],
+                      ["Flagship", "Gym platform, live", () => window.open("https://gym-v2-five.vercel.app", "_blank", "noopener,noreferrer")],
+                    ] as [string, string, () => void][]).map(([k, v, act]) => (
+                      <button key={k} type="button" onClick={act} className="meta-tile text-left">
+                        <span className="block text-[#e8a33d]">{k}</span>
+                        <span className="mt-1 block whitespace-nowrap normal-case tracking-normal text-[#f2ead9]/90">{v}</span>
                       </button>
                     ))}
-                  </div>
-                </motion.div>
+                  </motion.div>
+                </div>
 
-                {/* rotating scroll badge */}
-                <motion.svg aria-hidden viewBox="0 0 100 100" style={{ rotate: badgeRotate, opacity: cueOpacity }}
-                  className="absolute bottom-40 left-[46%] z-[6] hidden h-20 w-20 xl:block">
-                  <defs><path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
-                  <text className="fill-[#f2ead9]/55 font-mono text-[10.5px] uppercase" letterSpacing="3.5">
-                    <textPath href="#badge-circle">scroll · explore · scroll · explore ·</textPath>
-                  </text>
-                  <text x="50" y="56" textAnchor="middle" className="fill-[#fe8019] text-[16px]">↓</text>
-                </motion.svg>
-
-                <motion.button onClick={goAbout} aria-label="Scroll to About" style={{ opacity: cueOpacity }}
-                  className="absolute bottom-[4.7rem] left-8 z-20 hidden flex-col items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-[#f2ead9]/55 transition hover:text-[#e8a33d] sm:flex">
-                  scroll
-                  <span aria-hidden className="scroll-cue text-[#fe8019]">↓</span>
+                {/* the one scroll indicator: rotating badge, clickable */}
+                <motion.button type="button" onClick={goAbout} aria-label="Scroll to About"
+                  style={{ opacity: cueOpacity }}
+                  className="scroll-badge absolute bottom-[8.5rem] left-[42%] z-[12] hidden h-20 w-20 xl:block">
+                  <motion.svg aria-hidden viewBox="0 0 100 100" style={{ rotate: badgeRotate }} className="h-full w-full">
+                    <defs><path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
+                    <text className="fill-[#f2ead9]/60 font-mono text-[10.5px] uppercase" letterSpacing="3.5">
+                      <textPath href="#badge-circle">scroll · explore · scroll · explore ·</textPath>
+                    </text>
+                    <text x="50" y="57" textAnchor="middle" className="fill-[#fe8019] text-[16px]">↓</text>
+                  </motion.svg>
                 </motion.button>
 
-                <VelocityMarquee />
+                <VelocityMarquee onWord={(w) => catSay(`${w}. That is rather the point of the whole site.`)} />
 
                 {/* world overlay: honest next-stage panel */}
                 <AnimatePresence>
