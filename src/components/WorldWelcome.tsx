@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /* Reusable world-welcome shutter.
    First time a visitor enters a world, a centred welcome covers the
    screen and lifts UP like a slatted shutter on its own — no button,
-   no press needed, gone within a second. Shown once per visitor
+   no press needed, slow enough to read and enjoy. Shown once per visitor
    (localStorage); a click, key or scroll lifts it sooner. Reduced
    motion gets no shutter at all. Future worlds (Projects / Retro /
    Contact) plug into this same component. */
@@ -22,10 +22,10 @@ export type WelcomeTheme = {
 };
 
 const SLATS = 8;
-/* hold + lift + stagger stays under one second of visible time */
-const HOLD_MS = 380;
-const LIFT_MS = 460;
-const STAGGER_MS = 14;
+/* readable hold, then a slow shutter lift: 1600 + 1100 + 7*20 = 2840ms */
+const HOLD_MS = 1600;
+const LIFT_MS = 1100;
+const STAGGER_MS = 20;
 
 export default function WorldWelcome({
   storageKey,
@@ -57,7 +57,10 @@ export default function WorldWelcome({
   }, [storageKey]);
 
   const lift = useCallback((action: WelcomeAction) => {
-    if (doneRef.current || lifting) return;
+    if (doneRef.current) return;
+    /* a deliberate click / key / scroll skips instantly, even mid-lift */
+    if (action === "manual") { finish(action); return; }
+    if (lifting) return;
     setLifting(true);
     window.setTimeout(() => finish(action), LIFT_MS + (SLATS - 1) * STAGGER_MS);
   }, [finish, lifting]);
@@ -137,7 +140,7 @@ export default function WorldWelcome({
         style={{
           opacity: lifting ? 0.9 : 0.45,
           transform: lifting ? "translateY(-12%)" : "none",
-          transition: `opacity .35s ease, transform ${LIFT_MS}ms ${ease}`,
+          transition: `opacity .7s ease, transform ${LIFT_MS}ms ${ease}`,
         }}
       />
 
@@ -148,7 +151,7 @@ export default function WorldWelcome({
           color: theme.fg,
           opacity: lifting ? 0 : 1,
           transform: lifting ? "translateY(-46vh)" : "none",
-          transition: `opacity .3s ease, transform ${LIFT_MS}ms ${ease}`,
+          transition: `opacity .65s ease, transform ${LIFT_MS}ms ${ease}`,
         }}
       >
         <p

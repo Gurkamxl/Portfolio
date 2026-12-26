@@ -1132,19 +1132,23 @@ export default function Terminal({
           aria-modal="true"
           aria-label="Play the guided terminal tour, or click anywhere to explore yourself"
           onClick={manualFromGate}
-          className="absolute inset-0 z-40 flex flex-col items-center justify-center px-6"
+          className="absolute inset-0 z-40 px-6"
         >
-          <button
-            ref={playRef}
-            onClick={(e) => { e.stopPropagation(); playFromGate(); }}
-            aria-label="Play the guided terminal tour"
-            data-cursor-label="Play"
-            className="group flex h-32 w-32 flex-col items-center justify-center gap-1.5 rounded-full border-2 border-gruv-green bg-gruv-bg0h/70 text-gruv-green shadow-[0_0_0_10px_rgba(29,32,33,0.45)] transition hover:bg-gruv-green hover:text-gruv-bg0h active:scale-95 sm:h-36 sm:w-36"
-          >
-            <span aria-hidden className="text-5xl leading-none transition group-hover:scale-125">▶</span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.24em]">run tour</span>
-          </button>
-          <p className="mt-7 text-center text-[12px] text-gruv-gray">
+          {/* button centre pinned to exact viewport centre (50%/50%);
+              hint is positioned absolutely below so it cannot shift it */}
+          <div className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 sm:h-36 sm:w-36">
+            <button
+              ref={playRef}
+              onClick={(e) => { e.stopPropagation(); playFromGate(); }}
+              aria-label="Play the guided terminal tour"
+              data-cursor-label="Play"
+              className="group flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-full border-2 border-gruv-green bg-gruv-bg0h/70 text-gruv-green shadow-[0_0_0_10px_rgba(29,32,33,0.45)] transition hover:bg-gruv-green hover:text-gruv-bg0h active:scale-95"
+            >
+              <span aria-hidden className="text-5xl leading-none transition group-hover:scale-125">▶</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.24em]">run tour</span>
+            </button>
+          </div>
+          <p className="absolute left-1/2 top-[calc(50%+92px)] w-full max-w-md -translate-x-1/2 px-6 text-center text-[12px] text-gruv-gray sm:top-[calc(50%+100px)]">
             click anywhere else, or press Enter, to explore yourself
           </p>
         </div>
