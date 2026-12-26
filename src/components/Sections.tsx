@@ -15,13 +15,14 @@ function SectionHead({ index, title, accent, note }: { index: string; title: str
           transition={{ duration: 1, ease: EASE }} />
         <span className="text-ink/50">{note}</span>
       </div>
-      <h2 className="mt-6 overflow-hidden text-5xl font-black uppercase leading-[0.95] tracking-tight text-ink sm:text-7xl">
-        <motion.span className="block" initial={{ y: "110%" }} whileInView={{ y: 0 }}
-          viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.85, ease: EASE }}>
+      <motion.h2 className="mt-6 overflow-hidden text-5xl font-black uppercase leading-[0.95] tracking-tight text-ink sm:text-7xl"
+        initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
+        <motion.span className="block"
+          variants={{ hidden: { y: "110%" }, show: { y: 0, transition: { duration: 0.85, ease: EASE } } }}>
           {title}{" "}
           <span className="font-serif font-normal normal-case italic tracking-normal text-rust">{accent}</span>
         </motion.span>
-      </h2>
+      </motion.h2>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const HERO_TIPS = [
@@ -58,6 +58,16 @@ export default function CatCompanion({ paper = false }: { paper?: boolean }) {
   const [open, setOpen] = useState(true);
   const [gone, setGone] = useState(false);
   const [blink, setBlink] = useState(false);
+
+  const paperSeen = useRef(false);
+  useEffect(() => {
+    // on small screens the bubble would cover paper content: tuck it away
+    // the first time the cat enters the paper world (tap cat to reopen)
+    if (paper && !paperSeen.current) {
+      paperSeen.current = true;
+      if (window.innerWidth < 640) setOpen(false);
+    }
+  }, [paper]);
 
   useEffect(() => {
     const id = setInterval(() => {
