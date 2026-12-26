@@ -222,11 +222,3 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
   100% { transform: translateY(0) rotate(0deg); }
 }
 
-/* welcome screen: phosphor fade + scanline wipe, terminal style */
-.welcome-fade { animation: welcome-in 1.15s cubic-bezier(.22,1,.36,1) both; }
-@keyframes welcome-in {
-  0% { opacity: 0; transform: translateY(10px); filter: brightness(2.2) blur(3px); clip-path: inset(0 0 92% 0); }
-  45% { opacity: .85; filter: brightness(1.5) blur(1px); clip-path: inset(0 0 38% 0); }
-  70% { opacity: 1; filter: brightness(1.12); clip-path: inset(0 0 0 0); }
-  100% { opacity: 1; transform: none; filter: none; clip-path: inset(0 0 0 0); }
-}

@@ -145,7 +145,7 @@ export default function Experience() {
     if (phase !== "loading") return;
     const repeat = typeof window !== "undefined" && localStorage.getItem("gs-visited") === "1";
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const total = reduced ? 250 : repeat ? 750 : 2000;
+    const total = reduced ? 150 : repeat ? 450 : 1100;
     const t0 = performance.now();
     let raf = 0;
     const step = (t: number) => {
@@ -617,7 +617,6 @@ export default function Experience() {
             muted: "rgba(35,32,27,0.62)", accent: "#c25e2e",
             line: "rgba(35,32,27,0.16)",
           }}
-          autoMs={2400}
           onDone={() => setHeroWelcome(false)}
         />
       )}
@@ -631,7 +630,6 @@ export default function Experience() {
             muted: "rgba(35,32,27,0.62)", accent: "#6b7245",
             line: "rgba(35,32,27,0.18)",
           }}
-          autoMs={2400}
           onDone={() => setPaperWelcome(false)}
         />
       )}

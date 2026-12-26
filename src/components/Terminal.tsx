@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enableKeyBlips, keyBlip } from "./audio";
 import WorldWelcome, { type WelcomeAction } from "./WorldWelcome";
 import { CatSvg } from "./CatCompanion";
@@ -47,12 +47,33 @@ const DIRS = ["projects", "retro", "paper-world", "home"];
 const TOUR = ["whoami", "fastfetch", "skills", "projects", "contact"];
 const CHIPS = ["tour", "help", "fastfetch", "top", "skills", "projects", "meow", "matrix", "clear"];
 
-const BANNER = [
-  "Welcome.",
-  "— Gurkamalpreet Singh, software engineer, India",
-].join("\n");
-
 const CAT_ASCII = ["  /\\_/\\", " ( o.o )", "  > ^ <"].join("\n");
+
+/* clean session header, like a real shell login — no welcome
+   composition inside the terminal (that lives on the shutter) */
+function SessionHeader() {
+  return (
+    <div className="mb-7">
+      <div className="flex items-start gap-5">
+        <pre aria-hidden className="hidden shrink-0 whitespace-pre text-[13px] leading-[1.35] text-gruv-orange sm:block">{CAT_ASCII}</pre>
+        <div className="text-[13px] leading-[1.75] sm:text-sm">
+          <p className="text-gruv-gray">last login: just now on ttys000 · session live</p>
+          <p>
+            <span className="font-semibold text-gruv-yellow">Gurkamalpreet Singh</span>
+            <span className="text-gruv-gray"> — software engineer · India · </span>
+            <span className="text-gruv-green">available for work</span>
+          </p>
+          <p className="text-gruv-gray">
+            type <span className="text-gruv-aqua">help</span> for commands ·{" "}
+            <span className="text-gruv-aqua">tour</span> to watch it drive ·{" "}
+            <span className="text-gruv-yellow">Enter</span> to go inside
+          </p>
+        </div>
+      </div>
+      <p aria-hidden className="mt-5 overflow-hidden whitespace-nowrap text-gruv-gray/35">{"─".repeat(96)}</p>
+    </div>
+  );
+}
 
 function linkify(text: string) {
   return text.split(/(https:\/\/[^\s]+)/g).map((part, i) =>
@@ -278,17 +299,21 @@ export default function Terminal({
   overlay?: boolean;
   onClose?: () => void;
 }) {
-  const [lines, setLines] = useState<Line[]>([]);
-  const [showWelcome, setShowWelcome] = useState(true);
+  const [lines, setLines] = useState<Line[]>([{ id: 0, kind: "out", node: <SessionHeader /> }]);
   const [input, setInput] = useState("");
   const [cwd, setCwd] = useState("~");
   const [mode, setMode] = useState<"shell" | "top" | "matrix" | "crash">("shell");
   const [tour, setTour] = useState<{ step: number; total: number } | null>(null);
   const [tourDone, setTourDone] = useState(false);
-  /* welcome shutter: only on first arrival, never in the overlay */
-  const [shutterOpen, setShutterOpen] = useState(!overlay);
+  /* entry sequence, first visit only: welcome shutter (auto-lifts,
+     no button) -> blurred terminal with only the play button sharp
+     -> play unblurs and starts the tour. Repeat visitors and the
+     overlay go straight to an open terminal. */
+  const [gate, setGate] = useState<"welcome" | "play" | "open">(overlay ? "open" : "welcome");
+  const shutterOpen = gate === "welcome";
+  const playRef = useRef<HTMLButtonElement>(null);
   const [clock, setClock] = useState("");
-  const idRef = useRef(2);
+  const idRef = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<string[]>([]);
@@ -305,7 +330,15 @@ export default function Terminal({
 
   const focusInput = useCallback(() => inputRef.current?.focus({ preventScroll: true }), []);
 
-  useEffect(() => { if (!shutterOpen) focusInput(); }, [focusInput, mode, shutterOpen]);
+  useLayoutEffect(() => {
+    if (overlay) return;
+    const force = new URLSearchParams(window.location.search).has("welcome");
+    const seen = (() => { try { return localStorage.getItem("gs-welcome-terminal") === "1"; } catch { return false; } })();
+    if (!force && (seen || reducedMotion())) setGate("open");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => { if (gate === "open") focusInput(); }, [focusInput, mode, gate]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -388,7 +421,7 @@ export default function Terminal({
   const helpNode = (): ReactNode => {
     const groups: [string, [string, string][]][] = [
       ["about me", [["whoami", "who is this"], ["fastfetch", "system + human info"], ["about", "the short story"], ["skills", "the stack"], ["projects", "what's built"], ["contact", "reach me"]]],
-      ["shell", [["ls", "list files (try -la)"], ["cat", "read a file"], ["pwd", "where am I"], ["cd", "wander"], ["echo", "say it back"], ["date", "India time"], ["uptime", "session uptime"], ["history", "your commands"], ["clear", "clean slate"], ["banner", "the welcome"]]],
+      ["shell", [["ls", "list files (try -la)"], ["cat", "read a file"], ["pwd", "where am I"], ["cd", "wander"], ["echo", "say it back"], ["date", "India time"], ["uptime", "session uptime"], ["history", "your commands"], ["clear", "clean slate"], ["banner", "session header"]]],
       ["play", [["tour", "guided tour"], ["top", "live processes"], ["matrix", "rain"], ["meow", "summon cat"], ["coffee", "brew"], ["fortune", "wisdom"], ["cowsay", "cow says"], ["sl", "choo choo"], ["hack", "very serious"], ["ping", "are we live"], ["secret", "hints"]]],
       ["site", [["enter", "go inside"], ["music", "on / off"], ["retro", "arcade status"], ["exit", "leave terminal"]]],
     ];
@@ -554,11 +587,9 @@ export default function Terminal({
           break;
         case "clear":
           setLines([]);
-          setShowWelcome(false);
           break;
         case "banner":
-          setShowWelcome(true);
-          print([{ kind: "orange", text: BANNER }]);
+          print([{ kind: "out", node: <SessionHeader /> }]);
           break;
         case "music": {
           if (argLow === "on" && !musicOn) onToggleMusic();
@@ -606,7 +637,6 @@ export default function Terminal({
                 { id: idRef.current++, kind: "dim", text: "GS-OS rebooted. everything is fine. it was a joke. the cat stopped you." },
                 { id: idRef.current++, kind: "dim", text: "type `help`, or press Enter to go inside." },
               ]);
-              setShowWelcome(true);
               focusInput();
             })();
           } else {
@@ -699,7 +729,6 @@ export default function Terminal({
             { kind: "out", text: "  · type meow or hire on the page · click the cat a lot" },
             { kind: "out", text: "  · click the GS logo 5 times · triple-click the machine core" },
             { kind: "out", text: "  · ls -la, then cat what you find" },
-            { kind: "out", text: "  · pet the cat on the welcome shutter" },
           ]);
           break;
         default: {
@@ -768,15 +797,36 @@ export default function Terminal({
 
   tourStarterRef.current = startTour;
 
-  /* welcome shutter resolved: play = tour, anything else = manual */
+  /* welcome shutter lifted on its own: now the blurred play gate */
   const onShutterDone = useCallback((action: WelcomeAction) => {
-    setShutterOpen(false);
-    if (action === "tour") {
-      window.setTimeout(() => void startTour(), 120);
-    } else {
-      window.setTimeout(focusInput, 60);
-    }
-  }, [startTour, focusInput]);
+    setGate(action === "skip" ? "open" : "play");
+  }, []);
+
+  const playFromGate = useCallback(() => {
+    setGate("open");
+    window.setTimeout(() => void startTour(), 420);
+  }, [startTour]);
+
+  const manualFromGate = useCallback(() => {
+    setGate("open");
+    window.setTimeout(focusInput, 60);
+  }, [focusInput]);
+
+  /* Enter / Esc at the play gate = explore yourself, unblurred */
+  useEffect(() => {
+    if (gate !== "play") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        manualFromGate();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        manualFromGate();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [gate, manualFromGate]);
 
   const stopTour = useCallback((why: string) => {
     tourTokenRef.current += 1;
@@ -820,7 +870,7 @@ export default function Terminal({
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (shutterOpen) return;
+    if (gate !== "open") return;
     if (mode === "top" || mode === "matrix") {
       if (e.key === "q" || e.key === "Escape" || (e.ctrlKey && e.key.toLowerCase() === "c")) {
         e.preventDefault();
@@ -872,7 +922,6 @@ export default function Terminal({
     } else if (e.ctrlKey && e.key.toLowerCase() === "l") {
       e.preventDefault();
       setLines([]);
-      setShowWelcome(false);
     } else if (e.ctrlKey && e.key.toLowerCase() === "c") {
       e.preventDefault();
       print([{ kind: "cmd", text: input + "^C", cwd }]);
@@ -898,7 +947,7 @@ export default function Terminal({
   }, [mode, print, focusInput]);
 
   /* tour controls float above the chips row, left side, only while
-     the tour runs or just finished (idle: play lives on the shutter,
+     the tour runs or just finished (idle: play lives at the entry gate,
      `tour` chip/command restarts it any time) */
   const tourControls = tour ? (
     <div className="absolute bottom-[4.25rem] left-4 z-20 flex items-center gap-3 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-24 lg:left-16">
@@ -940,16 +989,21 @@ export default function Terminal({
   return (
     <div
       className="scanlines relative flex h-dvh w-full flex-col overflow-hidden bg-gruv-bg font-mono text-gruv-fg"
-      onClick={() => { if (!shutterOpen) focusInput(); }}
+      onClick={() => { if (gate === "open") focusInput(); }}
     >
-      {/* background composition: grid, ghost initial, corner marks */}
-      <div className="gridlines pointer-events-none absolute inset-0 opacity-70" aria-hidden />
-      <span aria-hidden className="pointer-events-none absolute -right-[4vw] top-[6vh] select-none font-sans text-[34vw] font-black leading-none lg:text-[24vw]"
-        style={{ color: "transparent", WebkitTextStroke: "1.5px rgba(235,219,178,0.13)" }}>
-        G
-      </span>
-      <span aria-hidden className="pointer-events-none absolute left-3 top-12 text-gruv-gray/50">+</span>
-      <span aria-hidden className="pointer-events-none absolute bottom-3 right-3 text-gruv-gray/50">+</span>
+      {/* everything terminal; blurred behind the play gate, sharp
+          once play (or Enter / click elsewhere) opens it */}
+      <div
+        aria-hidden={gate !== "open"}
+        inert={gate !== "open"}
+        className="relative flex min-h-0 flex-1 flex-col"
+        style={{
+          filter: gate === "open" ? "none" : "blur(11px) brightness(0.68)",
+          transform: gate === "open" ? "none" : "scale(1.015)",
+          transition: "filter .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1)",
+          pointerEvents: gate === "open" ? "auto" : "none",
+        }}
+      >
 
       {/* slim top line */}
       <header className="relative z-10 flex h-10 shrink-0 items-center justify-between gap-3 border-b border-dashed border-gruv-gray/30 px-4 text-[10px] uppercase tracking-[0.22em] text-gruv-gray sm:px-6">
@@ -975,61 +1029,14 @@ export default function Terminal({
       </header>
 
       <div className="relative z-[1] flex min-h-0 flex-1">
-        {/* left rail */}
-        <aside aria-hidden className="hidden w-12 shrink-0 flex-col items-center justify-between border-r border-dashed border-gruv-gray/30 py-6 lg:flex">
-          <span className="text-[10px] uppercase tracking-[0.4em] text-gruv-gray/80 [writing-mode:vertical-rl] rotate-180">
-            Gurkamalpreet Singh — software engineer — India
-          </span>
-          <span className="text-[10px] tracking-[0.3em] text-gruv-orange">00</span>
-        </aside>
-
-        {/* main column: welcome + output flow */}
+        {/* main column: session header + output flow */}
         <div className="flex min-w-0 flex-1 flex-col">
           <div
             ref={scrollRef}
-            className="term-glow w-full flex-1 overflow-y-auto px-5 pb-44 pt-6 text-[15px] leading-[1.8] sm:px-10 sm:pt-9 sm:text-base lg:pb-40 lg:pl-16 lg:pr-[330px] lg:text-lg"
+            className="term-glow w-full flex-1 overflow-y-auto px-5 pb-44 pt-6 text-[15px] leading-[1.8] sm:px-10 sm:pt-9 sm:text-base lg:pb-40 lg:pl-10 lg:pr-[330px] lg:text-lg"
             aria-live="polite"
             aria-label="Terminal output"
           >
-            {showWelcome && (
-              <div className="welcome-fade mb-9 max-w-3xl">
-                <p className="flex flex-wrap items-center gap-x-3 text-[10px] uppercase tracking-[0.35em] text-gruv-gray sm:text-[11px]">
-                  <span className="text-gruv-green">● session live</span>
-                  <span>boot ok · display ok · cat present</span>
-                  <span className="hidden sm:inline">{clock} IST</span>
-                </p>
-                <p className="mt-3 font-sans text-[clamp(58px,13vw,138px)] font-black leading-[0.88] tracking-tight text-gruv-fg">
-                  Welcome<span className="text-gruv-orange">.</span>
-                </p>
-                <div className="mt-4 flex items-end justify-between gap-6">
-                  <p className="font-serif text-[clamp(19px,3.4vw,30px)] italic leading-snug text-gruv-yellow">
-                    to Gurkamalpreet Singh&rsquo;s corner<br className="hidden sm:block" /> of the internet
-                  </p>
-                  <pre aria-hidden className="hidden shrink-0 whitespace-pre text-sm leading-[1.35] text-gruv-orange sm:block">{CAT_ASCII}</pre>
-                </div>
-                <dl className="mt-7 grid grid-cols-3 gap-4 border-y border-dashed border-gruv-gray/35 py-4 text-[11px] uppercase tracking-[0.18em] sm:text-xs">
-                  <div>
-                    <dt className="text-gruv-purple">who</dt>
-                    <dd className="mt-1 normal-case tracking-normal text-gruv-fg">software engineer</dd>
-                  </div>
-                  <div>
-                    <dt className="text-gruv-purple">where</dt>
-                    <dd className="mt-1 normal-case tracking-normal text-gruv-fg">India · remote</dd>
-                  </div>
-                  <div>
-                    <dt className="text-gruv-purple">status</dt>
-                    <dd className="mt-1 normal-case tracking-normal text-gruv-green">available for work</dd>
-                  </div>
-                </dl>
-                <p className="mt-5 text-sm leading-relaxed text-gruv-gray">
-                  Three ways in: type <span className="text-gruv-green">tour</span> and watch it drive,
-                  press <span className="text-gruv-yellow">Enter</span> to go straight inside,
-                  or type a command below — <span className="text-gruv-aqua">help</span> lists everything.
-                  The cat on the right has tips.
-                </p>
-              </div>
-            )}
-
             {lines.map((l) => (
               <div key={l.id} className={`whitespace-pre-wrap break-words ${KIND_CLASS[l.kind]}`}>
                 {l.kind === "cmd" ? (
@@ -1080,7 +1087,7 @@ export default function Terminal({
           </div>
 
           {/* slim command row, every size — no dock, no rail */}
-          <div className="flex shrink-0 items-center gap-2 border-t border-dashed border-gruv-gray/30 px-4 py-2 sm:px-10 lg:pl-16 lg:pr-[330px]">
+          <div className="flex shrink-0 items-center gap-2 border-t border-dashed border-gruv-gray/30 px-4 py-2 sm:px-10 lg:pl-10 lg:pr-[330px]">
             <span aria-hidden className="hidden shrink-0 text-[10px] uppercase tracking-[0.3em] text-gruv-purple sm:inline">try</span>
             <div className="flex flex-1 gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Terminal commands">
               {CHIPS.map((c) => (
@@ -1114,6 +1121,35 @@ export default function Terminal({
         </div>
       )}
 
+      </div>
+
+      {/* play gate: the only sharp thing on screen. Play unblurs and
+          starts the tour; click elsewhere / Enter / Esc unblurs to a
+          manual terminal. Shown once, first visit only. */}
+      {gate === "play" && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Play the guided terminal tour, or click anywhere to explore yourself"
+          onClick={manualFromGate}
+          className="absolute inset-0 z-40 flex flex-col items-center justify-center px-6"
+        >
+          <button
+            ref={playRef}
+            onClick={(e) => { e.stopPropagation(); playFromGate(); }}
+            aria-label="Play the guided terminal tour"
+            data-cursor-label="Play"
+            className="group flex h-32 w-32 flex-col items-center justify-center gap-1.5 rounded-full border-2 border-gruv-green bg-gruv-bg0h/70 text-gruv-green shadow-[0_0_0_10px_rgba(29,32,33,0.45)] transition hover:bg-gruv-green hover:text-gruv-bg0h active:scale-95 sm:h-36 sm:w-36"
+          >
+            <span aria-hidden className="text-5xl leading-none transition group-hover:scale-125">▶</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.24em]">run tour</span>
+          </button>
+          <p className="mt-7 text-center text-[12px] text-gruv-gray">
+            click anywhere else, or press Enter, to explore yourself
+          </p>
+        </div>
+      )}
+
       {shutterOpen && (
         <WorldWelcome
           storageKey="gs-welcome-terminal"
@@ -1124,9 +1160,6 @@ export default function Terminal({
             muted: "#a89984", accent: "#b8bb26",
             line: "rgba(168,153,132,0.28)", mono: true,
           }}
-          play
-          autoMs={5200}
-          eggCat
           onDone={onShutterDone}
         />
       )}

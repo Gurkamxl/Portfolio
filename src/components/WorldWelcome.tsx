@@ -2,15 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /* Reusable world-welcome shutter.
-   First time a visitor enters a world, a full-screen welcome sits in
-   the centre of the screen, then lifts UP like a slatted shutter to
-   reveal the world underneath. Shown once per visitor (localStorage),
-   always skippable (click / Enter / Esc / scroll), auto-lifts if the
-   visitor does nothing, and never appears under reduced motion.
-   Future worlds (Projects / Retro / Contact) plug into this same
-   component with their own colours and wording. */
+   First time a visitor enters a world, a centred welcome covers the
+   screen and lifts UP like a slatted shutter on its own — no button,
+   no press needed, gone within a second. Shown once per visitor
+   (localStorage); a click, key or scroll lifts it sooner. Reduced
+   motion gets no shutter at all. Future worlds (Projects / Retro /
+   Contact) plug into this same component. */
 
-export type WelcomeAction = "tour" | "manual" | "auto" | "skip";
+export type WelcomeAction = "auto" | "manual" | "skip";
 
 export type WelcomeTheme = {
   bg: string;
@@ -23,7 +22,10 @@ export type WelcomeTheme = {
 };
 
 const SLATS = 8;
-const LIFT_MS = 980;
+/* hold + lift + stagger stays under one second of visible time */
+const HOLD_MS = 380;
+const LIFT_MS = 460;
+const STAGGER_MS = 14;
 
 export default function WorldWelcome({
   storageKey,
@@ -31,9 +33,6 @@ export default function WorldWelcome({
   title = "Welcome",
   subtitle,
   theme,
-  play = false,
-  autoMs = 2600,
-  eggCat = false,
   onDone,
 }: {
   storageKey: string;
@@ -41,15 +40,10 @@ export default function WorldWelcome({
   title?: string;
   subtitle: string;
   theme: WelcomeTheme;
-  play?: boolean;
-  autoMs?: number;
-  eggCat?: boolean;
   onDone: (action: WelcomeAction) => void;
 }) {
   const [lifting, setLifting] = useState(false);
   const [gone, setGone] = useState(false);
-  const [catLine, setCatLine] = useState("the house cat is on duty");
-  const catClicks = useRef(0);
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -65,8 +59,7 @@ export default function WorldWelcome({
   const lift = useCallback((action: WelcomeAction) => {
     if (doneRef.current || lifting) return;
     setLifting(true);
-    /* last slat starts (SLATS-1)*42ms late — wait for it to clear */
-    window.setTimeout(() => finish(action), LIFT_MS + (SLATS - 1) * 42 + 60);
+    window.setTimeout(() => finish(action), LIFT_MS + (SLATS - 1) * STAGGER_MS);
   }, [finish, lifting]);
 
   /* once per visitor; reduced motion = no shutter at all.
@@ -79,21 +72,21 @@ export default function WorldWelcome({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* auto-lift if the visitor does nothing */
+  /* lifts itself — no press needed */
   useEffect(() => {
     if (gone || lifting) return;
-    const t = window.setTimeout(() => lift("auto"), autoMs);
+    const t = window.setTimeout(() => lift("auto"), HOLD_MS);
     return () => window.clearTimeout(t);
-  }, [autoMs, gone, lifting, lift]);
+  }, [gone, lifting, lift]);
 
-  /* keyboard + scroll skip, captured before anything underneath */
+  /* a click, key or scroll just lifts it sooner */
   useEffect(() => {
     if (gone) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === "Escape" || e.key === " ") {
         e.preventDefault();
         e.stopPropagation();
-        lift(e.key === "Escape" ? "skip" : "manual");
+        lift("manual");
       }
     };
     const onWheel = () => lift("manual");
@@ -132,7 +125,7 @@ export default function WorldWelcome({
             background: i % 2 === 0 ? theme.bg : theme.bgAlt,
             borderBottom: `1px solid ${theme.line}`,
             transform: lifting ? `translateY(-${(i + 1) * 100}%)` : "translateY(0)",
-            transition: `transform ${LIFT_MS}ms ${ease} ${(SLATS - 1 - i) * 42}ms`,
+            transition: `transform ${LIFT_MS}ms ${ease} ${(SLATS - 1 - i) * STAGGER_MS}ms`,
             willChange: "transform",
           }}
         />
@@ -144,18 +137,18 @@ export default function WorldWelcome({
         style={{
           opacity: lifting ? 0.9 : 0.45,
           transform: lifting ? "translateY(-12%)" : "none",
-          transition: `opacity .5s ease, transform ${LIFT_MS}ms ${ease}`,
+          transition: `opacity .35s ease, transform ${LIFT_MS}ms ${ease}`,
         }}
       />
 
-      {/* centred welcome */}
+      {/* centred welcome — words only, no buttons */}
       <div
         className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center"
         style={{
           color: theme.fg,
           opacity: lifting ? 0 : 1,
           transform: lifting ? "translateY(-46vh)" : "none",
-          transition: `opacity .45s ease, transform ${LIFT_MS}ms ${ease}`,
+          transition: `opacity .3s ease, transform ${LIFT_MS}ms ${ease}`,
         }}
       >
         <p
@@ -174,60 +167,6 @@ export default function WorldWelcome({
         >
           {subtitle}
         </p>
-
-        {play && (
-          <>
-            <button
-              onClick={(e) => { e.stopPropagation(); lift("tour"); }}
-              aria-label="Play the guided terminal tour"
-              data-cursor-label="Play"
-              className="group mt-10 flex h-28 w-28 flex-col items-center justify-center gap-1 rounded-full border-2 transition active:scale-95 sm:h-32 sm:w-32"
-              style={{ borderColor: theme.accent, color: theme.accent }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = theme.accent;
-                e.currentTarget.style.color = theme.bg;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "transparent";
-                e.currentTarget.style.color = theme.accent;
-              }}
-            >
-              <span aria-hidden className="text-4xl leading-none transition group-hover:scale-125">▶</span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.22em]">run tour</span>
-            </button>
-            <p className="mt-6 text-[12px] leading-relaxed sm:text-[13px]" style={{ color: theme.muted }}>
-              <span style={{ color: theme.accent }}>▶</span> run the tour · click anywhere else to explore yourself
-            </p>
-          </>
-        )}
-        {!play && (
-          <p className="mt-8 text-[11px] uppercase tracking-[0.3em]" style={{ color: theme.muted }}>
-            click, scroll, or wait — it lifts itself
-          </p>
-        )}
-
-        {eggCat && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              catClicks.current += 1;
-              setCatLine(
-                catClicks.current >= 5
-                  ? "five shutter clicks. the cat is impressed."
-                  : ["mrrp.", "the shutter cat acknowledges you.", "psst — try `meow` inside.", "still on duty."][catClicks.current % 4],
-              );
-            }}
-            aria-label="Pet the shutter cat"
-            data-cursor-label="Meow"
-            className="mt-8 flex flex-col items-center gap-1.5 transition active:scale-95"
-            style={{ color: theme.accent }}
-          >
-            <pre aria-hidden className="whitespace-pre text-left text-[13px] leading-[1.3]">
-              {"  /\\_/\\\n ( o.o )\n  > ^ <"}
-            </pre>
-            <span className="text-[11px]" style={{ color: theme.muted }}>{catLine}</span>
-          </button>
-        )}
       </div>
     </div>
   );
