@@ -17,7 +17,7 @@ const ALL_COMMANDS = [
   "about", "ls", "cat", "pwd", "cd", "echo", "date", "uptime", "history", "clear",
   "banner", "music", "enter", "open", "retro", "exit", "sudo", "rm", "matrix",
   "coffee", "fortune", "cowsay", "sl", "vim", "nano", "ping", "hack", "meow",
-  "konami", "secret", "tour",
+  "konami", "secret", "tour", "replay",
 ];
 const FILES: Record<string, string[]> = {
   "about.txt": [
@@ -694,6 +694,9 @@ export default function Terminal({
   const [mode, setMode] = useState<"shell" | "top" | "matrix" | "crash">("shell");
   const [tour, setTour] = useState<{ step: number; total: number } | null>(null);
   const [tourDone, setTourDone] = useState(false);
+  /* after the tour, `tour` sits at the prompt as a ghost suggestion
+     (Tab / → / click accepts it) until the visitor types anything */
+  const [replayHint, setReplayHint] = useState(false);
   /* entry sequence, first visit only: welcome shutter (auto-lifts,
      no button) -> blurred terminal with only the play button sharp
      -> play unblurs and starts the tour. Repeat visitors and the
@@ -812,7 +815,7 @@ export default function Terminal({
     const groups: [string, [string, string][]][] = [
       ["about me", [["whoami", "who is this"], ["fastfetch", "system + human info"], ["about", "the short story"], ["skills", "the stack"], ["projects", "what's built"], ["contact", "reach me"]]],
       ["shell", [["ls", "list files (try -la)"], ["cat", "read a file"], ["pwd", "where am I"], ["cd", "wander"], ["echo", "say it back"], ["date", "India time"], ["uptime", "session uptime"], ["history", "your commands"], ["clear", "clean slate"], ["banner", "session header"]]],
-      ["play", [["tour", "guided tour"], ["top", "live processes"], ["matrix", "rain"], ["meow", "summon cat"], ["coffee", "brew"], ["fortune", "wisdom"], ["cowsay", "cow says"], ["sl", "choo choo"], ["hack", "very serious"], ["ping", "are we live"], ["secret", "hints"]]],
+      ["play", [["tour", "guided tour"], ["replay", "tour again"], ["top", "live processes"], ["matrix", "rain"], ["meow", "summon cat"], ["coffee", "brew"], ["fortune", "wisdom"], ["cowsay", "cow says"], ["sl", "choo choo"], ["hack", "very serious"], ["ping", "are we live"], ["secret", "hints"]]],
       ["site", [["enter", "go inside"], ["music", "on / off"], ["retro", "arcade status"], ["exit", "leave terminal"]]],
     ];
     return (
@@ -1016,6 +1019,7 @@ export default function Terminal({
           setTimeout(enterSite, reducedMotion() ? 30 : 380);
           break;
         case "tour":
+        case "replay":
           print([{ kind: "purple", text: "starting the guided tour…" }]);
           setTimeout(() => void tourStarterRef.current(), 60);
           break;
@@ -1181,6 +1185,7 @@ export default function Terminal({
     enableKeyBlips();
     const token = ++tourTokenRef.current;
     setTourDone(false);
+    setReplayHint(false);
     setInput("");
     print([
       { kind: "purple", text: "▶ guided tour — sit back. type anything to take over." },
@@ -1196,11 +1201,16 @@ export default function Terminal({
     if (tourTokenRef.current !== token) return;
     setTour(null);
     disableKeyBlips();
+    /* finale is plain output in the flow — no floating box over the
+       text, no extra buttons. The one enter button lives in the
+       right pane (chips row on mobile); staying = just keep typing,
+       replay = the `tour` ghost suggestion now sitting at the prompt */
     print([
       { kind: "accent", text: "✓ tour complete." },
-      { kind: "out", text: "Press Enter to enter the site — or stay here and type `help` to explore." },
+      { kind: "out", text: "press Enter or use the enter button to go inside · stay and type `help` to explore · Tab accepts `tour` to replay it" },
     ]);
     setTourDone(true);
+    setReplayHint(true);
     focusInput();
   }, [print, typeAndRun, focusInput]);
 
@@ -1247,15 +1257,24 @@ export default function Terminal({
     focusInput();
   }, [print, focusInput]);
 
-  /* ghost suggestion: completion or history suffix */
+  /* ghost suggestion: after the tour it is `tour` itself (replay);
+     otherwise completion or history suffix */
   const ghost = useMemo(() => {
+    if (replayHint && !input) return "tour";
     if (!input || input.includes(" ")) return "";
     const lower = input.toLowerCase();
     const fromCmd = ALL_COMMANDS.find((c) => c.startsWith(lower) && c !== lower);
     if (fromCmd) return fromCmd.slice(input.length);
     const fromHist = [...historyRef.current].reverse().find((h) => h.startsWith(input) && h !== input);
     return fromHist ? fromHist.slice(input.length) : "";
-  }, [input]);
+  }, [input, replayHint]);
+
+  const acceptGhost = useCallback(() => {
+    if (!ghost || input.includes(" ")) return false;
+    setInput(input + ghost + " ");
+    setReplayHint(false);
+    return true;
+  }, [ghost, input]);
 
   const complete = () => {
     const parts = input.split(/\s+/);
@@ -1327,8 +1346,12 @@ export default function Terminal({
       }
     } else if (e.key === "Tab") {
       e.preventDefault();
-      if (ghost && !input.includes(" ")) setInput(input + ghost + " ");
-      else complete();
+      if (!acceptGhost()) complete();
+    } else if (e.key === "ArrowRight" && ghost && e.currentTarget.selectionStart === input.length) {
+      /* → at end of line accepts the suggestion (incl. replay `tour`);
+         empty Enter still enters the site, untouched */
+      e.preventDefault();
+      acceptGhost();
     } else if (e.ctrlKey && e.key.toLowerCase() === "l") {
       e.preventDefault();
       setLines([]);
@@ -1356,11 +1379,14 @@ export default function Terminal({
     return () => window.removeEventListener("keydown", onKey);
   }, [mode, print, focusInput]);
 
-  /* tour controls float above the chips row, left side, only while
-     the tour runs or just finished (idle: play lives at the entry gate,
-     `tour` chip/command restarts it any time) */
+  /* tour progress is a slim bar in the layout flow (between output
+     and the chips row) while the tour runs — never floating over
+     text. No finale box and no extra enter/stay/replay buttons:
+     the one enter button is in the right pane (chips row on
+     mobile), staying is just typing, replay is the ghost `tour`
+     suggestion at the prompt. */
   const tourControls = tour ? (
-    <div className="absolute bottom-[4.25rem] left-4 z-20 flex items-center gap-3 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-20 lg:left-10">
+    <div className="flex shrink-0 items-center gap-3 border-t border-dashed border-gruv-gray/30 px-4 py-2 sm:px-10">
       <span className="flex items-center gap-2.5 text-sm text-gruv-yellow">
         <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-gruv-yellow" aria-hidden />
         tour {tour.step}/{tour.total}
@@ -1371,27 +1397,8 @@ export default function Terminal({
         ))}
       </span>
       <button onClick={(e) => { e.stopPropagation(); stopTour("tour stopped. the keyboard is yours."); }}
-        className="border border-gruv-gray/45 px-3 py-1.5 text-[13px] text-gruv-fg transition hover:bg-gruv-red hover:text-gruv-bg0h active:scale-95">
+        className="ml-auto border border-gruv-gray/45 px-3 py-1.5 text-[13px] text-gruv-fg transition hover:bg-gruv-red hover:text-gruv-bg0h active:scale-95">
         ■ stop
-      </button>
-      <button onClick={(e) => { e.stopPropagation(); stopTour("tour skipped."); enterSite(); }}
-        className="border border-gruv-gray/45 px-3 py-1.5 text-[13px] text-gruv-fg transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95">
-        skip →
-      </button>
-    </div>
-  ) : tourDone ? (
-    <div className="absolute bottom-[4.25rem] left-4 z-20 flex flex-wrap items-center gap-2.5 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-20 lg:left-10">
-      <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
-        className="bg-gruv-green px-5 py-2.5 text-sm font-bold text-gruv-bg0h transition hover:bg-gruv-yellow active:scale-95">
-        ↵ Enter the site
-      </button>
-      <button onClick={(e) => { e.stopPropagation(); setTourDone(false); focusInput(); }}
-        className="border border-gruv-gray/45 px-4 py-2.5 text-sm text-gruv-fg transition hover:bg-gruv-aqua hover:text-gruv-bg0h active:scale-95">
-        stay &amp; explore
-      </button>
-      <button onClick={(e) => { e.stopPropagation(); void startTour(); }}
-        className="px-2 py-2 text-[13px] text-gruv-gray underline decoration-dotted underline-offset-4 transition hover:text-gruv-yellow">
-        ↻ replay
       </button>
     </div>
   ) : null;
@@ -1470,11 +1477,24 @@ export default function Terminal({
               <div className="relative whitespace-pre-wrap break-words" aria-label="Terminal prompt">
                 <Prompt cwd={cwd} />
                 <span className="font-semibold text-gruv-aqua">{input}</span>
-                {ghost && <span className="text-gruv-gray/45" aria-hidden>{ghost}</span>}
+                {ghost && (
+                  <span
+                    className="relative z-10 cursor-pointer text-gruv-gray/45"
+                    aria-hidden
+                    title={replayHint && !input ? "accept: replay the tour" : undefined}
+                    onClick={(e) => { e.stopPropagation(); acceptGhost(); focusInput(); }}
+                  >
+                    {ghost}
+                  </span>
+                )}
                 <span className="caret-blink text-gruv-yellow" aria-hidden>▊</span>
                 {!input && !tour && (
                   <span className="ml-2 text-gruv-gray/60">
-                    {tourDone ? "press Enter, or type help" : "type a command"}
+                    {replayHint
+                      ? "↹ replay · ↵ go inside"
+                      : tourDone
+                        ? "press Enter, or type help"
+                        : "type a command"}
                   </span>
                 )}
                 <input
@@ -1482,6 +1502,7 @@ export default function Terminal({
                   value={input}
                   onChange={(e) => {
                     setInput(e.target.value);
+                    if (e.target.value) setReplayHint(false);
                     histIdxRef.current = -1;
                   }}
                   onKeyDown={onKeyDown}
@@ -1497,6 +1518,8 @@ export default function Terminal({
             )}
           </div>
 
+          {tourControls}
+
           {/* slim command row, every size — no dock, no rail */}
           <div className="flex shrink-0 items-center gap-2 border-t border-dashed border-gruv-gray/30 px-4 py-2 sm:px-10">
             <span aria-hidden className="hidden shrink-0 text-[10px] uppercase tracking-[0.3em] text-gruv-purple sm:inline">try</span>
@@ -1508,8 +1531,10 @@ export default function Terminal({
                 </button>
               ))}
             </div>
+            {/* the single enter button on mobile (pane hidden);
+                desktop's one enter button is in the right pane */}
             <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
-              className="shrink-0 border border-gruv-orange px-3.5 py-1.5 text-[13px] text-gruv-orange transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95">
+              className="shrink-0 border border-gruv-orange px-3.5 py-1.5 text-[13px] text-gruv-orange transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95 lg:hidden">
               ↵ enter
             </button>
           </div>
@@ -1517,7 +1542,6 @@ export default function Terminal({
         <CatPane onEnter={enterSite} onCommand={(c) => void typeAndRun(c)} />
       </div>
 
-      {tourControls}
       <CatHelper />
 
       {mode === "matrix" && <MatrixRain />}
