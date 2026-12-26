@@ -250,7 +250,7 @@ function CatHelper() {
   const nextTip = () => { setMilestone(null); setTip((t) => (t + 1) % CAT_TIPS.length); };
 
   return (
-    <div className="absolute bottom-[4.25rem] right-3 z-20 flex items-end gap-2 sm:right-6 lg:bottom-24 lg:right-10">
+    <div className="absolute bottom-[4.25rem] right-3 z-20 flex items-end gap-2 sm:right-6 lg:hidden">
       {noteOpen ? (
         <div
           role="button"
@@ -287,6 +287,357 @@ function CatHelper() {
         <CatSvg blink={blink} />
       </button>
     </div>
+  );
+}
+
+/* Right split pane (desktop): upper = the cat at its desk, coding;
+   lower = live monitor strip + enter button. Everything fits the
+   pane at common heights — no pane scroll. Mobile keeps CatHelper. */
+const CAT_SPEECH = [
+  "shhh… I'm coding. You explore the portfolio.",
+  "ok fine. type `help`, I'll allow it.",
+  "this is why the build fails.",
+  "petting tax: one star on GitHub.",
+  "…one more click and I deploy on a Friday.",
+];
+
+function CatPane({ onEnter, onCommand }: { onEnter: () => void; onCommand: (c: string) => void }) {
+  const [speech, setSpeech] = useState<string | null>(null);
+  const [disturbed, setDisturbed] = useState(false);
+  const speechIdx = useRef(0);
+  const speechTimer = useRef<number | undefined>(undefined);
+  const [tip, setTip] = useState(0);
+  const [now, setNow] = useState(() => new Date());
+  const startRef = useRef(Date.now());
+  const still = reducedMotion();
+  const [hover, setHover] = useState<string | null>(null);
+  const [burst, setBurst] = useState<{ k: string; n: number }>({ k: "", n: 0 });
+  const [coffeeFull, setCoffeeFull] = useState(false);
+  const [fast, setFast] = useState(false);
+  const [lampOn, setLampOn] = useState(true);
+  const [palette, setPalette] = useState(0);
+  const [clockFmt, setClockFmt] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    const id = setInterval(() => setTip((t) => (t + 1) % CAT_TIPS.length), 5200);
+    return () => clearInterval(id);
+  }, []);
+
+  const say = (text: string, cat = false) => {
+    window.clearTimeout(speechTimer.current);
+    setSpeech(text);
+    setDisturbed(cat);
+    speechTimer.current = window.setTimeout(() => { setSpeech(null); setDisturbed(false); speechIdx.current = 0; }, 3600);
+  };
+  const pokeCat = () => {
+    if (speechIdx.current >= CAT_SPEECH.length) {
+      speechIdx.current = 0;
+      setSpeech(null);
+      setDisturbed(false);
+      return;
+    }
+    say(CAT_SPEECH[speechIdx.current], true);
+    speechIdx.current += 1;
+  };
+  const fire = (k: string) => setBurst((b) => ({ k, n: b.n + 1 }));
+  const item = (label: string, action: () => void) => ({
+    role: "button" as const,
+    tabIndex: 0,
+    "aria-label": label,
+    "data-cursor-label": label.split(" — ")[0],
+    className: "pane-item",
+    onClick: (e: React.MouseEvent) => { e.stopPropagation(); action(); },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); action(); }
+    },
+    onMouseEnter: () => setHover(label),
+    onMouseLeave: () => setHover(null),
+    onFocus: () => setHover(label),
+    onBlur: () => setHover(null),
+  });
+
+  const actions = {
+    books: () => { fire("books"); say("the stack, in print. running `skills`."); onCommand("skills"); },
+    coffee: () => {
+      fire("coffee"); setCoffeeFull(true);
+      say("refilled. productivity +40%.");
+      window.setTimeout(() => setCoffeeFull(false), 7000);
+    },
+    keyboard: () => {
+      fire("keyboard"); setFast(true);
+      say("fine. typing faster. happy?");
+      window.setTimeout(() => setFast(false), 2600);
+    },
+    mouse: () => { fire("mouse"); say("mouse moved. very productive."); },
+    monitor: () => {
+      fire("monitor"); setPalette((x) => (x + 1) % 3);
+      say("new theme. running `fastfetch`.");
+      onCommand("fastfetch");
+    },
+    lamp: () => { setLampOn((v) => !v); say(lampOn ? "lights out. coding in the dark now." : "warm light. proper desk hours."); },
+    plant: () => { fire("plant"); setTip((t) => (t + 1) % CAT_TIPS.length); say("watered. fresh tip below."); },
+    sticky: () => { fire("sticky"); say("note says: type `secret`."); },
+  };
+
+  const ist = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+  }).format(now);
+  const ist12 = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
+  }).format(now).toUpperCase();
+  const dateLine = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", weekday: "short", day: "2-digit", month: "short", year: "numeric",
+  }).format(now);
+  const dateBig = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", weekday: "short", day: "2-digit", month: "short",
+  }).format(now).toUpperCase().replace(",", " ·");
+  const upS = Math.floor((now.getTime() - startRef.current) / 1000);
+  const uptime = `${String(Math.floor(upS / 60)).padStart(2, "0")}:${String(upS % 60).padStart(2, "0")}`;
+  const clockMain = clockFmt === 0 ? ist : clockFmt === 1 ? ist12 : dateBig;
+  const clockSub = clockFmt === 0 ? `${dateLine} · India` : clockFmt === 1 ? `${dateLine} · IST` : `session up ${uptime} · ${ist} IST`;
+  const clockTag = clockFmt === 0 ? "24H IST" : clockFmt === 1 ? "12H IST" : "DATE";
+  const t = still ? 0 : upS;
+  const bars: [string, number, string][] = [
+    ["creativity", Math.round(72 + Math.sin(t * 0.7) * 16), "#fabd2f"],
+    ["coffee", coffeeFull ? 96 : Math.round(48 + Math.sin(t * 0.45 + 2) * 20), "#fe8019"],
+    ["cat-focus", disturbed ? 12 : Math.round(84 + Math.sin(t * 0.9 + 4) * 10), "#b8bb26"],
+  ];
+  const palettes = [
+    ["#d3869b", "#83a598", "#a89984", "#b8bb26", "#fabd2f", "#8ec07c", "#a89984", "#fe8019"],
+    ["#8ec07c", "#fabd2f", "#a89984", "#83a598", "#d3869b", "#b8bb26", "#a89984", "#fb4934"],
+    ["#83a598", "#fe8019", "#a89984", "#fabd2f", "#8ec07c", "#d3869b", "#a89984", "#b8bb26"],
+  ];
+  const codeWidths = [62, 88, 44, 74, 52, 96, 38, 68];
+
+  return (
+    <aside
+      aria-label="Cat at work and live monitor"
+      className="hidden w-[clamp(360px,34vw,460px)] shrink-0 flex-col overflow-hidden border-l border-dashed border-gruv-gray/30 bg-[#242424] lg:flex"
+    >
+      {/* upper ~58%: the cat's workspace — every item clickable */}
+      <div className="relative flex min-h-0 flex-[58] flex-col px-4 pb-1 pt-3.5">
+        <p className="flex shrink-0 items-center justify-between text-[10px] uppercase tracking-[0.28em] text-gruv-gray">
+          <span><span className="text-gruv-purple">pane 01</span> · cat@work</span>
+          <span className={disturbed ? "text-gruv-orange" : "text-gruv-green"}>{disturbed ? "● disturbed" : "● coding"}</span>
+        </p>
+        <div className="relative min-h-0 w-full flex-1">
+          <svg viewBox="0 0 400 312" className="h-full w-full" role="img" aria-label="A cat typing code at a desk with books, coffee, lamp and plant" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <clipPath id="cat-code-clip"><rect x="242" y="50" width="136" height="88" /></clipPath>
+            </defs>
+            {/* lamp glow: solid warm wash, toggled by the lamp */}
+            <polygon points="66,132 104,124 168,230 34,230" fill="#fabd2f" opacity={lampOn ? 0.1 : 0} className="pane-glow" />
+            {/* sticky notes */}
+            <g {...item("sticky note — read it", actions.sticky)}>
+              <rect x="140" y="18" width="58" height="52" fill="transparent" />
+              <g className={burst.k === "sticky" ? "pane-wiggle" : ""} key={`sticky-${burst.n}`}>
+                <rect x="148" y="26" width="34" height="34" fill="#fabd2f" opacity="0.88" transform="rotate(-4 165 43)" />
+                <path d="M155 38 L176 36 M155 46 L170 44" stroke="#282828" strokeWidth="2" strokeLinecap="round" />
+                <rect x="182" y="36" width="26" height="26" fill="#d3869b" opacity="0.8" transform="rotate(5 195 49)" />
+                <path d="M188 47 L202 48" stroke="#282828" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            </g>
+            {/* plant on a shelf */}
+            <g {...item("plant — water it", actions.plant)}>
+              <rect x="8" y="6" width="74" height="64" fill="transparent" />
+              <path d="M12 62 L82 62" stroke="#a89984" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="4 4" />
+              <g className={burst.k === "plant" ? "pane-wiggle" : ""} key={`plant-${burst.n}`}>
+                <path d="M47 44 q-16 -20 -28 -18 q8 16 24 22 M47 42 q-2 -24 8 -32 q8 16 -2 30 M47 44 q14 -18 27 -16 q-6 15 -23 20" fill="none" stroke="#b8bb26" strokeWidth="3" strokeLinecap="round" />
+                <path d="M34 44 L60 44 L56 62 L38 62 Z" fill="#3c3836" stroke="#fe8019" strokeWidth="1.6" strokeLinejoin="round" />
+              </g>
+            </g>
+            {/* desk lamp */}
+            <g {...item("lamp — toggle light", actions.lamp)}>
+              <rect x="18" y="92" width="96" height="140" fill="transparent" />
+              <path d="M44 228 L44 156 L76 122" fill="none" stroke="#a89984" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="44" cy="156" r="4" fill="#a89984" />
+              <polygon points="58,112 94,100 106,128 68,138" fill={lampOn ? "#fabd2f" : "#3c3836"} stroke="#a89984" strokeOpacity="0.7" strokeWidth="1.6" strokeLinejoin="round" className="pane-glow" />
+              <ellipse cx="44" cy="230" rx="18" ry="4" fill="#3c3836" stroke="#a89984" strokeOpacity="0.6" strokeWidth="1.4" />
+            </g>
+            {/* monitor */}
+            <g {...item("monitor — switch theme", actions.monitor)}>
+              <rect x="226" y="34" width="168" height="122" fill="transparent" />
+              <rect x="232" y="42" width="156" height="104" rx="6" fill="#1d2021" stroke="#a89984" strokeOpacity="0.55" strokeWidth="1.6" />
+              <g clipPath="url(#cat-code-clip)">
+                <g className="pane-code">
+                  {[0, 96].map((dy) => (
+                    <g key={dy}>
+                      {codeWidths.map((w, i) => (
+                        <rect key={i} x={250 + (i % 3) * 10} y={58 + dy + i * 11} width={w} height="4.5" rx="2" fill={palettes[palette][i]} opacity="0.85" />
+                      ))}
+                    </g>
+                  ))}
+                </g>
+                <g className={burst.k === "mouse" ? "pane-cursor-wiggle" : ""} key={`cursor-${burst.n}`}>
+                  <path d="M330 96 l0 16 l4.5 -4 l3 7 l3.4 -1.6 l-3 -6.6 l6 0 Z" fill="#ebdbb2" stroke="#282828" strokeWidth="1" />
+                </g>
+                <rect x="250" y="128" width="7" height="11" fill="#fabd2f" className="caret-blink" />
+              </g>
+              <path d="M310 146 L310 168 M274 168 L346 168 M292 168 L292 228 M328 168 L328 228" stroke="#a89984" strokeOpacity="0.4" strokeWidth="2.2" strokeLinecap="round" />
+            </g>
+            {/* desk */}
+            <path d="M14 230 L390 230" stroke="#a89984" strokeOpacity="0.4" strokeWidth="1.6" strokeDasharray="5 5" />
+            {/* books stack */}
+            <g {...item("books — run skills", actions.books)}>
+              <rect x="50" y="164" width="86" height="68" fill="transparent" />
+              <g className={burst.k === "books" ? "pane-book-tilt" : ""} key={`books-${burst.n}`}>
+                <rect x="58" y="212" width="70" height="16" rx="2" fill="#3c3836" stroke="#83a598" strokeWidth="1.6" />
+                <rect x="64" y="196" width="60" height="16" rx="2" fill="#3c3836" stroke="#d3869b" strokeWidth="1.6" />
+                <rect x="70" y="180" width="50" height="16" rx="2" fill="#3c3836" stroke="#fabd2f" strokeWidth="1.6" />
+                <path d="M66 220 L118 220 M72 204 L116 204 M78 188 L112 188" stroke="#ebdbb2" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            </g>
+            {/* tail + chair + body, from behind */}
+            <path className="pane-tail" d="M104 262 q-40 8 -48 -24 q-4 -20 12 -30" fill="none" stroke="#ebdbb2" strokeOpacity="0.8" strokeWidth="7" strokeLinecap="round" />
+            <path d="M92 282 q0 -88 66 -88 q66 0 66 88" fill="none" stroke="#a89984" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 6" />
+            <ellipse cx="158" cy="228" rx="54" ry="56" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+            <path d="M126 198 q32 13 64 0 M122 226 q36 13 72 0" fill="none" stroke="#ebdbb2" strokeOpacity="0.28" strokeWidth="2.4" strokeLinecap="round" />
+            {/* head: turns back when poked */}
+            <g className={`pane-head ${disturbed ? "pane-head-back" : ""}`}>
+              <polygon points="124,104 118,64 150,86" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" strokeLinejoin="round" />
+              <polygon points="192,104 198,64 166,86" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" strokeLinejoin="round" />
+              <polygon points="128,96 125,75 142,87" fill="#d3869b" opacity="0.75" />
+              <polygon points="188,96 191,75 174,87" fill="#d3869b" opacity="0.75" />
+              <circle cx="158" cy="128" r="44" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+              <path d="M136 92 q4 12 0 22 M158 88 q0 12 0 22 M180 92 q-4 12 0 22" fill="none" stroke="#ebdbb2" strokeOpacity="0.3" strokeWidth="2.4" strokeLinecap="round" />
+              <g className="pane-face" opacity={disturbed ? 1 : 0}>
+                <circle cx="142" cy="126" r="4.2" fill="#fabd2f" />
+                <circle cx="174" cy="126" r="4.2" fill="#fabd2f" />
+                <path d="M153 140 q5 4 10 0 M158 140 q0 6 -6 7 M158 140 q0 6 6 7" fill="none" stroke="#ebdbb2" strokeWidth="2" strokeLinecap="round" />
+                <path d="M106 134 L132 138 M108 148 L132 144 M210 134 L184 138 M208 148 L184 144" stroke="#a89984" strokeWidth="1.6" strokeLinecap="round" />
+              </g>
+            </g>
+            {/* keyboard */}
+            <g {...item("keyboard — type faster", actions.keyboard)}>
+              <rect x="156" y="240" width="188" height="48" fill="transparent" />
+              <polygon points="176,252 322,252 338,278 160,278" fill="#1d2021" stroke="#a89984" strokeOpacity="0.55" strokeWidth="1.5" />
+              <g className={burst.k === "keyboard" ? "pane-keys-flash" : ""} key={`keys-${burst.n}`} fill="#a89984" opacity="0.65">
+                {[260, 269].map((y) => [188, 214, 240, 266, 292].map((x) => (
+                  <rect key={`${x}-${y}`} x={x} y={y} width="16" height="4" rx="2" />
+                )))}
+              </g>
+            </g>
+            {/* mouse */}
+            <g {...item("mouse — wiggle it", actions.mouse)}>
+              <rect x="336" y="240" width="52" height="44" fill="transparent" />
+              <path d="M356 254 q-6 -22 14 -30" fill="none" stroke="#a89984" strokeOpacity="0.5" strokeWidth="1.6" />
+              <g className={burst.k === "mouse" ? "pane-wiggle" : ""} key={`mouse-${burst.n}`}>
+                <ellipse cx="360" cy="266" rx="17" ry="11" fill="#3c3836" stroke="#8ec07c" strokeWidth="1.6" />
+                <path d="M360 256 L360 264" stroke="#8ec07c" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            </g>
+            {/* coffee */}
+            <g {...item("coffee — refill", actions.coffee)}>
+              <rect x="122" y="178" width="52" height="56" fill="transparent" />
+              <g className={burst.k === "coffee" ? "pane-steam-burst" : ""} key={`coffee-${burst.n}`}>
+                <path className="pane-steam" d="M140 204 q4 -8 0 -15 q-4 -7 0 -14" fill="none" stroke="#a89984" strokeWidth="1.8" strokeLinecap="round" />
+                <path className="pane-steam pane-steam-2" d="M152 204 q4 -8 0 -15 q-4 -7 0 -14" fill="none" stroke="#a89984" strokeWidth="1.8" strokeLinecap="round" />
+              </g>
+              <rect x="130" y="208" width="32" height="20" rx="3" fill="#3c3836" stroke="#fe8019" strokeWidth="1.6" />
+              <path d="M162 212 q11 3 0 12" fill="none" stroke="#fe8019" strokeWidth="1.8" />
+              <path d="M136 218 L156 218" stroke="#fe8019" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
+            </g>
+            {/* paws: typing, or one raised to mouth when disturbed */}
+            {disturbed ? (
+              <g>
+                <ellipse cx="216" cy="262" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+                <ellipse cx="180" cy="152" rx="14" ry="17" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.9" strokeWidth="2" transform="rotate(-18 180 152)" />
+              </g>
+            ) : (
+              <g>
+                <ellipse className={`pane-paw-a ${fast ? "pane-paw-fast" : ""}`} cx="208" cy="260" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+                <ellipse className={`pane-paw-b ${fast ? "pane-paw-fast" : ""}`} cx="248" cy="264" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+              </g>
+            )}
+            {/* cat hit area on top of head/body */}
+            <g {...item("cat — poke it", pokeCat)}>
+              <circle cx="158" cy="128" r="48" fill="transparent" />
+              <ellipse cx="158" cy="228" rx="52" ry="52" fill="transparent" />
+            </g>
+          </svg>
+          {speech && (
+            <span className="absolute left-0 top-1 max-w-[238px] border border-dashed border-gruv-yellow/60 bg-gruv-bg0h px-3 py-2 text-left text-[13px] leading-snug text-gruv-fg">
+              <span className="mb-0.5 block text-[9px] uppercase tracking-[0.3em] text-gruv-purple">cat says</span>
+              {speech}
+            </span>
+          )}
+          {hover && !speech && (
+            <span className="pointer-events-none absolute bottom-1 left-0 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-2 py-1 text-[11px] text-gruv-aqua">
+              {hover}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* lower ~42%: terminal clock + live monitor + enter */}
+      <div className="flex min-h-0 flex-[42] flex-col justify-between gap-2 overflow-hidden border-t border-dashed border-gruv-gray/30 px-4 py-3">
+        <p className="flex shrink-0 items-baseline justify-between text-[12px] text-gruv-gray">
+          <span className="text-[10px] uppercase tracking-[0.28em]"><span className="text-gruv-purple">pane 02</span> · monitor</span>
+          <span>up <span className="text-gruv-aqua">{uptime}</span></span>
+        </p>
+        <button
+          onClick={(e) => { e.stopPropagation(); setClockFmt((f) => (f + 1) % 3); }}
+          aria-label={`Clock, ${clockTag}. Activate to change format.`}
+          data-cursor-label="Clock"
+          title="click: 24h → 12h → date"
+          className="group shrink-0 border border-dashed border-gruv-gray/40 bg-gruv-bg0h px-3.5 py-2 text-left transition hover:border-gruv-yellow active:scale-[0.99]"
+        >
+          <span className="flex items-baseline justify-between gap-2">
+            <span aria-hidden className="text-[32px] font-bold leading-none tracking-[0.06em] text-gruv-yellow [font-variant-numeric:tabular-nums]">
+              {[...clockMain].map((ch, i) => (
+                <span key={`${i}-${ch}`} className={ch === ":" ? "caret-blink text-gruv-orange" : "pane-digit"}>{ch}</span>
+              ))}
+            </span>
+            <span className="shrink-0 text-[10px] uppercase tracking-[0.24em] text-gruv-purple">{clockTag} ↻</span>
+          </span>
+          <span className="mt-1 block text-[11.5px] leading-none text-gruv-gray">{clockSub}</span>
+        </button>
+        <div className="shrink-0 space-y-1.5" aria-hidden>
+          {bars.map(([label, v, c]) => (
+            <p key={label} className="flex items-center gap-2.5 text-[11px] leading-none text-gruv-gray">
+              <span className="w-[74px] shrink-0">{label}</span>
+              <span className="h-[7px] flex-1 bg-gruv-bg0h">
+                <span className="block h-full transition-[width] duration-1000 ease-linear" style={{ width: `${v}%`, background: c }} />
+              </span>
+              <span className="w-8 shrink-0 text-right text-gruv-fg">{v}%</span>
+            </p>
+          ))}
+        </div>
+        <button
+          onClick={(e) => { e.stopPropagation(); setTip((x) => (x + 1) % CAT_TIPS.length); }}
+          aria-label="Next cat tip"
+          className="shrink-0 border border-dashed border-gruv-gray/40 bg-gruv-bg0h px-3 py-1.5 text-left text-[12.5px] leading-snug text-gruv-fg transition hover:border-gruv-yellow"
+        >
+          <span className="mr-2 text-[9px] uppercase tracking-[0.28em] text-gruv-purple">tip</span>
+          {CAT_TIPS[tip]}
+        </button>
+        <p className="flex shrink-0 items-center gap-1 text-[13px] leading-none" role="group" aria-label="Quick commands">
+          <span aria-hidden className="mr-1 text-gruv-gray">→</span>
+          {["help", "projects", "contact"].map((c) => (
+            <button key={c} onClick={(e) => { e.stopPropagation(); onCommand(c); }}
+              className="px-1.5 py-0.5 text-gruv-aqua underline decoration-dotted underline-offset-4 transition hover:text-gruv-yellow active:scale-95">
+              {c}
+            </button>
+          ))}
+        </p>
+        <button
+          onClick={(e) => { e.stopPropagation(); onEnter(); }}
+          aria-label="Enter the site"
+          data-cursor-label="Enter"
+          className="group relative shrink-0 overflow-hidden bg-gruv-green py-2.5 text-left text-gruv-bg0h transition active:scale-[0.98]"
+        >
+          <span aria-hidden className="absolute inset-0 translate-y-full bg-gruv-orange transition-transform duration-300 ease-out group-hover:translate-y-0" />
+          <span className="relative flex items-center justify-between px-4">
+            <span className="text-[15px] font-bold uppercase tracking-[0.18em]">↵ Enter the site</span>
+            <span aria-hidden className="text-lg font-bold transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+          </span>
+        </button>
+      </div>
+    </aside>
   );
 }
 
@@ -950,7 +1301,7 @@ export default function Terminal({
      the tour runs or just finished (idle: play lives at the entry gate,
      `tour` chip/command restarts it any time) */
   const tourControls = tour ? (
-    <div className="absolute bottom-[4.25rem] left-4 z-20 flex items-center gap-3 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-24 lg:left-16">
+    <div className="absolute bottom-[4.25rem] left-4 z-20 flex items-center gap-3 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-20 lg:left-10">
       <span className="flex items-center gap-2.5 text-sm text-gruv-yellow">
         <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-gruv-yellow" aria-hidden />
         tour {tour.step}/{tour.total}
@@ -970,7 +1321,7 @@ export default function Terminal({
       </button>
     </div>
   ) : tourDone ? (
-    <div className="absolute bottom-[4.25rem] left-4 z-20 flex flex-wrap items-center gap-2.5 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-24 lg:left-16">
+    <div className="absolute bottom-[4.25rem] left-4 z-20 flex flex-wrap items-center gap-2.5 border border-dashed border-gruv-gray/45 bg-gruv-bg0h px-3.5 py-2.5 sm:left-10 lg:bottom-20 lg:left-10">
       <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
         className="bg-gruv-green px-5 py-2.5 text-sm font-bold text-gruv-bg0h transition hover:bg-gruv-yellow active:scale-95">
         ↵ Enter the site
@@ -988,7 +1339,7 @@ export default function Terminal({
 
   return (
     <div
-      className="scanlines relative flex h-dvh w-full flex-col overflow-hidden bg-gruv-bg font-mono text-gruv-fg"
+      className="scanlines term-bg relative flex h-dvh w-full flex-col overflow-hidden bg-gruv-bg font-mono text-gruv-fg"
       onClick={() => { if (gate === "open") focusInput(); }}
     >
       {/* everything terminal; blurred behind the play gate, sharp
@@ -1004,6 +1355,8 @@ export default function Terminal({
           pointerEvents: gate === "open" ? "auto" : "none",
         }}
       >
+
+      <div aria-hidden className="term-vignette pointer-events-none absolute inset-0 z-[3]" />
 
       {/* slim top line */}
       <header className="relative z-10 flex h-10 shrink-0 items-center justify-between gap-3 border-b border-dashed border-gruv-gray/30 px-4 text-[10px] uppercase tracking-[0.22em] text-gruv-gray sm:px-6">
@@ -1033,7 +1386,7 @@ export default function Terminal({
         <div className="flex min-w-0 flex-1 flex-col">
           <div
             ref={scrollRef}
-            className="term-glow w-full flex-1 overflow-y-auto px-5 pb-44 pt-6 text-[15px] leading-[1.8] sm:px-10 sm:pt-9 sm:text-base lg:pb-40 lg:pl-10 lg:pr-[330px] lg:text-lg"
+            className="term-glow w-full flex-1 overflow-y-auto px-5 pb-10 pt-6 text-[15px] leading-[1.8] sm:px-10 sm:pt-9 sm:text-base lg:text-lg"
             aria-live="polite"
             aria-label="Terminal output"
           >
@@ -1087,7 +1440,7 @@ export default function Terminal({
           </div>
 
           {/* slim command row, every size — no dock, no rail */}
-          <div className="flex shrink-0 items-center gap-2 border-t border-dashed border-gruv-gray/30 px-4 py-2 sm:px-10 lg:pl-10 lg:pr-[330px]">
+          <div className="flex shrink-0 items-center gap-2 border-t border-dashed border-gruv-gray/30 px-4 py-2 sm:px-10">
             <span aria-hidden className="hidden shrink-0 text-[10px] uppercase tracking-[0.3em] text-gruv-purple sm:inline">try</span>
             <div className="flex flex-1 gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Terminal commands">
               {CHIPS.map((c) => (
@@ -1103,6 +1456,7 @@ export default function Terminal({
             </button>
           </div>
         </div>
+        <CatPane onEnter={enterSite} onCommand={(c) => void typeAndRun(c)} />
       </div>
 
       {tourControls}

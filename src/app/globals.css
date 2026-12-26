@@ -222,3 +222,48 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
   100% { transform: translateY(0) rotate(0deg); }
 }
 
+
+/* terminal background: subtle depth only — faint dot matrix + matte vignette */
+.term-bg {
+  background-image: radial-gradient(rgba(235,219,178,.045) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+}
+.term-vignette { box-shadow: inset 0 0 180px rgba(29,32,33,.55); }
+
+/* cat split pane: typing paws, scrolling code, steam, tail, look-back */
+@keyframes pane-paw-a { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes pane-paw-b { 0%,100% { transform: translateY(-5px); } 50% { transform: translateY(0); } }
+.pane-paw-a { animation: pane-paw-a .38s ease-in-out infinite; }
+.pane-paw-b { animation: pane-paw-b .38s ease-in-out infinite; }
+@keyframes pane-code-scroll { from { transform: translateY(0); } to { transform: translateY(-96px); } }
+.pane-code { animation: pane-code-scroll 7s linear infinite; }
+@keyframes pane-steam-rise { 0% { opacity: 0; transform: translateY(3px); } 35% { opacity: .8; } 100% { opacity: 0; transform: translateY(-4px); } }
+.pane-steam { animation: pane-steam-rise 2.6s ease-in-out infinite; }
+.pane-steam-2 { animation-delay: 1.3s; }
+@keyframes pane-tail-flick { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-6deg); } }
+.pane-tail { transform-box: fill-box; transform-origin: 90% 90%; animation: pane-tail-flick 3.2s ease-in-out infinite; }
+.pane-head { transform-box: fill-box; transform-origin: 50% 65%; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+.pane-head-back { transform: rotate(-7deg) translateX(5px) scale(1.04); }
+.pane-face { transition: opacity .3s ease .12s; }
+
+/* cat workspace: clickable desk items, clock digits, item bursts */
+.pane-item { cursor: pointer; outline: none; }
+.pane-item:hover, .pane-item:focus-visible { filter: brightness(1.22); }
+.pane-glow { transition: opacity .45s ease, fill .45s ease; }
+.pane-paw-fast { animation-duration: .13s; }
+@keyframes pane-wiggle { 0%,100% { transform: rotate(0deg); } 30% { transform: rotate(-4deg); } 65% { transform: rotate(3deg); } }
+.pane-wiggle { transform-box: fill-box; transform-origin: 50% 80%; animation: pane-wiggle .55s ease-in-out; }
+@keyframes pane-book-tilt { 0%,100% { transform: rotate(0deg) translateY(0); } 40% { transform: rotate(-2.5deg) translateY(-3px); } }
+.pane-book-tilt { transform-box: fill-box; transform-origin: 50% 100%; animation: pane-book-tilt .55s ease-in-out; }
+@keyframes pane-keys-flash { 0%,100% { opacity: .65; } 30% { opacity: 1; fill: #fabd2f; } 60% { opacity: .9; fill: #8ec07c; } }
+.pane-keys-flash { animation: pane-keys-flash .6s ease-in-out; }
+@keyframes pane-cursor-wiggle { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-26px,10px); } 55% { transform: translate(14px,-14px); } 80% { transform: translate(-8px,4px); } }
+.pane-cursor-wiggle { animation: pane-cursor-wiggle .8s ease-in-out; }
+@keyframes pane-steam-burst { 0% { transform: translateY(0) scale(1); opacity: 1; } 50% { transform: translateY(-7px) scale(1.18); opacity: 1; } 100% { transform: translateY(-12px) scale(1.05); opacity: .75; } }
+.pane-steam-burst { transform-box: fill-box; transform-origin: 50% 100%; animation: pane-steam-burst .8s ease-out; }
+@keyframes pane-digit-tick { from { transform: translateY(-38%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.pane-digit { display: inline-block; animation: pane-digit-tick .28s cubic-bezier(.22,1,.36,1); }
+@media (prefers-reduced-motion: reduce) {
+  .pane-paw-a, .pane-paw-b, .pane-code, .pane-steam, .pane-tail, .pane-digit,
+  .pane-wiggle, .pane-book-tilt, .pane-keys-flash, .pane-cursor-wiggle, .pane-steam-burst { animation: none; }
+}
