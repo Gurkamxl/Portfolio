@@ -13,7 +13,7 @@ motion language and sound:
   Three.js particle field with orbit rings, plus a cat companion who greets
   visitors and offers tips.
 - **Paper world** — scroll past the hero and the colour morphs from deep
-  navy to cream paper: About (with portrait), the stack, and credentials,
+  navy to cream paper: About (with monogram artwork), the stack, and credentials,
   in an editorial layout with scroll-driven motion. The cat follows you in.
 - More worlds (projects, retro arcade, contact) are being added in stages;
   the navigation already routes to them.

@@ -1,7 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { PORTRAIT } from "./portrait";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -43,7 +42,7 @@ const STATS = [
 function About() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const photoY = useTransform(scrollYProgress, [0, 1], [26, -26]);
+  const artY = useTransform(scrollYProgress, [0, 1], [26, -26]);
   const frameY = useTransform(scrollYProgress, [0, 1], [-14, 14]);
 
   return (
@@ -52,19 +51,66 @@ function About() {
       <div className="mx-auto max-w-6xl">
         <SectionHead index="01" title="About" accent="the engineer" note="world 02 — paper" />
         <div ref={ref} className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* portrait */}
+          {/* monogram artwork */}
           <motion.figure className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:mx-0"
             initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.9, ease: EASE }}>
             <motion.div aria-hidden style={{ y: frameY }}
               className="absolute -inset-0 translate-x-4 translate-y-4 border-2 border-rust/70" />
-            <div className="relative overflow-hidden border-2 border-ink bg-paper2">
-              <motion.img src={PORTRAIT} alt="Gurkamalpreet Singh in a suit, seated"
-                style={{ y: photoY }} className="aspect-[4/5] w-full scale-[1.12] object-cover" />
+            <div role="img" aria-label="GS monogram artwork with orbit rings and a line-drawn cat"
+              className="relative aspect-[4/5] overflow-hidden border-2 border-ink bg-paper2">
+              {/* corner index marks */}
+              <span aria-hidden className="absolute left-3 top-2.5 font-mono text-xs text-ink/50">+</span>
+              <span aria-hidden className="absolute right-3 top-2.5 font-mono text-xs text-ink/50">+</span>
+              <span aria-hidden className="absolute bottom-12 left-3 font-mono text-xs text-ink/50">+</span>
+              <span aria-hidden className="absolute bottom-12 right-3 font-mono text-xs text-ink/50">+</span>
+              {/* top strip */}
+              <div aria-hidden className="absolute inset-x-0 top-0 flex items-baseline justify-between px-8 pt-6 font-mono text-[10px] uppercase tracking-[0.28em] text-ink/60">
+                <span>GS—OS</span>
+                <span className="text-rust">world 02</span>
+              </div>
+              {/* orbit rings */}
+              <svg aria-hidden viewBox="0 0 400 400"
+                className="absolute left-1/2 top-[46%] w-[118%] max-w-none -translate-x-1/2 -translate-y-1/2 motion-safe:animate-[spin_60s_linear_infinite]">
+                <circle cx="200" cy="200" r="188" fill="none" stroke="#6b7245" strokeWidth="1.5" strokeDasharray="3 9" opacity="0.65" />
+                <circle cx="200" cy="200" r="148" fill="none" stroke="#23201b" strokeWidth="1" opacity="0.3" />
+                <ellipse cx="200" cy="200" rx="196" ry="72" fill="none" stroke="#c25e2e" strokeWidth="1.5" opacity="0.55" transform="rotate(-18 200 200)" />
+                <circle cx="388" cy="200" r="5" fill="#c25e2e" />
+                <circle cx="200" cy="52" r="3.5" fill="#e8a33d" />
+              </svg>
+              {/* monogram */}
+              <motion.div aria-hidden style={{ y: artY }}
+                className="absolute inset-0 flex items-center justify-center pb-10">
+                <span className="text-[11rem] font-black leading-none tracking-tighter text-ink sm:text-[13rem]">G</span>
+                <span className="-ml-10 mt-16 font-serif text-[9rem] italic leading-none text-rust sm:-ml-12 sm:text-[11rem]">S</span>
+              </motion.div>
+              {/* vertical label */}
+              <span aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-[10px] uppercase tracking-[0.34em] text-ink/55 [writing-mode:vertical-rl]">
+                software engineer — india
+              </span>
+              {/* cat line-art */}
+              <svg aria-hidden viewBox="0 0 120 96" className="absolute bottom-14 left-7 w-24 sm:w-28">
+                <g fill="none" stroke="#23201b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M28 38 L24 14 L46 28" />
+                  <path d="M92 38 L96 14 L74 28" />
+                  <ellipse cx="60" cy="56" rx="38" ry="32" />
+                  <path d="M96 78 Q116 74 112 54" />
+                  <path d="M14 58 L34 60 M16 70 L34 66 M106 58 L86 60 M104 70 L86 66" strokeWidth="2" opacity="0.6" />
+                </g>
+                <circle cx="46" cy="54" r="3.4" fill="#23201b" />
+                <circle cx="74" cy="54" r="3.4" fill="#23201b" />
+                <path d="M56 66 Q60 69 64 66" fill="none" stroke="#c25e2e" strokeWidth="2.6" strokeLinecap="round" />
+                <circle cx="60" cy="86" r="4" fill="#e8a33d" stroke="#23201b" strokeWidth="2" />
+              </svg>
+              {/* bottom strip */}
+              <div aria-hidden className="absolute inset-x-0 bottom-0 flex items-baseline justify-between border-t border-ink/25 px-8 py-3.5 font-mono text-[10px] uppercase tracking-[0.28em] text-ink/65">
+                <span>B.E. CSE · Cloud</span>
+                <span className="text-olive">2026</span>
+              </div>
             </div>
-            <figcaption className="mt-5 flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-ink/60">
-              <span>Fig. 01 — the engineer</span>
-              <span className="text-rust">est. 2026</span>
+            <figcaption className="mt-5 flex items-baseline justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.22em] text-ink/60">
+              <span>Fig. 01 — Gurkamalpreet Singh, software engineer, India</span>
+              <span className="shrink-0 text-rust">est. 2026</span>
             </figcaption>
           </motion.figure>
 
