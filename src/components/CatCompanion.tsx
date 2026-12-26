@@ -179,7 +179,7 @@ export default function CatCompanion() {
       <button
         onClick={() => { setGone(false); setOpen(true); }}
         aria-label="Bring the cat back"
-        className="fixed bottom-5 right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-ink/30 bg-paper text-rust transition hover:border-rust"
+        className={`fixed bottom-5 right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full border transition ${zone === "hero" ? "border-[#f2ead9]/35 bg-[#171410] text-[#e8a33d] hover:border-[#e8a33d]" : "border-ink/30 bg-paper text-rust hover:border-rust"}`}
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
           <circle cx="7" cy="8" r="2.2" /><circle cx="12" cy="6" r="2.2" /><circle cx="17" cy="8" r="2.2" />
@@ -248,7 +248,7 @@ export default function CatCompanion() {
         >
           <CatSvg blink={blink || asleep} />
         </motion.button>
-        <button onClick={() => setGone(true)} className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink/50 hover:text-ink">
+        <button onClick={() => setGone(true)} className={`font-mono text-[9px] uppercase tracking-[0.18em] ${zone === "hero" ? "text-[#f2ead9]/55 hover:text-[#f2ead9]" : "text-ink/50 hover:text-ink"}`}>
           dismiss
         </button>
       </div>

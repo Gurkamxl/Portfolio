@@ -6,6 +6,7 @@ import gsap from "gsap";
 import Lenis from "lenis";
 import Terminal from "./Terminal";
 import WorldWelcome from "./WorldWelcome";
+import HeroWelcome from "./HeroWelcome";
 import EasterEggs from "./EasterEggs";
 import CatCompanion from "./CatCompanion";
 import DotCursor from "./DotCursor";
@@ -70,12 +71,12 @@ function VelocityMarquee() {
     <div aria-hidden
       onMouseEnter={() => { hovering.current = true; }}
       onMouseLeave={() => { hovering.current = false; }}
-      className="absolute inset-x-0 bottom-0 z-[8] overflow-hidden border-t-2 border-ink bg-ink py-2.5 text-paper">
+      className="absolute inset-x-0 bottom-0 z-[8] overflow-hidden border-t border-[#f2ead9]/15 bg-[#100e0b] py-2.5 text-[#f2ead9]/80">
       <div ref={track} className="flex w-max whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] will-change-transform">
         {[0, 1].map((n) => (
           <span key={n} className="flex">
             {words.map((w) => (
-              <span key={w} className="mx-6 flex items-center gap-6">{w}<span className="text-rust">✦</span></span>
+              <span key={w} className="mx-6 flex items-center gap-6">{w}<span className="text-[#fe8019]">✦</span></span>
             ))}
           </span>
         ))}
@@ -112,8 +113,8 @@ export default function Experience() {
   const { scrollY } = useScroll();
   const heroProgress = useTransform(scrollY, [0, vh * 1.25], [0, 1]);
   const hp = useSpring(heroProgress, { stiffness: 90, damping: 26, mass: 0.4 });
-  const line1X = useTransform(hp, [0, 1], ["0vw", "-16vw"]);
-  const line2X = useTransform(hp, [0, 1], ["0vw", "13vw"]);
+  const line1X = useTransform(hp, [0, 1], ["0vw", "-7vw"]);
+  const line2X = useTransform(hp, [0, 1], ["0vw", "5vw"]);
   const nameScale = useTransform(hp, [0, 1], [1, 0.88]);
   const nameY = useTransform(hp, [0, 1], [0, -70]);
   const nameOpacity = useTransform(hp, [0.72, 1], [1, 0.15]);
@@ -126,11 +127,15 @@ export default function Experience() {
   const cta3X = useTransform(hp, [0, 0.7], [0, 150]);
   const metaY = useTransform(hp, [0, 0.8], [0, 150]);
   const metaOpacity = useTransform(hp, [0.35, 0.75], [1, 0]);
-  const canvasScale = useTransform(hp, [0, 1], [1.12, 0.78]);
-  const canvasRotate = useTransform(hp, [0, 1], [-3, 6]);
-  const canvasX = useTransform(hp, [0, 1], ["6vw", "-7vw"]);
+  const canvasScale = useTransform(hp, [0, 1], [1.04, 0.82]);
+  const canvasRotate = useTransform(hp, [0, 1], [0, 3]);
+  const canvasX = useTransform(hp, [0, 1], ["0vw", "-4vw"]);
   const canvasOpacity = useTransform(hp, [0.55, 1], [1, 0.55]);
-  const ghostX = useTransform(hp, [0, 1], ["4vw", "-22vw"]);
+  const ghostY = useTransform(hp, [0, 1], [0, 46]);
+  const ghostOpacity = useTransform(hp, [0, 0.7], [1, 0]);
+  /* dark stage morphs into cream paper as the pin ends */
+  const heroBg = useTransform(hp, [0.58, 1], ["#171410", "#f2ead9"]);
+  const stageOpacity = useTransform(hp, [0.45, 0.8], [1, 0]);
   const badgeRotate = useTransform(hp, [0, 1], [0, 220]);
   const cueOpacity = useTransform(hp, [0, 0.18], [1, 0]);
   const scrollVelocity = useVelocity(scrollY);
@@ -277,7 +282,7 @@ export default function Experience() {
         gsap.to(el, {
           y: -14 - Math.random() * 10,
           rotate: (Math.random() - 0.5) * 14,
-          color: "#c25e2e",
+          color: "#fe8019",
           duration: 0.22, ease: "power2.out",
           onComplete: () => {
             gsap.to(el, { y: 0, rotate: 0, color: "inherit", duration: 0.7, ease: "elastic.out(1, 0.45)" });
@@ -296,15 +301,17 @@ export default function Experience() {
       onClick={toggleMusic}
       aria-pressed={musicOn}
       aria-label={musicOn ? "Turn music off" : "Turn music on"}
-      className={`flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition ${
+      className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition ${
         phase === "terminal"
           ? "border-gruv-gray/45 text-gruv-fg hover:bg-gruv-yellow hover:text-gruv-bg0h"
-          : "border-ink/35 text-ink hover:border-rust hover:text-rust"
+          : inPaper
+            ? "border-ink/35 text-ink hover:border-rust hover:text-rust"
+            : "border-[#f2ead9]/30 text-[#f2ead9] hover:border-[#e8a33d] hover:text-[#e8a33d]"
       }`}
     >
       <span className="flex h-3 items-end gap-[2.5px]" aria-hidden>
         {[0, 1, 2].map((i) => (
-          <span key={i} className={`w-[3px] ${phase === "terminal" ? "bg-gruv-green" : "bg-rust"} ${musicOn ? "eq-bar" : ""}`}
+          <span key={i} className={`w-[3px] ${phase === "terminal" ? "bg-gruv-green" : inPaper ? "bg-rust" : "bg-[#e8a33d]"} ${musicOn ? "eq-bar" : ""}`}
             style={{ height: "100%", animationDelay: `${i * 0.18}s`, transform: musicOn ? undefined : "scaleY(.35)", transformOrigin: "bottom" }} />
         ))}
       </span>
@@ -359,73 +366,96 @@ export default function Experience() {
 
             {/* pinned hero: 220vh of scroll, everything scrubs */}
             <div className="relative h-[210dvh] sm:h-[225dvh]">
-              <section aria-label="Introduction"
-                className="grain gridlines-ink sticky top-0 flex h-dvh flex-col overflow-hidden bg-paper">
+              <motion.section aria-label="Introduction" style={{ backgroundColor: heroBg }}
+                className="grain gridlines-dark sticky top-0 flex h-dvh flex-col overflow-hidden text-[#f2ead9]">
                 {/* 3D layer: scales, rotates, drifts on scroll */}
-                <motion.div className="absolute inset-0 z-[3]"
+                <motion.div className="absolute inset-0 z-[3] lg:left-[56%]"
                   style={{ scale: canvasScale, rotate: canvasRotate, x: canvasX, opacity: canvasOpacity }}>
                   <HeroCanvas onNavigate={onNodeNavigate} />
                 </motion.div>
-                {/* ghost outline word drifting the other way */}
-                <motion.span aria-hidden style={{ x: ghostX }}
-                  className="ghost-word pointer-events-none absolute top-[16%] left-0 z-[1] whitespace-nowrap text-[24vw] font-black uppercase leading-none tracking-tight">
-                  Engineer
-                </motion.span>
-                <span aria-hidden className="absolute left-4 top-24 z-[6] hidden font-mono text-[10px] tracking-[0.25em] text-ink/45 sm:block">N 30.7° — E 76.7°</span>
-                <span aria-hidden className="absolute bottom-24 left-4 z-[6] hidden font-mono text-[10px] tracking-[0.25em] text-ink/45 sm:block">VOL. 01 — 2026</span>
+                {/* framed 3D stage, right side (desktop) */}
+                <motion.div aria-hidden style={{ opacity: stageOpacity }}
+                  className="pointer-events-none absolute bottom-24 right-8 top-28 z-[2] hidden w-[34vw] max-w-[520px] border border-[#f2ead9]/14 lg:block">
+                  <span className="absolute -left-px -top-px h-4 w-4 border-l-2 border-t-2 border-[#e8a33d]" />
+                  <span className="absolute -right-px -top-px h-4 w-4 border-r-2 border-t-2 border-[#e8a33d]" />
+                  <span className="absolute -bottom-px -left-px h-4 w-4 border-b-2 border-l-2 border-[#e8a33d]" />
+                  <span className="absolute -bottom-px -right-px h-4 w-4 border-b-2 border-r-2 border-[#e8a33d]" />
+                  <span className="absolute left-4 top-3 font-mono text-[10px] uppercase tracking-[0.3em] text-[#f2ead9]/45">gs-core · live</span>
+                  <span className="absolute right-4 top-3 font-mono text-[10px] uppercase tracking-[0.3em] text-[#e8a33d]/80">drag ↺</span>
+                </motion.div>
+                {/* ghost word fitted to the full width — never cut off */}
+                <motion.div aria-hidden style={{ y: ghostY, opacity: ghostOpacity }}
+                  className="ghost-word-dark pointer-events-none absolute inset-x-0 bottom-14 z-[1] flex select-none justify-between px-4 font-black uppercase leading-none sm:px-8">
+                  {"ENGINEER".split("").map((ch, i) => (
+                    <span key={i} className="text-[8.5vw]">{ch}</span>
+                  ))}
+                </motion.div>
+                <span aria-hidden className="absolute left-4 top-24 z-[6] hidden font-mono text-[10px] tracking-[0.25em] text-[#f2ead9]/40 sm:block">N 30.7° — E 76.7°</span>
 
                 {/* nav shell */}
                 <header className="relative z-20 flex items-center justify-between px-4 py-5 sm:px-8">
                   <button data-egg-logo onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Gurkamalpreet Singh — home"
                     className="flex items-baseline gap-2 text-left">
-                    <span className="text-xl font-black tracking-tight">GS<span className="text-rust">.</span></span>
-                    <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-ink/55 md:inline">Gurkamalpreet Singh</span>
+                    <span className="text-xl font-black tracking-tight text-[#f2ead9]">GS<span className="text-[#fe8019]">.</span></span>
+                    <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/55 md:inline">Gurkamalpreet Singh</span>
                   </button>
-                  <nav aria-label="Portfolio worlds" className="hidden items-center gap-7 text-sm font-medium md:flex">
+                  <nav aria-label="Portfolio worlds" className="hidden items-center gap-2 rounded-full border border-[#f2ead9]/14 p-1.5 text-sm font-medium md:flex">
                     {WORLDS.map((w) => (
                       <button key={w.name} data-index={w.index}
-                        onClick={() => (w.name === "About" ? goAbout() : setWorld(w))} className="nav-link-ink">
+                        onClick={() => (w.name === "About" ? goAbout() : setWorld(w))} className="nav-pill">
                         <RollingText text={w.name} />
                       </button>
                     ))}
-                    <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" className="nav-link-ink" data-index="↗"><RollingText text="GitHub" /></a>
+                    <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" className="nav-pill" data-index="↗"><RollingText text="GitHub" /></a>
                   </nav>
                   <div className="flex items-center gap-3">{musicButton}</div>
                 </header>
-                <nav aria-label="Portfolio worlds" className="relative z-20 flex gap-5 overflow-x-auto px-4 pb-2 text-sm font-medium md:hidden">
+                <nav aria-label="Portfolio worlds" className="relative z-20 flex gap-2 overflow-x-auto px-4 pb-2 text-sm font-medium md:hidden">
                   {WORLDS.map((w) => (
-                    <button key={w.name} onClick={() => (w.name === "About" ? goAbout() : setWorld(w))} className="shrink-0 text-ink/85">{w.name}</button>
+                    <button key={w.name} data-index={w.index} onClick={() => (w.name === "About" ? goAbout() : setWorld(w))} className="nav-pill shrink-0">{w.name}</button>
                   ))}
-                  <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" className="shrink-0 text-ink/85">GitHub ↗</a>
+                  <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" data-index="↗" className="nav-pill shrink-0">GitHub</a>
                 </nav>
 
+                {/* live status strip */}
+                <motion.div style={{ opacity: cueOpacity }}
+                  className="relative z-20 mx-4 hidden items-center gap-6 border-y border-[#f2ead9]/12 py-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/55 sm:mx-8 sm:flex">
+                  <span className="flex items-center gap-2"><span className="pulse-dot-amber inline-block h-1.5 w-1.5 rounded-full bg-[#b8bb26]" aria-hidden />available for work</span>
+                  <span className="hidden md:inline">india · remote worldwide</span>
+                  <span className="hidden lg:inline">flagship gym platform — live</span>
+                  <span className="ml-auto text-[#e8a33d]"><LiveClock /></span>
+                </motion.div>
+
                 {/* hero copy */}
-                <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center px-4 pb-40 pt-4 sm:px-8 sm:pb-32">
+                <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center px-4 pb-44 pt-2 sm:px-8 sm:pb-36">
                   <motion.p style={{ x: kickerX, opacity: kickerOpacity }}
-                    className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.3em] text-rust sm:text-xs">
-                    <span className="pulse-dot-olive inline-block h-2 w-2 rounded-full bg-olive" aria-hidden />
-                    <ScrambleText text="Available for work & freelance" />
+                    className="flex w-fit items-center gap-2.5 rounded-full border border-[#e8a33d]/40 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.3em] text-[#e8a33d] sm:text-xs">
+                    <span className="pulse-dot-amber inline-block h-2 w-2 rounded-full bg-[#b8bb26]" aria-hidden />
+                    <ScrambleText text="Software engineer · 2026" />
                   </motion.p>
 
                   <motion.h1 ref={nameRef} style={{ scale: nameScale, y: nameY, opacity: nameOpacity, skewX: nameSkew }}
                     className="mt-5 origin-left font-black uppercase leading-[0.92] tracking-[-0.02em]">
-                    <motion.span style={{ x: line1X }} className="block overflow-hidden whitespace-nowrap text-[8.9vw] sm:text-[9vw] lg:text-[8.1rem]">
+                    <motion.span style={{ x: line1X }} className="block overflow-hidden whitespace-nowrap text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
                       {"Gurkamalpreet".split("").map((ch, i) => (
                         <span key={i} className="hero-letter inline-block">{ch}</span>
                       ))}
                     </motion.span>
-                    <motion.span style={{ x: line2X }} className="block overflow-hidden">
-                      <span className="hero-letter inline-block font-serif text-[13.5vw] font-normal normal-case italic tracking-normal text-rust sm:text-[10.5vw] lg:text-[9rem]">
-                        Singh
+                    <motion.span style={{ x: line2X }} className="mt-1 flex items-end gap-5 overflow-hidden whitespace-nowrap">
+                      <span className="text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
+                        {"Singh".split("").map((ch, i) => (
+                          <span key={i} className="hero-letter inline-block">{ch}</span>
+                        ))}
+                        <span className="hero-letter inline-block text-[#fe8019]">.</span>
                       </span>
-                      <span className="hero-letter ml-4 hidden align-top font-mono text-xs font-normal normal-case tracking-[0.25em] text-ink/55 sm:inline-block lg:ml-8">
-                        ( software<br />engineer )
+                      <span className="mb-3 hidden font-serif text-2xl font-normal normal-case italic tracking-normal text-[#e8a33d] sm:inline-block lg:mb-5 lg:text-3xl">
+                        builds live products
                       </span>
                     </motion.span>
                   </motion.h1>
 
                   <motion.div style={{ y: introY, opacity: introOpacity }} className="mt-7 max-w-xl">
-                    <p className="text-base leading-relaxed text-ink/80 sm:text-lg">
+                    <p className="text-base leading-relaxed text-[#f2ead9]/78 sm:text-lg">
                       I build full-stack and cloud products end to end — from database
                       to the last pixel of motion. B.E. CSE, Cloud Computing, 2026. Based in India,
                       building for anywhere.
@@ -434,7 +464,7 @@ export default function Experience() {
                       <motion.span style={{ x: cta1X }} className="inline-block">
                         <Magnetic>
                           <button onClick={() => setWorld(WORLDS[1])}
-                            className="cta-fill group inline-flex items-center gap-2.5 bg-ink px-6 py-3 text-sm font-bold uppercase tracking-[0.08em] text-paper">
+                            className="cta-rust-pill group inline-flex items-center gap-2.5 rounded-full bg-[#c25e2e] px-7 py-3.5 text-sm font-bold uppercase tracking-[0.08em] text-[#f2ead9]">
                             <span className="relative z-[1]"><RollingText text="View projects" /></span>
                             <span className="cta-arrow-icon relative z-[1]" aria-hidden>→</span>
                           </button>
@@ -443,7 +473,7 @@ export default function Experience() {
                       <motion.span style={{ x: cta2X }} className="inline-block">
                         <Magnetic strength={0.45}>
                           <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer"
-                            className="cta-underline-rust inline-block text-sm font-semibold uppercase tracking-[0.08em] text-ink">
+                            className="cta-outline-pill inline-block rounded-full border border-[#f2ead9]/35 px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-[#f2ead9]">
                             <ScrambleText text="GitHub" /> ↗
                           </a>
                         </Magnetic>
@@ -451,7 +481,7 @@ export default function Experience() {
                       <motion.span style={{ x: cta3X }} className="inline-block">
                         <Magnetic>
                           <button onClick={() => setTermOverlay(true)}
-                            className="cta-term-gruv border border-ink/35 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink/85">
+                            className="cta-term-dark rounded-full border border-[#f2ead9]/35 px-5 py-3 font-mono text-xs uppercase tracking-[0.08em] text-[#f2ead9]/85">
                             &gt;_ <ScrambleText text="terminal" /><span className="caret-blink ml-1">▊</span>
                           </button>
                         </Magnetic>
@@ -460,29 +490,29 @@ export default function Experience() {
                   </motion.div>
 
                   <motion.dl style={{ y: metaY, opacity: metaOpacity }}
-                    className="mt-12 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 border-t border-ink/20 pt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/55 sm:grid-cols-4">
-                    <div><dt className="text-rust">Role</dt><dd className="mt-1 normal-case tracking-normal text-ink/85">Software Engineer</dd></div>
-                    <div><dt className="text-rust">Degree</dt><dd className="mt-1 normal-case tracking-normal text-ink/85">B.E. CSE · Cloud, 2026</dd></div>
-                    <div><dt className="text-rust">Base</dt><dd className="mt-1 normal-case tracking-normal text-ink/85">India · remote</dd><dd className="mt-0.5 normal-case tracking-normal text-olive"><LiveClock /></dd></div>
-                    <div><dt className="text-rust">Flagship</dt><dd className="mt-1 normal-case tracking-normal text-ink/85">Gym platform, live</dd></div>
+                    className="mt-12 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 border-t border-[#f2ead9]/15 pt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#f2ead9]/50 sm:grid-cols-4">
+                    <div><dt className="text-[#e8a33d]">Role</dt><dd className="mt-1 normal-case tracking-normal text-[#f2ead9]/88">Software Engineer</dd></div>
+                    <div><dt className="text-[#e8a33d]">Degree</dt><dd className="mt-1 normal-case tracking-normal text-[#f2ead9]/88">B.E. CSE · Cloud, 2026</dd></div>
+                    <div><dt className="text-[#e8a33d]">Base</dt><dd className="mt-1 normal-case tracking-normal text-[#f2ead9]/88">India · remote</dd><dd className="mt-0.5 normal-case tracking-normal text-[#b8bb26]"><LiveClock /></dd></div>
+                    <div><dt className="text-[#e8a33d]">Flagship</dt><dd className="mt-1 normal-case tracking-normal text-[#f2ead9]/88">Gym platform, live</dd></div>
                   </motion.dl>
                 </div>
 
                 {/* machine legend: same planets, plain clickable chips */}
                 <motion.div style={{ opacity: cueOpacity }}
-                  className="absolute bottom-16 right-[21.5rem] z-[15] hidden flex-col items-end gap-2 lg:flex">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-ink/55">
-                    drag the machine · tap a planet
+                  className="absolute bottom-28 right-12 z-[15] hidden w-[34vw] max-w-[520px] flex-col items-center gap-2.5 lg:flex">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/50">
+                    tap a planet to travel
                   </p>
                   <div className="flex gap-2">
                     {([
                       ["about", "About", "bg-rust"],
-                      ["stack", "Stack", "bg-olive"],
+                      ["stack", "Stack", "bg-[#b8bb26]"],
                       ["credentials", "Credentials", "bg-amber"],
-                      ["github", "GitHub", "bg-ink"],
+                      ["github", "GitHub", "bg-[#f2ead9]"],
                     ] as [NodeTarget, string, string][]).map(([id, label, dot]) => (
                       <button key={id} onClick={() => onNodeNavigate(id)}
-                        className="chip-pop flex items-center gap-2 border border-ink/30 bg-paper px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink">
+                        className="chip-dark flex items-center gap-2 rounded-full border border-[#f2ead9]/30 bg-[#171410]/70 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#f2ead9]">
                         <span aria-hidden className={`h-2 w-2 rounded-full ${dot}`} />
                         {label}
                       </button>
@@ -492,18 +522,18 @@ export default function Experience() {
 
                 {/* rotating scroll badge */}
                 <motion.svg aria-hidden viewBox="0 0 100 100" style={{ rotate: badgeRotate, opacity: cueOpacity }}
-                  className="absolute bottom-36 right-8 z-[6] hidden h-24 w-24 lg:block">
+                  className="absolute bottom-40 left-[46%] z-[6] hidden h-20 w-20 xl:block">
                   <defs><path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
-                  <text className="fill-ink/60 font-mono text-[10.5px] uppercase" letterSpacing="3.5">
+                  <text className="fill-[#f2ead9]/55 font-mono text-[10.5px] uppercase" letterSpacing="3.5">
                     <textPath href="#badge-circle">scroll · explore · scroll · explore ·</textPath>
                   </text>
-                  <text x="50" y="56" textAnchor="middle" className="fill-rust text-[16px]">↓</text>
+                  <text x="50" y="56" textAnchor="middle" className="fill-[#fe8019] text-[16px]">↓</text>
                 </motion.svg>
 
                 <motion.button onClick={goAbout} aria-label="Scroll to About" style={{ opacity: cueOpacity }}
-                  className="absolute bottom-[4.7rem] left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-ink/55 transition hover:text-rust sm:flex">
+                  className="absolute bottom-[4.7rem] left-8 z-20 hidden flex-col items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-[#f2ead9]/55 transition hover:text-[#e8a33d] sm:flex">
                   scroll
-                  <span aria-hidden className="scroll-cue text-rust">↓</span>
+                  <span aria-hidden className="scroll-cue text-[#fe8019]">↓</span>
                 </motion.button>
 
                 <VelocityMarquee />
@@ -546,7 +576,7 @@ export default function Experience() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </section>
+              </motion.section>
             </div>
 
             <Sections />
@@ -608,17 +638,7 @@ export default function Experience() {
 
       {/* world-welcome shutters (once per visitor, skippable) */}
       {phase === "hero" && heroWelcome && !termOverlay && (
-        <WorldWelcome
-          storageKey="gs-welcome-hero"
-          eyebrow="the 3d world · drag the machine"
-          subtitle="to the orbit machine — Gurkamalpreet Singh, software engineer"
-          theme={{
-            bg: "#f2ead9", bgAlt: "#e9dfc9", fg: "#23201b",
-            muted: "rgba(35,32,27,0.62)", accent: "#c25e2e",
-            line: "rgba(35,32,27,0.16)",
-          }}
-          onDone={() => setHeroWelcome(false)}
-        />
+        <HeroWelcome onDone={() => setHeroWelcome(false)} />
       )}
       {phase === "hero" && paperWelcome && !heroWelcome && !termOverlay && (
         <WorldWelcome

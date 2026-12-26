@@ -5,10 +5,10 @@ import * as THREE from "three";
 export type NodeTarget = "about" | "stack" | "credentials" | "github";
 
 const NODES: { id: NodeTarget; label: string; color: string; radius: number; speed: number; phase: number; tilt: number }[] = [
-  { id: "about", label: "ABOUT", color: "#c25e2e", radius: 3.1, speed: 0.32, phase: 0.4, tilt: 0.42 },
-  { id: "stack", label: "STACK", color: "#6b7245", radius: 3.9, speed: -0.22, phase: 2.4, tilt: -0.3 },
-  { id: "credentials", label: "CREDENTIALS", color: "#e8a33d", radius: 4.6, speed: 0.16, phase: 4.2, tilt: 0.18 },
-  { id: "github", label: "GITHUB", color: "#23201b", radius: 2.45, speed: -0.42, phase: 5.3, tilt: -0.55 },
+  { id: "about", label: "ABOUT", color: "#c25e2e", radius: 2.95, speed: 0.3, phase: 0.4, tilt: 0.4 },
+  { id: "stack", label: "STACK", color: "#8a9455", radius: 3.65, speed: -0.21, phase: 2.4, tilt: -0.28 },
+  { id: "credentials", label: "CREDENTIALS", color: "#e8a33d", radius: 4.3, speed: 0.15, phase: 4.2, tilt: 0.16 },
+  { id: "github", label: "GITHUB", color: "#f2ead9", radius: 2.35, speed: -0.4, phase: 5.3, tilt: -0.52 },
 ];
 
 function makeLabel(text: string, color: string) {
@@ -24,7 +24,7 @@ function makeLabel(text: string, color: string) {
   g.roundRect(2, 2, w - 4, 80, 40);
   g.fill();
   g.font = font;
-  g.fillStyle = "#f2ead9";
+  g.fillStyle = color === "#f2ead9" ? "#171410" : "#f2ead9";
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.fillText(text, w / 2, 45);
@@ -66,39 +66,39 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     const machine = new THREE.Group();
     scene.add(machine);
 
-    const INK = 0x23201b, RUST = 0xc25e2e, OLIVE = 0x6b7245, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
+    const INK = 0x2e2820, RUST = 0xc25e2e, OLIVE = 0x8a9455, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
 
     // core: faceted ink sculpture, rust wireframe skin, amber heart
     const core = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.25, 0),
-      new THREE.MeshStandardMaterial({ color: INK, flatShading: true, roughness: 0.55, metalness: 0.15 })
+      new THREE.MeshStandardMaterial({ color: INK, flatShading: true, roughness: 0.38, metalness: 0.42 })
     );
     const coreWire = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.34, 1),
-      new THREE.MeshBasicMaterial({ color: RUST, wireframe: true, transparent: true, opacity: 0.5 })
+      new THREE.MeshBasicMaterial({ color: AMBER, wireframe: true, transparent: true, opacity: 0.32 })
     );
     const heart = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.42, 0),
-      new THREE.MeshStandardMaterial({ color: AMBER, flatShading: true, roughness: 0.3 })
+      new THREE.MeshStandardMaterial({ color: 0xfe8019, emissive: 0x7a2d00, flatShading: true, roughness: 0.3 })
     );
     core.userData.core = true;
     machine.add(core, coreWire, heart);
 
-    scene.add(new THREE.AmbientLight(0xfff2dd, 1.15));
+    scene.add(new THREE.AmbientLight(0xfff2dd, 0.85));
     const sun = new THREE.DirectionalLight(0xffffff, 2.4);
     sun.position.set(6, 8, 7);
     scene.add(sun);
-    const rim = new THREE.DirectionalLight(0xc25e2e, 1.1);
+    const rim = new THREE.DirectionalLight(0xfe8019, 1.5);
     rim.position.set(-7, -3, -4);
     scene.add(rim);
 
     // tilted orbit rings (real torus geometry, not lines)
     const rings: THREE.Mesh[] = [];
     const ringDefs = [
-      { r: 2.45, color: INK, tilt: -0.55, tube: 0.016 },
-      { r: 3.1, color: RUST, tilt: 0.42, tube: 0.022 },
-      { r: 3.9, color: OLIVE, tilt: -0.3, tube: 0.018 },
-      { r: 4.6, color: AMBER, tilt: 0.18, tube: 0.014 },
+      { r: 2.35, color: PAPER, tilt: -0.52, tube: 0.011 },
+      { r: 2.95, color: RUST, tilt: 0.4, tube: 0.018 },
+      { r: 3.65, color: OLIVE, tilt: -0.28, tube: 0.013 },
+      { r: 4.3, color: AMBER, tilt: 0.16, tube: 0.011 },
     ];
     for (const d of ringDefs) {
       const ring = new THREE.Mesh(
@@ -147,7 +147,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     // small orbiting cubes — spare parts of the machine
     const cubes: THREE.Mesh[] = [];
     const cubeColors = [RUST, OLIVE, AMBER, INK, PAPER];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 8; i++) {
       const s = 0.07 + Math.random() * 0.09;
       const cube = new THREE.Mesh(
         new THREE.BoxGeometry(s, s, s),
@@ -168,7 +168,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     const COUNT = coarse ? 380 : 850;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
-    const palette = [new THREE.Color("#23201b"), new THREE.Color("#c25e2e"), new THREE.Color("#6b7245")];
+    const palette = [new THREE.Color("#f2ead9"), new THREE.Color("#fe8019"), new THREE.Color("#e8a33d")];
     for (let i = 0; i < COUNT; i++) {
       const r = 5.2 + Math.random() * 2.4;
       const theta = Math.random() * Math.PI * 2;
@@ -183,7 +183,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     pgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     pgeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const points = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      size: 0.045, vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false,
+      size: 0.04, vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false,
     }));
     machine.add(points);
 
@@ -263,9 +263,9 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       const mobile = w < 768;
-      machine.position.x = mobile ? 1.5 : 3.55;
-      machine.position.y = mobile ? 5.4 : 0.1;
-      machine.scale.setScalar(mobile ? 0.36 : w < 1200 ? 0.82 : 1);
+      machine.position.x = mobile ? 1.35 : 0;
+      machine.position.y = mobile ? 5.1 : 0.15;
+      machine.scale.setScalar(mobile ? 0.34 : 0.78);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -299,7 +299,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       }
       machine.rotation.y = rotY + scrollP * 1.9;
       machine.rotation.x = rotX + scrollP * 0.35;
-      machine.position.y = (el.clientWidth < 768 ? 5.4 : 0.1) + scrollP * 1.7 + Math.sin(t * 0.8) * 0.07;
+      machine.position.y = (el.clientWidth < 768 ? 5.1 : 0.15) + scrollP * 1.7 + Math.sin(t * 0.8) * 0.07;
 
       core.rotation.y = t * 0.25;
       core.rotation.x = Math.sin(t * 0.4) * 0.18;
