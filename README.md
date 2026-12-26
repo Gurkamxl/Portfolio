@@ -12,8 +12,11 @@ motion language and sound:
 - **3D hero** — editorial typography over a restrained, mouse-reactive
   Three.js particle field with orbit rings, plus a cat companion who greets
   visitors and offers tips.
-- More worlds (about, projects, retro arcade, contact) are being added in
-  stages; the navigation already routes to them.
+- **Paper world** — scroll past the hero and the colour morphs from deep
+  navy to cream paper: About (with portrait), the stack, and credentials,
+  in an editorial layout with scroll-driven motion. The cat follows you in.
+- More worlds (projects, retro arcade, contact) are being added in stages;
+  the navigation already routes to them.
 
 Details worth noticing: a dot cursor with a trailing ring, a different motion
 treatment on every button, smooth colour transitions between worlds, and

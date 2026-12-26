@@ -17,10 +17,16 @@ export default function DotCursor() {
     };
     const loop = () => {
       rx += (x - rx) * 0.16; ry += (y - ry) * 0.16;
-      if (dot.current) dot.current.style.transform = `translate(${x}px, ${y}px) translate(-50%,-50%) scale(${hover ? 0.5 : 1})`;
+      const paper = window.scrollY > window.innerHeight * 0.72;
+      if (dot.current) {
+        dot.current.style.transform = `translate(${x}px, ${y}px) translate(-50%,-50%) scale(${hover ? 0.5 : 1})`;
+        dot.current.style.backgroundColor = paper ? "#c25e2e" : "#e8a33d";
+      }
       if (ring.current) {
         ring.current.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%) scale(${hover ? 1.9 : 1})`;
-        ring.current.style.borderColor = hover ? "rgba(232,163,61,.9)" : "rgba(243,234,216,.45)";
+        ring.current.style.borderColor = hover
+          ? (paper ? "rgba(194,94,46,.95)" : "rgba(232,163,61,.9)")
+          : (paper ? "rgba(35,32,27,.5)" : "rgba(243,234,216,.45)");
       }
       raf = requestAnimationFrame(loop);
     };

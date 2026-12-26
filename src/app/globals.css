@@ -6,6 +6,10 @@
   --color-cream: #f3ead8;
   --color-amber: #e8a33d;
   --color-rust: #c25e2e;
+  --color-paper: #f2ead9;
+  --color-paper2: #e9dfc9;
+  --color-ink: #23201b;
+  --color-olive: #6b7245;
   --color-muted: #9aa7b8;
   --color-phos: #33ff66;
   --color-termbg: #050807;
@@ -92,3 +96,30 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 }
+
+/* 2D paper world */
+.paper-texture {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+.fact-row { transition: padding-left .3s cubic-bezier(.22,1,.36,1); }
+.fact-row:hover { padding-left: 10px; }
+/* stack items: a different motion per category */
+.stack-item { transition: color .25s; }
+.stack-slide .stack-label { transition: transform .3s cubic-bezier(.22,1,.36,1); }
+.stack-slide:hover .stack-label, .stack-slide:focus-visible .stack-label { transform: translateX(8px); color: #c25e2e; }
+.stack-fill { position: relative; }
+.stack-fill::before { content:""; position:absolute; inset:0; background:#23201b; transform:scaleX(0); transform-origin:left; transition:transform .35s cubic-bezier(.22,1,.36,1); }
+.stack-fill:hover::before, .stack-fill:focus-visible::before { transform:scaleX(1); }
+.stack-fill .stack-label, .stack-fill .stack-mark { position:relative; transition:color .3s; }
+.stack-fill:hover .stack-label, .stack-fill:focus-visible .stack-label { color:#f2ead9; }
+.stack-dot .stack-mark { transition: transform .3s, color .3s; }
+.stack-dot:hover .stack-mark, .stack-dot:focus-visible .stack-mark { transform: scale(1.7); color:#c25e2e; }
+.stack-dot:hover .stack-label, .stack-dot:focus-visible .stack-label { color:#6b7245; }
+.stack-spin .stack-mark { display:inline-block; transition: transform .45s cubic-bezier(.22,1,.36,1), color .3s; }
+.stack-spin:hover .stack-mark, .stack-spin:focus-visible .stack-mark { transform: rotate(360deg); color:#c25e2e; }
+@keyframes scroll-cue { 0%,100% { transform: translateY(0); opacity:.9; } 50% { transform: translateY(7px); opacity:.45; } }
+.scroll-cue { animation: scroll-cue 2s ease-in-out infinite; }
+.paper-nav-link { position: relative; transition: color .25s; }
+.paper-nav-link::after { content:""; position:absolute; left:0; bottom:-3px; height:2px; width:100%; background:#c25e2e; transform:scaleX(0); transform-origin:right; transition:transform .35s cubic-bezier(.22,1,.36,1); }
+.paper-nav-link:hover, .paper-nav-link:focus-visible { color:#c25e2e; }
+.paper-nav-link:hover::after, .paper-nav-link:focus-visible::after { transform:scaleX(1); transform-origin:left; }

@@ -1,12 +1,13 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import gsap from "gsap";
 import Terminal from "./Terminal";
 import CatCompanion from "./CatCompanion";
 import DotCursor from "./DotCursor";
-import { startAmbient, stopAmbient } from "./audio";
+import { setAmbientWorld, startAmbient, stopAmbient } from "./audio";
+import Sections from "./Sections";
 
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
 
@@ -23,6 +24,11 @@ export default function Experience() {
   const [progress, setProgress] = useState(0);
   const [musicOn, setMusicOn] = useState(false);
   const [world, setWorld] = useState<(typeof WORLDS)[number] | null>(null);
+  const [inPaper, setInPaper] = useState(false);
+  const [wipe, setWipe] = useState(false);
+  const [vh, setVh] = useState(900);
+  const { scrollY } = useScroll();
+  const worldBg = useTransform(scrollY, [vh * 0.35, vh * 1.05], ["#0b1220", "#f2ead9"]);
   const nameRef = useRef<HTMLHeadingElement>(null);
 
   // loading boot
@@ -45,6 +51,36 @@ export default function Experience() {
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [phase]);
+
+  useEffect(() => {
+    const onResize = () => setVh(window.innerHeight);
+    const onScroll = () => setInPaper(window.scrollY > window.innerHeight * 0.72);
+    onResize(); onScroll();
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("resize", onResize); window.removeEventListener("scroll", onScroll); };
+  }, []);
+
+  useEffect(() => { if (musicOn) setAmbientWorld(inPaper ? "paper" : "hero"); }, [inPaper, musicOn]);
+
+  // deep links: /#about, /#stack, /#credentials land in the paper world
+  useEffect(() => {
+    const id = window.location.hash.replace("#", "");
+    if (!["about", "stack", "credentials"].includes(id)) return;
+    setPhase("hero");
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView(), 450);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const goAbout = useCallback(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const jump = () => document.getElementById("about")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    if (reduced) { jump(); return; }
+    setWipe(true);
+    setTimeout(jump, 380);
+    setTimeout(() => setWipe(false), 900);
+  }, []);
 
   const toggleMusic = useCallback(() => {
     setMusicOn((on) => {
@@ -73,12 +109,14 @@ export default function Experience() {
       className={`flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition ${
         phase === "terminal"
           ? "border-gruv-gray/45 text-gruv-fg hover:bg-gruv-yellow hover:text-gruv-bg0h"
-          : "border-cream/30 text-cream hover:border-amber hover:text-amber"
+          : inPaper
+            ? "border-ink/35 text-ink hover:border-rust hover:text-rust"
+            : "border-cream/30 text-cream hover:border-amber hover:text-amber"
       }`}
     >
       <span className="flex h-3 items-end gap-[2.5px]" aria-hidden>
         {[0, 1, 2].map((i) => (
-          <span key={i} className={`w-[3px] ${phase === "terminal" ? "bg-gruv-green" : "bg-amber"} ${musicOn ? "eq-bar" : ""}`}
+          <span key={i} className={`w-[3px] ${phase === "terminal" ? "bg-gruv-green" : inPaper ? "bg-rust" : "bg-amber"} ${musicOn ? "eq-bar" : ""}`}
             style={{ height: "100%", animationDelay: `${i * 0.18}s`, transform: musicOn ? undefined : "scaleY(.35)", transformOrigin: "bottom" }} />
         ))}
       </span>
@@ -124,8 +162,10 @@ export default function Experience() {
         )}
 
         {phase === "hero" && (
-          <motion.section key="hero" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.7 } }}
-            className="grain gridlines relative flex min-h-dvh flex-col overflow-hidden bg-navy text-cream">
+          <motion.div key="hero" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.7 } }}
+            style={{ backgroundColor: worldBg }} className="relative">
+          <section aria-label="Introduction"
+            className="grain gridlines relative flex min-h-dvh flex-col overflow-hidden text-cream">
             <HeroCanvas />
             {/* corner index marks */}
             <span aria-hidden className="absolute left-4 top-24 z-[6] hidden font-mono sm:block text-[10px] tracking-[0.25em] text-muted/70">N 30.7° — E 76.7°</span>
@@ -141,7 +181,8 @@ export default function Experience() {
               </button>
               <nav aria-label="Portfolio worlds" className="hidden items-center gap-7 text-sm font-medium md:flex">
                 {WORLDS.map((w) => (
-                  <button key={w.name} data-index={w.index} onClick={() => setWorld(w)} className="nav-link">
+                  <button key={w.name} data-index={w.index}
+                    onClick={() => (w.name === "About" ? goAbout() : setWorld(w))} className="nav-link">
                     {w.name}
                   </button>
                 ))}
@@ -154,7 +195,7 @@ export default function Experience() {
             {/* mobile nav row */}
             <nav aria-label="Portfolio worlds" className="relative z-20 flex gap-5 overflow-x-auto px-4 pb-2 text-sm font-medium md:hidden">
               {WORLDS.map((w) => (
-                <button key={w.name} onClick={() => setWorld(w)} className="shrink-0 text-cream/85">{w.name}</button>
+                <button key={w.name} onClick={() => (w.name === "About" ? goAbout() : setWorld(w))} className="shrink-0 text-cream/85">{w.name}</button>
               ))}
               <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" className="shrink-0 text-cream/85">GitHub ↗</a>
             </nav>
@@ -216,7 +257,11 @@ export default function Experience() {
               </motion.dl>
             </div>
 
-            <CatCompanion />
+            <button onClick={goAbout} aria-label="Scroll to About"
+              className="absolute bottom-6 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-muted transition hover:text-amber sm:flex">
+              scroll
+              <span aria-hidden className="scroll-cue text-amber">↓</span>
+            </button>
 
             {/* world overlay: honest next-stage panel */}
             <AnimatePresence>
@@ -256,7 +301,48 @@ export default function Experience() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </motion.section>
+          </section>
+
+          <Sections />
+          <CatCompanion paper={inPaper} />
+
+          {/* fixed paper-world header */}
+          <AnimatePresence>
+            {inPaper && (
+              <motion.header initial={{ y: -64 }} animate={{ y: 0 }} exit={{ y: -64 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-3 sm:px-8">
+                <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  aria-label="Back to hero" className="flex items-baseline gap-2 text-left text-ink">
+                  <span className="text-xl font-black tracking-tight">GS<span className="text-rust">.</span></span>
+                  <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-ink/55 md:inline">paper world</span>
+                </button>
+                <nav aria-label="Paper world sections" className="hidden items-center gap-7 text-sm font-medium text-ink md:flex">
+                  {[["About", "about"], ["Stack", "stack"], ["Credentials", "credentials"]].map(([label, id]) => (
+                    <button key={id} className="paper-nav-link"
+                      onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}>
+                      {label}
+                    </button>
+                  ))}
+                  <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" className="paper-nav-link">GitHub ↗</a>
+                </nav>
+                {musicButton}
+              </motion.header>
+            )}
+          </AnimatePresence>
+
+          {/* burnt-orange wipe for the About transition */}
+          <AnimatePresence>
+            {wipe && (
+              <motion.div aria-hidden initial={{ clipPath: "inset(100% 0 0 0)" }}
+                animate={{ clipPath: ["inset(100% 0 0 0)", "inset(0% 0 0 0)", "inset(0 0 100% 0)"] }}
+                exit={{ opacity: 0 }} transition={{ duration: 0.9, times: [0, 0.42, 1], ease: [0.76, 0, 0.24, 1] }}
+                className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-rust">
+                <span className="font-mono text-xs uppercase tracking-[0.4em] text-paper">01 — about</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          </motion.div>
         )}
       </AnimatePresence>
     </main>

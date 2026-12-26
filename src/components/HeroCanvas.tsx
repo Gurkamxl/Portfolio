@@ -92,6 +92,9 @@ export default function HeroCanvas() {
     window.addEventListener("resize", resize);
 
     let raf = 0;
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.02 });
+    io.observe(el);
     const clock = new THREE.Clock();
     const tick = () => {
       const t = clock.getElapsedTime();
@@ -107,13 +110,14 @@ export default function HeroCanvas() {
       camera.position.x = mx * 0.5;
       camera.position.y = -my * 0.35;
       camera.lookAt(0, 0, 0);
-      renderer.render(scene, camera);
+      if (visible) renderer.render(scene, camera);
       if (!reduced) raf = requestAnimationFrame(tick);
     };
     tick();
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener("mousemove", onMouse);
       window.removeEventListener("resize", resize);
       renderer.dispose();

@@ -3,6 +3,7 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let nodes: OscillatorNode[] = [];
 let lfo: OscillatorNode | null = null;
+let filterNode: BiquadFilterNode | null = null;
 
 function ensure() {
   if (!ctx) {
@@ -24,6 +25,7 @@ export function startAmbient() {
   const filter = c.createBiquadFilter();
   filter.type = "lowpass"; filter.frequency.value = 900; filter.Q.value = 0.4;
   filter.connect(m);
+  filterNode = filter;
   lfo = c.createOscillator(); lfo.frequency.value = 0.07;
   const lfoGain = c.createGain(); lfoGain.gain.value = 260;
   lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
@@ -55,4 +57,23 @@ export function blip(freq = 880) {
   g.gain.setValueAtTime(0.12, ctx.currentTime);
   g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.07);
   o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime + 0.08);
+}
+
+// Crossfade the pad to another world's voicing (hero = A minor add9,
+// paper = warmer F major add9, brighter filter). No-op if music is off.
+const PAPER_CHORD = [87.31, 130.81, 196.0, 261.63, 392.0];
+export function setAmbientWorld(world: "hero" | "paper") {
+  if (!ctx || !nodes.length) return;
+  const chord = world === "paper" ? PAPER_CHORD : CHORD;
+  const t = ctx.currentTime;
+  nodes.forEach((o, i) => {
+    o.frequency.cancelScheduledValues(t);
+    o.frequency.setValueAtTime(o.frequency.value, t);
+    o.frequency.exponentialRampToValueAtTime(chord[i], t + 1.6);
+  });
+  if (filterNode) {
+    filterNode.frequency.cancelScheduledValues(t);
+    filterNode.frequency.setValueAtTime(filterNode.frequency.value, t);
+    filterNode.frequency.linearRampToValueAtTime(world === "paper" ? 1400 : 900, t + 1.6);
+  }
 }

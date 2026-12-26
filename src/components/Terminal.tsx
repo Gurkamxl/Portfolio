@@ -95,10 +95,10 @@ export default function Terminal({
       case "skills":
         print([
           { kind: "out", text: "working with:" },
-          { kind: "out", text: "  TypeScript · Next.js · React · Node.js" },
-          { kind: "out", text: "  Supabase · PostgreSQL · REST APIs" },
-          { kind: "out", text: "  Cloud fundamentals · Vercel · Git & GitHub" },
-          { kind: "out", text: "  Three.js · GSAP · Framer Motion" },
+          { kind: "out", text: "  TypeScript · JavaScript · Rust · Python · SQL" },
+          { kind: "out", text: "  Next.js · React · Tailwind · Node.js" },
+          { kind: "out", text: "  PostgreSQL · Supabase · REST APIs · cloud" },
+          { kind: "out", text: "  Three.js · GSAP · Framer Motion · Git · Linux" },
         ]);
         break;
       case "projects":
