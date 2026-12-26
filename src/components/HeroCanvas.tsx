@@ -31,7 +31,7 @@ function makeLabel(text: string, color: string) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  const scale = 0.0042;
+  const scale = 0.0064;
   sprite.scale.set(w * scale, 84 * scale, 1);
   return sprite;
 }
@@ -61,7 +61,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
-    camera.position.set(0, 0, 13.2);
+    camera.position.set(0, 0, 10.4);
 
     const machine = new THREE.Group();
     scene.add(machine);
@@ -70,15 +70,15 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
 
     // core: faceted ink sculpture, rust wireframe skin, amber heart
     const core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.38, 0),
+      new THREE.IcosahedronGeometry(1.68, 0),
       new THREE.MeshStandardMaterial({ color: INK, flatShading: true, roughness: 0.38, metalness: 0.42 })
     );
     const coreWire = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.48, 1),
+      new THREE.IcosahedronGeometry(1.8, 1),
       new THREE.MeshBasicMaterial({ color: AMBER, wireframe: true, transparent: true, opacity: 0.32 })
     );
     const heart = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.42, 0),
+      new THREE.OctahedronGeometry(0.54, 0),
       new THREE.MeshStandardMaterial({ color: 0xfe8019, emissive: 0x7a2d00, flatShading: true, roughness: 0.3 })
     );
     core.userData.core = true;
@@ -95,10 +95,10 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     // tilted orbit rings (real torus geometry, not lines)
     const rings: THREE.Mesh[] = [];
     const ringDefs = [
-      { r: 2.35, color: PAPER, tilt: -0.52, tube: 0.011 },
-      { r: 2.95, color: RUST, tilt: 0.4, tube: 0.018 },
-      { r: 3.65, color: OLIVE, tilt: -0.28, tube: 0.013 },
-      { r: 4.3, color: AMBER, tilt: 0.16, tube: 0.011 },
+      { r: 2.35, color: PAPER, tilt: -0.52, tube: 0.02 },
+      { r: 2.95, color: RUST, tilt: 0.4, tube: 0.032 },
+      { r: 3.65, color: OLIVE, tilt: -0.28, tube: 0.024 },
+      { r: 4.3, color: AMBER, tilt: 0.16, tube: 0.02 },
     ];
     for (const d of ringDefs) {
       const ring = new THREE.Mesh(
@@ -124,16 +124,16 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     for (const def of NODES) {
       const group = new THREE.Group();
       const ball = new THREE.Mesh(
-        new THREE.SphereGeometry(0.21, 28, 28),
+        new THREE.SphereGeometry(0.3, 28, 28),
         new THREE.MeshStandardMaterial({ color: new THREE.Color(def.color), roughness: 0.35, metalness: 0.2 })
       );
       const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(0.32, 0.018, 8, 48),
+        new THREE.TorusGeometry(0.44, 0.026, 8, 48),
         new THREE.MeshBasicMaterial({ color: new THREE.Color(def.color), transparent: true, opacity: 0.65 })
       );
       halo.rotation.x = Math.PI / 2.4;
       const label = makeLabel(def.label, def.color);
-      label.position.y = 0.52;
+      label.position.y = 0.72;
       ball.userData.target = def.id;
       label.userData.target = def.id;
       group.add(ball, halo, label);
@@ -182,7 +182,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     const col = new Float32Array(COUNT * 3);
     const palette = [new THREE.Color("#f2ead9"), new THREE.Color("#fe8019"), new THREE.Color("#e8a33d")];
     for (let i = 0; i < COUNT; i++) {
-      const r = 5.2 + Math.random() * 2.4;
+      const r = 4.5 + Math.random() * 1.9;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -195,7 +195,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     pgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     pgeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const points = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      size: 0.045, vertexColors: true, transparent: true, opacity: 0.65, depthWrite: false,
+      size: 0.07, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false,
     }));
     machine.add(points);
 
@@ -280,7 +280,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       machine.position.x = mobile ? 0.9 : 0;
       machine.position.y = 0;
       /* fill the stage box: scale from the smaller dimension */
-      machine.scale.setScalar(mobile ? 0.52 : Math.min(1.0, Math.max(0.74, Math.min(w, h) / 500)));
+      machine.scale.setScalar(mobile ? 0.62 : Math.min(1.42, Math.max(1.08, Math.min(w, h) / 350)));
     };
     resize();
     window.addEventListener("resize", resize);
@@ -341,8 +341,8 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
         p.hoverScale += (target - p.hoverScale) * 0.16;
         p.ball.scale.setScalar(p.hoverScale);
         p.label.scale.set(
-          (p.def.label.length * 30 + 56) * 0.0042 * (0.9 + p.hoverScale * 0.18),
-          84 * 0.0042 * (0.9 + p.hoverScale * 0.18),
+          (p.def.label.length * 30 + 56) * 0.0064 * (0.9 + p.hoverScale * 0.18),
+          84 * 0.0064 * (0.9 + p.hoverScale * 0.18),
           1
         );
         p.ball.rotation.y = t * 0.8;
@@ -356,7 +356,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       }
 
       points.rotation.y = t * 0.03;
-      camera.position.z = 13.2 - scrollP * 3.6;
+      camera.position.z = 10.4 - scrollP * 2.6;
       camera.position.x = parX * 0.55;
       camera.position.y = -parY * 0.4;
       camera.lookAt(machine.position.x * 0.55, machine.position.y * 0.4, 0);

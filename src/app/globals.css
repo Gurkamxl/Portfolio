@@ -360,7 +360,7 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
 /* premium CTAs */
 .cta-rust-pill {
   background: linear-gradient(180deg, #d96f38, #b95527);
-  box-shadow: inset 0 1px 0 rgba(255,246,227,.5), inset 0 -2px 0 rgba(0,0,0,.25), 0 16px 36px rgba(194,94,46,.35);
+  box-shadow: inset 0 1px 0 rgba(255,246,227,.5), inset 0 -2px 0 rgba(0,0,0,.25), 0 10px 24px rgba(194,94,46,.22);
 }
 .cta-rust-pill::after {
   content:""; position:absolute; inset:0; z-index:0;
@@ -387,3 +387,19 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
 }
 .chip-dark { box-shadow: inset 0 1px 0 rgba(242,234,217,.16), 0 10px 24px rgba(0,0,0,.32); backdrop-filter: blur(6px); }
 .hero-letter { cursor: pointer; }
+
+/* hero round 2: liquid pointer, every-text effects */
+.liquid-pointer { mix-blend-mode: screen; filter: blur(1.5px) saturate(1.25); opacity: .9; }
+.hero-letter { transform-origin: 50% 85%; }
+.intro-word { display: inline-block; transition: color .25s, transform .35s cubic-bezier(.22,1,.36,1); }
+.intro-word:hover { color: #e8a33d; transform: translateY(-3px) rotate(-1.5deg); }
+.builds-shimmer { position: relative; background: linear-gradient(100deg, #e8a33d 20%, #fff3d6 42%, #fe8019 58%, #e8a33d 80%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: builds-shimmer 4.5s ease-in-out infinite; }
+.builds-shimmer::after { content:""; position:absolute; left:0; bottom:-4px; height:2px; width:100%; background:#fe8019; transform:scaleX(0); transform-origin:right; transition:transform .45s cubic-bezier(.22,1,.36,1); }
+.builds-shimmer:hover::after, .builds-shimmer:focus-visible::after { transform:scaleX(1); transform-origin:left; }
+@keyframes builds-shimmer { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.ghost-letter:hover, .ghost-letter:focus-visible { color: rgba(254,128,25,.20); }
+.hero-stars { opacity: .55; }
+.cta-outline-pill { border-color: rgba(242,234,217,.55) !important; color: #fff6e3 !important; }
+.cta-term-dark { border-color: rgba(184,187,38,.55) !important; color: #f2ead9 !important; }
+@media (prefers-reduced-motion: reduce) { .builds-shimmer { animation: none; } .liquid-pointer { display: none; } }
+.velocity-marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }

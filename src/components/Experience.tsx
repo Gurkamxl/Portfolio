@@ -10,6 +10,7 @@ import HeroWelcome from "./HeroWelcome";
 import EasterEggs from "./EasterEggs";
 import CatCompanion from "./CatCompanion";
 import DotCursor from "./DotCursor";
+import LiquidPointer from "./LiquidPointer";
 import { disableKeyBlips, setAmbientWorld, startAmbient, stopAmbient } from "./audio";
 import Sections from "./Sections";
 import { LiveClock, RollingText, ScrambleText } from "./effects";
@@ -71,7 +72,7 @@ function VelocityMarquee({ onWord }: { onWord: (w: string) => void }) {
     <div
       onMouseEnter={() => { hovering.current = true; }}
       onMouseLeave={() => { hovering.current = false; }}
-      className="absolute inset-x-0 bottom-0 z-[8] overflow-hidden border-t border-[#f2ead9]/15 bg-[#100e0b] py-3 text-[#f2ead9]/80">
+      className="velocity-marquee absolute inset-x-0 bottom-0 z-[8] overflow-hidden border-t border-[#f2ead9]/15 bg-[#100e0b] py-3 text-[#f2ead9]/80">
       <div ref={track} className="flex w-max whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] will-change-transform">
         {[0, 1].map((n) => (
           <span key={n} className="flex">
@@ -281,42 +282,62 @@ export default function Experience() {
     gsap.fromTo(letters,
       { yPercent: 115, rotate: 4 },
       { yPercent: 0, rotate: 0, duration: 0.95, stagger: 0.035, ease: "power4.out", delay: 0.15 });
-    /* proximity wave: letters near the pointer lift, tilt, swell and
-       warm from cream through rust to amber; click = glyph burst */
+    /* proximity wave, rebuilt: direct rAF lerp (previous version created
+       a fresh 0.45s GSAP tween on every pointermove with overwrite, so
+       each tween was killed before it could progress — letters never
+       visibly moved; line overflow-hidden also clipped the lift).
+       Now targets are computed from pointer distance and current values
+       lerp toward them every frame: lift/tilt/swell/colour/shadow. */
     const name = nameRef.current;
     const glyphs = "#%&@$!?/<>*+=GS01";
     const mix = (a: number[], b: number[], t: number) =>
       `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
     const CREAM = [242, 234, 217], RUST = [254, 128, 25], AMBER = [232, 163, 61];
-    const onMove = (e: PointerEvent) => {
-      letters.forEach((letter) => {
-        const el = letter as HTMLElement;
-        const r = el.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        const d = Math.hypot(dx, dy);
-        const f = Math.max(0, 1 - d / 240);
-        const eased = f * f * (3 - 2 * f);
-        gsap.to(el, {
-          y: -26 * eased,
-          rotate: (dx >= 0 ? 1 : -1) * 9 * eased,
-          scale: 1 + 0.16 * eased,
-          color: el.dataset.dot ? undefined : mix(CREAM, eased > 0.55 ? AMBER : RUST, Math.min(1, eased * 1.5)),
-          duration: 0.45, ease: "power3.out", overwrite: "auto",
-        });
+    const els = Array.from(letters) as HTMLElement[];
+    const cur = els.map(() => ({ f: 0, dir: 1 }));
+    let px = -9999, py = -9999, lastPointer = 0, raf = 0, waveStart = 0;
+    const onMove = (e: PointerEvent) => { px = e.clientX; py = e.clientY; lastPointer = performance.now(); };
+    const onLeave = () => { px = -9999; py = -9999; };
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (window.scrollY > window.innerHeight * 1.05) return;
+      const idleWave = now - lastPointer > 5000 ? ((now - waveStart) % 4200) / 4200 : -1;
+      els.forEach((el, i) => {
+        let target = 0, dir = 1;
+        if (px > -9000) {
+          const r = el.getBoundingClientRect();
+          const dx = px - (r.left + r.width / 2);
+          const dy = py - (r.top + r.height / 2);
+          const d = Math.hypot(dx, dy);
+          const f = Math.max(0, 1 - d / 300);
+          target = f * f * (3 - 2 * f);
+          dir = dx >= 0 ? 1 : -1;
+        } else if (idleWave >= 0) {
+          const phase = idleWave * (els.length + 6) - i;
+          target = Math.max(0, 1 - Math.abs(phase)) * 0.55;
+        }
+        const c = cur[i];
+        c.f += (target - c.f) * 0.16;
+        if (target > 0.02) c.dir = dir;
+        const f = c.f;
+        if (f < 0.004 && target === 0) {
+          el.style.transform = ""; el.style.color = ""; el.style.textShadow = "";
+          return;
+        }
+        el.style.transform = `translateY(${(-20 * f).toFixed(2)}px) rotate(${(c.dir * 8 * f).toFixed(2)}deg) scale(${(1 + 0.14 * f).toFixed(3)})`;
+        if (!el.dataset.dot) {
+          el.style.color = mix(CREAM, f > 0.55 ? AMBER : RUST, Math.min(1, f * 1.6));
+          el.style.textShadow = `0 ${(10 * f).toFixed(1)}px ${(26 * f).toFixed(1)}px rgba(254,128,25,${(0.45 * f).toFixed(3)})`;
+        }
       });
     };
-    const onLeave = () => {
-      gsap.to(letters, { y: 0, rotate: 0, scale: 1, duration: 0.9, ease: "elastic.out(1, 0.45)", overwrite: "auto" });
-      letters.forEach((l) => { (l as HTMLElement).style.color = ""; });
-    };
+    const startTimer = setTimeout(() => { waveStart = performance.now(); raf = requestAnimationFrame(tick); }, 1250);
     const cleanups: (() => void)[] = [];
-    letters.forEach((letter) => {
-      const el = letter as HTMLElement;
+    els.forEach((el) => {
       const original = el.textContent ?? "";
       const burst = () => {
         if (el.dataset.dot) {
-          gsap.fromTo(el, { scale: 1 }, { scale: 2.4, rotate: 90, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" });
+          gsap.fromTo(el, { scale: 1 }, { scale: 2.4, rotate: 90, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out", clearProps: "transform" });
           catSay("That square is the full stop. He is very proud of it.");
           return;
         }
@@ -325,17 +346,18 @@ export default function Experience() {
           el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
           if (++n > 7) { clearInterval(id); el.textContent = original; }
         }, 45);
-        gsap.fromTo(el, { scale: 1 }, { scale: 1.35, rotate: -8, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" });
       };
       const onKey = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); burst(); } };
       el.addEventListener("click", burst);
       el.addEventListener("keydown", onKey);
       cleanups.push(() => { el.removeEventListener("click", burst); el.removeEventListener("keydown", onKey); });
     });
-    name.addEventListener("pointermove", onMove);
+    window.addEventListener("pointermove", onMove, { passive: true });
     name.addEventListener("pointerleave", onLeave);
     return () => {
-      name.removeEventListener("pointermove", onMove);
+      clearTimeout(startTimer);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
       name.removeEventListener("pointerleave", onLeave);
       cleanups.forEach((fn) => fn());
     };
@@ -440,7 +462,7 @@ export default function Experience() {
                   <div data-depth="26" className="absolute -left-24 top-1/4 h-[24rem] w-[24rem] rounded-full border border-dashed border-[#e8a33d]/14" />
                   <div data-depth="18" className="absolute left-[38%] -top-48 h-[26rem] w-[26rem] rounded-full border border-[#f2ead9]/7" />
                   <div data-depth="34" className="hero-glow absolute right-[6%] top-[16%] h-96 w-96 rounded-full" />
-                  <div data-depth="20" className="hero-glow-rust absolute bottom-[8%] left-[30%] h-72 w-72 rounded-full" />
+                  <div data-depth="20" className="hero-glow-rust absolute bottom-[16%] left-[34%] h-40 w-40 rounded-full opacity-60" />
                   <svg data-depth="22" className="absolute inset-0 h-full w-full opacity-60" preserveAspectRatio="none" viewBox="0 0 1440 900">
                     <path d="M-40 720 C 360 560, 720 860, 1480 620" fill="none" stroke="rgba(232,163,61,.16)" strokeDasharray="3 7" />
                     <path d="M-40 180 C 420 320, 900 60, 1480 240" fill="none" stroke="rgba(242,234,217,.10)" strokeDasharray="2 8" />
@@ -448,6 +470,7 @@ export default function Experience() {
                     <circle cx="1180" cy="420" r="330" fill="none" stroke="rgba(242,234,217,.06)" strokeDasharray="4 10" />
                   </svg>
                 </div>
+                <LiquidPointer />
                 {([["left-3 top-40", "grid origin"], ["left-[54%] top-32", "orbit ring"], ["left-3 bottom-40", "south mark"]] as const).map(([pos, label]) => (
                   <button key={label} type="button" aria-label={`Background mark — ${label}`}
                     onClick={() => catSay(`That plus is the ${label}. Everything here does something.`)}
@@ -456,9 +479,9 @@ export default function Experience() {
 
                 {/* 3D stage: balanced framed panel, machine centred inside,
                     legend directly under it — no dead space */}
-                <motion.div className="absolute inset-x-0 top-32 z-[3] h-[40dvh] lg:inset-x-auto lg:right-8 lg:top-[9.75rem] lg:h-[min(54dvh,540px)] lg:min-h-[420px] lg:w-[36vw] lg:max-w-[540px]"
+                <motion.div className="absolute inset-x-0 top-32 z-[3] h-[40dvh] lg:inset-x-auto lg:right-8 lg:top-[9.25rem] lg:h-[min(58dvh,560px)] lg:min-h-[420px] lg:w-[36vw] lg:max-w-[540px]"
                   style={{ scale: canvasScale, rotate: canvasRotate, x: canvasX, opacity: canvasOpacity }}>
-                  <div className="absolute inset-0 lg:bottom-16">
+                  <div className="absolute inset-0 lg:bottom-14">
                     <HeroCanvas onNavigate={onNodeNavigate} />
                   </div>
                   <motion.div style={{ opacity: stageOpacity }}
@@ -478,11 +501,11 @@ export default function Experience() {
                     className="absolute right-4 top-3 z-[15] hidden font-mono text-[10px] uppercase tracking-[0.3em] text-[#e8a33d]/85 transition hover:text-[#fe8019] lg:block">
                     drag ↺
                   </button>
-                  <span aria-hidden className="absolute bottom-[4.6rem] left-4 z-[15] hidden font-mono text-[9px] tracking-[0.22em] text-[#f2ead9]/35 lg:block">N 30.7° · E 76.7°</span>
-                  <span aria-hidden className="absolute bottom-[4.6rem] right-4 z-[15] hidden font-mono text-[9px] tracking-[0.22em] text-[#f2ead9]/35 lg:block">orbit 04 · stable</span>
+                  <span aria-hidden className="absolute bottom-[4.1rem] left-4 z-[15] hidden font-mono text-[9px] tracking-[0.22em] text-[#f2ead9]/35 lg:block">N 30.7° · E 76.7°</span>
+                  <span aria-hidden className="absolute bottom-[4.1rem] right-4 z-[15] hidden font-mono text-[9px] tracking-[0.22em] text-[#f2ead9]/35 lg:block">orbit 04 · stable</span>
                   {/* planet legend inside the stage, under the machine */}
                   <motion.div style={{ opacity: cueOpacity }}
-                    className="absolute inset-x-0 bottom-4 z-[15] hidden flex-col items-center gap-2 lg:flex">
+                    className="absolute inset-x-0 bottom-2.5 z-[15] hidden flex-col items-center gap-2 lg:flex">
                     <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-[#f2ead9]/50">tap a planet to travel</p>
                     <div className="flex gap-2">
                       {([
@@ -503,11 +526,11 @@ export default function Experience() {
 
                 {/* ghost word: fully inside the hero, above the marquee */}
                 <motion.div style={{ y: ghostY, opacity: ghostOpacity }}
-                  className="ghost-word-dark absolute inset-x-0 bottom-12 z-[1] flex select-none justify-between px-4 font-black uppercase leading-[0.82] sm:px-8">
+                  className="ghost-word-dark absolute inset-x-0 bottom-16 z-[1] flex select-none justify-between px-4 font-black uppercase leading-[0.82] sm:px-8">
                   {"ENGINEER".split("").map((ch, i) => (
                     <button key={i} type="button" aria-label={`Ghost letter ${ch}`}
                       onClick={() => catSay(`E-N-G-I-N-E-E-R. Letter ${i + 1} of 8. He built the machine that spells it.`)}
-                      className="ghost-letter text-[7vw]">{ch}</button>
+                      className="ghost-letter text-[6.2vw]">{ch}</button>
                   ))}
                 </motion.div>
 
@@ -540,13 +563,13 @@ export default function Experience() {
                 <motion.div style={{ opacity: cueOpacity }}
                   className="relative z-20 mx-4 hidden items-center gap-7 border-y border-[#f2ead9]/12 py-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/60 sm:mx-8 sm:flex">
                   <button type="button" onClick={() => setWorld(WORLDS[3])}
-                    className="flex items-center gap-2 transition hover:text-[#b8bb26]">
-                    <span className="pulse-dot-amber inline-block h-1.5 w-1.5 rounded-full bg-[#b8bb26]" aria-hidden />available for work
+                    className="flex items-center gap-2 uppercase transition hover:text-[#b8bb26]">
+                    <span className="pulse-dot-amber inline-block h-1.5 w-1.5 rounded-full bg-[#b8bb26]" aria-hidden /><ScrambleText text="Available for work" />
                   </button>
                   <button type="button" onClick={() => catSay("Based in India, building for anywhere with a timezone.")}
-                    className="hidden transition hover:text-[#e8a33d] md:inline">india · remote worldwide</button>
+                    className="hidden uppercase transition hover:text-[#e8a33d] md:inline"><ScrambleText text="India · remote worldwide" /></button>
                   <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer"
-                    className="hidden transition hover:text-[#e8a33d] lg:inline">flagship gym platform — live ↗</a>
+                    className="hidden uppercase transition hover:text-[#e8a33d] lg:inline"><ScrambleText text="Flagship gym platform — live" /> ↗</a>
                   <button type="button" onClick={() => catSay("That is India time, live. The cat runs on it.")}
                     className="ml-auto text-[#e8a33d] transition hover:text-[#fe8019]"><LiveClock /></button>
                 </motion.div>
@@ -554,21 +577,21 @@ export default function Experience() {
                 {/* hero copy */}
                 <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center px-4 pb-36 pt-2 sm:px-8 sm:pb-32">
                   <motion.button type="button" style={{ x: kickerX, opacity: kickerOpacity }}
-                    onClick={() => catSay("Software engineer, class of 2026. The badge is load-bearing.")}
+                    onClick={() => catSay("Software engineer, class of 2026. Cloud computing, full-stack, live products.")}
                     className="hero-badge flex w-fit items-center gap-2.5 rounded-full border border-[#e8a33d]/45 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.3em] text-[#e8a33d] sm:text-xs">
                     <span className="pulse-dot-amber inline-block h-2 w-2 rounded-full bg-[#b8bb26]" aria-hidden />
                     <ScrambleText text="Software engineer · 2026" />
                   </motion.button>
 
                   <motion.h1 ref={nameRef} style={{ scale: nameScale, y: nameY, opacity: nameOpacity, skewX: nameSkew }}
-                    className="mt-5 origin-left font-black uppercase leading-[0.92] tracking-[-0.02em]">
-                    <motion.span style={{ x: line1X }} className="-my-[0.12em] block overflow-hidden whitespace-nowrap py-[0.12em] text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
+                    className="pointer-events-auto mt-5 origin-left font-black uppercase leading-[0.92] tracking-[-0.02em]">
+                    <motion.span style={{ x: line1X }} className="-my-[0.12em] block overflow-visible whitespace-nowrap py-[0.12em] text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
                       {"Gurkamalpreet".split("").map((ch, i) => (
                         <span key={i} role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
                           className="hero-letter inline-block">{ch}</span>
                       ))}
                     </motion.span>
-                    <motion.span style={{ x: line2X }} className="-my-[0.12em] mt-1 flex items-baseline gap-5 overflow-hidden whitespace-nowrap py-[0.12em]">
+                    <motion.span style={{ x: line2X }} className="-my-[0.12em] mt-1 flex items-baseline gap-5 overflow-visible whitespace-nowrap py-[0.12em]">
                       <span className="text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
                         {"Singh".split("").map((ch, i) => (
                           <span key={i} role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
@@ -578,17 +601,17 @@ export default function Experience() {
                           className="hero-letter ml-[0.08em] inline-block h-[0.16em] w-[0.16em] bg-[#fe8019]" />
                       </span>
                       <button type="button" onClick={() => setWorld(WORLDS[1])}
-                        className="hidden font-serif text-2xl font-normal normal-case italic tracking-normal text-[#e8a33d] transition hover:text-[#fe8019] sm:inline-block lg:text-3xl">
+                        className="builds-shimmer hidden font-serif text-2xl font-normal normal-case italic tracking-normal text-[#e8a33d] transition hover:text-[#fe8019] sm:inline-block lg:text-3xl">
                         builds live products
                       </button>
                     </motion.span>
                   </motion.h1>
 
                   <motion.div style={{ y: introY, opacity: introOpacity }} className="mt-7 max-w-xl">
-                    <p className="text-base leading-relaxed text-[#f2ead9]/78 sm:text-lg">
-                      I build full-stack and cloud products end to end — from database
-                      to the last pixel of motion. B.E. CSE, Cloud Computing, 2026. Based in India,
-                      building for anywhere.
+                    <p className="text-base leading-relaxed text-[#f2ead9]/78 sm:text-lg" aria-label="I build full-stack and cloud products end to end, from database to the last pixel of motion. B.E. CSE, Cloud Computing, 2026. Based in India, building for anywhere.">
+                      {"I build full-stack and cloud products end to end — from database to the last pixel of motion. B.E. CSE, Cloud Computing, 2026. Based in India, building for anywhere.".split(" ").map((w, i) => (
+                        <span key={i} aria-hidden className="intro-word" style={{ transitionDelay: `${(i % 7) * 18}ms` }}>{w}{" "}</span>
+                      ))}
                     </p>
                     <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
                       <motion.span style={{ x: cta1X }} className="inline-block">
@@ -620,7 +643,7 @@ export default function Experience() {
                   </motion.div>
 
                   <motion.div style={{ y: metaY, opacity: metaOpacity }}
-                    className="mt-10 grid w-full max-w-3xl grid-cols-2 gap-x-6 gap-y-3 border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
+                    className="mt-10 grid w-full max-w-none grid-cols-2 lg:max-w-[46rem] gap-x-6 gap-y-3 border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
                     {([
                       ["Role", "Software Engineer", () => goAbout()],
                       ["Degree", "B.E. CSE Cloud ’26", () => goTo("credentials", "03 — credentials")],
@@ -629,7 +652,7 @@ export default function Experience() {
                     ] as [string, string, () => void][]).map(([k, v, act]) => (
                       <button key={k} type="button" onClick={act} className="meta-tile text-left">
                         <span className="block text-[#e8a33d]">{k}</span>
-                        <span className="mt-1 block whitespace-nowrap normal-case tracking-normal text-[#f2ead9]/90">{v}</span>
+                        <span className="mt-1 block whitespace-nowrap normal-case tracking-normal text-[#f2ead9]/90"><ScrambleText text={v} /></span>
                       </button>
                     ))}
                   </motion.div>
@@ -638,7 +661,7 @@ export default function Experience() {
                 {/* the one scroll indicator: rotating badge, clickable */}
                 <motion.button type="button" onClick={goAbout} aria-label="Scroll to About"
                   style={{ opacity: cueOpacity }}
-                  className="scroll-badge absolute bottom-[8.5rem] left-[42%] z-[12] hidden h-20 w-20 xl:block">
+                  className="scroll-badge absolute bottom-28 left-[46%] z-[12] hidden h-20 w-20 xl:block">
                   <motion.svg aria-hidden viewBox="0 0 100 100" style={{ rotate: badgeRotate }} className="h-full w-full">
                     <defs><path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
                     <text className="fill-[#f2ead9]/60 font-mono text-[10.5px] uppercase" letterSpacing="3.5">
