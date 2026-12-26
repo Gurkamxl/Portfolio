@@ -9,7 +9,7 @@ import WorldWelcome from "./WorldWelcome";
 import EasterEggs from "./EasterEggs";
 import CatCompanion from "./CatCompanion";
 import DotCursor from "./DotCursor";
-import { setAmbientWorld, startAmbient, stopAmbient } from "./audio";
+import { disableKeyBlips, setAmbientWorld, startAmbient, stopAmbient } from "./audio";
 import Sections from "./Sections";
 import { LiveClock, RollingText, ScrambleText } from "./effects";
 import type { NodeTarget } from "./HeroCanvas";
@@ -233,7 +233,7 @@ export default function Experience() {
 
   const toggleMusic = useCallback(() => {
     setMusicOn((on) => {
-      if (on) stopAmbient(); else startAmbient();
+      if (on) { stopAmbient(); disableKeyBlips(); } else startAmbient();
       return !on;
     });
   }, []);
@@ -248,9 +248,9 @@ export default function Experience() {
       const typing = t?.tagName === "TEXTAREA" || t?.isContentEditable;
       if (e.key === "`" && !typing) {
         e.preventDefault();
-        setTermOverlay((o) => !o);
+        setTermOverlay((o) => { if (o) disableKeyBlips(); return !o; });
       }
-      if (e.key === "Escape") setTermOverlay(false);
+      if (e.key === "Escape") { disableKeyBlips(); setTermOverlay(false); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

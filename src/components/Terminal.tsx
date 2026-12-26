@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { enableKeyBlips, keyBlip } from "./audio";
+import { disableKeyBlips, enableKeyBlips, keyBlip } from "./audio";
 import WorldWelcome, { type WelcomeAction } from "./WorldWelcome";
 import { CatSvg } from "./CatCompanion";
 
@@ -49,13 +49,48 @@ const CHIPS = ["tour", "help", "fastfetch", "top", "skills", "projects", "meow",
 
 const CAT_ASCII = ["  /\\_/\\", " ( o.o )", "  > ^ <"].join("\n");
 
+/* bold GS block logo — heavy terminal blocks, G orange / S yellow,
+   same height as the three header lines; click spins it */
+const GS_LOGO: [string, string][] = [
+  [" ███ ", " ███ "],
+  ["█    ", "█    "],
+  ["█  ██", " ██  "],
+  ["█   █", "    █"],
+  [" ███ ", " ███ "],
+];
+function GsLogo() {
+  const [spins, setSpins] = useState(0);
+  return (
+    <button
+      type="button"
+      aria-label="GS logo — click to spin"
+      title="GS"
+      onClick={(e) => { e.stopPropagation(); setSpins((s) => s + 1); }}
+      className="hidden shrink-0 cursor-pointer select-none self-center transition-[filter] duration-200 hover:brightness-125 focus-visible:outline-1 focus-visible:outline-gruv-yellow sm:block"
+    >
+      <span
+        aria-hidden
+        className="block whitespace-pre text-[14px] font-bold leading-[1.05] tracking-[0.02em] transition-transform duration-700 ease-out"
+        style={{ transform: `rotate(${spins * 360}deg)` }}
+      >
+        {GS_LOGO.map(([g, s], i) => (
+          <span key={i} className="block">
+            <span className="text-gruv-orange">{g}</span>
+            <span className="text-gruv-yellow">{s}</span>
+          </span>
+        ))}
+      </span>
+    </button>
+  );
+}
+
 /* clean session header, like a real shell login — no welcome
    composition inside the terminal (that lives on the shutter) */
 function SessionHeader() {
   return (
     <div className="mb-7">
       <div className="flex items-start gap-5">
-        <pre aria-hidden className="hidden shrink-0 whitespace-pre text-[13px] leading-[1.35] text-gruv-orange sm:block">{CAT_ASCII}</pre>
+        <GsLogo />
         <div className="text-[13px] leading-[1.75] sm:text-sm">
           <p className="text-gruv-gray">last login: just now on ttys000 · session live</p>
           <p>
@@ -483,12 +518,14 @@ function CatPane({ onEnter, onCommand }: { onEnter: () => void; onCommand: (c: s
             <path d="M14 230 L390 230" stroke="#a89984" strokeOpacity="0.4" strokeWidth="1.6" strokeDasharray="5 5" />
             {/* books stack */}
             <g {...item("books — run skills", actions.books)}>
-              <rect x="50" y="164" width="86" height="68" fill="transparent" />
-              <g className={burst.k === "books" ? "pane-book-tilt" : ""} key={`books-${burst.n}`}>
-                <rect x="58" y="212" width="70" height="16" rx="2" fill="#3c3836" stroke="#83a598" strokeWidth="1.6" />
-                <rect x="64" y="196" width="60" height="16" rx="2" fill="#3c3836" stroke="#d3869b" strokeWidth="1.6" />
-                <rect x="70" y="180" width="50" height="16" rx="2" fill="#3c3836" stroke="#fabd2f" strokeWidth="1.6" />
-                <path d="M66 220 L118 220 M72 204 L116 204 M78 188 L112 188" stroke="#ebdbb2" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />
+              <rect x="40" y="164" width="86" height="68" fill="transparent" />
+              <g transform="translate(-10 0)">
+                <g className={burst.k === "books" ? "pane-book-tilt" : ""} key={`books-${burst.n}`}>
+                  <rect x="58" y="212" width="70" height="16" rx="2" fill="#3c3836" stroke="#83a598" strokeWidth="1.6" />
+                  <rect x="64" y="196" width="60" height="16" rx="2" fill="#3c3836" stroke="#d3869b" strokeWidth="1.6" />
+                  <rect x="70" y="180" width="50" height="16" rx="2" fill="#3c3836" stroke="#fabd2f" strokeWidth="1.6" />
+                  <path d="M66 220 L118 220 M72 204 L116 204 M78 188 L112 188" stroke="#ebdbb2" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />
+                </g>
               </g>
             </g>
             {/* tail + chair + body, from behind */}
@@ -530,16 +567,17 @@ function CatPane({ onEnter, onCommand }: { onEnter: () => void; onCommand: (c: s
                 <path d="M360 256 L360 264" stroke="#8ec07c" strokeWidth="2" strokeLinecap="round" />
               </g>
             </g>
-            {/* coffee */}
+            {/* coffee: on the desk right of the cat, clear of its silhouette */}
             <g {...item("coffee — refill", actions.coffee)}>
-              <rect x="122" y="178" width="52" height="56" fill="transparent" />
+              <rect x="224" y="168" width="66" height="66" fill="transparent" />
               <g className={burst.k === "coffee" ? "pane-steam-burst" : ""} key={`coffee-${burst.n}`}>
-                <path className="pane-steam" d="M140 204 q4 -8 0 -15 q-4 -7 0 -14" fill="none" stroke="#a89984" strokeWidth="1.8" strokeLinecap="round" />
-                <path className="pane-steam pane-steam-2" d="M152 204 q4 -8 0 -15 q-4 -7 0 -14" fill="none" stroke="#a89984" strokeWidth="1.8" strokeLinecap="round" />
+                <path className="pane-steam" d="M248 202 q4 -8 0 -15 q-4 -7 0 -14" fill="none" stroke="#a89984" strokeWidth="1.8" strokeLinecap="round" />
+                <path className="pane-steam pane-steam-2" d="M260 202 q4 -8 0 -15 q-4 -7 0 -14" fill="none" stroke="#a89984" strokeWidth="1.8" strokeLinecap="round" />
               </g>
-              <rect x="130" y="208" width="32" height="20" rx="3" fill="#3c3836" stroke="#fe8019" strokeWidth="1.6" />
-              <path d="M162 212 q11 3 0 12" fill="none" stroke="#fe8019" strokeWidth="1.8" />
-              <path d="M136 218 L156 218" stroke="#fe8019" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
+              <ellipse cx="256" cy="230" rx="25" ry="4" fill="#1d2021" stroke="#a89984" strokeOpacity="0.55" strokeWidth="1.4" />
+              <rect x="238" y="206" width="32" height="22" rx="3" fill="#3c3836" stroke="#fe8019" strokeWidth="1.6" />
+              <path d="M270 210 q11 3 0 13" fill="none" stroke="#fe8019" strokeWidth="1.8" />
+              <path d="M244 217 L264 217" stroke="#fe8019" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
             </g>
             {/* paws: typing, or one raised to mouth when disturbed */}
             {disturbed ? (
@@ -674,6 +712,7 @@ export default function Terminal({
   const bootRef = useRef(Date.now());
   const busyRef = useRef(false);
   const tourStarterRef = useRef<() => Promise<void>>(async () => {});
+  const mountedRef = useRef(true);
 
   const print = useCallback((newLines: Omit<Line, "id">[]) => {
     setLines((l) => [...l, ...newLines.map((n) => ({ ...n, id: idRef.current++ }))]);
@@ -799,10 +838,26 @@ export default function Terminal({
 
   /* ---------- command engine ---------- */
 
+  /* kill the tour loop and its typing sound right now — entering the
+     site, closing the overlay, or unmounting must never leave blips
+     running behind the hero */
+  const haltTour = useCallback(() => {
+    tourTokenRef.current += 1;
+    busyRef.current = false;
+    setTour(null);
+    disableKeyBlips();
+  }, []);
+
   const enterSite = useCallback(() => {
+    haltTour();
     if (overlay && onClose) onClose();
     else onEnter();
-  }, [overlay, onClose, onEnter]);
+  }, [overlay, onClose, onEnter, haltTour]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; tourTokenRef.current += 1; disableKeyBlips(); };
+  }, []);
 
   const staged = async (steps: [number, Omit<Line, "id">[]][], token: number) => {
     for (const [delay, ls] of steps) {
@@ -947,6 +1002,7 @@ export default function Terminal({
           else if (argLow === "off" && musicOn) onToggleMusic();
           else if (!argLow) onToggleMusic();
           const willBeOn = argLow === "on" ? true : argLow === "off" ? false : !musicOn;
+          if (!willBeOn) disableKeyBlips();
           print([{ kind: "out", text: willBeOn ? "music on. quiet ambient, generated live." : "music off. silence, as the cat prefers." }]);
           break;
         }
@@ -1107,7 +1163,7 @@ export default function Terminal({
       for (let i = 1; i <= command.length; i++) {
         if (token !== undefined && tourTokenRef.current !== token) { busyRef.current = false; return; }
         setInput(command.slice(0, i));
-        keyBlip(600 + Math.random() * 320);
+        if (token !== undefined) keyBlip(600 + Math.random() * 320);
         await wait(reduced ? 5 : 42 + Math.random() * 68);
       }
       await wait(reduced ? 30 : 340);
@@ -1121,6 +1177,7 @@ export default function Terminal({
   );
 
   const startTour = useCallback(async () => {
+    if (!mountedRef.current) return;
     enableKeyBlips();
     const token = ++tourTokenRef.current;
     setTourDone(false);
@@ -1138,6 +1195,7 @@ export default function Terminal({
     }
     if (tourTokenRef.current !== token) return;
     setTour(null);
+    disableKeyBlips();
     print([
       { kind: "accent", text: "✓ tour complete." },
       { kind: "out", text: "Press Enter to enter the site — or stay here and type `help` to explore." },
@@ -1155,7 +1213,7 @@ export default function Terminal({
 
   const playFromGate = useCallback(() => {
     setGate("open");
-    window.setTimeout(() => void startTour(), 420);
+    window.setTimeout(() => { if (mountedRef.current) void startTour(); }, 420);
   }, [startTour]);
 
   const manualFromGate = useCallback(() => {
@@ -1183,6 +1241,7 @@ export default function Terminal({
     tourTokenRef.current += 1;
     busyRef.current = false;
     setTour(null);
+    disableKeyBlips();
     setInput("");
     print([{ kind: "dim", text: why }]);
     focusInput();
@@ -1369,7 +1428,7 @@ export default function Terminal({
         </span>
         <span className="flex items-center gap-4">
           <span className="hidden md:inline">{clock} IST · cat present</span>
-          <button onClick={(e) => { e.stopPropagation(); onToggleMusic(); }}
+          <button onClick={(e) => { e.stopPropagation(); if (musicOn) disableKeyBlips(); onToggleMusic(); }}
             aria-pressed={musicOn} aria-label={musicOn ? "Turn music off" : "Turn music on"}
             className="underline decoration-dotted underline-offset-4 transition hover:text-gruv-yellow">
             {musicOn ? "♪ on" : "♪ off"}
@@ -1424,7 +1483,6 @@ export default function Terminal({
                   onChange={(e) => {
                     setInput(e.target.value);
                     histIdxRef.current = -1;
-                    keyBlip(660 + Math.random() * 220);
                   }}
                   onKeyDown={onKeyDown}
                   autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}

@@ -79,17 +79,40 @@ export function setAmbientWorld(world: "hero" | "paper") {
 }
 
 /* soft keypress blips for the terminal tour — enabled only by an explicit
-   user click (the tour play button), never on load */
+   user click (the tour play button), never on load. They live behind their
+   own gain node so disableKeyBlips() can silence even a blip that is
+   already sounding; ambient music runs through `master` and is untouched. */
 let keyBlipsOn = false;
+let keyGain: GainNode | null = null;
+const activeBlips = new Set<OscillatorNode>();
 export function enableKeyBlips() {
+  const { ctx: c } = ensure();
+  if (!keyGain) {
+    keyGain = c.createGain();
+    keyGain.connect(c.destination);
+  }
+  keyGain.gain.cancelScheduledValues(c.currentTime);
+  keyGain.gain.setValueAtTime(1, c.currentTime);
   keyBlipsOn = true;
-  ensure();
+}
+export function disableKeyBlips() {
+  keyBlipsOn = false;
+  if (!ctx || !keyGain) return;
+  const t = ctx.currentTime;
+  keyGain.gain.cancelScheduledValues(t);
+  keyGain.gain.setValueAtTime(keyGain.gain.value, t);
+  keyGain.gain.linearRampToValueAtTime(0, t + 0.03);
+  activeBlips.forEach((o) => { try { o.stop(t + 0.04); } catch { /* already stopped */ } });
+  activeBlips.clear();
 }
 export function keyBlip(freq = 720) {
-  if (!keyBlipsOn || !ctx) return;
+  if (!keyBlipsOn || !ctx || !keyGain) return;
   const o = ctx.createOscillator(); const g = ctx.createGain();
   o.type = "square"; o.frequency.value = freq;
   g.gain.setValueAtTime(0.035, ctx.currentTime);
   g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.05);
-  o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.06);
+  o.connect(g); g.connect(keyGain);
+  activeBlips.add(o);
+  o.onended = () => activeBlips.delete(o);
+  o.start(); o.stop(ctx.currentTime + 0.06);
 }
