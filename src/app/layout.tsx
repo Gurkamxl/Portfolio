@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { Archivo, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import "./globals.css";
+
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", weight: ["400", "500", "600", "700", "800", "900"] });
+const serif = Instrument_Serif({ subsets: ["latin"], variable: "--font-serif", weight: "400", style: ["normal", "italic"] });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500", "600"] });
+
+export const metadata: Metadata = {
+  title: "Gurkamalpreet Singh — Software Engineer",
+  description: "Portfolio of Gurkamalpreet Singh, software engineer (B.E. CSE, Cloud Computing, 2026) building full-stack and cloud products from India.",
+  icons: { icon: "/favicon.svg" },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${archivo.variable} ${serif.variable} ${mono.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}
