@@ -72,13 +72,13 @@ export default function Experience() {
       aria-label={musicOn ? "Turn music off" : "Turn music on"}
       className={`flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition ${
         phase === "terminal"
-          ? "border-phos/40 text-phos hover:bg-phos hover:text-termbg"
+          ? "border-gruv-gray/45 text-gruv-fg hover:bg-gruv-yellow hover:text-gruv-bg0h"
           : "border-cream/30 text-cream hover:border-amber hover:text-amber"
       }`}
     >
       <span className="flex h-3 items-end gap-[2.5px]" aria-hidden>
         {[0, 1, 2].map((i) => (
-          <span key={i} className={`w-[3px] ${phase === "terminal" ? "bg-phos" : "bg-amber"} ${musicOn ? "eq-bar" : ""}`}
+          <span key={i} className={`w-[3px] ${phase === "terminal" ? "bg-gruv-green" : "bg-amber"} ${musicOn ? "eq-bar" : ""}`}
             style={{ height: "100%", animationDelay: `${i * 0.18}s`, transform: musicOn ? undefined : "scaleY(.35)", transformOrigin: "bottom" }} />
         ))}
       </span>
@@ -93,23 +93,23 @@ export default function Experience() {
       <AnimatePresence mode="wait">
         {phase === "loading" && (
           <motion.section key="loading" exit={{ opacity: 0, transition: { duration: 0.45 } }}
-            className="scanlines relative flex min-h-dvh flex-col items-center justify-center bg-termbg px-6 font-mono text-phos">
-            <p className="term-glow text-[11px] uppercase tracking-[0.35em] text-phos/60">GS-OS · booting</p>
-            <h1 className="term-glow mt-5 text-center text-3xl font-semibold tracking-tight text-[#b6ffc9] sm:text-5xl">
+            className="scanlines relative flex min-h-dvh flex-col items-center justify-center bg-gruv-bg0h px-6 font-mono text-gruv-fg">
+            <p className="text-[11px] uppercase tracking-[0.35em] text-gruv-gray">GS-OS · booting</p>
+            <h1 className="mt-5 text-center text-3xl font-semibold tracking-tight text-gruv-yellow sm:text-5xl">
               Gurkamalpreet Singh
             </h1>
-            <p className="mt-3 text-sm text-phos/70">software engineer — loading worlds…</p>
+            <p className="mt-3 text-sm text-gruv-gray">software engineer — loading worlds…</p>
             <div className="mt-10 w-full max-w-sm">
-              <div className="flex justify-between text-xs text-phos/70">
+              <div className="flex justify-between text-xs text-gruv-gray">
                 <span>{progress < 40 ? "terminal" : progress < 75 ? "hero" : "cat"}</span>
                 <span>{progress}%</span>
               </div>
-              <div className="mt-2 h-[3px] w-full bg-phos/15" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-                <div className="h-full bg-phos transition-[width] duration-100" style={{ width: `${progress}%` }} />
+              <div className="mt-2 h-[3px] w-full bg-gruv-gray/25" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full bg-gruv-green transition-[width] duration-100" style={{ width: `${progress}%` }} />
               </div>
             </div>
             <button onClick={() => setPhase("terminal")}
-              className="absolute bottom-8 border border-phos/40 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-phos transition hover:bg-phos hover:text-termbg">
+              className="absolute bottom-8 border border-gruv-gray/45 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gruv-fg transition hover:bg-gruv-yellow hover:text-gruv-bg0h">
               skip boot
             </button>
           </motion.section>
@@ -118,8 +118,7 @@ export default function Experience() {
         {phase === "terminal" && (
           <motion.section key="terminal" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 1.04, filter: "blur(6px)", transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } }}
-            className="relative">
-            <div className="absolute right-4 top-14 z-10 sm:right-8">{musicButton}</div>
+            className="relative h-dvh">
             <Terminal onEnter={enterHero} onToggleMusic={toggleMusic} musicOn={musicOn} />
           </motion.section>
         )}

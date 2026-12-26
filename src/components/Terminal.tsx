@@ -2,9 +2,22 @@
 import { useEffect, useRef, useState } from "react";
 import { blip } from "./audio";
 
-type Line = { kind: "cmd" | "out" | "dim" | "accent"; text: string };
+type Line = { kind: "cmd" | "out" | "dim" | "accent" | "error" | "aqua"; text: string };
 
 const COMMANDS = ["help", "whoami", "skills", "projects", "contact", "retro", "music", "enter", "clear"];
+
+function linkify(text: string) {
+  const parts = text.split(/(https:\/\/[^\s]+)/g);
+  return parts.map((part, i) =>
+    part.startsWith("https://") ? (
+      <a key={i} href={part} target="_blank" rel="noreferrer" className="text-gruv-blue underline decoration-gruv-blue/50 underline-offset-4 hover:text-gruv-aqua">
+        {part}
+      </a>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  );
+}
 
 export default function Terminal({
   onEnter, onToggleMusic, musicOn,
@@ -17,6 +30,7 @@ export default function Terminal({
     { kind: "dim", text: "GS-OS v1.0 — personal system of Gurkamalpreet Singh" },
     { kind: "dim", text: "boot ok · display ok · cat present" },
   ]);
+  const [showBanner, setShowBanner] = useState(true);
   const [input, setInput] = useState("");
   const [typed, setTyped] = useState("");
   const [ready, setReady] = useState(false);
@@ -67,7 +81,7 @@ export default function Terminal({
       case "help":
         print([
           { kind: "out", text: "commands:" },
-          ...COMMANDS.map((c) => ({ kind: "dim" as const, text: `  ${c}` })),
+          ...COMMANDS.map((c) => ({ kind: "aqua" as const, text: `  ${c}` })),
           { kind: "dim", text: "empty Enter also enters the site." },
         ]);
         break;
@@ -120,6 +134,7 @@ export default function Terminal({
         break;
       case "clear":
         setLines([]);
+        setShowBanner(false);
         break;
       case "cat":
         print([{ kind: "out", text: "  /\\_/\\" }, { kind: "out", text: " ( o.o )  hello." }, { kind: "out", text: "  > ^ <" }]);
@@ -129,46 +144,112 @@ export default function Terminal({
         break;
       default:
         print([
-          { kind: "out", text: `command not found: ${cmd}` },
+          { kind: "error", text: `command not found: ${cmd}` },
           { kind: "dim", text: "type `help` — or just press Enter to go in." },
         ]);
     }
   };
 
+  const banner = [
+    " ██████╗  ███████╗      ██████╗  ███████╗",
+    "██╔════╝  ██╔════╝     ██╔═══██╗ ██╔════╝",
+    "██║  ███╗ ███████╗     ██║   ██║ ███████╗",
+    "██║   ██║ ╚════██║     ██║   ██║ ╚════██║",
+    "╚██████╔╝ ███████║     ╚██████╔╝ ███████║",
+    " ╚═════╝  ╚══════╝      ╚═════╝  ╚══════╝",
+  ].join("\n");
+
   return (
     <div
-      className="scanlines relative flex min-h-dvh flex-col bg-termbg font-mono text-phos"
+      className="scanlines relative flex h-dvh w-full flex-col overflow-hidden bg-gruv-bg font-mono text-gruv-fg"
       onClick={() => inputRef.current?.focus({ preventScroll: true })}
     >
-      <div className="flex items-center justify-between border-b border-phos/20 px-4 py-3 text-[11px] uppercase tracking-[0.22em] text-phos/70 sm:px-8">
-        <span>GS-OS · terminal</span>
-        <span className="hidden sm:inline">guest@portfolio:~</span>
-        <button
-          onClick={(e) => { e.stopPropagation(); onEnter(); }}
-          className="border border-phos/40 px-3 py-1 text-phos transition hover:bg-phos hover:text-termbg"
-        >
-          skip →
-        </button>
-      </div>
+      {/* integrated status bar */}
+      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-gruv-gray/25 bg-gruv-bg0h px-4 py-2.5 text-[11px] uppercase tracking-[0.22em] text-gruv-gray sm:px-8 lg:px-12">
+        <span className="flex items-center gap-2.5">
+          <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-gruv-green" aria-hidden />
+          <span className="font-semibold text-gruv-yellow">GS-OS</span>
+          <span className="hidden text-gruv-gray/70 sm:inline">/ world 00 — terminal</span>
+        </span>
+        <span className="hidden md:inline">guest@portfolio:~ · session 01 · cat present</span>
+        <span className="flex items-center gap-2">
+          <button
+            onClick={(e) => { e.stopPropagation(); onToggleMusic(); }}
+            aria-pressed={musicOn}
+            aria-label={musicOn ? "Turn music off" : "Turn music on"}
+            className="border border-gruv-gray/45 px-3 py-1.5 text-gruv-fg transition hover:bg-gruv-yellow hover:text-gruv-bg0h"
+          >
+            {musicOn ? "♪ on" : "♪ off"}
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); onEnter(); }}
+            className="border border-gruv-gray/45 px-3 py-1.5 text-gruv-fg transition hover:bg-gruv-orange hover:text-gruv-bg0h"
+          >
+            skip →
+          </button>
+        </span>
+      </header>
 
-      <div ref={scrollRef} className="term-glow mx-auto w-full max-w-3xl flex-1 overflow-y-auto px-4 py-8 text-[13.5px] leading-[1.75] sm:px-6 sm:text-[15px]">
+      {/* output history fills the screen */}
+      <div
+        ref={scrollRef}
+        className="term-glow relative z-[1] w-full flex-1 overflow-y-auto px-4 py-6 text-[15px] leading-[1.8] sm:px-8 sm:py-8 sm:text-base lg:px-12 lg:text-lg"
+        aria-live="polite"
+      >
+        {showBanner && (
+          <div className="mb-7">
+            <pre aria-hidden className="overflow-hidden whitespace-pre font-semibold leading-[1.15] text-gruv-orange" style={{ fontSize: "clamp(6.5px, 2.05vw, 15px)" }}>
+              {banner}
+            </pre>
+            <p className="mt-4 text-[11px] uppercase tracking-[0.35em] text-gruv-gray sm:text-xs">
+              personal system of Gurkamalpreet Singh — est. 2026
+            </p>
+            <div className="mt-5 border-t border-dashed border-gruv-gray/30" aria-hidden />
+          </div>
+        )}
         {lines.map((l, i) => (
-          <div key={i} className={
-            l.kind === "dim" ? "text-phos/55" :
-            l.kind === "accent" ? "font-semibold text-[#b6ffc9]" : "text-phos"
-          }>
-            {l.kind === "cmd" ? <><span className="text-phos/60">guest@portfolio:~$ </span>{l.text}</> : l.text}
+          <div key={i} className={`whitespace-pre-wrap break-words ${
+            l.kind === "dim" ? "text-gruv-gray" :
+            l.kind === "error" ? "text-gruv-red" :
+            l.kind === "aqua" ? "text-gruv-aqua" :
+            l.kind === "accent" ? "font-semibold text-gruv-yellow" : "text-gruv-fg"
+          }`}>
+            {l.kind === "cmd" ? <><span className="text-gruv-green">guest</span><span className="hidden text-gruv-gray sm:inline">@</span><span className="hidden text-gruv-blue sm:inline">portfolio</span><span className="text-gruv-gray">:</span><span className="text-gruv-yellow">~</span><span className="text-gruv-gray">$ </span><span className="font-semibold text-gruv-aqua">{l.text}</span></> : linkify(l.text)}
           </div>
         ))}
         {!ready && (
-          <div><span className="text-phos/60">guest@portfolio:~$ </span>{typed}<span className="caret-blink">▊</span></div>
+          <div className="whitespace-pre-wrap">
+            <span className="text-gruv-green">guest</span><span className="hidden text-gruv-gray sm:inline">@</span><span className="hidden text-gruv-blue sm:inline">portfolio</span><span className="text-gruv-gray">:</span><span className="text-gruv-yellow">~</span><span className="text-gruv-gray">$ </span><span className="font-semibold text-gruv-aqua">{typed}</span><span className="caret-blink text-gruv-yellow">▊</span>
+          </div>
         )}
-        {ready && (
+      </div>
+
+      {/* bottom dock: chips above pinned prompt */}
+      <div className="relative z-10 shrink-0 border-t border-gruv-gray/25 bg-gruv-bg0h px-4 pb-4 pt-3 sm:px-8 sm:pb-5 lg:px-12">
+        <div className="flex gap-2 overflow-x-auto pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Terminal commands">
+          {COMMANDS.map((c) => (
+            <button
+              key={c}
+              onClick={(e) => { e.stopPropagation(); if (ready) run(c); }}
+              className="shrink-0 border border-gruv-gray/40 px-3.5 py-2 text-[13px] text-gruv-aqua transition hover:bg-gruv-aqua hover:text-gruv-bg0h active:scale-95"
+            >
+              {c}
+            </button>
+          ))}
+          <button
+            onClick={(e) => { e.stopPropagation(); onEnter(); }}
+            className="shrink-0 bg-gruv-green px-5 py-2 text-[13px] font-semibold text-gruv-bg0h transition hover:bg-gruv-yellow active:scale-95"
+          >
+            enter ↵
+          </button>
+        </div>
+
+        {ready ? (
           <form
             onSubmit={(e) => { e.preventDefault(); run(input); setInput(""); }}
-            className="mt-1 flex items-center"
+            className="flex items-center border-t border-dashed border-gruv-gray/25 pt-3 text-[15px] sm:text-base lg:text-lg"
           >
-            <label htmlFor="term-input" className="shrink-0 text-phos/60">guest@portfolio:~$&nbsp;</label>
+            <label htmlFor="term-input" className="shrink-0 font-semibold"><span className="text-gruv-green">guest</span><span className="hidden text-gruv-gray sm:inline">@</span><span className="hidden text-gruv-blue sm:inline">portfolio</span><span className="text-gruv-gray">:</span><span className="text-gruv-yellow">~</span><span className="text-gruv-gray">$&nbsp;</span></label>
             <input
               id="term-input"
               ref={inputRef}
@@ -176,31 +257,17 @@ export default function Terminal({
               onChange={(e) => { setInput(e.target.value); blip(660 + Math.random() * 220); }}
               autoComplete="off" autoCapitalize="off" spellCheck={false}
               aria-label="Terminal command input. Press Enter to enter the site, or type help."
-              className="w-full bg-transparent text-phos caret-[#33ff66] outline-none placeholder:text-phos/30"
-              placeholder="type a command, or press Enter"
+              className="w-full min-w-0 bg-transparent text-gruv-fg caret-[#fabd2f] outline-none placeholder:text-gruv-gray/60"
+              placeholder="type command or press Enter"
             />
+            <span className="caret-blink shrink-0 text-gruv-yellow" aria-hidden>▊</span>
           </form>
+        ) : (
+          <p className="border-t border-dashed border-gruv-gray/25 pt-3 text-[13px] text-gruv-gray">booting session…</p>
         )}
-      </div>
-
-      <div className="mx-auto w-full max-w-3xl px-4 pb-8 sm:px-6">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Terminal commands">
-          {COMMANDS.map((c) => (
-            <button
-              key={c}
-              onClick={(e) => { e.stopPropagation(); if (ready) run(c); }}
-              className="border border-phos/35 px-3 py-1.5 text-xs text-phos transition hover:bg-phos hover:text-termbg active:scale-95"
-            >
-              {c}
-            </button>
-          ))}
-          <button
-            onClick={(e) => { e.stopPropagation(); onEnter(); }}
-            className="bg-phos px-4 py-1.5 text-xs font-semibold text-termbg transition hover:bg-[#b6ffc9] active:scale-95"
-          >
-            enter ↵
-          </button>
-        </div>
+        <p className="mt-2.5 hidden text-[10px] uppercase tracking-[0.25em] text-gruv-gray/70 sm:block">
+          [enter] enter site · [help] all commands · [cat] say hello
+        </p>
       </div>
     </div>
   );

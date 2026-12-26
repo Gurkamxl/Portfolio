@@ -9,6 +9,18 @@
   --color-muted: #9aa7b8;
   --color-phos: #33ff66;
   --color-termbg: #050807;
+  /* gruvbox dark — terminal world */
+  --color-gruv-bg: #282828;
+  --color-gruv-bg0h: #1d2021;
+  --color-gruv-fg: #ebdbb2;
+  --color-gruv-gray: #a89984;
+  --color-gruv-red: #fb4934;
+  --color-gruv-green: #b8bb26;
+  --color-gruv-yellow: #fabd2f;
+  --color-gruv-blue: #83a598;
+  --color-gruv-purple: #d3869b;
+  --color-gruv-aqua: #8ec07c;
+  --color-gruv-orange: #fe8019;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif), Georgia, serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
@@ -16,7 +28,7 @@
 
 html, body { height: 100%; }
 body {
-  background: #050807;
+  background: #1d2021;
   color: #f3ead8;
   font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
@@ -38,9 +50,9 @@ body {
 }
 /* terminal scanlines */
 .scanlines {
-  background-image: repeating-linear-gradient(to bottom, rgba(51,255,102,.035) 0 1px, transparent 1px 3px);
+  background-image: repeating-linear-gradient(to bottom, rgba(235,219,178,.028) 0 1px, transparent 1px 3px);
 }
-.term-glow { text-shadow: 0 0 6px rgba(51,255,102,.45); }
+.term-glow { text-shadow: none; }
 
 @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
 .caret-blink { animation: blink 1s step-end infinite; }
