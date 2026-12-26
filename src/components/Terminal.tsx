@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enableKeyBlips, keyBlip } from "./audio";
 
-/* GS-OS terminal — a real inline terminal: the prompt lives inside the
+/* Portfolio terminal — a real inline terminal: the prompt lives inside the
    output flow, commands type after it, output prints below, a fresh
    prompt follows. History, tab completion with ghost text, Ctrl+L/C,
    a guided play-button tour, fastfetch/top/matrix and friends. */
@@ -46,12 +46,8 @@ const TOUR = ["whoami", "fastfetch", "skills", "projects", "contact"];
 const CHIPS = ["help", "fastfetch", "top", "skills", "projects", "meow", "matrix", "clear"];
 
 const BANNER = [
-  " ██████╗  ███████╗      ██████╗  ███████╗",
-  "██╔════╝  ██╔════╝     ██╔═══██╗ ██╔════╝",
-  "██║  ███╗ ███████╗     ██║   ██║ ███████╗",
-  "██║   ██║ ╚════██║     ██║   ██║ ╚════██║",
-  "╚██████╔╝ ███████║     ╚██████╔╝ ███████║",
-  " ╚═════╝  ╚══════╝      ╚═════╝  ╚══════╝",
+  "Welcome.",
+  "— Gurkamalpreet Singh, software engineer, India",
 ].join("\n");
 
 const CAT_ASCII = ["  /\\_/\\", " ( o.o )", "  > ^ <"].join("\n");
@@ -200,11 +196,8 @@ export default function Terminal({
   overlay?: boolean;
   onClose?: () => void;
 }) {
-  const [lines, setLines] = useState<Line[]>([
-    { id: 0, kind: "dim", text: "GS-OS v2.0 — personal system of Gurkamalpreet Singh" },
-    { id: 1, kind: "dim", text: "boot ok · display ok · cat present · type `help`, or press ▶ and watch" },
-  ]);
-  const [showBanner, setShowBanner] = useState(true);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [showWelcome, setShowWelcome] = useState(true);
   const [input, setInput] = useState("");
   const [cwd, setCwd] = useState("~");
   const [mode, setMode] = useState<"shell" | "top" | "matrix" | "crash">("shell");
@@ -253,11 +246,11 @@ export default function Terminal({
   const fastfetchNode = (): ReactNode => {
     const info: [string, string][] = [
       ["guest@portfolio", ""],
-      ["OS", "GS-OS v2.0 (personal system)"],
+      ["OS", "GS-OS (personal system)"],
       ["Host", "Gurkamalpreet Singh — software engineer"],
       ["Kernel", "curiosity 6.9.0-cat"],
       ["Uptime", uptimeStr() + " (this session)"],
-      ["Shell", "gs-sh · type `help`"],
+      ["Shell", "guest shell · type `help`"],
       ["Terminal", "this one, full-screen Gruvbox"],
       ["Theme", "Gruvbox dark · cream paper beyond"],
       ["Degree", "B.E. CSE, Cloud Computing 2026"],
@@ -272,7 +265,7 @@ export default function Terminal({
       " ██║   ██║╚════██║",
       " ╚██████╔╝███████║",
       "  ╚═════╝ ╚══════╝",
-      "   G S — O S",
+      "  gurkamalpreet",
       "",
     ];
     const palette = ["#fb4934", "#b8bb26", "#fabd2f", "#83a598", "#d3869b", "#8ec07c", "#fe8019", "#ebdbb2"];
@@ -310,7 +303,7 @@ export default function Terminal({
   const helpNode = (): ReactNode => {
     const groups: [string, [string, string][]][] = [
       ["about me", [["whoami", "who is this"], ["fastfetch", "system + human info"], ["about", "the short story"], ["skills", "the stack"], ["projects", "what's built"], ["contact", "reach me"]]],
-      ["shell", [["ls", "list files (try -la)"], ["cat", "read a file"], ["pwd", "where am I"], ["cd", "wander"], ["echo", "say it back"], ["date", "India time"], ["uptime", "session uptime"], ["history", "your commands"], ["clear", "clean slate"], ["banner", "the big letters"]]],
+      ["shell", [["ls", "list files (try -la)"], ["cat", "read a file"], ["pwd", "where am I"], ["cd", "wander"], ["echo", "say it back"], ["date", "India time"], ["uptime", "session uptime"], ["history", "your commands"], ["clear", "clean slate"], ["banner", "the welcome"]]],
       ["play", [["top", "live processes"], ["matrix", "rain"], ["meow", "summon cat"], ["coffee", "brew"], ["fortune", "wisdom"], ["cowsay", "cow says"], ["sl", "choo choo"], ["hack", "very serious"], ["ping", "are we live"], ["secret", "hints"]]],
       ["site", [["enter", "go inside"], ["music", "on / off"], ["retro", "arcade status"], ["exit", "leave terminal"]]],
     ];
@@ -476,10 +469,10 @@ export default function Terminal({
           break;
         case "clear":
           setLines([]);
-          setShowBanner(false);
+          setShowWelcome(false);
           break;
         case "banner":
-          setShowBanner(true);
+          setShowWelcome(true);
           print([{ kind: "orange", text: BANNER }]);
           break;
         case "music": {
@@ -524,7 +517,7 @@ export default function Terminal({
                 { id: idRef.current++, kind: "dim", text: "GS-OS rebooted. everything is fine. it was a joke. the cat stopped you." },
                 { id: idRef.current++, kind: "dim", text: "type `help`, or press Enter to go inside." },
               ]);
-              setShowBanner(true);
+              setShowWelcome(true);
               focusInput();
             })();
           } else {
@@ -622,7 +615,7 @@ export default function Terminal({
         default: {
           const best = ALL_COMMANDS.map((c) => [c, levenshtein(cmd, c)] as const).sort((a, b) => a[1] - b[1])[0];
           print([
-            { kind: "error", text: `gs-sh: command not found: ${cmd}` },
+            { kind: "error", text: `guest@portfolio: command not found: ${cmd}` },
             ...(best && best[1] <= 2
               ? [{ kind: "dim" as const, text: `did you mean \`${best[0]}\`?` }]
               : [{ kind: "dim" as const, text: "type `help` — or just press Enter to go in." }]),
@@ -776,7 +769,7 @@ export default function Terminal({
     } else if (e.ctrlKey && e.key.toLowerCase() === "l") {
       e.preventDefault();
       setLines([]);
-      setShowBanner(false);
+      setShowWelcome(false);
     } else if (e.ctrlKey && e.key.toLowerCase() === "c") {
       e.preventDefault();
       print([{ kind: "cmd", text: input + "^C", cwd }]);
@@ -801,104 +794,239 @@ export default function Terminal({
     return () => window.removeEventListener("keydown", onKey);
   }, [mode, print, focusInput]);
 
+  const tourControls = tour ? (
+    <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-4">
+      <span className="flex items-center gap-2.5 text-sm text-gruv-yellow">
+        <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-gruv-yellow" aria-hidden />
+        tour {tour.step}/{tour.total}
+      </span>
+      <span className="hidden gap-1.5 lg:flex" aria-hidden>
+        {TOUR.map((_, i) => (
+          <span key={i} className={`h-1.5 w-8 ${i < tour.step ? "bg-gruv-green" : "bg-gruv-gray/35"}`} />
+        ))}
+      </span>
+      <span className="flex gap-2">
+        <button onClick={(e) => { e.stopPropagation(); stopTour("tour stopped. the keyboard is yours."); }}
+          className="border border-gruv-gray/45 px-3.5 py-2 text-[13px] text-gruv-fg transition hover:bg-gruv-red hover:text-gruv-bg0h active:scale-95">
+          ■ stop
+        </button>
+        <button onClick={(e) => { e.stopPropagation(); stopTour("tour skipped."); enterSite(); }}
+          className="border border-gruv-gray/45 px-3.5 py-2 text-[13px] text-gruv-fg transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95">
+          skip →
+        </button>
+      </span>
+    </div>
+  ) : tourDone ? (
+    <div className="flex items-center gap-2.5 lg:flex-col lg:items-stretch">
+      <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
+        className="bg-gruv-green px-5 py-3 text-sm font-bold text-gruv-bg0h transition hover:bg-gruv-yellow active:scale-95">
+        ↵ Enter the site
+      </button>
+      <button onClick={(e) => { e.stopPropagation(); setTourDone(false); focusInput(); }}
+        className="hidden border border-gruv-gray/45 px-5 py-3 text-sm text-gruv-fg transition hover:bg-gruv-aqua hover:text-gruv-bg0h active:scale-95 lg:block">
+        stay &amp; explore — type `help`
+      </button>
+      <button onClick={(e) => { e.stopPropagation(); void startTour(); }}
+        className="px-2 py-2 text-[13px] text-gruv-gray underline decoration-dotted underline-offset-4 transition hover:text-gruv-yellow">
+        ↻ replay
+      </button>
+    </div>
+  ) : (
+    <div className="flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-5">
+      <button
+        onClick={(e) => { e.stopPropagation(); void startTour(); }}
+        aria-label="Run the guided terminal tour"
+        className="group flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-full border-2 border-gruv-green text-gruv-green transition hover:bg-gruv-green hover:text-gruv-bg0h active:scale-95 lg:h-36 lg:w-36"
+      >
+        <span aria-hidden className="text-xl leading-none transition group-hover:scale-125 lg:text-4xl">▶</span>
+        <span className="text-[8px] font-bold uppercase tracking-[0.18em] lg:text-[11px]">run tour</span>
+      </button>
+      <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
+        className="border border-gruv-orange px-4 py-2.5 text-sm text-gruv-orange transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95 lg:w-full lg:py-3">
+        ↵ enter site
+      </button>
+    </div>
+  );
+
   return (
     <div
       className="scanlines relative flex h-dvh w-full flex-col overflow-hidden bg-gruv-bg font-mono text-gruv-fg"
       onClick={focusInput}
     >
-      {/* status bar */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-gruv-gray/25 bg-gruv-bg0h px-4 py-2.5 text-[11px] uppercase tracking-[0.22em] text-gruv-gray sm:px-8 lg:px-12">
+      {/* background composition: grid, ghost initial, corner marks */}
+      <div className="gridlines pointer-events-none absolute inset-0 opacity-70" aria-hidden />
+      <span aria-hidden className="pointer-events-none absolute -right-[4vw] top-[6vh] select-none font-sans text-[34vw] font-black leading-none lg:text-[24vw]"
+        style={{ color: "transparent", WebkitTextStroke: "1.5px rgba(235,219,178,0.13)" }}>
+        G
+      </span>
+      <span aria-hidden className="pointer-events-none absolute left-3 top-12 text-gruv-gray/50">+</span>
+      <span aria-hidden className="pointer-events-none absolute bottom-3 right-3 text-gruv-gray/50">+</span>
+
+      {/* slim top line */}
+      <header className="relative z-10 flex h-10 shrink-0 items-center justify-between gap-3 border-b border-dashed border-gruv-gray/30 px-4 text-[10px] uppercase tracking-[0.22em] text-gruv-gray sm:px-6">
         <span className="flex items-center gap-2.5">
-          <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-gruv-green" aria-hidden />
-          <span className="font-semibold text-gruv-yellow">GS-OS</span>
-          <span className="hidden text-gruv-gray/70 sm:inline">/ world 00 — terminal</span>
+          <span className="pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-gruv-green" aria-hidden />
+          <span className="font-semibold tracking-[0.3em] text-gruv-yellow">GS-OS</span>
+          <span className="text-gruv-gray/50">|</span>
+          <span><span className="text-gruv-green">guest</span>@<span className="text-gruv-blue">portfolio</span></span>
+          <span className="hidden text-gruv-gray/60 sm:inline">— terminal · world 00</span>
         </span>
-        <span className="hidden md:inline">guest@portfolio:{cwd} · {clock} IST · cat present</span>
-        <span className="flex items-center gap-2">
-          <button
-            onClick={(e) => { e.stopPropagation(); onToggleMusic(); }}
-            aria-pressed={musicOn}
-            aria-label={musicOn ? "Turn music off" : "Turn music on"}
-            className="border border-gruv-gray/45 px-3 py-1.5 text-gruv-fg transition hover:bg-gruv-yellow hover:text-gruv-bg0h"
-          >
+        <span className="flex items-center gap-4">
+          <span className="hidden md:inline">{clock} IST · cat present</span>
+          <button onClick={(e) => { e.stopPropagation(); onToggleMusic(); }}
+            aria-pressed={musicOn} aria-label={musicOn ? "Turn music off" : "Turn music on"}
+            className="underline decoration-dotted underline-offset-4 transition hover:text-gruv-yellow">
             {musicOn ? "♪ on" : "♪ off"}
           </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); enterSite(); }}
-            className="border border-gruv-gray/45 px-3 py-1.5 text-gruv-fg transition hover:bg-gruv-orange hover:text-gruv-bg0h"
-          >
+          <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
+            className="underline decoration-dotted underline-offset-4 transition hover:text-gruv-orange">
             {overlay ? "close ✕" : "skip →"}
           </button>
         </span>
       </header>
 
-      {/* output flow — prompt lives here, inline, like a real terminal */}
-      <div
-        ref={scrollRef}
-        className="term-glow relative z-[1] w-full flex-1 overflow-y-auto px-4 py-6 text-[15px] leading-[1.8] sm:px-8 sm:py-8 sm:text-base lg:px-12 lg:text-lg"
-        aria-live="polite"
-        aria-label="Terminal output"
-      >
-        {showBanner && (
-          <div className="mb-7">
-            <pre aria-hidden className="overflow-hidden whitespace-pre font-semibold leading-[1.15] text-gruv-orange" style={{ fontSize: "clamp(6.5px, 2.05vw, 15px)" }}>
-              {BANNER}
-            </pre>
-            <p className="mt-4 text-[11px] uppercase tracking-[0.35em] text-gruv-gray sm:text-xs">
-              personal system of Gurkamalpreet Singh — est. 2026
-            </p>
-            <div className="mt-5 border-t border-dashed border-gruv-gray/30" aria-hidden />
-          </div>
-        )}
+      <div className="relative z-[1] flex min-h-0 flex-1">
+        {/* left rail */}
+        <aside aria-hidden className="hidden w-12 shrink-0 flex-col items-center justify-between border-r border-dashed border-gruv-gray/30 py-6 lg:flex">
+          <span className="text-[10px] uppercase tracking-[0.4em] text-gruv-gray/80 [writing-mode:vertical-rl] rotate-180">
+            Gurkamalpreet Singh — software engineer — India
+          </span>
+          <span className="text-[10px] tracking-[0.3em] text-gruv-orange">00</span>
+        </aside>
 
-        {lines.map((l) => (
-          <div key={l.id} className={`whitespace-pre-wrap break-words ${KIND_CLASS[l.kind]}`}>
-            {l.kind === "cmd" ? (
-              <>
-                <Prompt cwd={l.cwd ?? "~"} />
-                <span className="font-semibold text-gruv-aqua">{l.text}</span>
-              </>
-            ) : l.node ? (
-              l.node
-            ) : (
-              linkify(l.text ?? "")
+        {/* main column: welcome + output flow */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div
+            ref={scrollRef}
+            className="term-glow w-full flex-1 overflow-y-auto px-5 py-6 text-[15px] leading-[1.8] sm:px-10 sm:py-9 sm:text-base lg:px-16 lg:text-lg"
+            aria-live="polite"
+            aria-label="Terminal output"
+          >
+            {showWelcome && (
+              <div className="welcome-fade mb-9 max-w-3xl">
+                <p className="flex flex-wrap items-center gap-x-3 text-[10px] uppercase tracking-[0.35em] text-gruv-gray sm:text-[11px]">
+                  <span className="text-gruv-green">● session live</span>
+                  <span>boot ok · display ok · cat present</span>
+                  <span className="hidden sm:inline">{clock} IST</span>
+                </p>
+                <p className="mt-3 font-sans text-[clamp(58px,13vw,138px)] font-black leading-[0.88] tracking-tight text-gruv-fg">
+                  Welcome<span className="text-gruv-orange">.</span>
+                </p>
+                <div className="mt-4 flex items-end justify-between gap-6">
+                  <p className="font-serif text-[clamp(19px,3.4vw,30px)] italic leading-snug text-gruv-yellow">
+                    to Gurkamalpreet Singh&rsquo;s corner<br className="hidden sm:block" /> of the internet
+                  </p>
+                  <pre aria-hidden className="hidden shrink-0 whitespace-pre text-sm leading-[1.35] text-gruv-orange sm:block">{CAT_ASCII}</pre>
+                </div>
+                <dl className="mt-7 grid grid-cols-3 gap-4 border-y border-dashed border-gruv-gray/35 py-4 text-[11px] uppercase tracking-[0.18em] sm:text-xs">
+                  <div>
+                    <dt className="text-gruv-purple">who</dt>
+                    <dd className="mt-1 normal-case tracking-normal text-gruv-fg">software engineer</dd>
+                  </div>
+                  <div>
+                    <dt className="text-gruv-purple">where</dt>
+                    <dd className="mt-1 normal-case tracking-normal text-gruv-fg">India · remote</dd>
+                  </div>
+                  <div>
+                    <dt className="text-gruv-purple">status</dt>
+                    <dd className="mt-1 normal-case tracking-normal text-gruv-green">available for work</dd>
+                  </div>
+                </dl>
+                <p className="mt-5 text-sm leading-relaxed text-gruv-gray">
+                  Three ways in: <span className="text-gruv-green">▶ run the tour</span> and watch,
+                  press <span className="text-gruv-yellow">Enter</span> to go straight inside,
+                  or type a command below — <span className="text-gruv-aqua">help</span> lists everything.
+                </p>
+              </div>
+            )}
+
+            {lines.map((l) => (
+              <div key={l.id} className={`whitespace-pre-wrap break-words ${KIND_CLASS[l.kind]}`}>
+                {l.kind === "cmd" ? (
+                  <>
+                    <Prompt cwd={l.cwd ?? "~"} />
+                    <span className="font-semibold text-gruv-aqua">{l.text}</span>
+                  </>
+                ) : l.node ? (
+                  l.node
+                ) : (
+                  linkify(l.text ?? "")
+                )}
+              </div>
+            ))}
+
+            {mode === "top" && <TopView />}
+
+            {mode === "shell" && (
+              <div className="relative whitespace-pre-wrap break-words" aria-label="Terminal prompt">
+                <Prompt cwd={cwd} />
+                <span className="font-semibold text-gruv-aqua">{input}</span>
+                {ghost && <span className="text-gruv-gray/45" aria-hidden>{ghost}</span>}
+                <span className="caret-blink text-gruv-yellow" aria-hidden>▊</span>
+                {!input && !tour && (
+                  <span className="ml-2 text-gruv-gray/60">
+                    {tourDone ? "press Enter, or type help" : "type a command"}
+                  </span>
+                )}
+                <input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    histIdxRef.current = -1;
+                    keyBlip(660 + Math.random() * 220);
+                  }}
+                  onKeyDown={onKeyDown}
+                  autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+                  aria-label="Terminal command input. Press Enter to enter the site, or type help for commands."
+                  className="absolute inset-0 h-full w-full text-base opacity-0 outline-none"
+                  style={{ caretColor: "transparent" }}
+                />
+              </div>
+            )}
+            {mode !== "shell" && mode !== "crash" && (
+              <p className="text-gruv-gray">[{mode} running — q / Esc to exit]</p>
             )}
           </div>
-        ))}
 
-        {mode === "top" && <TopView />}
-
-        {/* the live prompt line */}
-        {mode === "shell" && (
-          <div className="relative whitespace-pre-wrap break-words" aria-label="Terminal prompt">
-            <Prompt cwd={cwd} />
-            <span className="font-semibold text-gruv-aqua">{input}</span>
-            {ghost && <span className="text-gruv-gray/45" aria-hidden>{ghost}</span>}
-            <span className="caret-blink text-gruv-yellow" aria-hidden>▊</span>
-            {!input && !tour && (
-              <span className="ml-2 text-gruv-gray/60">
-                {tourDone ? "press Enter, or type help" : "type a command"}
-              </span>
-            )}
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                histIdxRef.current = -1;
-                keyBlip(660 + Math.random() * 220);
-              }}
-              onKeyDown={onKeyDown}
-              autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
-              aria-label="Terminal command input. Press Enter to enter the site, or type help for commands."
-              className="absolute inset-0 h-full w-full text-base opacity-0 outline-none"
-              style={{ caretColor: "transparent" }}
-            />
+          {/* mobile choices: slim row, no dock */}
+          <div className="flex shrink-0 items-center gap-3 border-t border-dashed border-gruv-gray/30 px-4 py-3 lg:hidden">
+            {tourControls}
+            <div className="flex gap-1.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Terminal commands">
+              {CHIPS.map((c) => (
+                <button key={c} onClick={(e) => { e.stopPropagation(); void typeAndRun(c); }}
+                  className="shrink-0 px-2 py-2 text-[13px] text-gruv-aqua underline decoration-dotted underline-offset-4 transition active:scale-95">
+                  {c}
+                </button>
+              ))}
+            </div>
           </div>
-        )}
-        {mode !== "shell" && mode !== "crash" && (
-          <p className="text-gruv-gray">[{mode} running — q / Esc to exit]</p>
-        )}
+        </div>
+
+        {/* right rail: choices + session, desktop */}
+        <aside className="hidden w-[300px] shrink-0 flex-col gap-7 overflow-y-auto border-l border-dashed border-gruv-gray/30 px-7 py-9 lg:flex">
+          <div>
+            <p className="mb-4 text-[10px] uppercase tracking-[0.35em] text-gruv-purple">start here</p>
+            {tourControls}
+          </div>
+          <div>
+            <p className="mb-2 text-[10px] uppercase tracking-[0.35em] text-gruv-purple">try a command</p>
+            <div role="group" aria-label="Terminal commands">
+              {CHIPS.map((c) => (
+                <button key={c} onClick={(e) => { e.stopPropagation(); void typeAndRun(c); }}
+                  className="group flex w-full items-baseline gap-2 py-1.5 text-left text-[15px] text-gruv-aqua transition hover:text-gruv-yellow">
+                  <span aria-hidden className="text-gruv-gray transition group-hover:translate-x-1 group-hover:text-gruv-orange">→</span>
+                  <span className="underline decoration-dotted underline-offset-4">{c}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-auto text-[11px] leading-[2] text-gruv-gray">
+            <p><span className="text-gruv-yellow">{clock}</span> IST · India</p>
+            <p>session: guest · cat: present</p>
+            <p className="uppercase tracking-[0.18em]">[enter] inside · [↑↓] history<br />[tab] complete · [ctrl+l] clear</p>
+          </div>
+        </aside>
       </div>
 
       {mode === "matrix" && <MatrixRain />}
@@ -913,78 +1041,6 @@ export default function Terminal({
           <p className="caret-blink mt-6 text-gruv-yellow" aria-hidden>▊</p>
         </div>
       )}
-
-      {/* dock: play button + chips */}
-      <div className="relative z-10 shrink-0 border-t border-gruv-gray/25 bg-gruv-bg0h px-4 pb-4 pt-3 sm:px-8 sm:pb-5 lg:px-12">
-        {tour ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="flex items-center gap-2.5 text-sm text-gruv-yellow">
-              <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-gruv-yellow" aria-hidden />
-              tour running — step {tour.step}/{tour.total}
-            </span>
-            <span className="flex gap-1.5" aria-hidden>
-              {TOUR.map((_, i) => (
-                <span key={i} className={`h-1.5 w-7 ${i < tour.step ? "bg-gruv-green" : "bg-gruv-gray/35"}`} />
-              ))}
-            </span>
-            <button onClick={(e) => { e.stopPropagation(); stopTour("tour stopped. the keyboard is yours."); }}
-              className="border border-gruv-gray/45 px-4 py-2 text-[13px] text-gruv-fg transition hover:bg-gruv-red hover:text-gruv-bg0h active:scale-95">
-              ■ stop
-            </button>
-            <button onClick={(e) => { e.stopPropagation(); stopTour("tour skipped."); enterSite(); }}
-              className="border border-gruv-gray/45 px-4 py-2 text-[13px] text-gruv-fg transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95">
-              skip → enter site
-            </button>
-          </div>
-        ) : tourDone ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
-              className="bg-gruv-green px-6 py-3 text-sm font-bold text-gruv-bg0h transition hover:bg-gruv-yellow active:scale-95">
-              ↵ Enter the site
-            </button>
-            <button onClick={(e) => { e.stopPropagation(); setTourDone(false); focusInput(); }}
-              className="border border-gruv-gray/45 px-5 py-3 text-sm text-gruv-fg transition hover:bg-gruv-aqua hover:text-gruv-bg0h active:scale-95">
-              stay &amp; explore — type `help`
-            </button>
-            <button onClick={(e) => { e.stopPropagation(); void startTour(); }}
-              className="border border-gruv-gray/45 px-5 py-3 text-sm text-gruv-gray transition hover:text-gruv-yellow active:scale-95">
-              ↻ replay tour
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={(e) => { e.stopPropagation(); void startTour(); }}
-              aria-label="Run the guided terminal tour"
-              className="group flex items-center gap-3 bg-gruv-green px-6 py-3 text-sm font-bold uppercase tracking-[0.08em] text-gruv-bg0h transition hover:bg-gruv-yellow active:scale-95"
-            >
-              <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-gruv-bg0h text-[11px] transition group-hover:scale-110">▶</span>
-              Run the tour
-            </button>
-            <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
-              className="border border-gruv-gray/45 px-5 py-3 text-sm text-gruv-fg transition hover:bg-gruv-orange hover:text-gruv-bg0h active:scale-95">
-              ↵ enter site
-            </button>
-            <span className="hidden text-[11px] uppercase tracking-[0.22em] text-gruv-gray/80 lg:inline">
-              or type below — try fastfetch, top, matrix
-            </span>
-          </div>
-        )}
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Terminal commands">
-          {CHIPS.map((c) => (
-            <button
-              key={c}
-              onClick={(e) => { e.stopPropagation(); void typeAndRun(c); }}
-              className="shrink-0 border border-gruv-gray/40 px-3.5 py-2 text-[13px] text-gruv-aqua transition hover:bg-gruv-aqua hover:text-gruv-bg0h active:scale-95"
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 hidden text-[10px] uppercase tracking-[0.25em] text-gruv-gray/70 sm:block">
-          [enter] enter site · [↑↓] history · [tab] complete · [ctrl+l] clear · [help] everything
-        </p>
-      </div>
     </div>
   );
 }

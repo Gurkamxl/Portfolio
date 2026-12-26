@@ -299,7 +299,7 @@ export default function Experience() {
         {phase === "loading" && (
           <motion.section key="loading" exit={{ opacity: 0, transition: { duration: 0.45 } }}
             className="scanlines relative flex min-h-dvh flex-col items-center justify-center bg-gruv-bg0h px-6 font-mono text-gruv-fg">
-            <p className="text-[11px] uppercase tracking-[0.35em] text-gruv-gray">GS-OS · booting</p>
+            <p className="text-[11px] uppercase tracking-[0.35em] text-gruv-gray">guest@portfolio · booting</p>
             <h1 className="mt-5 text-center text-3xl font-semibold tracking-tight text-gruv-yellow sm:text-5xl">
               Gurkamalpreet Singh
             </h1>
@@ -570,7 +570,7 @@ export default function Experience() {
       {phase === "hero" && <EasterEggs terminalOpen={termOverlay} />}
       <AnimatePresence>
         {termOverlay && phase === "hero" && (
-          <motion.div key="term-overlay" role="dialog" aria-modal="true" aria-label="GS-OS terminal"
+          <motion.div key="term-overlay" role="dialog" aria-modal="true" aria-label="Portfolio terminal"
             initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 28 }} transition={{ duration: 0.4, ease: EASE }}
             className="fixed inset-0 z-[85]">
