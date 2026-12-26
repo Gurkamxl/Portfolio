@@ -77,3 +77,19 @@ export function setAmbientWorld(world: "hero" | "paper") {
     filterNode.frequency.linearRampToValueAtTime(world === "paper" ? 1400 : 900, t + 1.6);
   }
 }
+
+/* soft keypress blips for the terminal tour — enabled only by an explicit
+   user click (the tour play button), never on load */
+let keyBlipsOn = false;
+export function enableKeyBlips() {
+  keyBlipsOn = true;
+  ensure();
+}
+export function keyBlip(freq = 720) {
+  if (!keyBlipsOn || !ctx) return;
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type = "square"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.035, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.05);
+  o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.06);
+}

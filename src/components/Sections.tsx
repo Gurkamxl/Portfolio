@@ -362,7 +362,7 @@ export default function Sections() {
             <RollingText text="Back to top" />
           </button>
         </div>
-        <p aria-hidden className="mx-auto mt-14 max-w-6xl select-none overflow-hidden whitespace-nowrap text-[11.5vw] font-black uppercase leading-none tracking-tight text-ink/10">
+        <p data-egg-wordmark title="psst — click me a few times" className="mx-auto mt-14 max-w-6xl cursor-pointer select-none overflow-hidden whitespace-nowrap text-[11.5vw] font-black uppercase leading-none tracking-tight text-ink/10">
           {"Gurkamalpreet".split("").map((ch, i) => (
             <span key={i} className="wordmark-letter inline-block">{ch}</span>
           ))}

@@ -199,3 +199,16 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
 /* footer wordmark letters */
 .wordmark-letter { transition: transform .35s cubic-bezier(.22,1,.36,1), color .35s; }
 .wordmark-letter:hover { transform: translateY(-.08em) rotate(-3deg); color: rgba(194,94,46,.55); }
+
+/* terminal batch: sl train, paw rain, logo spin */
+.sl-train { animation: sl-cross 3.2s linear; font-size: 10px; line-height: 1.25; }
+@media (min-width: 640px) { .sl-train { font-size: 12px; } }
+@keyframes sl-cross { from { transform: translateX(105%); } to { transform: translateX(-115%); } }
+.paw-rain { animation: paw-fall 3.4s ease-in forwards; }
+@keyframes paw-fall {
+  0% { transform: translate(0, -8vh) rotate(0deg); opacity: 0; }
+  10% { opacity: .9; }
+  100% { transform: translate(var(--drift, 0px), 108vh) rotate(320deg); opacity: .15; }
+}
+.egg-spin { animation: egg-spin .9s cubic-bezier(.22,1,.36,1); }
+@keyframes egg-spin { from { transform: rotate(0deg) scale(1); } 55% { transform: rotate(360deg) scale(1.18); } to { transform: rotate(720deg) scale(1); } }

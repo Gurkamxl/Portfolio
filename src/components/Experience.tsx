@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useAnimationFrame, useScroll, useSpring, useTr
 import gsap from "gsap";
 import Lenis from "lenis";
 import Terminal from "./Terminal";
+import EasterEggs from "./EasterEggs";
 import CatCompanion from "./CatCompanion";
 import DotCursor from "./DotCursor";
 import { setAmbientWorld, startAmbient, stopAmbient } from "./audio";
@@ -90,6 +91,7 @@ export default function Experience() {
   const [inPaper, setInPaper] = useState(false);
   const [wipe, setWipe] = useState(false);
   const [wipeLabel, setWipeLabel] = useState("01 — about");
+  const [termOverlay, setTermOverlay] = useState(false);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const [vh, setVh] = useState(900);
   useEffect(() => {
@@ -213,6 +215,27 @@ export default function Experience() {
 
   const enterHero = useCallback(() => setPhase("hero"), []);
 
+  /* backtick reopens the terminal from anywhere inside the site */
+  useEffect(() => {
+    if (phase !== "hero") return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const typing = t?.tagName === "TEXTAREA" || t?.isContentEditable;
+      if (e.key === "`" && !typing) {
+        e.preventDefault();
+        setTermOverlay((o) => !o);
+      }
+      if (e.key === "Escape") setTermOverlay(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase]);
+
+  useEffect(() => {
+    document.documentElement.style.overflow = termOverlay ? "hidden" : "";
+    return () => { document.documentElement.style.overflow = ""; };
+  }, [termOverlay]);
+
   // hero name entrance with GSAP
   useEffect(() => {
     if (phase !== "hero" || !nameRef.current) return;
@@ -290,7 +313,7 @@ export default function Experience() {
                 <div className="h-full bg-gruv-green transition-[width] duration-100" style={{ width: `${progress}%` }} />
               </div>
             </div>
-            <button onClick={() => setPhase("terminal")}
+            <button onClick={() => setTermOverlay(true)}
               className="absolute bottom-8 border border-gruv-gray/45 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gruv-fg transition hover:bg-gruv-yellow hover:text-gruv-bg0h">
               skip boot
             </button>
@@ -328,7 +351,7 @@ export default function Experience() {
 
                 {/* nav shell */}
                 <header className="relative z-20 flex items-center justify-between px-4 py-5 sm:px-8">
-                  <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Gurkamalpreet Singh — home"
+                  <button data-egg-logo onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Gurkamalpreet Singh — home"
                     className="flex items-baseline gap-2 text-left">
                     <span className="text-xl font-black tracking-tight">GS<span className="text-rust">.</span></span>
                     <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-ink/55 md:inline">Gurkamalpreet Singh</span>
@@ -402,7 +425,7 @@ export default function Experience() {
                       </motion.span>
                       <motion.span style={{ x: cta3X }} className="inline-block">
                         <Magnetic>
-                          <button onClick={() => setPhase("terminal")}
+                          <button onClick={() => setTermOverlay(true)}
                             className="cta-term-gruv border border-ink/35 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink/85">
                             &gt;_ <ScrambleText text="terminal" /><span className="caret-blink ml-1">▊</span>
                           </button>
@@ -510,7 +533,7 @@ export default function Experience() {
                 <motion.header initial={{ y: -64 }} animate={{ y: 0 }} exit={{ y: -64 }}
                   transition={{ duration: 0.45, ease: EASE }}
                   className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-3 sm:px-8">
-                  <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  <button data-egg-logo onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                     aria-label="Back to hero" className="flex items-baseline gap-2 text-left text-ink">
                     <span className="text-xl font-black tracking-tight">GS<span className="text-rust">.</span></span>
                     <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-ink/55 md:inline">paper world</span>
@@ -540,6 +563,20 @@ export default function Experience() {
                 </motion.div>
               )}
             </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {phase === "hero" && <EasterEggs terminalOpen={termOverlay} />}
+      <AnimatePresence>
+        {termOverlay && phase === "hero" && (
+          <motion.div key="term-overlay" role="dialog" aria-modal="true" aria-label="GS-OS terminal"
+            initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 28 }} transition={{ duration: 0.4, ease: EASE }}
+            className="fixed inset-0 z-[85]">
+            <Terminal overlay onClose={() => setTermOverlay(false)}
+              onEnter={() => setTermOverlay(false)}
+              onToggleMusic={toggleMusic} musicOn={musicOn} />
           </motion.div>
         )}
       </AnimatePresence>

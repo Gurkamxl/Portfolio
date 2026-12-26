@@ -81,6 +81,7 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       new THREE.OctahedronGeometry(0.42, 0),
       new THREE.MeshStandardMaterial({ color: AMBER, flatShading: true, roughness: 0.3 })
     );
+    core.userData.core = true;
     machine.add(core, coreWire, heart);
 
     scene.add(new THREE.AmbientLight(0xfff2dd, 1.15));
@@ -141,6 +142,8 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       pickables.push(ball, label);
     }
 
+    pickables.push(core);
+
     // small orbiting cubes — spare parts of the machine
     const cubes: THREE.Mesh[] = [];
     const cubeColors = [RUST, OLIVE, AMBER, INK, PAPER];
@@ -190,15 +193,18 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     let pointerNX = 0, pointerNY = 0, parX = 0, parY = 0;
     let scrollP = 0, scrollTarget = 0;
     let hovered: NodeTarget | null = null;
+    let coreClicks = 0;
+    let burst = 0;
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
 
-    const pick = (clientX: number, clientY: number): NodeTarget | null => {
+    const pick = (clientX: number, clientY: number): NodeTarget | "core" | null => {
       const r = renderer.domElement.getBoundingClientRect();
       ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
       const hit = raycaster.intersectObjects(pickables, false)[0];
-      return hit ? (hit.object.userData.target as NodeTarget) : null;
+      if (!hit) return null;
+      return hit.object.userData.core ? "core" : (hit.object.userData.target as NodeTarget);
     };
 
     const dom = renderer.domElement;
@@ -218,8 +224,9 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
         rotX = THREE.MathUtils.clamp(rotX + dy * 0.0035, -0.85, 0.85);
         lastX = e.clientX; lastY = e.clientY;
       } else if (e.pointerType === "mouse") {
-        hovered = pick(e.clientX, e.clientY);
-        el.dataset.cursorLabel = hovered ? "Open" : "Drag";
+        const picked = pick(e.clientX, e.clientY);
+        hovered = picked && picked !== "core" ? picked : null;
+        el.dataset.cursorLabel = picked === "core" ? "Poke" : hovered ? "Open" : "Drag";
       }
     };
     const onUp = (e: PointerEvent) => {
@@ -227,7 +234,15 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       dragging = false;
       if (!wasDrag) {
         const target = pick(e.clientX, e.clientY);
-        if (target) navRef.current(target);
+        if (target === "core") {
+          coreClicks += 1;
+          burst = Math.min(1, burst + 0.45);
+          if (coreClicks >= 3) {
+            coreClicks = 0;
+            burst = 1.6;
+            window.dispatchEvent(new CustomEvent("gs-core-burst"));
+          }
+        } else if (target) navRef.current(target);
       }
     };
     dom.addEventListener("pointerdown", onDown);
@@ -292,8 +307,10 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
       coreWire.rotation.z = t * 0.08;
       heart.rotation.y = -t * 0.9;
       const pulse = 1 + Math.sin(t * 2.1) * 0.09;
-      heart.scale.setScalar(pulse);
-      core.scale.setScalar(1 + scrollP * 0.22);
+      burst *= 0.94;
+      core.scale.setScalar(1 + scrollP * 0.22 + burst * 0.35);
+      coreWire.scale.setScalar(1 + burst * 0.5);
+      heart.scale.setScalar(pulse + burst * 0.8);
 
       rings.forEach((ring, i) => {
         ring.rotation.z = t * (i % 2 ? -0.05 : 0.07) * (1 + scrollP * 2.2);

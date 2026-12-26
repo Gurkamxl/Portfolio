@@ -67,6 +67,8 @@ export default function CatCompanion() {
   const [blink, setBlink] = useState(false);
   const [small, setSmall] = useState(false);
   const [asleep, setAsleep] = useState(false);
+  const [clicks, setClicks] = useState(0);
+  const [override, setOverride] = useState<string | null>(null);
   const [paws, setPaws] = useState<{ id: number; x: number; y: number; flip: boolean }[]>([]);
   const zoneRef = useRef<Zone>("hero");
   const controls = useAnimationControls();
@@ -155,6 +157,23 @@ export default function CatCompanion() {
 
   const tips = TIPS[zone];
 
+  /* easter eggs elsewhere on the site can make the cat speak */
+  useEffect(() => {
+    const onCat = (e: Event) => {
+      const msg = (e as CustomEvent<{ message?: string }>).detail?.message;
+      if (!msg) return;
+      setGone(false);
+      setAsleep(false);
+      setOverride(msg);
+      setOpen(true);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        controls.start({ y: [0, -26, 0], rotate: [0, -8, 6, 0], transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } });
+      }
+    };
+    window.addEventListener("gs-cat", onCat);
+    return () => window.removeEventListener("gs-cat", onCat);
+  }, [controls]);
+
   if (gone) {
     return (
       <button
@@ -186,14 +205,14 @@ export default function CatCompanion() {
       <AnimatePresence mode="wait">
         {open && (
           <motion.div
-            key={`${zone}-${tip}`}
+            key={`${zone}-${tip}-${override ?? ""}`}
             initial={{ opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.97 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="relative mb-10 max-w-[185px] rounded-xl rounded-br-sm border border-ink/25 bg-paper px-3.5 py-2.5 text-[13px] leading-snug text-ink shadow-[0_12px_32px_rgba(35,32,27,.25)] sm:max-w-[220px]"
           >
-            {asleep ? "z z z … wake me with a scroll." : tips[tip % tips.length]}
+            {asleep ? "z z z … wake me with a scroll." : override ?? tips[tip % tips.length]}
             <button
               onClick={() => setOpen(false)}
               aria-label="Hide the cat's message"
@@ -208,7 +227,12 @@ export default function CatCompanion() {
           onClick={() => {
             setAsleep(false);
             lastActive.current = Date.now();
-            setTip((t) => (t + 1) % tips.length);
+            const n = clicks + 1;
+            setClicks(n);
+            if (n === 5) setOverride("Five clicks. You really like cats, huh.");
+            else if (n === 10) setOverride("Ten. At this point we are colleagues.");
+            else if (n === 20) setOverride("Twenty clicks. Fine — you are hired as cat staff.");
+            else { setOverride(null); setTip((t) => (t + 1) % tips.length); }
             setOpen(true);
             if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
               controls.start({
