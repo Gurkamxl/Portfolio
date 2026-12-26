@@ -9,12 +9,13 @@ motion language and sound:
 - **Terminal OS** — the site boots like a small operating system. Press Enter to
   go in, or type real commands (`help`, `whoami`, `skills`, `projects`,
   `contact`, `retro`, `music`, `clear`).
-- **3D hero** — editorial typography over a restrained, mouse-reactive
-  Three.js particle field with orbit rings, plus a cat companion who greets
-  visitors and offers tips.
-- **Paper world** — scroll past the hero and the colour morphs from deep
-  navy to cream paper: About (with monogram artwork), the stack, and credentials,
-  in an editorial layout with scroll-driven motion. The cat follows you in.
+- **Hero** — warm cream editorial world with giant kinetic typography, a
+  mouse- and scroll-reactive Three.js particle field with orbit rings, a
+  scrubbed marquee, magnetic buttons, and a cat companion who greets
+  visitors, travels with the scroll, and offers tips per section.
+- **Paper world** — the hero pins while everything choreographs on scroll,
+  then releases into About (with monogram artwork), the stack, and
+  credentials, in an editorial layout with scroll-driven motion throughout.
 - More worlds (projects, retro arcade, contact) are being added in stages;
   the navigation already routes to them.
 
@@ -28,7 +29,7 @@ no audio files).
 - Next.js (App Router) + TypeScript
 - Tailwind CSS
 - Three.js for the hero scene (dynamically imported)
-- GSAP and Framer Motion for entrance and transition choreography
+- GSAP and Framer Motion for entrance and scroll choreography, Lenis for smooth scrolling
 - WebAudio for generated ambient sound and terminal blips
 
 ## Run locally

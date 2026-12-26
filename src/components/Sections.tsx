@@ -44,6 +44,8 @@ function About() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const artY = useTransform(scrollYProgress, [0, 1], [26, -26]);
   const frameY = useTransform(scrollYProgress, [0, 1], [-14, 14]);
+  const figRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-2.5, 0, 2]);
+  const storyX = useTransform(scrollYProgress, [0, 1], [36, -12]);
 
   return (
     <section id="about" data-world="paper" aria-label="About Gurkamalpreet Singh"
@@ -52,7 +54,7 @@ function About() {
         <SectionHead index="01" title="About" accent="the engineer" note="world 02 — paper" />
         <div ref={ref} className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* monogram artwork */}
-          <motion.figure className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:mx-0"
+          <motion.figure style={{ rotate: figRotate }} className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:mx-0"
             initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.9, ease: EASE }}>
             <motion.div aria-hidden style={{ y: frameY }}
@@ -115,7 +117,7 @@ function About() {
           </motion.figure>
 
           {/* story */}
-          <div className="lg:col-span-7">
+          <motion.div style={{ x: storyX }} className="lg:col-span-7">
             <motion.p className="font-serif text-2xl italic leading-snug text-ink sm:text-[2rem]"
               initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, ease: EASE }}>
@@ -155,17 +157,19 @@ function About() {
                 </div>
               ))}
             </motion.dl>
-          </div>
+          </motion.div>
         </div>
 
         {/* truthful stat cards, gently tilted until hovered */}
         <div className="mt-16 grid gap-5 sm:grid-cols-3">
           {STATS.map((s, i) => (
             <motion.div key={s.big}
-              initial={{ opacity: 0, y: 36, rotate: 0 }} whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 70, rotate: i % 2 ? 7 : -7, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, rotate: [-2, 1, -1][i], scale: 1 }}
+              whileHover={{ rotate: 0, y: -8, scale: 1.02 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.75, delay: i * 0.13, ease: EASE }}
-              className={`${s.tilt} border-2 border-ink bg-paper px-6 py-6 shadow-[6px_6px_0_#23201b] transition-transform duration-300 hover:rotate-0 hover:-translate-y-1.5`}>
+              transition={{ duration: 0.8, delay: i * 0.14, ease: EASE }}
+              className="border-2 border-ink bg-paper px-6 py-6 shadow-[6px_6px_0_#23201b]">
               <p className="text-5xl font-black tracking-tight text-ink">{s.big}</p>
               <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.18em] text-ink/60">{s.small}</p>
             </motion.div>
@@ -216,7 +220,11 @@ function Stack() {
         </p>
         <div className="grid border-2 border-ink sm:grid-cols-2 xl:grid-cols-4">
           {STACK.map((cat, ci) => (
-            <div key={cat.name}
+            <motion.div key={cat.name}
+              initial={{ opacity: 0, y: 80, rotate: ci % 2 ? 2.5 : -2.5 }}
+              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+              viewport={{ once: true, margin: "-70px" }}
+              transition={{ duration: 0.85, delay: ci * 0.13, ease: EASE }}
               className={`border-ink p-6 transition-colors duration-300 sm:p-7 ${ci > 0 ? "border-t-2 sm:border-t-0" : ""} ${ci % 2 === 1 ? "sm:border-l-2" : ""} ${ci > 1 ? "sm:border-t-2 xl:border-t-0" : ""} ${ci > 0 ? "xl:border-l-2" : ""} ${active === ci ? "bg-paper2" : "bg-paper"}`}>
               <button onClick={() => setActive(ci)} aria-pressed={active === ci}
                 className="flex w-full items-baseline justify-between text-left">
@@ -242,7 +250,7 @@ function Stack() {
                   </motion.li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
           ))}
         </div>
         <motion.p key={active} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
@@ -271,9 +279,9 @@ function Credentials() {
         <div className="border-t-2 border-ink">
           {CREDS.map((c, i) => (
             <motion.div key={c.issuer}
-              initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: i % 2 ? 90 : -90 }} whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7, delay: i * 0.12, ease: EASE }}
+              transition={{ duration: 0.85, delay: i * 0.12, ease: EASE }}
               className="cred-row group relative flex flex-wrap items-baseline gap-x-8 gap-y-2 overflow-hidden border-b-2 border-ink px-2 py-7 sm:px-4">
               <span aria-hidden className="cred-sweep absolute inset-0 origin-bottom scale-y-0 bg-ink transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-y-100" />
               <span className="relative font-mono text-[11px] uppercase tracking-[0.25em] text-rust">

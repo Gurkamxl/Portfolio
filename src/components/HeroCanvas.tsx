@@ -30,8 +30,9 @@ export default function HeroCanvas() {
     const COUNT = 900;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
-    const cream = new THREE.Color("#f3ead8");
-    const amber = new THREE.Color("#e8a33d");
+    const ink = new THREE.Color("#23201b");
+    const rust = new THREE.Color("#c25e2e");
+    const olive = new THREE.Color("#6b7245");
     for (let i = 0; i < COUNT; i++) {
       const r = 3.6 + Math.random() * 1.5;
       const theta = Math.random() * Math.PI * 2;
@@ -39,20 +40,20 @@ export default function HeroCanvas() {
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       pos[i * 3 + 1] = r * Math.cos(phi) * 0.82;
       pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-      const c = Math.random() < 0.16 ? amber : cream;
+      const c = Math.random() < 0.14 ? rust : Math.random() < 0.22 ? olive : ink;
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     const pgeo = new THREE.BufferGeometry();
     pgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     pgeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const points = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      size: 0.045, vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false,
+      size: 0.05, vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false,
     }));
     group.add(points);
 
     // orbit rings
-    const ringMat = new THREE.LineBasicMaterial({ color: 0xe8a33d, transparent: true, opacity: 0.4 });
-    const ringMat2 = new THREE.LineBasicMaterial({ color: 0xf3ead8, transparent: true, opacity: 0.18 });
+    const ringMat = new THREE.LineBasicMaterial({ color: 0xc25e2e, transparent: true, opacity: 0.55 });
+    const ringMat2 = new THREE.LineBasicMaterial({ color: 0x6b7245, transparent: true, opacity: 0.4 });
     const makeRing = (radius: number, mat: THREE.Material, tilt: number) => {
       const pts: THREE.Vector3[] = [];
       for (let i = 0; i <= 128; i++) {
@@ -68,10 +69,15 @@ export default function HeroCanvas() {
     group.add(ring1, ring2);
 
     // small amber satellite on ring1
-    const sat = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), new THREE.MeshBasicMaterial({ color: 0xe8a33d }));
+    const sat = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), new THREE.MeshBasicMaterial({ color: 0xc25e2e }));
     group.add(sat);
 
-    let mx = 0, my = 0, tx = 0, ty = 0;
+    let mx = 0, my = 0, tx = 0, ty = 0, scrollP = 0, scrollTarget = 0;
+    const onScroll = () => {
+      scrollTarget = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 1.25)));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     const onMouse = (e: MouseEvent) => {
       tx = (e.clientX / window.innerWidth - 0.5) * 2;
       ty = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -105,8 +111,11 @@ export default function HeroCanvas() {
       ring2.rotation.z = -t * 0.05;
       const a = t * 0.35;
       sat.position.set(Math.cos(a) * 4.9, Math.sin(a) * 4.9 * Math.cos(Math.PI / 2.6), Math.sin(a) * 4.9 * Math.sin(Math.PI / 2.6));
-      group.rotation.y = mx * 0.22;
-      group.rotation.x = my * 0.14;
+      scrollP += (scrollTarget - scrollP) * 0.06;
+      group.rotation.y = mx * 0.22 + scrollP * 1.5;
+      group.rotation.x = my * 0.14 + scrollP * 0.45;
+      group.position.y = (el.clientWidth < 768 ? 3.4 : 0) + scrollP * 1.6;
+      camera.position.z = 14 - scrollP * 3.6;
       camera.position.x = mx * 0.5;
       camera.position.y = -my * 0.35;
       camera.lookAt(0, 0, 0);
@@ -119,6 +128,7 @@ export default function HeroCanvas() {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener("mousemove", onMouse);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
       renderer.dispose();
       pgeo.dispose();
