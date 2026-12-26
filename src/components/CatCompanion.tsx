@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useAnimationControls, useScroll, useSpring, useTransform } from "framer-motion";
 
 type Zone = "hero" | "about" | "stack" | "credentials";
 
@@ -8,6 +8,7 @@ const TIPS: Record<Zone, string[]> = {
   hero: [
     "Hello. I'm the house cat — I keep an eye on this place.",
     "Scroll slowly. Everything moves here, including me.",
+    "That machine on the right? Drag it. Tap a planet to travel.",
     "Try the terminal sometime. Type `help` and see what happens.",
     "The gym system is the flagship project. It's live, go look.",
   ],
@@ -65,7 +66,13 @@ export default function CatCompanion() {
   const [gone, setGone] = useState(false);
   const [blink, setBlink] = useState(false);
   const [small, setSmall] = useState(false);
+  const [asleep, setAsleep] = useState(false);
+  const [paws, setPaws] = useState<{ id: number; x: number; y: number; flip: boolean }[]>([]);
   const zoneRef = useRef<Zone>("hero");
+  const controls = useAnimationControls();
+  const lastActive = useRef(Date.now());
+  const pawId = useRef(0);
+  const lastPawY = useRef(0);
 
   /* the cat travels on scroll: slides left through the hero pin,
      walks back across the paper sections, tilts as it goes */
@@ -115,6 +122,37 @@ export default function CatCompanion() {
     return () => clearInterval(id);
   }, []);
 
+  /* idle sleep + paw-print trail while scrolling */
+  useEffect(() => {
+    const wake = () => { lastActive.current = Date.now(); setAsleep(false); };
+    const onScroll = () => {
+      wake();
+      const y = window.scrollY;
+      if (Math.abs(y - lastPawY.current) > 340 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        lastPawY.current = y;
+        const id = ++pawId.current;
+        const paw = {
+          id,
+          x: window.innerWidth - 90 - Math.random() * 130,
+          y: window.innerHeight - 70 - Math.random() * 90,
+          flip: id % 2 === 0,
+        };
+        setPaws((prev) => [...prev.slice(-7), paw]);
+        setTimeout(() => setPaws((prev) => prev.filter((p) => p.id !== id)), 2600);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointerdown", wake, { passive: true });
+    const id = setInterval(() => {
+      if (Date.now() - lastActive.current > 26000) setAsleep(true);
+    }, 3000);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointerdown", wake);
+      clearInterval(id);
+    };
+  }, []);
+
   const tips = TIPS[zone];
 
   if (gone) {
@@ -133,6 +171,16 @@ export default function CatCompanion() {
   }
 
   return (
+    <>
+      {paws.map((p) => (
+        <span key={p.id} aria-hidden className="paw-print pointer-events-none fixed z-30 text-rust/50"
+          style={{ left: p.x, top: p.y, transform: p.flip ? "scaleX(-1) rotate(18deg)" : "rotate(-18deg)" }}>
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+            <circle cx="7" cy="8" r="2.2" /><circle cx="12" cy="6" r="2.2" /><circle cx="17" cy="8" r="2.2" />
+            <path d="M12 11c3 0 5.5 2.4 5.5 5 0 1.8-1.4 3-3.2 3-1 0-1.4-.4-2.3-.4s-1.3.4-2.3.4C7.9 19 6.5 17.8 6.5 16c0-2.6 2.5-5 5.5-5Z" />
+          </svg>
+        </span>
+      ))}
     <motion.div style={{ x: catX, y: catY, rotate: catRotate }}
       className="fixed bottom-4 right-4 z-40 flex items-end gap-2 sm:bottom-6 sm:right-6">
       <AnimatePresence mode="wait">
@@ -145,7 +193,7 @@ export default function CatCompanion() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="relative mb-10 max-w-[185px] rounded-xl rounded-br-sm border border-ink/25 bg-paper px-3.5 py-2.5 text-[13px] leading-snug text-ink shadow-[0_12px_32px_rgba(35,32,27,.25)] sm:max-w-[220px]"
           >
-            {tips[tip % tips.length]}
+            {asleep ? "z z z … wake me with a scroll." : tips[tip % tips.length]}
             <button
               onClick={() => setOpen(false)}
               aria-label="Hide the cat's message"
@@ -155,17 +203,32 @@ export default function CatCompanion() {
         )}
       </AnimatePresence>
       <div className="flex flex-col items-center gap-1">
-        <button
-          onClick={() => { setTip((t) => (t + 1) % tips.length); setOpen(true); }}
+        <motion.button
+          animate={controls}
+          onClick={() => {
+            setAsleep(false);
+            lastActive.current = Date.now();
+            setTip((t) => (t + 1) % tips.length);
+            setOpen(true);
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              controls.start({
+                y: [0, -26, 0],
+                rotate: [0, -8, 6, 0],
+                transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+              });
+            }
+          }}
           aria-label="Ask the cat for a tip"
-          className="h-[56px] w-[63px] transition-transform duration-300 hover:-translate-y-1 sm:h-[80px] sm:w-[90px]"
+          data-cursor-label="Meow"
+          className="h-[56px] w-[63px] sm:h-[80px] sm:w-[90px]"
         >
-          <CatSvg blink={blink} />
-        </button>
+          <CatSvg blink={blink || asleep} />
+        </motion.button>
         <button onClick={() => setGone(true)} className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink/50 hover:text-ink">
           dismiss
         </button>
       </div>
     </motion.div>
+    </>
   );
 }

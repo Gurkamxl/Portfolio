@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { Manifesto, RollingText, ScrambleText, SplitFlap, Tilt } from "./effects";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -8,11 +9,11 @@ function SectionHead({ index, title, accent, note }: { index: string; title: str
   return (
     <div className="mb-12 sm:mb-16">
       <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.3em] text-rust">
-        <span>{index}</span>
+        <ScrambleText text={index} />
         <motion.span aria-hidden className="h-px flex-1 origin-left bg-ink/25"
           initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 1, ease: EASE }} />
-        <span className="text-ink/50">{note}</span>
+        <ScrambleText text={note} className="text-ink/50" />
       </div>
       <motion.h2 className="mt-6 overflow-hidden text-5xl font-black uppercase leading-[0.95] tracking-tight text-ink sm:text-7xl"
         initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
@@ -40,6 +41,8 @@ const STATS = [
 ];
 
 function About() {
+  const [spins, setSpins] = useState(0);
+  const [fact, setFact] = useState(-1);
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const artY = useTransform(scrollYProgress, [0, 1], [26, -26]);
@@ -59,7 +62,9 @@ function About() {
             viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.9, ease: EASE }}>
             <motion.div aria-hidden style={{ y: frameY }}
               className="absolute -inset-0 translate-x-4 translate-y-4 border-2 border-rust/70" />
-            <div role="img" aria-label="GS monogram artwork with orbit rings and a line-drawn cat"
+            <motion.div animate={{ rotateY: spins * 360 }} transition={{ duration: 0.9, ease: EASE }}
+              style={{ transformPerspective: 1000 }}>
+            <Tilt max={6} shadow={false} onClick={() => setSpins((n) => n + 1)} label="GS monogram artwork — click to spin it"
               className="relative aspect-[4/5] overflow-hidden border-2 border-ink bg-paper2">
               {/* corner index marks */}
               <span aria-hidden className="absolute left-3 top-2.5 font-mono text-xs text-ink/50">+</span>
@@ -109,10 +114,11 @@ function About() {
                 <span>B.E. CSE · Cloud</span>
                 <span className="text-olive">2026</span>
               </div>
-            </div>
+            </Tilt>
+            </motion.div>
             <figcaption className="mt-5 flex items-baseline justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.22em] text-ink/60">
               <span>Fig. 01 — Gurkamalpreet Singh, software engineer, India</span>
-              <span className="shrink-0 text-rust">est. 2026</span>
+              <span className="shrink-0 text-rust">est. 2026 · tap to spin</span>
             </figcaption>
           </motion.figure>
 
@@ -147,16 +153,18 @@ function About() {
               </p>
             </motion.div>
 
-            <motion.dl className="mt-10 border-t-2 border-ink"
+            <motion.div className="mt-10 border-t-2 border-ink"
               initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
               viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.7, delay: 0.15 }}>
-              {FACTS.map(([k, v]) => (
-                <div key={k} className="fact-row flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ink/20 py-3.5">
+              {FACTS.map(([k, v], i) => (
+                <button key={k} onClick={() => setFact(fact === i ? -1 : i)} aria-pressed={fact === i}
+                  data-cursor-label="Open"
+                  className={`fact-row flex w-full flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ink/20 py-3.5 text-left transition-colors ${fact === i ? "bg-ink px-3" : ""}`}>
                   <dt className="font-mono text-[11px] uppercase tracking-[0.25em] text-rust">{k}</dt>
-                  <dd className="text-right font-medium text-ink">{v}</dd>
-                </div>
+                  <dd className={`text-right font-medium transition-colors ${fact === i ? "text-paper" : "text-ink"}`}>{v}</dd>
+                </button>
               ))}
-            </motion.dl>
+            </motion.div>
           </motion.div>
         </div>
 
@@ -166,12 +174,15 @@ function About() {
             <motion.div key={s.big}
               initial={{ opacity: 0, y: 70, rotate: i % 2 ? 7 : -7, scale: 0.94 }}
               whileInView={{ opacity: 1, y: 0, rotate: [-2, 1, -1][i], scale: 1 }}
-              whileHover={{ rotate: 0, y: -8, scale: 1.02 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.8, delay: i * 0.14, ease: EASE }}
-              className="border-2 border-ink bg-paper px-6 py-6 shadow-[6px_6px_0_#23201b]">
-              <p className="text-5xl font-black tracking-tight text-ink">{s.big}</p>
-              <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.18em] text-ink/60">{s.small}</p>
+              transition={{ duration: 0.8, delay: i * 0.14, ease: EASE }}>
+              <Tilt max={8} className="h-full border-2 border-ink bg-paper px-6 py-6">
+                <p className="text-5xl font-black tracking-tight text-ink">
+                  <SplitFlap value={s.big} />
+                </p>
+                <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.18em] text-ink/60">{s.small}</p>
+                <p aria-hidden className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-rust/70">tap the number</p>
+              </Tilt>
             </motion.div>
           ))}
         </div>
@@ -209,6 +220,7 @@ const STACK: { name: string; note: string; items: string[]; motion: string }[] =
 
 function Stack() {
   const [active, setActive] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
   return (
     <section id="stack" data-world="paper" aria-label="Skills and stack"
       className="relative px-4 py-24 sm:px-8 sm:py-32">
@@ -225,7 +237,9 @@ function Stack() {
               whileInView={{ opacity: 1, y: 0, rotate: 0 }}
               viewport={{ once: true, margin: "-70px" }}
               transition={{ duration: 0.85, delay: ci * 0.13, ease: EASE }}
-              className={`border-ink p-6 transition-colors duration-300 sm:p-7 ${ci > 0 ? "border-t-2 sm:border-t-0" : ""} ${ci % 2 === 1 ? "sm:border-l-2" : ""} ${ci > 1 ? "sm:border-t-2 xl:border-t-0" : ""} ${ci > 0 ? "xl:border-l-2" : ""} ${active === ci ? "bg-paper2" : "bg-paper"}`}>
+              className={`border-ink ${ci > 0 ? "border-t-2 sm:border-t-0" : ""} ${ci % 2 === 1 ? "sm:border-l-2" : ""} ${ci > 1 ? "sm:border-t-2 xl:border-t-0" : ""} ${ci > 0 ? "xl:border-l-2" : ""}`}>
+            <Tilt max={5} shadow={false} onClick={() => setActive(ci)} label={`${cat.name} — show why it is here`}
+              className={`h-full p-6 transition-colors duration-300 sm:p-7 ${active === ci ? "bg-paper2" : "bg-paper"}`}>
               <button onClick={() => setActive(ci)} aria-pressed={active === ci}
                 className="flex w-full items-baseline justify-between text-left">
                 <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-rust">
@@ -240,16 +254,18 @@ function Stack() {
                     initial={{ opacity: 0, x: -14 }} whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, margin: "-40px" }}
                     transition={{ duration: 0.5, delay: ii * 0.06, ease: EASE }}>
-                    <button onClick={() => setActive(ci)}
+                    <button onClick={(e) => { e.stopPropagation(); setActive(ci); setPicked(item); }}
+                      aria-pressed={picked === item}
                       className={`stack-item ${cat.motion} flex w-full items-center gap-2.5 px-2 py-1.5 text-left font-medium text-ink/85`}>
                       <span aria-hidden className="stack-mark font-mono text-[10px] text-olive">
                         {String(ii + 1).padStart(2, "0")}
                       </span>
-                      <span className="stack-label">{item}</span>
+                      <span className={`stack-label ${picked === item ? "font-bold text-rust" : ""}`}>{item}{picked === item ? " ●" : ""}</span>
                     </button>
                   </motion.li>
                 ))}
               </ul>
+            </Tilt>
             </motion.div>
           ))}
         </div>
@@ -257,7 +273,9 @@ function Stack() {
           transition={{ duration: 0.45, ease: EASE }}
           className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-l-4 border-rust bg-paper2 px-5 py-4 text-ink/85">
           <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-rust">{STACK[active].name}</span>
-          <span className="font-serif text-lg italic">{STACK[active].note}</span>
+          <span className="font-serif text-lg italic">
+            {picked && STACK[active].items.includes(picked) ? `${picked} — ` : ""}{STACK[active].note}
+          </span>
         </motion.p>
       </div>
     </section>
@@ -271,6 +289,7 @@ const CREDS = [
 ];
 
 function Credentials() {
+  const [open, setOpen] = useState(-1);
   return (
     <section id="credentials" data-world="paper" aria-label="Certifications"
       className="relative px-4 py-24 sm:px-8 sm:py-32">
@@ -282,10 +301,19 @@ function Credentials() {
               initial={{ opacity: 0, x: i % 2 ? 90 : -90 }} whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.85, delay: i * 0.12, ease: EASE }}
-              className="cred-row group relative flex flex-wrap items-baseline gap-x-8 gap-y-2 overflow-hidden border-b-2 border-ink px-2 py-7 sm:px-4">
+              role="button" tabIndex={0} aria-expanded={open === i}
+              aria-label={`${c.issuer} certification — click for details`}
+              data-cursor-label="Flip"
+              onClick={() => setOpen(open === i ? -1 : i)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(open === i ? -1 : i); } }}
+              className="cred-row group relative flex cursor-pointer flex-wrap items-center gap-x-8 gap-y-2 overflow-hidden border-b-2 border-ink px-2 py-7 sm:px-4">
               <span aria-hidden className="cred-sweep absolute inset-0 origin-bottom scale-y-0 bg-ink transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-y-100" />
               <span className="relative font-mono text-[11px] uppercase tracking-[0.25em] text-rust">
                 C-{String(i + 1).padStart(2, "0")}
+              </span>
+              <span aria-hidden className="medal relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-amber font-serif text-2xl italic text-ink sm:h-16 sm:w-16"
+                style={{ transform: open === i ? "rotateY(360deg)" : undefined }}>
+                {c.issuer[0]}
               </span>
               <h3 className="relative text-4xl font-black uppercase tracking-tight text-ink transition-colors duration-300 group-hover:text-paper sm:text-6xl">
                 {c.issuer}
@@ -294,6 +322,16 @@ function Credentials() {
                 {c.detail}
               </p>
               <span aria-hidden className="relative ml-auto font-mono text-sm text-olive transition-all duration-300 group-hover:rotate-45 group-hover:text-amber">✦</span>
+              <AnimatePresence>
+                {open === i && (
+                  <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.45, ease: EASE }}
+                    className="relative w-full overflow-hidden text-ink/75 transition-colors duration-300 group-hover:text-paper/85">
+                    {c.detail}. Full certificate details are available on request —
+                    and the live work on this page is the proof that matters most.
+                  </motion.p>
+                )}
+              </AnimatePresence>
             </motion.div>
           ))}
         </div>
@@ -308,6 +346,7 @@ function Credentials() {
 export default function Sections() {
   return (
     <div className="paper-texture relative text-ink">
+      <Manifesto text="I build products end to end — database, backend, interface, and the motion that makes it feel alive." />
       <About />
       <Stack />
       <Credentials />
@@ -319,10 +358,16 @@ export default function Sections() {
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
             className="cta-arrow inline-flex items-center gap-2.5 border-2 border-ink px-5 py-2.5 text-sm font-bold uppercase tracking-[0.08em] text-ink hover:bg-ink hover:text-paper">
-            <span className="cta-arrow-icon inline-block -rotate-90" aria-hidden>→</span> Back to top
+            <span className="cta-arrow-icon inline-block -rotate-90" aria-hidden>→</span>
+            <RollingText text="Back to top" />
           </button>
         </div>
-        <p className="mx-auto mt-10 max-w-6xl font-mono text-[11px] text-ink/45">
+        <p aria-hidden className="mx-auto mt-14 max-w-6xl select-none overflow-hidden whitespace-nowrap text-[11.5vw] font-black uppercase leading-none tracking-tight text-ink/10">
+          {"Gurkamalpreet".split("").map((ch, i) => (
+            <span key={i} className="wordmark-letter inline-block">{ch}</span>
+          ))}
+        </p>
+        <p className="mx-auto mt-6 max-w-6xl font-mono text-[11px] text-ink/45">
           © 2026 Gurkamalpreet Singh — built world by world.
         </p>
       </footer>

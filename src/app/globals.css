@@ -158,3 +158,44 @@ body {
 .cta-underline-rust:hover::after, .cta-underline-rust:focus-visible::after { transform:scaleX(1); transform-origin:left; }
 .cta-term-gruv { transition: background-color .3s, color .3s, letter-spacing .3s, border-color .3s; }
 .cta-term-gruv:hover, .cta-term-gruv:focus-visible { background:#282828; border-color:#282828; color:#b8bb26; letter-spacing:.14em; }
+
+/* 3D-everywhere upgrade */
+.hero-copy { pointer-events: none; }
+.hero-copy a, .hero-copy button { pointer-events: auto; }
+.hero-letter { will-change: transform; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-letter { pointer-events: auto; }
+}
+/* rolling letters */
+.rolling-text { display: inline-flex; overflow: hidden; vertical-align: bottom; }
+.rolling-letter { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25em; }
+.rolling-letter-inner { display: flex; flex-direction: column; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+.rolling-letter-inner > span { display: block; height: 1.25em; line-height: 1.25em; }
+a:hover .rolling-letter-inner, button:hover .rolling-letter-inner,
+a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inner { transform: translateY(-1.25em); }
+.rolling-letter { transition-delay: inherit; }
+.rolling-text .rolling-letter-inner { transition-delay: inherit; }
+/* tilt tiles with cursor spotlight (solid colour wash, no gradient glow) */
+.tilt-tile { position: relative; transform-style: preserve-3d; will-change: transform; }
+.tilt-tile::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  transition: opacity .3s;
+  background: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(194,94,46,.16), transparent 65%);
+}
+.tilt-tile:hover::after { opacity: 1; }
+/* split-flap digits */
+.flap-char { display: inline-block; min-width: .62em; text-align: center; animation: flap-in .18s ease-out; }
+@keyframes flap-in { from { transform: translateY(-38%) rotateX(70deg); opacity: .2; } to { transform: none; opacity: 1; } }
+/* credential medal */
+.medal { transition: transform .8s cubic-bezier(.22,1,.36,1); transform-style: preserve-3d; }
+.cred-row:hover .medal { transform: rotateY(180deg); }
+/* legend chips */
+.chip-pop { transition: transform .25s cubic-bezier(.22,1,.36,1), background-color .25s, color .25s; }
+.chip-pop:hover, .chip-pop:focus-visible { transform: translateY(-3px) rotate(-1.5deg); background: #23201b; color: #f2ead9; }
+.chip-pop:active { transform: translateY(0) scale(.96); }
+/* paw trail */
+.paw-print { animation: paw-fade 2.6s ease-out forwards; }
+@keyframes paw-fade { 0% { opacity: 0; } 15% { opacity: .8; } 100% { opacity: 0; } }
+/* footer wordmark letters */
+.wordmark-letter { transition: transform .35s cubic-bezier(.22,1,.36,1), color .35s; }
+.wordmark-letter:hover { transform: translateY(-.08em) rotate(-3deg); color: rgba(194,94,46,.55); }

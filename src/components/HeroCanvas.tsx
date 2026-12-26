@@ -2,97 +2,255 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-// Restrained particle field + orbit rings, mouse parallax. Solid colours only.
-export default function HeroCanvas() {
+export type NodeTarget = "about" | "stack" | "credentials" | "github";
+
+const NODES: { id: NodeTarget; label: string; color: string; radius: number; speed: number; phase: number; tilt: number }[] = [
+  { id: "about", label: "ABOUT", color: "#c25e2e", radius: 3.1, speed: 0.32, phase: 0.4, tilt: 0.42 },
+  { id: "stack", label: "STACK", color: "#6b7245", radius: 3.9, speed: -0.22, phase: 2.4, tilt: -0.3 },
+  { id: "credentials", label: "CREDENTIALS", color: "#e8a33d", radius: 4.6, speed: 0.16, phase: 4.2, tilt: 0.18 },
+  { id: "github", label: "GITHUB", color: "#23201b", radius: 2.45, speed: -0.42, phase: 5.3, tilt: -0.55 },
+];
+
+function makeLabel(text: string, color: string) {
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d")!;
+  const font = "700 44px ui-monospace, monospace";
+  ctx.font = font;
+  const w = Math.ceil(ctx.measureText(text).width) + 56;
+  c.width = w; c.height = 84;
+  const g = c.getContext("2d")!;
+  g.fillStyle = color;
+  g.beginPath();
+  g.roundRect(2, 2, w - 4, 80, 40);
+  g.fill();
+  g.font = font;
+  g.fillStyle = "#f2ead9";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(text, w / 2, 45);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  const scale = 0.0042;
+  sprite.scale.set(w * scale, 84 * scale, 1);
+  return sprite;
+}
+
+/* The orbit machine: a GS core with tilted rings and labelled planets.
+   Drag to spin it (with inertia), hover a planet, click to travel there.
+   Scroll dollies the camera in and pulls the rings apart. */
+export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget) => void }) {
   const mount = useRef<HTMLDivElement>(null);
+  const navRef = useRef(onNavigate);
+  navRef.current = onNavigate;
 
   useEffect(() => {
     const el = mount.current;
     if (!el) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
-      return; // no WebGL: hero typography still stands on its own
+      return; // no WebGL: typography and legend chips still carry the hero
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
     el.appendChild(renderer.domElement);
+    renderer.domElement.style.touchAction = "pan-y";
+
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-    camera.position.set(0, 0, 14);
+    const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
+    camera.position.set(0, 0, 15);
 
-    const group = new THREE.Group();
-    group.position.x = 3.4;
-    scene.add(group);
+    const machine = new THREE.Group();
+    scene.add(machine);
 
-    // particles on a loose sphere shell
-    const COUNT = 900;
+    const INK = 0x23201b, RUST = 0xc25e2e, OLIVE = 0x6b7245, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
+
+    // core: faceted ink sculpture, rust wireframe skin, amber heart
+    const core = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.25, 0),
+      new THREE.MeshStandardMaterial({ color: INK, flatShading: true, roughness: 0.55, metalness: 0.15 })
+    );
+    const coreWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.34, 1),
+      new THREE.MeshBasicMaterial({ color: RUST, wireframe: true, transparent: true, opacity: 0.5 })
+    );
+    const heart = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.42, 0),
+      new THREE.MeshStandardMaterial({ color: AMBER, flatShading: true, roughness: 0.3 })
+    );
+    machine.add(core, coreWire, heart);
+
+    scene.add(new THREE.AmbientLight(0xfff2dd, 1.15));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+    sun.position.set(6, 8, 7);
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight(0xc25e2e, 1.1);
+    rim.position.set(-7, -3, -4);
+    scene.add(rim);
+
+    // tilted orbit rings (real torus geometry, not lines)
+    const rings: THREE.Mesh[] = [];
+    const ringDefs = [
+      { r: 2.45, color: INK, tilt: -0.55, tube: 0.016 },
+      { r: 3.1, color: RUST, tilt: 0.42, tube: 0.022 },
+      { r: 3.9, color: OLIVE, tilt: -0.3, tube: 0.018 },
+      { r: 4.6, color: AMBER, tilt: 0.18, tube: 0.014 },
+    ];
+    for (const d of ringDefs) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(d.r, d.tube, 10, 160),
+        new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.45, metalness: 0.25 })
+      );
+      ring.rotation.x = Math.PI / 2 + d.tilt;
+      ring.userData.baseTilt = ring.rotation.x;
+      rings.push(ring);
+      machine.add(ring);
+    }
+
+    // planets with labels
+    type Planet = {
+      def: (typeof NODES)[number];
+      group: THREE.Group;
+      ball: THREE.Mesh;
+      label: THREE.Sprite;
+      hoverScale: number;
+    };
+    const planets: Planet[] = [];
+    const pickables: THREE.Object3D[] = [];
+    for (const def of NODES) {
+      const group = new THREE.Group();
+      const ball = new THREE.Mesh(
+        new THREE.SphereGeometry(0.21, 28, 28),
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(def.color), roughness: 0.35, metalness: 0.2 })
+      );
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32, 0.018, 8, 48),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(def.color), transparent: true, opacity: 0.65 })
+      );
+      halo.rotation.x = Math.PI / 2.4;
+      const label = makeLabel(def.label, def.color);
+      label.position.y = 0.52;
+      ball.userData.target = def.id;
+      label.userData.target = def.id;
+      group.add(ball, halo, label);
+      machine.add(group);
+      planets.push({ def, group, ball, label, hoverScale: 1 });
+      pickables.push(ball, label);
+    }
+
+    // small orbiting cubes — spare parts of the machine
+    const cubes: THREE.Mesh[] = [];
+    const cubeColors = [RUST, OLIVE, AMBER, INK, PAPER];
+    for (let i = 0; i < 14; i++) {
+      const s = 0.07 + Math.random() * 0.09;
+      const cube = new THREE.Mesh(
+        new THREE.BoxGeometry(s, s, s),
+        new THREE.MeshStandardMaterial({ color: cubeColors[i % cubeColors.length], flatShading: true, roughness: 0.5 })
+      );
+      cube.userData = {
+        radius: 1.9 + Math.random() * 3.1,
+        speed: (0.12 + Math.random() * 0.3) * (Math.random() < 0.5 ? -1 : 1),
+        phase: Math.random() * Math.PI * 2,
+        tilt: (Math.random() - 0.5) * 1.1,
+        spin: Math.random() * 2,
+      };
+      cubes.push(cube);
+      machine.add(cube);
+    }
+
+    // particle shell
+    const COUNT = coarse ? 380 : 850;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
-    const ink = new THREE.Color("#23201b");
-    const rust = new THREE.Color("#c25e2e");
-    const olive = new THREE.Color("#6b7245");
+    const palette = [new THREE.Color("#23201b"), new THREE.Color("#c25e2e"), new THREE.Color("#6b7245")];
     for (let i = 0; i < COUNT; i++) {
-      const r = 3.6 + Math.random() * 1.5;
+      const r = 5.2 + Math.random() * 2.4;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      pos[i * 3 + 1] = r * Math.cos(phi) * 0.82;
+      pos[i * 3 + 1] = r * Math.cos(phi) * 0.8;
       pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-      const c = Math.random() < 0.14 ? rust : Math.random() < 0.22 ? olive : ink;
+      const c = palette[Math.random() < 0.14 ? 1 : Math.random() < 0.24 ? 2 : 0];
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     const pgeo = new THREE.BufferGeometry();
     pgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     pgeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const points = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      size: 0.05, vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false,
+      size: 0.045, vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false,
     }));
-    group.add(points);
+    machine.add(points);
 
-    // orbit rings
-    const ringMat = new THREE.LineBasicMaterial({ color: 0xc25e2e, transparent: true, opacity: 0.55 });
-    const ringMat2 = new THREE.LineBasicMaterial({ color: 0x6b7245, transparent: true, opacity: 0.4 });
-    const makeRing = (radius: number, mat: THREE.Material, tilt: number) => {
-      const pts: THREE.Vector3[] = [];
-      for (let i = 0; i <= 128; i++) {
-        const a = (i / 128) * Math.PI * 2;
-        pts.push(new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius, 0));
-      }
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
-      line.rotation.x = tilt;
-      return line;
+    /* interaction state */
+    let rotY = 0.4, rotX = 0.12, velY = 0.0016, velX = 0;
+    let dragging = false, dragMoved = 0, lastX = 0, lastY = 0;
+    let pointerNX = 0, pointerNY = 0, parX = 0, parY = 0;
+    let scrollP = 0, scrollTarget = 0;
+    let hovered: NodeTarget | null = null;
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+
+    const pick = (clientX: number, clientY: number): NodeTarget | null => {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      const hit = raycaster.intersectObjects(pickables, false)[0];
+      return hit ? (hit.object.userData.target as NodeTarget) : null;
     };
-    const ring1 = makeRing(4.9, ringMat, Math.PI / 2.6);
-    const ring2 = makeRing(5.6, ringMat2, Math.PI / 1.9);
-    group.add(ring1, ring2);
 
-    // small amber satellite on ring1
-    const sat = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), new THREE.MeshBasicMaterial({ color: 0xc25e2e }));
-    group.add(sat);
+    const dom = renderer.domElement;
+    const onDown = (e: PointerEvent) => {
+      dragging = true; dragMoved = 0; lastX = e.clientX; lastY = e.clientY;
+      dom.setPointerCapture(e.pointerId);
+    };
+    const onMove = (e: PointerEvent) => {
+      pointerNX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerNY = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (dragging) {
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        dragMoved += Math.abs(dx) + Math.abs(dy);
+        velY = dx * 0.00045;
+        velX = dy * 0.0003;
+        rotY += dx * 0.0055;
+        rotX = THREE.MathUtils.clamp(rotX + dy * 0.0035, -0.85, 0.85);
+        lastX = e.clientX; lastY = e.clientY;
+      } else if (e.pointerType === "mouse") {
+        hovered = pick(e.clientX, e.clientY);
+        el.dataset.cursorLabel = hovered ? "Open" : "Drag";
+      }
+    };
+    const onUp = (e: PointerEvent) => {
+      const wasDrag = dragMoved > 7;
+      dragging = false;
+      if (!wasDrag) {
+        const target = pick(e.clientX, e.clientY);
+        if (target) navRef.current(target);
+      }
+    };
+    dom.addEventListener("pointerdown", onDown);
+    dom.addEventListener("pointermove", onMove);
+    dom.addEventListener("pointerup", onUp);
+    el.dataset.cursorLabel = "Drag";
 
-    let mx = 0, my = 0, tx = 0, ty = 0, scrollP = 0, scrollTarget = 0;
     const onScroll = () => {
       scrollTarget = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 1.25)));
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    const onMouse = (e: MouseEvent) => {
-      tx = (e.clientX / window.innerWidth - 0.5) * 2;
-      ty = (e.clientY / window.innerHeight - 0.5) * 2;
-    };
-    window.addEventListener("mousemove", onMouse, { passive: true });
 
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
+      if (!w || !h) return;
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      group.position.x = w < 768 ? 0 : 3.6;
-      group.position.y = w < 768 ? 3.4 : 0;
-      const s = w < 768 ? 0.52 : 1;
-      group.scale.setScalar(s);
+      const mobile = w < 768;
+      machine.position.x = mobile ? 1.5 : 3.55;
+      machine.position.y = mobile ? 5.4 : 0.1;
+      machine.scale.setScalar(mobile ? 0.36 : w < 1200 ? 0.82 : 1);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -102,39 +260,99 @@ export default function HeroCanvas() {
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.02 });
     io.observe(el);
     const clock = new THREE.Clock();
+
+    const placeOnOrbit = (obj: THREE.Object3D, radius: number, angle: number, tilt: number) => {
+      obj.position.set(
+        Math.cos(angle) * radius,
+        Math.sin(angle) * radius * Math.sin(tilt),
+        Math.sin(angle) * radius * Math.cos(tilt)
+      );
+    };
+
     const tick = () => {
       const t = clock.getElapsedTime();
-      mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
-      points.rotation.y = t * 0.045;
-      points.rotation.x = Math.sin(t * 0.12) * 0.08;
-      ring1.rotation.z = t * 0.07;
-      ring2.rotation.z = -t * 0.05;
-      const a = t * 0.35;
-      sat.position.set(Math.cos(a) * 4.9, Math.sin(a) * 4.9 * Math.cos(Math.PI / 2.6), Math.sin(a) * 4.9 * Math.sin(Math.PI / 2.6));
-      scrollP += (scrollTarget - scrollP) * 0.06;
-      group.rotation.y = mx * 0.22 + scrollP * 1.5;
-      group.rotation.x = my * 0.14 + scrollP * 0.45;
-      group.position.y = (el.clientWidth < 768 ? 3.4 : 0) + scrollP * 1.6;
-      camera.position.z = 14 - scrollP * 3.6;
-      camera.position.x = mx * 0.5;
-      camera.position.y = -my * 0.35;
-      camera.lookAt(0, 0, 0);
+      scrollP += (scrollTarget - scrollP) * 0.055;
+      parX += (pointerNX - parX) * 0.04;
+      parY += (pointerNY - parY) * 0.04;
+
+      if (!dragging && !reduced) {
+        rotY += velY + 0.0016;
+        rotX += velX;
+        rotX = THREE.MathUtils.clamp(rotX, -0.85, 0.85);
+        velY *= 0.95; velX *= 0.92;
+        rotX += (0.12 - rotX) * 0.004;
+      }
+      machine.rotation.y = rotY + scrollP * 1.9;
+      machine.rotation.x = rotX + scrollP * 0.35;
+      machine.position.y = (el.clientWidth < 768 ? 5.4 : 0.1) + scrollP * 1.7 + Math.sin(t * 0.8) * 0.07;
+
+      core.rotation.y = t * 0.25;
+      core.rotation.x = Math.sin(t * 0.4) * 0.18;
+      coreWire.rotation.y = -t * 0.16;
+      coreWire.rotation.z = t * 0.08;
+      heart.rotation.y = -t * 0.9;
+      const pulse = 1 + Math.sin(t * 2.1) * 0.09;
+      heart.scale.setScalar(pulse);
+      core.scale.setScalar(1 + scrollP * 0.22);
+
+      rings.forEach((ring, i) => {
+        ring.rotation.z = t * (i % 2 ? -0.05 : 0.07) * (1 + scrollP * 2.2);
+        ring.rotation.x = ring.userData.baseTilt + scrollP * (i - 1.5) * 0.16;
+        const spread = 1 + scrollP * 0.14 * (i + 1);
+        ring.scale.setScalar(spread);
+      });
+
+      for (const p of planets) {
+        const angle = p.def.phase + t * p.def.speed * (1 + scrollP * 0.7);
+        placeOnOrbit(p.group, p.def.radius * (1 + scrollP * 0.1), angle, p.def.tilt);
+        const target = hovered === p.def.id ? 1.45 : 1;
+        p.hoverScale += (target - p.hoverScale) * 0.16;
+        p.ball.scale.setScalar(p.hoverScale);
+        p.label.scale.set(
+          (p.def.label.length * 30 + 56) * 0.0042 * (0.9 + p.hoverScale * 0.18),
+          84 * 0.0042 * (0.9 + p.hoverScale * 0.18),
+          1
+        );
+        p.ball.rotation.y = t * 0.8;
+      }
+
+      for (const cube of cubes) {
+        const u = cube.userData;
+        placeOnOrbit(cube, u.radius, u.phase + t * u.speed, u.tilt);
+        cube.rotation.x = t * u.spin;
+        cube.rotation.y = t * u.spin * 0.7;
+      }
+
+      points.rotation.y = t * 0.03;
+      camera.position.z = 15 - scrollP * 4.2;
+      camera.position.x = parX * 0.55;
+      camera.position.y = -parY * 0.4;
+      camera.lookAt(machine.position.x * 0.55, machine.position.y * 0.4, 0);
+
       if (visible) renderer.render(scene, camera);
       if (!reduced) raf = requestAnimationFrame(tick);
+      else if (visible) renderer.render(scene, camera);
     };
     tick();
 
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
-      window.removeEventListener("mousemove", onMouse);
+      dom.removeEventListener("pointerdown", onDown);
+      dom.removeEventListener("pointermove", onMove);
+      dom.removeEventListener("pointerup", onUp);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
+      scene.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        mesh.geometry?.dispose?.();
+        const mat = (mesh as THREE.Mesh).material as THREE.Material | undefined;
+        mat?.dispose?.();
+      });
       renderer.dispose();
-      pgeo.dispose();
-      el.removeChild(renderer.domElement);
+      if (dom.parentElement === el) el.removeChild(dom);
     };
   }, []);
 
-  return <div ref={mount} aria-hidden className="absolute inset-0" />;
+  return <div ref={mount} className="absolute inset-0" aria-hidden />;
 }
