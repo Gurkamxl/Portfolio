@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import HeroWorld from "./HeroWorld";
 
 /* ---------- content ---------- */
 const GITHUB = "https://github.com/Gurkamxl";
@@ -75,7 +76,7 @@ const sleep = (ms:number)=>new Promise(r=>setTimeout(r,ms));
    just because the context is still waking up. */
 const BLIP_LEVEL = .9;
 let actx: AudioContext|null = null, blipGain: GainNode|null = null, musicNodes: OscillatorNode[] = [], musicGain: GainNode|null = null;
-let userInteracted=false, pendingBlipAt=0;
+let userInteracted=false, pendingBlipAt=0, keysEnabled=true;
 const audioListeners = new Set<(running:boolean)=>void>();
 function notifyAudio(){ const r=!!actx&&actx.state==="running"; audioListeners.forEach(f=>{try{f(r)}catch{}}); }
 function ensureAudio(){ if(!actx){ actx = new (window.AudioContext||(window as any).webkitAudioContext)();
@@ -95,7 +96,7 @@ function playBlip(a:AudioContext){ try{ const t=a.currentTime;
     o.connect(g); g.connect(blipGain!); o.start(t); o.stop(t+.07);
   }catch{} }
 let pendingBlips=0;
-function blip(){ if(!userInteracted) return;
+function blip(){ if(!userInteracted||!keysEnabled) return;
   try{ const a=ensureAudio();
     if(a.state==="running"){ playBlip(a); return; }
     /* still waking up (clicked during boot/welcome/tour): queue the
@@ -156,6 +157,7 @@ export default function TerminalWorld(){
   const [quoteIdx,setQuoteIdx]=useState(0);
   const [typedCount,setTypedCount]=useState(0);
   const [soundReady,setSoundReady]=useState(false);
+  const [keysOn,setKeysOn]=useState(true);
   const [mouseRun,setMouseRun]=useState(0);
   const [mouseWiggle,setMouseWiggle]=useState(false);
   const startRef=useRef(Date.now());
@@ -264,6 +266,9 @@ export default function TerminalWorld(){
 
   const enter=useCallback(()=>{ tourToken.current++; stopBlips(); enteredRef.current=true; setPhase("entered"); },[]);
   const toggleMusic=(on?:boolean)=>{ const v=on??!music; setMusicState(v); setMusic(v); if(!v) stopBlips(); };
+  const toggleKeys=()=>{ if(keysOn&&soundReady){ keysEnabled=false; setKeysOn(false); stopBlips(); return; }
+    keysEnabled=true; setKeysOn(true);
+    void unlockAudio().then(ok=>{ setSoundReady(ok); if(ok){ blip(); setTimeout(blip,110); } }); };
 
   const run=useCallback((raw:string, echo=true)=>{
     const cmd=raw.trim(); const [base,...args]=cmd.split(/\s+/); const b=(base||"").toLowerCase();
@@ -403,19 +408,7 @@ export default function TerminalWorld(){
   const clockStr=`${String(clockMode===1?((h24+11)%12)+1:h24).padStart(2,"0")}:${ip("minute")}:${ip("second")}`;
   const dateStr=(now??new Date(0)).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",year:"numeric"});
 
-  if(phase==="entered") return (
-    <main className="entered">
-      <div className="cursor-block" style={{left:cursor.x,top:cursor.y,opacity:cursor.seen?1:0,transform:`translate(-50%,-50%) scale(${cursor.down?.8:1})`}}/>
-      <p className="kicker2">WORLD 01 · TERMINAL — COMPLETE</p>
-      <h1>Gurkamalpreet<br/>Singh<span className="c-orange">.</span></h1>
-      <p className="entered-sub">The next world is being built. For now, the terminal is the whole show — and it has secrets.</p>
-      <div className="entered-btns">
-        <button className="enter-btn" onClick={()=>{enteredRef.current=false;setPhase("terminal");}}><span>&lt;- back to terminal</span></button>
-        <a className="enter-btn ghost" href={GITHUB} target="_blank" rel="noreferrer"><span>GitHub -&gt;</span></a>
-        <a className="enter-btn ghost" href={GYM} target="_blank" rel="noreferrer"><span>Gym demo -&gt;</span></a>
-      </div>
-      <p className="c-gray mono-sm">“I'll be back.” — world two, soon.</p>
-    </main>);
+  if(phase==="entered") return <HeroWorld onBack={()=>{enteredRef.current=false; setPhase("terminal");}} />;
 
   return (
     <main className="termworld" onClick={()=>inputRef.current?.focus()}>
@@ -435,7 +428,7 @@ export default function TerminalWorld(){
           <p className="c-purple boot-quote">“A wizard is never late.”</p>
           <pre className="boot-cat" aria-hidden>{"  /\\_/\\\n ( o.o )"}</pre>
           <button type="button" className="boot-hint boot-sound" aria-pressed={soundReady}
-            onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
+            onClick={e=>{e.stopPropagation(); keysEnabled=true; setKeysOn(true); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
             {soundReady?"♪ typing sound on":"♪ tap for typing sound"}</button>
         </div></div>}
 
@@ -453,7 +446,7 @@ export default function TerminalWorld(){
         <div className="welcome-bottom">
           <span className="welcome-quote hide-m">“A wizard is never late.”</span>
           <button type="button" className={`welcome-sound ${soundReady?"on":""}`} aria-pressed={soundReady}
-            onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
+            onClick={e=>{e.stopPropagation(); keysEnabled=true; setKeysOn(true); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
             {soundReady?"♪ typing sound on":"♪ tap for typing sound"}</button>
           <span className="welcome-skip hide-m">Enter / Esc to skip</span>
         </div>
@@ -471,7 +464,7 @@ export default function TerminalWorld(){
             <span className="headquote" key={quoteIdx}>"{QUOTES[quoteIdx][0]}" <span className="c-gray">— {QUOTES[quoteIdx][1]}</span></span>
           </button>
           <div className="headbtns">
-            <button onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{ setSoundReady(ok); if(ok) blip(); });}} title="typing sound — browsers need one tap/click first">{soundReady?"keys on":"keys: tap"}</button>
+            <button aria-pressed={keysOn&&soundReady} onClick={e=>{e.stopPropagation(); toggleKeys();}} title="typing sound on/off — browsers need one tap/click first">{!keysOn?"keys off":soundReady?"keys on":"keys: tap"}</button>
             <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"music on":"music off"}</button>
             <button onClick={e=>{e.stopPropagation();enter();}}>skip →</button>
           </div>
