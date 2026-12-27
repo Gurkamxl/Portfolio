@@ -103,6 +103,7 @@ export default function Experience() {
   const [paperWelcome, setPaperWelcome] = useState(false);
   const paperSeenRef = useRef(false);
   const nameRef = useRef<HTMLHeadingElement>(null);
+  const [nameMounted, setNameMounted] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const catSay = useCallback((message: string) => {
     window.dispatchEvent(new CustomEvent("gs-cat", { detail: { message } }));
@@ -272,8 +273,10 @@ export default function Experience() {
      name, so mid-hover contrast is unmistakable. Idle sweep after 6s.
      Click a letter for a glyph burst. CSS :hover is the fallback. */
   useEffect(() => {
-    if (phase !== "hero" || !nameRef.current) return;
-    const name = nameRef.current;
+    if (phase !== "hero") return;
+    /* motion.h1 ref can be null on first hero render — fall back to DOM query */
+    const name = nameRef.current ?? document.querySelector<HTMLElement>(".hero-name");
+    if (!name) return;
     const els = Array.from(name.querySelectorAll<HTMLElement>(".hero-letter"));
     const echoes = els.map((el) => el.parentElement?.querySelector<HTMLElement>(".hero-letter-echo") ?? null);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -288,8 +291,8 @@ export default function Experience() {
     const cur = els.map(() => ({ f: 0, dir: 1 }));
     let px = -9999, py = -9999, lastPointer = performance.now(), raf = 0, nameNear = 0;
     const onMove = (e: PointerEvent) => { px = e.clientX; py = e.clientY; lastPointer = performance.now(); };
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
+    const tick = () => {
+      const now = performance.now();
       if (window.scrollY > window.innerHeight * 1.05) return;
       const idle = now - lastPointer > 6000;
       const wave = idle ? ((now % 4600) / 4600) * (els.length + 6) : -99;
@@ -319,10 +322,10 @@ export default function Experience() {
             : "";
           return;
         }
-        /* resting weight thins while pointer is on the name: 560 -> 400,
-           then proximity swells the near letters to 900 / wdth 122 */
-        const wght = Math.round(560 - 160 * nameNear + (900 - (560 - 160 * nameNear)) * f);
-        const wdth = Math.round(84 - 6 * nameNear + 44 * f);
+        /* resting letters stay tight and bold (760 / wdth 92);
+           proximity swells near letters to 900 / wdth 118 */
+        const wght = Math.round(760 + 140 * f);
+        const wdth = Math.round(92 + 26 * f);
         el.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}`;
         el.style.transform = f > 0.004
           ? `translateY(${(-17 * f).toFixed(1)}px) skewX(${(-c.dir * 9 * f).toFixed(1)}deg) scale(${(1 + 0.1 * f).toFixed(3)}, ${(1 + 0.14 * f).toFixed(3)})`
@@ -360,14 +363,15 @@ export default function Experience() {
     });
     if (!reduced) {
       window.addEventListener("pointermove", onMove, { passive: true });
-      raf = requestAnimationFrame(tick);
+      /* interval, not rAF: the wave must run even if WebGL frames throttle rAF */
+      raf = window.setInterval(tick, 16);
     }
     return () => {
-      cancelAnimationFrame(raf);
+      window.clearInterval(raf);
       window.removeEventListener("pointermove", onMove);
       cleanups.forEach((fn) => fn());
     };
-  }, [phase, catSay]);
+  }, [phase, catSay, nameMounted]);
 
   const musicButton = (
     <motion.button
@@ -518,7 +522,7 @@ export default function Experience() {
                     <ScrambleText text="Software engineer · 2026" />
                   </motion.button>
 
-                  <motion.h1 ref={nameRef} aria-label="Gurkamalpreet Singh"
+                  <motion.h1 ref={(el: HTMLHeadingElement | null) => { nameRef.current = el; if (el && !nameMounted) setNameMounted(true); }} aria-label="Gurkamalpreet Singh"
                     style={{ scale: nameScale, y: nameY, opacity: nameOpacity, skewX: nameSkew }}
                     className="hero-name pointer-events-auto mt-5 origin-left uppercase leading-[0.94]">
                     <motion.span aria-hidden style={{ x: line1X }} className="hero-name-line -my-[0.14em] block whitespace-nowrap py-[0.14em] text-[#f2ead9]">
@@ -601,6 +605,14 @@ export default function Experience() {
                     ))}
                   </motion.div>
 
+                    <div data-hero-in className="mt-5 hidden flex-wrap items-center gap-2 pl-24 lg:flex">
+                      <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.28em] text-[#f2ead9]/45">Stack</span>
+                      {["Next.js", "TypeScript", "Three.js", "GSAP", "Cloud"].map((t) => (
+                        <button key={t} type="button" onClick={() => goTo("stack", "02 — stack")}
+                          className="stack-chip rounded-full border border-[#f2ead9]/22 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ead9]/85">{t}</button>
+                      ))}
+                    </div>
+
                     {/* compact index for small screens (full rail is lg+) */}
                     <div className="mt-8 flex gap-2 overflow-x-auto pb-1 lg:hidden">
                       {WORLDS.map((w) => (
@@ -617,66 +629,39 @@ export default function Experience() {
                     </div>
                   </div>
 
-                  {/* right foreground rail: index, flagship, live tiles, stack */}
+                  {/* right foreground: editorial index, no card boxes.
+                      Sculpture shows through the middle behind it. */}
                   <motion.aside aria-label="Index and live details"
                     style={{ x: railX, opacity: railOpacity }}
-                    className="hero-rail pointer-events-auto hidden min-w-0 flex-col gap-3 lg:flex">
-                    <nav aria-label="World index" className="overflow-hidden rounded-2xl border border-[#f2ead9]/16 bg-[#171410]/55 backdrop-blur-md">
+                    className="hero-rail pointer-events-auto hidden min-w-0 flex-col lg:flex">
+                    <p data-hero-in className="mb-1 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.32em] text-[#f2ead9]/45">
+                      <span>Index — four worlds</span><span className="text-[#e8a33d]">04</span>
+                    </p>
+                    <nav aria-label="World index">
                       {WORLDS.map((w) => (
-                        <button key={w.name} type="button"
+                        <button key={w.name} type="button" data-hero-in
                           onClick={() => (w.name === "About" ? goAbout() : setWorld(w))}
-                          className="index-row group flex w-full items-center gap-4 border-b border-[#f2ead9]/10 px-5 py-3.5 text-left last:border-b-0">
+                          className="index-row group flex w-full items-baseline gap-4 border-t border-[#f2ead9]/18 py-2.5 text-left last:border-b">
                           <span className="font-mono text-[11px] text-[#e8a33d]">{w.index}</span>
-                          <span className="index-row-name text-lg font-bold uppercase tracking-wide text-[#f2ead9]">{w.name}</span>
-                          <span className="ml-auto hidden max-w-[150px] text-right text-[11px] leading-snug text-[#f2ead9]/45 xl:block">{w.note}</span>
-                          <span aria-hidden className="index-row-arrow text-[#fe8019]">→</span>
+                          <span className="min-w-0">
+                            <span className="index-row-name block text-[1.85rem] font-extrabold uppercase leading-none tracking-tight text-[#f2ead9] xl:text-[2.1rem]">{w.name}</span>
+                            <span className="index-row-note mt-1.5 block max-w-[260px] text-[11px] leading-snug text-[#f2ead9]/48">{w.note}</span>
+                          </span>
+                          <span aria-hidden className="index-row-arrow ml-auto flex h-9 w-9 shrink-0 translate-y-1 items-center justify-center rounded-full border border-[#f2ead9]/25 text-[#fe8019]">→</span>
                         </button>
                       ))}
                     </nav>
 
-                    <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer"
-                      className="flagship-card group block rounded-2xl border border-[#e8a33d]/35 bg-[#171410]/55 p-5 backdrop-blur-md">
+                    <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer" data-hero-in
+                      className="flagship-strip group relative mt-3 block overflow-hidden border-y border-[#e8a33d]/40 py-4">
                       <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8a33d]">
                         <span className="pulse-dot-amber inline-block h-2 w-2 rounded-full bg-[#b8bb26]" aria-hidden />
                         Flagship · live now
+                        <span className="flagship-cta ml-auto inline-flex items-center gap-1.5 text-[#fe8019]">Open demo <span aria-hidden className="flagship-arrow">↗</span></span>
                       </span>
-                      <span className="mt-2 block text-xl font-extrabold leading-tight text-[#f2ead9]">
-                        Gym management system
-                      </span>
-                      <span className="mt-1 block text-sm leading-relaxed text-[#f2ead9]/60">
-                        Owner console, member portal and public gym site — one product, running in production.
-                      </span>
-                      <span className="flagship-cta mt-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#fe8019]">
-                        Open live demo <span aria-hidden className="flagship-arrow">↗</span>
-                      </span>
+                      <span className="mt-1.5 block text-[1.35rem] font-extrabold leading-tight text-[#f2ead9]">Gym management system</span>
+                      <span className="mt-0.5 block text-[13px] leading-relaxed text-[#f2ead9]/60">Owner console, member portal and public gym site — one product, in production.</span>
                     </a>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <button type="button" onClick={() => catSay("India time, live. Coordinates approximate — the cat guards the exact ones.")}
-                        className="rail-tile rounded-2xl border border-[#f2ead9]/16 bg-[#171410]/55 p-4 text-left backdrop-blur-md">
-                        <span className="block font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8a33d]">Local time</span>
-                        <span className="mt-1.5 block font-mono text-base font-semibold text-[#f2ead9]"><LiveClock /></span>
-                        <span className="mt-1 block font-mono text-[11px] text-[#f2ead9]/45">N 30.7° · E 76.7° · India</span>
-                      </button>
-                      <button type="button" onClick={() => setWorld(WORLDS[3])}
-                        className="rail-tile rounded-2xl border border-[#f2ead9]/16 bg-[#171410]/55 p-4 text-left backdrop-blur-md">
-                        <span className="block font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8a33d]">Availability</span>
-                        <span className="mt-1.5 flex items-center gap-2 text-base font-bold text-[#f2ead9]">
-                          <span className="pulse-dot-amber inline-block h-2 w-2 rounded-full bg-[#b8bb26]" aria-hidden /> Open to work
-                        </span>
-                        <span className="mt-1 block text-[11px] text-[#f2ead9]/45">Freelance builds · remote worldwide</span>
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#f2ead9]/45">Stack</span>
-                      {["Next.js", "TypeScript", "Three.js", "Cloud"].map((t) => (
-                        <button key={t} type="button" onClick={() => goTo("stack", "02 — stack")}
-                          className="stack-chip rounded-full border border-[#f2ead9]/22 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ead9]/85">
-                          {t}
-                        </button>
-                      ))}
-                    </div>
                   </motion.aside>
                 </div>
 

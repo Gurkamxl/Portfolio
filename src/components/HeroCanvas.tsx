@@ -22,7 +22,7 @@ export default function HeroCanvas() {
     } catch {
       return; /* no WebGL: typography and water stage still carry the hero */
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -35,25 +35,37 @@ export default function HeroCanvas() {
     const CHARCOAL = 0x38312a, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
 
     /* main form */
-    const knotGeo = new THREE.TorusKnotGeometry(1.9, 0.58, 260, 36, 2, 3);
+    const knotGeo = new THREE.TorusKnotGeometry(1.9, 0.58, 200, 28, 2, 3);
     const knot = new THREE.Mesh(
       knotGeo,
       new THREE.MeshStandardMaterial({
-        color: CHARCOAL, roughness: 0.42, metalness: 0.4, transparent: true, opacity: 0.62,
+        color: CHARCOAL, roughness: 0.42, metalness: 0.4, transparent: true, opacity: 0.82,
       })
     );
     const skin = new THREE.Mesh(
       knotGeo,
       new THREE.MeshBasicMaterial({
-        color: AMBER, wireframe: true, transparent: true, opacity: 0.07,
+        color: AMBER, wireframe: true, transparent: true, opacity: 0.1,
       })
     );
     skin.scale.setScalar(1.012);
 
     group.add(knot, skin);
 
+    /* small orbiting accents so the form reads as a machine, not a blob */
+    const orbiters: THREE.Mesh[] = [];
+    const orbGeo = new THREE.IcosahedronGeometry(0.11, 0);
+    [0xfe8019, 0xe8a33d, 0xf2ead9].forEach((c, i) => {
+      const m = new THREE.Mesh(orbGeo, new THREE.MeshStandardMaterial({
+        color: c, roughness: 0.35, metalness: 0.3, transparent: true, opacity: 0.825,
+        emissive: c, emissiveIntensity: 0.25,
+      }));
+      m.userData.phase = (i / 3) * Math.PI * 2;
+      orbiters.push(m); group.add(m);
+    });
+
     /* sparse particle shell */
-    const COUNT = coarse ? 120 : 220;
+    const COUNT = coarse ? 160 : 340;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
     const palette = [new THREE.Color("#f2ead9"), new THREE.Color("#e8a33d"), new THREE.Color("#fe8019")];
@@ -71,7 +83,7 @@ export default function HeroCanvas() {
     pgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     pgeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const points = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      size: 0.04, vertexColors: true, transparent: true, opacity: 0.4, depthWrite: false,
+      size: 0.045, vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false,
     }));
     group.add(points);
 
@@ -101,9 +113,11 @@ export default function HeroCanvas() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       const aspect = w / h;
-      if (aspect > 1.25) { baseX = 4.55; baseY = 1.05; baseScale = 0.6; }
-      else if (aspect > 0.85) { baseX = 2.9; baseY = 1.5; baseScale = 0.52; }
-      else { baseX = 1.5; baseY = 2.7; baseScale = 0.4; }
+      /* BIG and in the MIDDLE: centre-right of the hero, behind the
+         copy (z-order), filling the gap between name and index */
+      if (aspect > 1.25) { baseX = 1.0; baseY = 0.18; baseScale = 0.8; }
+      else if (aspect > 0.85) { baseX = 0.9; baseY = 0.8; baseScale = 0.66; }
+      else { baseX = 0.7; baseY = 2.45; baseScale = 0.46; }
       if (reduced) renderOnce();
     };
 
@@ -166,13 +180,18 @@ export default function HeroCanvas() {
       group.rotation.z = 0.14 + parX * 0.04;
 
       points.rotation.y = t * 0.016;
+      for (const m of orbiters) {
+        const a = t * 0.32 + (m.userData.phase as number);
+        m.position.set(Math.cos(a) * 2.6, Math.sin(a * 1.3) * 1.15, Math.sin(a) * 2.6);
+        m.rotation.x = t * 0.6; m.rotation.y = t * 0.45;
+      }
 
       const fade = 1 - THREE.MathUtils.smoothstep(scrollP, 0.55, 0.92);
       for (const { mat, base } of fadeMats) mat.opacity = base * fade;
 
       camera.position.x = parX * 0.5;
       camera.position.y = -parY * 0.35;
-      camera.lookAt(0.6, 0.25, 0);
+      camera.lookAt(0.35, 0.1, 0);
       renderer.render(scene, camera);
     };
     const renderOnce = () => frame(2.4, 0);
