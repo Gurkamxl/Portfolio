@@ -72,6 +72,7 @@ const sleep = (ms:number)=>new Promise(r=>setTimeout(r,ms));
 let actx: AudioContext|null = null, blipGain: GainNode|null = null, musicNodes: OscillatorNode[] = [], musicGain: GainNode|null = null;
 function audio(){ if(!actx){ actx = new (window.AudioContext||(window as any).webkitAudioContext)(); blipGain = actx.createGain(); blipGain.gain.value=.12; blipGain.connect(actx.destination);} if(actx.state==="suspended") actx.resume().catch(()=>{}); return actx; }
 let userInteracted=false;
+function unlockAudio(){ userInteracted=true; try{ const a=audio(); if(a.state==="suspended") a.resume().catch(()=>{}); return a.state==="running"; }catch{ return false; } }
 function blip(){ if(!userInteracted||!actx||actx.state!=="running")return; try{ const a=actx; const o=a.createOscillator(), g=a.createGain(); o.type="square"; o.frequency.value=900+Math.random()*500; g.gain.setValueAtTime(.5,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.05); o.connect(g); g.connect(blipGain!); o.start(); o.stop(a.currentTime+.06);}catch{} }
 function stopBlips(){ try{ if(blipGain&&actx){ blipGain.gain.cancelScheduledValues(actx.currentTime); blipGain.gain.setValueAtTime(0,actx.currentTime); blipGain.gain.linearRampToValueAtTime(.12,actx.currentTime+.4);} }catch{} }
 function setMusic(on:boolean){ try{ const a=audio(); musicNodes.forEach(o=>{try{o.stop()}catch{}}); musicNodes=[]; if(!on) return;
@@ -115,6 +116,7 @@ export default function TerminalWorld(){
   const [lifting,setLifting]=useState(false);
   const [quoteIdx,setQuoteIdx]=useState(0);
   const [typedCount,setTypedCount]=useState(0);
+  const [soundReady,setSoundReady]=useState(false);
   const startRef=useRef(Date.now());
   const tourToken=useRef(0);
   const inputRef=useRef<HTMLInputElement>(null);
@@ -140,13 +142,14 @@ export default function TerminalWorld(){
   const finishWelcome=useCallback(()=>{ pendingTour.current=true; setPhase("terminal"); },[]);
   useEffect(()=>{ if(phase!=="welcome")return; setLifting(false);
     const t1=setTimeout(()=>setLifting(true),1400);
-    const t2=setTimeout(finishWelcome,2860);
+    const t2=setTimeout(finishWelcome,2550);
     const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); finishWelcome(); } };
     window.addEventListener("keydown",key);
     return ()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener("keydown",key);}; },[phase,finishWelcome]);
   useEffect(()=>{ if(phase==="terminal"&&pendingTour.current){ pendingTour.current=false; const t=setTimeout(()=>startTourRef.current(),350); return ()=>clearTimeout(t);} },[phase]);
-  useEffect(()=>{ const mark=()=>{userInteracted=true;}; window.addEventListener("pointerdown",mark); window.addEventListener("keydown",mark);
-    return ()=>{window.removeEventListener("pointerdown",mark);window.removeEventListener("keydown",mark);}; },[]);
+  useEffect(()=>{ const mark=()=>{ if(unlockAudio()) setSoundReady(true); else setTimeout(()=>setSoundReady(!!actx&&actx.state==="running"),120); };
+    window.addEventListener("pointerdown",mark,true); window.addEventListener("keydown",mark,true); window.addEventListener("touchstart",mark,true);
+    return ()=>{window.removeEventListener("pointerdown",mark,true);window.removeEventListener("keydown",mark,true);window.removeEventListener("touchstart",mark,true);}; },[]);
   useEffect(()=>{ const iv=setInterval(()=>setQuoteIdx(i=>(i+1)%QUOTES.length),8000); return ()=>clearInterval(iv); },[]);
   useEffect(()=>{ if(phase==="terminal"){ localStorage.setItem("gs-terminal-visited","1"); setTimeout(()=>inputRef.current?.focus(),60);} },[phase]);
   useEffect(()=>{ setNow(new Date()); const iv=setInterval(()=>setNow(new Date()),1000); return ()=>clearInterval(iv); },[]);
@@ -340,13 +343,13 @@ export default function TerminalWorld(){
         </div></div>}
 
       {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} onClick={e=>{e.stopPropagation();finishWelcome();}}>
-        {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,transitionDelay:`${(7-i)*45}ms`}}/>)}
+        {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,["--i" as any]:i}}/>)}
         <div className="welcome-text">
           <p className="welcome-kicker">WORLD 01 · TERMINAL</p>
           <h2>Welcome<span className="c-orange">.</span></h2>
           <p className="welcome-name">Gurkamalpreet Singh</p>
           <p className="welcome-ser">software engineer — India, remote worldwide</p>
-          <p className="welcome-skip">click / Enter / Esc to skip</p>
+          <p className="welcome-skip">click anywhere for typing sound · Enter / Esc to skip</p>
         </div>
       </div>}
 
@@ -362,7 +365,8 @@ export default function TerminalWorld(){
             <span className="headquote" key={quoteIdx}>"{QUOTES[quoteIdx][0]}" <span className="c-gray">— {QUOTES[quoteIdx][1]}</span></span>
           </button>
           <div className="headbtns">
-            <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"♪ on":"♪ off"}</button>
+            <button onClick={e=>{e.stopPropagation(); if(unlockAudio())setSoundReady(true); setTimeout(()=>{setSoundReady(!!actx&&actx.state==="running"); blip();},80);}} title="typing sound — browsers need one tap/click first">{soundReady?"keys on":"keys: tap"}</button>
+            <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"music on":"music off"}</button>
             <button onClick={e=>{e.stopPropagation();enter();}}>skip →</button>
           </div>
         </header>

@@ -211,3 +211,17 @@ a{color:inherit}
 }
 
 .welcome h2 .c-orange{margin-left:-.05em}
+
+/* ---- final: shutter exits fully as one sheet, bigger terminal type ---- */
+.slat{transition:transform 1.15s cubic-bezier(.65,0,.25,1);transition-delay:0ms}
+.welcome.lifting .slat{transform:translate3d(0,-100dvh,0)}
+.termout{font-size:clamp(14.5px,1.45vw,17px);line-height:1.56}
+.topbox{font-size:15px}
+.term-chip{font-size:13px;padding:6px 13px}
+.tourbar{font-size:13.5px}
+.hint{font-size:13px}
+.headmeta{font-size:15px}
+.headbtns button{font-size:13.5px;white-space:nowrap}
+@media(max-width:640px){.termout{font-size:14.5px}.headbtns{gap:8px}.headbtns button{font-size:11.5px}}
+
+@media(max-width:640px){.headmeta{display:none}}
