@@ -136,6 +136,8 @@ export default function Experience() {
   const metaOpacity = useTransform(hp, [0.35, 0.75], [1, 0]);
   const canvasScale = useTransform(hp, [0, 1], [1, 0.96]);
   const canvasOpacity = useTransform(hp, [0.55, 1], [1, 0.4]);
+  const railX = useTransform(hp, [0, 0.7], [0, 130]);
+  const railOpacity = useTransform(hp, [0.3, 0.68], [1, 0]);
   const ghostY = useTransform(hp, [0, 1], [0, 46]);
   const ghostOpacity = useTransform(hp, [0, 0.7], [1, 0]);
   /* dark stage morphs into cream paper as the pin ends */
@@ -260,18 +262,20 @@ export default function Experience() {
     return () => { document.documentElement.style.overflow = ""; };
   }, [termOverlay]);
 
-  /* Hero name concept — kinetic 3D type wall. Letters near the pointer
-     flip toward the viewer (rotateX), lift, swell, turn cream -> amber
-     and gain an extruded rust shadow, so mid-hover the letters under
-     the pointer are unmistakably different from the far ones. The loop
-     owns letter transforms outright (entrance animates the container,
-     never the letters, and nothing else writes letter transforms), and
-     a plain CSS :hover rule on .hero-letter is a second guarantee if
-     this loop ever fails to run. Click a letter for a glyph burst. */
+  /* Hero name concept — variable-font kinetic type (inspired by
+     Framer kinetic-type patterns and oversized-type technical
+     portfolios, adapted): each letter lives in a fixed cell so width
+     changes never shove neighbours. Near the pointer a letter swells
+     wght 400->900 and wdth 78->122, lifts, skews toward the cursor,
+     spotlights cream->amber, and its rust outline echo drifts the
+     opposite way. Far letters thin out while the pointer is on the
+     name, so mid-hover contrast is unmistakable. Idle sweep after 6s.
+     Click a letter for a glyph burst. CSS :hover is the fallback. */
   useEffect(() => {
     if (phase !== "hero" || !nameRef.current) return;
     const name = nameRef.current;
     const els = Array.from(name.querySelectorAll<HTMLElement>(".hero-letter"));
+    const echoes = els.map((el) => el.parentElement?.querySelector<HTMLElement>(".hero-letter-echo") ?? null);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced) {
       gsap.fromTo(name, { y: 46, opacity: 0 },
@@ -282,13 +286,16 @@ export default function Experience() {
       `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
     const CREAM = [242, 234, 217], AMBER = [254, 128, 25];
     const cur = els.map(() => ({ f: 0, dir: 1 }));
-    let px = -9999, py = -9999, lastPointer = performance.now(), raf = 0;
+    let px = -9999, py = -9999, lastPointer = performance.now(), raf = 0, nameNear = 0;
     const onMove = (e: PointerEvent) => { px = e.clientX; py = e.clientY; lastPointer = performance.now(); };
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (window.scrollY > window.innerHeight * 1.05) return;
       const idle = now - lastPointer > 6000;
       const wave = idle ? ((now % 4600) / 4600) * (els.length + 6) : -99;
+      const nr = name.getBoundingClientRect();
+      const nearTarget = px > nr.left - 90 && px < nr.right + 90 && py > nr.top - 90 && py < nr.bottom + 90 ? 1 : 0;
+      nameNear += (nearTarget - nameNear) * 0.08;
       els.forEach((el, i) => {
         let target = 0, dir = 1;
         if (px > -9000) {
@@ -296,27 +303,38 @@ export default function Experience() {
           const dx = px - (r.left + r.width / 2);
           const dy = py - (r.top + r.height / 2);
           const d = Math.hypot(dx, dy);
-          const f = Math.max(0, 1 - d / 340);
+          const f = Math.max(0, 1 - d / 330);
           target = f * f * (3 - 2 * f);
           dir = dx >= 0 ? 1 : -1;
         }
-        if (idle) target = Math.max(target, Math.max(0, 1 - Math.abs(wave - i)) * 0.55);
+        if (idle) target = Math.max(target, Math.max(0, 1 - Math.abs(wave - i)) * 0.8);
         const c = cur[i];
-        c.f += (target - c.f) * 0.2;
+        c.f += (target - c.f) * 0.22;
         if (target > 0.02) c.dir = dir;
         const f = c.f;
-        if (f < 0.004 && target === 0) {
-          el.style.transform = ""; el.style.color = ""; el.style.textShadow = "";
+        const echo = echoes[i];
+        if (el.dataset.dot) {
+          el.style.transform = f > 0.004
+            ? `translateY(${(-14 * f).toFixed(1)}px) rotate(${(45 * f).toFixed(1)}deg) scale(${(1 + 0.5 * f).toFixed(3)})`
+            : "";
           return;
         }
-        el.style.transform =
-          `translateY(${(-26 * f).toFixed(1)}px) rotateX(${(-42 * f).toFixed(1)}deg) ` +
-          `rotateZ(${(c.dir * 6 * f).toFixed(1)}deg) scale(${(1 + 0.16 * f).toFixed(3)})`;
-        if (!el.dataset.dot) {
-          el.style.color = mix(CREAM, AMBER, Math.min(1, f * 1.35));
-          el.style.textShadow =
-            `0 ${(2 * f).toFixed(1)}px 0 #8a3b12, 0 ${(4.5 * f).toFixed(1)}px 0 #6e2f0e, ` +
-            `0 ${(9 * f).toFixed(1)}px ${(22 * f).toFixed(1)}px rgba(254,128,25,${(0.5 * f).toFixed(2)})`;
+        /* resting weight thins while pointer is on the name: 560 -> 400,
+           then proximity swells the near letters to 900 / wdth 122 */
+        const wght = Math.round(560 - 160 * nameNear + (900 - (560 - 160 * nameNear)) * f);
+        const wdth = Math.round(84 - 6 * nameNear + 44 * f);
+        el.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}`;
+        el.style.transform = f > 0.004
+          ? `translateY(${(-17 * f).toFixed(1)}px) skewX(${(-c.dir * 9 * f).toFixed(1)}deg) scale(${(1 + 0.1 * f).toFixed(3)}, ${(1 + 0.14 * f).toFixed(3)})`
+          : "";
+        el.style.color = f > 0.004 ? mix(CREAM, AMBER, Math.min(1, f * 1.3)) : "";
+        el.style.textShadow = f > 0.004
+          ? `0 ${(8 * f).toFixed(1)}px ${(26 * f).toFixed(1)}px rgba(254,128,25,${(0.45 * f).toFixed(2)})` : "";
+        if (echo) {
+          echo.style.opacity = f > 0.004 ? (0.6 * f).toFixed(2) : "0";
+          echo.style.transform = f > 0.004
+            ? `translate(${(-c.dir * 11 * f).toFixed(1)}px, ${(7 * f).toFixed(1)}px) skewX(${(c.dir * 7 * f).toFixed(1)}deg)` : "";
+          echo.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}`;
         }
       });
     };
@@ -489,8 +507,10 @@ export default function Experience() {
                     className="ml-auto text-[#e8a33d] transition hover:text-[#fe8019]"><LiveClock /></button>
                 </motion.div>
 
-                {/* hero copy */}
-                <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center px-4 pb-40 pt-2 sm:px-8 sm:pb-40">
+                {/* hero copy: left = name/intro/meta, right = index rail.
+                    Sculpture sits behind the rail; nothing overlaps. */}
+                <div className="hero-copy relative z-10 grid flex-1 items-center gap-8 px-4 pb-36 pt-2 sm:px-8 lg:grid-cols-[minmax(0,1fr)_372px] lg:gap-12 lg:pb-32">
+                  <div className="min-w-0">
                   <motion.button type="button" style={{ x: kickerX, opacity: kickerOpacity }}
                     onClick={() => catSay("Software engineer, class of 2026. Cloud computing, full-stack, live products.")}
                     className="hero-badge flex w-fit items-center gap-2.5 rounded-full border border-[#e8a33d]/45 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.3em] text-[#e8a33d] sm:text-xs">
@@ -498,22 +518,31 @@ export default function Experience() {
                     <ScrambleText text="Software engineer · 2026" />
                   </motion.button>
 
-                  <motion.h1 ref={nameRef} style={{ scale: nameScale, y: nameY, opacity: nameOpacity, skewX: nameSkew }}
-                    className="hero-name pointer-events-auto mt-5 origin-left font-black uppercase leading-[0.92] tracking-[-0.02em]">
-                    <motion.span style={{ x: line1X }} className="-my-[0.12em] block overflow-visible whitespace-nowrap py-[0.12em] text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
+                  <motion.h1 ref={nameRef} aria-label="Gurkamalpreet Singh"
+                    style={{ scale: nameScale, y: nameY, opacity: nameOpacity, skewX: nameSkew }}
+                    className="hero-name pointer-events-auto mt-5 origin-left uppercase leading-[0.94]">
+                    <motion.span aria-hidden style={{ x: line1X }} className="hero-name-line -my-[0.14em] block whitespace-nowrap py-[0.14em] text-[#f2ead9]">
                       {"Gurkamalpreet".split("").map((ch, i) => (
-                        <span key={i} role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
-                          className="hero-letter inline-block">{ch}</span>
+                        <span key={i} className="hero-letter-cell">
+                          <span className="hero-letter-echo" aria-hidden>{ch}</span>
+                          <span role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
+                            className="hero-letter">{ch}</span>
+                        </span>
                       ))}
                     </motion.span>
-                    <motion.span style={{ x: line2X }} className="-my-[0.12em] mt-1 flex items-baseline gap-5 overflow-visible whitespace-nowrap py-[0.12em]">
-                      <span className="text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
+                    <motion.span aria-hidden style={{ x: line2X }} className="-my-[0.14em] mt-1 flex items-baseline gap-5 whitespace-nowrap py-[0.14em]">
+                      <span className="hero-name-line text-[#f2ead9]">
                         {"Singh".split("").map((ch, i) => (
-                          <span key={i} role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
-                            className="hero-letter inline-block">{ch}</span>
+                          <span key={i} className="hero-letter-cell">
+                            <span className="hero-letter-echo" aria-hidden>{ch}</span>
+                            <span role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
+                              className="hero-letter">{ch}</span>
+                          </span>
                         ))}
-                        <span role="button" tabIndex={0} aria-label="Full stop — click it" data-dot="1"
-                          className="hero-letter ml-[0.08em] inline-block h-[0.16em] w-[0.16em] bg-[#fe8019]" />
+                        <span className="hero-letter-cell hero-dot-cell">
+                          <span role="button" tabIndex={0} aria-label="Full stop — click it" data-dot="1"
+                            className="hero-letter hero-dot bg-[#fe8019]" />
+                        </span>
                       </span>
                       <button type="button" onClick={() => setWorld(WORLDS[1])}
                         className="builds-shimmer hidden font-serif text-2xl font-normal normal-case italic tracking-normal text-[#e8a33d] transition hover:text-[#fe8019] sm:inline-block lg:text-3xl">
@@ -558,7 +587,7 @@ export default function Experience() {
                   </motion.div>
 
                   <motion.div style={{ y: metaY, opacity: metaOpacity }}
-                    className="mt-10 grid w-full grid-cols-2 gap-x-6 lg:max-w-[54rem] gap-y-3 border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
+                    className="mt-9 hidden w-full grid-cols-4 gap-x-5 gap-y-3 sm:grid border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
                     {([
                       ["Role", "Software Engineer", () => goAbout()],
                       ["Degree", "B.E. CSE Cloud ’26", () => goTo("credentials", "03 — credentials")],
@@ -571,6 +600,84 @@ export default function Experience() {
                       </button>
                     ))}
                   </motion.div>
+
+                    {/* compact index for small screens (full rail is lg+) */}
+                    <div className="mt-8 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+                      {WORLDS.map((w) => (
+                        <button key={w.name} type="button"
+                          onClick={() => (w.name === "About" ? goAbout() : setWorld(w))}
+                          className="stack-chip shrink-0 rounded-full border border-[#f2ead9]/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/90">
+                          {w.index} {w.name}
+                        </button>
+                      ))}
+                      <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer"
+                        className="stack-chip shrink-0 rounded-full border border-[#e8a33d]/50 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#e8a33d]">
+                        ● Flagship live ↗
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* right foreground rail: index, flagship, live tiles, stack */}
+                  <motion.aside aria-label="Index and live details"
+                    style={{ x: railX, opacity: railOpacity }}
+                    className="hero-rail pointer-events-auto hidden min-w-0 flex-col gap-3 lg:flex">
+                    <nav aria-label="World index" className="overflow-hidden rounded-2xl border border-[#f2ead9]/16 bg-[#171410]/55 backdrop-blur-md">
+                      {WORLDS.map((w) => (
+                        <button key={w.name} type="button"
+                          onClick={() => (w.name === "About" ? goAbout() : setWorld(w))}
+                          className="index-row group flex w-full items-center gap-4 border-b border-[#f2ead9]/10 px-5 py-3.5 text-left last:border-b-0">
+                          <span className="font-mono text-[11px] text-[#e8a33d]">{w.index}</span>
+                          <span className="index-row-name text-lg font-bold uppercase tracking-wide text-[#f2ead9]">{w.name}</span>
+                          <span className="ml-auto hidden max-w-[150px] text-right text-[11px] leading-snug text-[#f2ead9]/45 xl:block">{w.note}</span>
+                          <span aria-hidden className="index-row-arrow text-[#fe8019]">→</span>
+                        </button>
+                      ))}
+                    </nav>
+
+                    <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer"
+                      className="flagship-card group block rounded-2xl border border-[#e8a33d]/35 bg-[#171410]/55 p-5 backdrop-blur-md">
+                      <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8a33d]">
+                        <span className="pulse-dot-amber inline-block h-2 w-2 rounded-full bg-[#b8bb26]" aria-hidden />
+                        Flagship · live now
+                      </span>
+                      <span className="mt-2 block text-xl font-extrabold leading-tight text-[#f2ead9]">
+                        Gym management system
+                      </span>
+                      <span className="mt-1 block text-sm leading-relaxed text-[#f2ead9]/60">
+                        Owner console, member portal and public gym site — one product, running in production.
+                      </span>
+                      <span className="flagship-cta mt-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#fe8019]">
+                        Open live demo <span aria-hidden className="flagship-arrow">↗</span>
+                      </span>
+                    </a>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <button type="button" onClick={() => catSay("India time, live. Coordinates approximate — the cat guards the exact ones.")}
+                        className="rail-tile rounded-2xl border border-[#f2ead9]/16 bg-[#171410]/55 p-4 text-left backdrop-blur-md">
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8a33d]">Local time</span>
+                        <span className="mt-1.5 block font-mono text-base font-semibold text-[#f2ead9]"><LiveClock /></span>
+                        <span className="mt-1 block font-mono text-[11px] text-[#f2ead9]/45">N 30.7° · E 76.7° · India</span>
+                      </button>
+                      <button type="button" onClick={() => setWorld(WORLDS[3])}
+                        className="rail-tile rounded-2xl border border-[#f2ead9]/16 bg-[#171410]/55 p-4 text-left backdrop-blur-md">
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8a33d]">Availability</span>
+                        <span className="mt-1.5 flex items-center gap-2 text-base font-bold text-[#f2ead9]">
+                          <span className="pulse-dot-amber inline-block h-2 w-2 rounded-full bg-[#b8bb26]" aria-hidden /> Open to work
+                        </span>
+                        <span className="mt-1 block text-[11px] text-[#f2ead9]/45">Freelance builds · remote worldwide</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#f2ead9]/45">Stack</span>
+                      {["Next.js", "TypeScript", "Three.js", "Cloud"].map((t) => (
+                        <button key={t} type="button" onClick={() => goTo("stack", "02 — stack")}
+                          className="stack-chip rounded-full border border-[#f2ead9]/22 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ead9]/85">
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  </motion.aside>
                 </div>
 
                 {/* the one scroll indicator: rotating badge, clickable */}

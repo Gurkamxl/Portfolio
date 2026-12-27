@@ -56,25 +56,25 @@ vec3 stage(vec2 uv, vec2 p) {
   vec2 sc = floor(uv * vec2(46.0, 30.0));
   vec2 sf = fract(uv * vec2(46.0, 30.0)) - 0.5;
   vec2 sp = vec2(hash(sc), hash(sc + 19.7)) - 0.5;
-  float star = smoothstep(0.055, 0.0, length(sf - sp * 0.7)) * step(0.55, hash(sc + 7.3));
+  float star = smoothstep(0.055, 0.0, length(sf - sp * 0.7)) * step(0.78, hash(sc + 7.3));
   col = mix(col, mix(vec3(0.949, 0.918, 0.851), vec3(0.910, 0.639, 0.239), step(0.85, hash(sc + 3.1))),
-            star * 0.5 * (1.0 - paper));
+            star * 0.34 * (1.0 - paper));
 
   /* contour rings around the sculpture side */
   float d = distance(p, vec2(1.30, 0.52));
   float ring = smoothstep(0.012, 0.0, abs(fract(d * 7.0) - 0.5) / 7.0 - 0.004);
-  col = mix(col, vec3(0.910, 0.639, 0.239), ring * 0.05 * (1.0 - paper) * smoothstep(0.85, 0.25, d));
+  col = mix(col, vec3(0.910, 0.639, 0.239), ring * 0.028 * (1.0 - paper) * smoothstep(0.85, 0.25, d));
   float ring2 = smoothstep(0.010, 0.0, abs(d - 0.62) - 0.002);
-  col = mix(col, vec3(0.996, 0.502, 0.098), ring2 * 0.10 * (1.0 - paper));
+  col = mix(col, vec3(0.996, 0.502, 0.098), ring2 * 0.035 * (1.0 - paper));
 
   /* two dashed drift paths */
   float path1 = abs(uv.y - (0.20 + 0.07 * sin(uv.x * 5.2 + 1.2)));
   float dash1 = step(0.45, fract(uv.x * 26.0));
   col = mix(col, vec3(0.910, 0.639, 0.239),
-            smoothstep(0.0022, 0.0, path1) * dash1 * 0.16 * (1.0 - paper));
+            smoothstep(0.0022, 0.0, path1) * dash1 * 0.08 * (1.0 - paper));
   float path2 = abs(uv.y - (0.82 + 0.05 * sin(uv.x * 4.1 + 4.0)));
   float dash2 = step(0.5, fract(uv.x * 20.0 + 0.3));
-  col = mix(col, inkLine, smoothstep(0.0018, 0.0, path2) * dash2 * 0.10 * (1.0 - paper));
+  col = mix(col, inkLine, smoothstep(0.0018, 0.0, path2) * dash2 * 0.05 * (1.0 - paper));
 
   /* soft vignette */
   float vig = smoothstep(1.25, 0.45, distance(uv, vec2(0.5, 0.46)));
@@ -91,15 +91,15 @@ void main() {
   for (int i = 0; i < ${MAX_RIPPLES}; i++) {
     vec4 r = uRipples[i];
     float age = uTime - r.z;
-    if (r.w <= 0.0 || age < 0.0 || age > 3.2) continue;
+    if (r.w <= 0.0 || age < 0.0 || age > 1.15) continue;
     vec2 delta = p - r.xy;
     float dist = length(delta);
-    float front = age * 0.55;
-    float envelope = exp(-pow(dist - front, 2.0) * 260.0) * exp(-age * 1.35);
-    float wave = sin((dist - front) * 95.0);
-    disp += (delta / max(dist, 0.001)) * wave * envelope * r.w * 0.011;
+    float front = age * 0.105; /* ~95px max radius on a 900px stage */
+    float envelope = exp(-pow(dist - front, 2.0) * 3200.0) * exp(-age * 2.6) * smoothstep(0.16, 0.10, dist);
+    float wave = sin((dist - front) * 150.0);
+    disp += (delta / max(dist, 0.001)) * wave * envelope * r.w * 0.0055;
     /* small local dent right where the finger is, for the wake */
-    disp += (delta / max(dist, 0.001)) * exp(-dist * dist * 90.0) * exp(-age * 3.0) * r.w * 0.006;
+    disp += (delta / max(dist, 0.001)) * exp(-dist * dist * 1400.0) * exp(-age * 4.5) * r.w * 0.0035;
   }
 
   vec2 uv = vUv + vec2(disp.x / aspect, disp.y);
@@ -170,14 +170,14 @@ export default function WaterBackground() {
       if (reduced || e.pointerType !== "mouse" || !inHero()) return;
       const t = performance.now();
       const moved = Math.hypot(e.clientX - lastX, e.clientY - lastY);
-      if (moved < 24 && t - lastSpawn < 55) return;
+      if (moved < 13 && t - lastSpawn < 45) return;
       const speed = moved / Math.max(1, t - lastSpawn);
-      spawn(e.clientX, e.clientY, Math.min(1.15, 0.45 + speed * 0.55));
+      spawn(e.clientX, e.clientY, Math.min(0.95, 0.4 + speed * 0.45));
       lastX = e.clientX; lastY = e.clientY; lastSpawn = t;
     };
     const onDown = (e: PointerEvent) => {
       if (reduced || !inHero()) return;
-      spawn(e.clientX, e.clientY, 2.3);
+      spawn(e.clientX, e.clientY, 1.7); /* click: stronger, same small radius */
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
@@ -187,7 +187,7 @@ export default function WaterBackground() {
       if (!inHero() || document.hidden) return;
       const r = el.getBoundingClientRect();
       spawn(r.left + r.width * (0.55 + Math.random() * 0.4),
-            r.top + r.height * (0.2 + Math.random() * 0.6), 0.55);
+            r.top + r.height * (0.2 + Math.random() * 0.6), 0.4);
     }, 4200);
 
     const resize = () => {

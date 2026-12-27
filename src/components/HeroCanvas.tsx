@@ -2,14 +2,12 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-/* The hero sculpture: one big slow-turning form living in the
-   background, right of the name and partly behind the copy.
-   A charcoal torus knot with an amber wireframe skin, a rust core
-   glowing through its openings, two thin halo rings and a sparse
-   particle shell. Idle rotation is slow; the pointer only parallaxes
-   the camera gently; scroll turns it a capped half-radian and fades
-   it into the paper world. Clicking it gives it a spin impulse —
-   three clicks fire the core-burst easter egg. */
+/* The hero sculpture: a supporting background form, shrunk and
+   pushed to the upper right behind the index rail so it never covers
+   the nav, name or ghost word. Charcoal torus knot, faint amber
+   wireframe skin, sparse particles, lowered opacity. Slow idle turn,
+   gentle pointer parallax, capped scroll turn, fades into paper.
+   Click = spin impulse; three clicks = burst easter egg. */
 export default function HeroCanvas() {
   const mount = useRef<HTMLDivElement>(null);
 
@@ -34,54 +32,33 @@ export default function HeroCanvas() {
     const group = new THREE.Group();
     scene.add(group);
 
-    const CHARCOAL = 0x38312a, RUST = 0xc25e2e, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
+    const CHARCOAL = 0x38312a, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
 
     /* main form */
     const knotGeo = new THREE.TorusKnotGeometry(1.9, 0.58, 260, 36, 2, 3);
     const knot = new THREE.Mesh(
       knotGeo,
       new THREE.MeshStandardMaterial({
-        color: CHARCOAL, roughness: 0.3, metalness: 0.55, transparent: true,
+        color: CHARCOAL, roughness: 0.42, metalness: 0.4, transparent: true, opacity: 0.62,
       })
     );
     const skin = new THREE.Mesh(
       knotGeo,
       new THREE.MeshBasicMaterial({
-        color: AMBER, wireframe: true, transparent: true, opacity: 0.13,
+        color: AMBER, wireframe: true, transparent: true, opacity: 0.07,
       })
     );
     skin.scale.setScalar(1.012);
 
-    /* rust core visible through the knot's openings */
-    const core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.85, 0),
-      new THREE.MeshStandardMaterial({
-        color: RUST, emissive: 0x5a2405, flatShading: true,
-        roughness: 0.35, metalness: 0.3, transparent: true,
-      })
-    );
-
-    /* thin halo rings, tilted like a gyroscope at rest */
-    const halo1 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.45, 0.014, 8, 220),
-      new THREE.MeshBasicMaterial({ color: AMBER, transparent: true, opacity: 0.5 })
-    );
-    halo1.rotation.set(Math.PI / 2.35, 0, 0.35);
-    const halo2 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.85, 0.009, 8, 220),
-      new THREE.MeshBasicMaterial({ color: PAPER, transparent: true, opacity: 0.22 })
-    );
-    halo2.rotation.set(Math.PI / 1.85, 0.4, -0.2);
-
-    group.add(knot, skin, core, halo1, halo2);
+    group.add(knot, skin);
 
     /* sparse particle shell */
-    const COUNT = coarse ? 260 : 520;
+    const COUNT = coarse ? 120 : 220;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
     const palette = [new THREE.Color("#f2ead9"), new THREE.Color("#e8a33d"), new THREE.Color("#fe8019")];
     for (let i = 0; i < COUNT; i++) {
-      const r = 3.6 + Math.random() * 2.4;
+      const r = 3.0 + Math.random() * 1.8;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -94,7 +71,7 @@ export default function HeroCanvas() {
     pgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     pgeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const points = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      size: 0.045, vertexColors: true, transparent: true, opacity: 0.65, depthWrite: false,
+      size: 0.04, vertexColors: true, transparent: true, opacity: 0.4, depthWrite: false,
     }));
     group.add(points);
 
@@ -124,9 +101,9 @@ export default function HeroCanvas() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       const aspect = w / h;
-      if (aspect > 1.25) { baseX = 3.15; baseY = 0.3; baseScale = 1.02; }
-      else if (aspect > 0.85) { baseX = 2.1; baseY = 0.7; baseScale = 0.88; }
-      else { baseX = 1.05; baseY = 2.0; baseScale = 0.66; }
+      if (aspect > 1.25) { baseX = 4.55; baseY = 1.05; baseScale = 0.6; }
+      else if (aspect > 0.85) { baseX = 2.9; baseY = 1.5; baseScale = 0.52; }
+      else { baseX = 1.5; baseY = 2.7; baseScale = 0.4; }
       if (reduced) renderOnce();
     };
 
@@ -147,7 +124,7 @@ export default function HeroCanvas() {
       const r = renderer.domElement.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
-      if (raycaster.intersectObjects([knot, core], false).length) {
+      if (raycaster.intersectObjects([knot], false).length) {
         spinVel += 0.85;
         burst = Math.min(1.4, burst + 0.55);
         coreClicks += 1;
@@ -188,11 +165,6 @@ export default function HeroCanvas() {
       group.rotation.x = 0.34 + Math.sin(t * 0.11) * 0.07 + parY * 0.1;
       group.rotation.z = 0.14 + parX * 0.04;
 
-      core.rotation.y = -t * 0.22;
-      core.rotation.x = t * 0.13;
-      core.scale.setScalar(1 + Math.sin(t * 1.6) * 0.05 + burst * 0.45);
-      halo1.rotation.z = 0.35 + t * 0.03;
-      halo2.rotation.z = -0.2 - t * 0.02;
       points.rotation.y = t * 0.016;
 
       const fade = 1 - THREE.MathUtils.smoothstep(scrollP, 0.55, 0.92);
@@ -200,7 +172,7 @@ export default function HeroCanvas() {
 
       camera.position.x = parX * 0.5;
       camera.position.y = -parY * 0.35;
-      camera.lookAt(baseX * 0.45, baseY * 0.5, 0);
+      camera.lookAt(0.6, 0.25, 0);
       renderer.render(scene, camera);
     };
     const renderOnce = () => frame(2.4, 0);
