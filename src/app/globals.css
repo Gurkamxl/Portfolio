@@ -582,3 +582,56 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.18em)}
  .h-scroll:hover{transform:translateX(-50%)}
 }
 @media(prefers-reduced-motion:reduce){.h-mask .h-line,.h-scroll i{animation:none!important}}
+
+/* ===== HERO BALANCE: developer fill, plain text only ===== */
+.h-contours{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+.h-contours path{fill:none;stroke:rgba(201,143,61,.13);stroke-width:1;stroke-dasharray:3 7;animation:h-contour 26s linear infinite}
+.h-contours path:nth-child(even){stroke:rgba(242,232,213,.07);animation-direction:reverse}
+@keyframes h-contour{to{stroke-dashoffset:-400}}
+.h-ghost{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:0;font-weight:900;font-size:clamp(6rem,17vw,17rem);letter-spacing:.04em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(242,232,213,.13);pointer-events:none;white-space:nowrap;animation:h-ghost-drift 14s ease-in-out infinite alternate}
+@keyframes h-ghost-drift{from{transform:translate(-52%,-50%)}to{transform:translate(-48%,-52%)}}
+.h-corner{position:absolute;z-index:3;margin:0;font-family:var(--font-mono),monospace;font-size:10.5px;letter-spacing:.18em;color:#77664e;text-transform:uppercase}
+.h-corner.tl{left:clamp(20px,4vw,52px);top:86px}
+.h-corner.br{right:clamp(20px,4vw,52px);bottom:118px;text-align:right}
+.h-leftrail{position:absolute;left:clamp(20px,4vw,52px);top:50%;transform:translateY(-58%);z-index:3;display:flex;gap:22px;align-items:stretch}
+.h-vertical{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--font-mono),monospace;font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:#77664e}
+.h-workrows{display:flex;flex-direction:column}
+.h-workrow{display:flex;align-items:baseline;gap:12px;background:none;border:0;border-top:1px solid rgba(242,232,213,.14);padding:13px 2px;color:#d8c9a8;font:inherit;text-align:left;cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.25,1),color .25s}
+.h-workrow:last-child{border-bottom:1px solid rgba(242,232,213,.14)}
+.h-workrow sup{font-family:var(--font-mono),monospace;font-size:10px;color:#c2542a}
+.h-workname{font-weight:700;font-size:16px}
+.h-workrow em{font-family:var(--font-serif),Georgia,serif;font-style:italic;font-size:13px;color:#8d7c62}
+.h-workrow i{font-style:normal;opacity:0;transform:translateX(-6px);transition:.3s;color:#e8a33d}
+.h-workrow:hover{transform:translateX(10px);color:#fff}
+.h-workrow:hover i{opacity:1;transform:none}
+.h-rightrail{position:absolute;right:clamp(20px,4vw,52px);top:50%;transform:translateY(-58%);z-index:3;text-align:right;max-width:230px}
+.h-rail-label{margin:0;font-family:var(--font-mono),monospace;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#77664e}
+.h-stackword{margin:8px 0 0;font-family:var(--font-serif),Georgia,serif;font-style:italic;font-size:clamp(2rem,3.4vw,3rem);line-height:1;color:#e9dcc2;animation:h-stack-in .55s cubic-bezier(.2,.9,.25,1) both}
+@keyframes h-stack-in{from{opacity:0;transform:translateY(16px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.h-stacklist{margin:14px 0 0;font-family:var(--font-mono),monospace;font-size:11px;line-height:1.9;color:#8d7c62}
+.h-degree{margin:30px 0 0;padding-top:16px;border-top:1px solid rgba(242,232,213,.14);font-weight:800;font-size:19px;color:#e9dcc2}
+.h-degree span{font-weight:400;font-size:13px;color:#8d7c62}
+.h-bottomrow{position:absolute;left:clamp(20px,4vw,52px);right:clamp(20px,4vw,52px);bottom:82px;z-index:3;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:clamp(20px,4vw,56px)}
+.h-bottomrow a,.h-bottomrow button{display:flex;align-items:baseline;gap:10px;background:none;border:0;border-top:1px solid rgba(242,232,213,.2);padding:14px 0 0;color:#d8c9a8;font:inherit;font-size:14.5px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer;position:relative;transition:color .25s,transform .35s cubic-bezier(.2,.9,.25,1)}
+.h-bottomrow a::after,.h-bottomrow button::after{content:"";position:absolute;top:-1px;left:0;height:1px;width:100%;background:#c2542a;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.76,0,.24,1)}
+.h-bottomrow a:hover,.h-bottomrow button:hover{color:#fff;transform:translateY(-3px)}
+.h-bottomrow a:hover::after,.h-bottomrow button:hover::after{transform:scaleX(1)}
+.h-bottomrow sup{font-family:var(--font-mono),monospace;font-size:10px;color:#c2542a}
+.h-bottomrow em{font-family:var(--font-serif),Georgia,serif;font-style:italic;font-weight:400;color:#8d7c62}
+.h-catwrap{bottom:150px}
+.h-catsvg{width:118px}
+.h-catline{max-width:260px;font-size:16.5px}
+.h-pupil{transform:translate(calc(var(--ex,0)*.55px),calc(var(--ey,0)*.55px))}
+.h-tail{transform-origin:96px 84px;animation:h-tail 2.6s ease-in-out infinite}
+@keyframes h-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+.h-hero{padding-bottom:190px}
+@media(max-width:1240px){.h-leftrail,.h-rightrail{display:none}}
+@media(max-width:760px){
+ .h-bottomrow{grid-template-columns:1fr;gap:0;bottom:150px}
+ .h-bottomrow a,.h-bottomrow button{padding:10px 0 0;font-size:13.5px}
+ .h-corner.br{display:none}.h-corner.tl{top:72px}
+ .h-catwrap{bottom:300px}.h-catsvg{width:84px}.h-catline{font-size:14px;max-width:200px}
+ .h-ghost{font-size:26vw}
+ .h-hero{padding-bottom:330px}
+}
+@media(prefers-reduced-motion:reduce){.h-ghost,.h-contours path,.h-tail,.h-stackword{animation:none!important}}

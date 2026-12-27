@@ -7,6 +7,8 @@ const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["builds live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "India, remote worldwide"];
 const CAT = ["Welcome to world two. Mind the name — it moves.", "Hover the letters. They like attention.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Projects", "Retro", "Contact"] as const;
+const STACK = ["TypeScript", "React", "Next.js", "Cloud", "Three.js", "Node"];
+const WORK = [["01","Gym system","live"], ["02","Concept builds","in progress"], ["03","Retro arcade","next"], ["04","This portfolio","you are here"]] as const;
 
 function Rolling({ text }: { text: string }) {
   return <span className="roll" aria-label={text}>{text.split("").map((c, i) => <span key={i} className="roll-c" style={{ transitionDelay: `${i * 22}ms` }}><i>{c === " " ? "\u00a0" : c}</i><i>{c === " " ? "\u00a0" : c}</i></span>)}</span>;
@@ -23,6 +25,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [clock, setClock] = useState("");
   const [toast, setToast] = useState("");
   const [spin, setSpin] = useState(0);
+  const [stackIdx, setStackIdx] = useState(0);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; oscs: OscillatorNode[] } | null>(null);
@@ -43,6 +46,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
   useEffect(() => { const f = () => setClock(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date())); f(); const i = setInterval(f, 1000); return () => clearInterval(i); }, []);
   useEffect(() => { if (reduced.current) return; const i = setInterval(() => setIntro(v => (v + 1) % INTRO.length), 3400); return () => clearInterval(i); }, []);
+  useEffect(() => { if (reduced.current) return; const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 2200); return () => clearInterval(i); }, []);
 
   /* kinetic variable-font name: proximity swell, rAF lerp, mount-safe */
   useEffect(() => {
@@ -172,7 +176,28 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
       <main>
         <section className="h-hero" ref={heroRef}>
+          <svg className="h-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
+            {[0,1,2,3,4,5].map(i => <path key={i} d={`M-80 ${640-i*86} C 260 ${520-i*70}, 430 ${760-i*92}, 760 ${610-i*78} S 1220 ${430-i*66}, 1540 ${560-i*80}`} />)}
+          </svg>
+          <div className="h-ghost" aria-hidden>ENGINEER</div>
           <HeroCanvas />
+          <p className="h-corner tl">28.61° N — 77.20° E</p>
+          <p className="h-corner br">status: building in public</p>
+          <aside className="h-leftrail" aria-label="work index">
+            <span className="h-vertical">selected work — index</span>
+            <div className="h-workrows">
+              {WORK.map(([n,t,st],i) => (
+                <button key={n} className="h-workrow" onClick={() => i===0 ? window.open(GYM,"_blank") : setOverlay(i===2?"Retro":"Projects")}>
+                  <sup>{n}</sup><span className="h-workname">{t}</span><em>{st}</em><i aria-hidden>→</i>
+                </button>))}
+            </div>
+          </aside>
+          <aside className="h-rightrail" aria-label="stack and degree">
+            <p className="h-rail-label">working with</p>
+            <p className="h-stackword" key={stackIdx}>{STACK[stackIdx]}</p>
+            <p className="h-stacklist">{STACK.join(" · ")}</p>
+            <p className="h-degree">B.E. CSE<br /><span>Cloud Computing · 2026</span></p>
+          </aside>
           <div className="h-copy">
             <p className="h-avail">Available for work — India, remote worldwide</p>
             <h1 className="h-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
@@ -185,7 +210,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <button className="h-btn primary" onPointerMove={magnet} onPointerLeave={unmagnet} onClick={() => setOverlay("Projects")}><Rolling text="View Work" /><span>→</span></button>
               <a className="h-btn" href={GITHUB} target="_blank" rel="noreferrer" onPointerMove={magnet} onPointerLeave={unmagnet}><Rolling text="GitHub" /><span>↗</span></a>
             </div>
-            <p className="h-flagline">Flagship live: <a href={GYM} target="_blank" rel="noreferrer">gym management system — open demo ↗</a> · <button onClick={onBack}>back to terminal</button></p>
+          </div>
+          <div className="h-bottomrow">
+            <a href={GYM} target="_blank" rel="noreferrer"><sup>01</sup> Flagship — gym management system <em>live demo ↗</em></a>
+            <button onClick={() => setOverlay("Projects")}><sup>02</sup> Concept projects <em>labelled honestly →</em></button>
+            <button onClick={onBack}><sup>03</sup> Terminal world <em>back inside →</em></button>
           </div>
           <button className="h-scroll" onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}>
             <span>scroll</span><i aria-hidden />
