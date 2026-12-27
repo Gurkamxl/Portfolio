@@ -273,10 +273,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
       <main>
         <section className="h2-hero" ref={heroRef}>
-          <svg className="h2-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
-            {[0,1,2,3,4].map(i => <path key={i} d={`M-80 ${700-i*110} C 300 ${580-i*96}, 520 ${800-i*118}, 860 ${650-i*104} S 1240 ${470-i*88}, 1540 ${600-i*100}`} />)}
-          </svg>
-          <div className="h2-ghost" aria-hidden>ENGINEER</div>
+          <div className="h2-grid" aria-hidden>
+            <i className="vf tl" /><i className="vf tr" /><i className="vf bl" /><i className="vf br" />
+            <i className="vf-focus" /><i className="vf-scan" />
+          </div>
           <HeroCanvas />
           <p className="h2-meta h2-meta-l">Available for work<br /><span>India — remote worldwide</span></p>
           <p className="h2-meta h2-meta-r">B.E. CSE · Cloud Computing<br /><span>Class of 2026</span></p>

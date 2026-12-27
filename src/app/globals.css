@@ -1264,3 +1264,79 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 .h2-ghost{-webkit-text-stroke:1.5px rgba(242,232,213,.24);color:rgba(242,232,213,.035)}
 .h-top{background:rgba(18,14,10,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(242,232,213,.10)}
 @media(max-width:760px){.h-toast{bottom:150px}}
+
+/* ===== HERO FINAL: big centred GS, grid wallpaper + camera viewfinder ===== */
+.h2-hero{background:radial-gradient(820px 560px at 50% 42%,rgba(233,220,194,.13),transparent 68%),
+ radial-gradient(120% 95% at 50% 42%,#261d15 0%,#191310 56%,#0f0b08 100%)}
+/* grid wallpaper: fine squares + stronger majors, drifting slowly, fading at edges */
+.h2-grid{position:absolute;inset:0;z-index:0;pointer-events:none;
+ background-image:
+  linear-gradient(rgba(242,232,213,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(242,232,213,.055) 1px,transparent 1px),
+  linear-gradient(rgba(217,164,65,.10) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(217,164,65,.10) 1px,transparent 1px);
+ background-size:72px 72px,72px 72px,288px 288px,288px 288px;
+ background-position:50% 42%,50% 42%,50% 42%,50% 42%;
+ -webkit-mask-image:radial-gradient(88% 82% at 50% 44%,#000 42%,transparent 96%);
+ mask-image:radial-gradient(88% 82% at 50% 44%,#000 42%,transparent 96%);
+ animation:h2-grid-drift 26s linear infinite}
+@keyframes h2-grid-drift{to{background-position:calc(50% + 72px) calc(42% + 72px),calc(50% + 72px) calc(42% + 72px),calc(50% + 288px) calc(42% + 288px),calc(50% + 288px) calc(42% + 288px)}}
+/* rule-of-thirds camera lines */
+.h2-grid::before{content:"";position:absolute;inset:0;
+ background-image:linear-gradient(90deg,transparent calc(33.333% - .5px),rgba(242,232,213,.13) calc(33.333% - .5px),rgba(242,232,213,.13) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(242,232,213,.13) calc(66.666% - .5px),rgba(242,232,213,.13) calc(66.666% + .5px),transparent calc(66.666% + .5px)),
+ linear-gradient(transparent calc(33.333% - .5px),rgba(242,232,213,.13) calc(33.333% - .5px),rgba(242,232,213,.13) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(242,232,213,.13) calc(66.666% - .5px),rgba(242,232,213,.13) calc(66.666% + .5px),transparent calc(66.666% + .5px))}
+/* viewfinder corner brackets */
+.h2-grid .vf{position:absolute;width:34px;height:34px;border:0 solid rgba(242,232,213,.5);animation:h2-vf 3.2s ease-in-out infinite}
+.h2-grid .tl{top:96px;left:22px;border-top-width:2px;border-left-width:2px}
+.h2-grid .tr{top:96px;right:22px;border-top-width:2px;border-right-width:2px;animation-delay:.4s}
+.h2-grid .bl{bottom:96px;left:22px;border-bottom-width:2px;border-left-width:2px;animation-delay:.8s}
+.h2-grid .br{bottom:96px;right:22px;border-bottom-width:2px;border-right-width:2px;animation-delay:1.2s}
+@keyframes h2-vf{0%,100%{opacity:.45}50%{opacity:.95}}
+/* centre focus bracket around the GS, breathing */
+.h2-grid .vf-focus{position:absolute;left:50%;top:42%;width:min(46vmin,520px);aspect-ratio:1;
+ transform:translate(-50%,-50%);border:1px solid rgba(232,163,61,.20);
+ animation:h2-focus 4.6s ease-in-out infinite}
+.h2-grid .vf-focus::before,.h2-grid .vf-focus::after{content:"";position:absolute;background:rgba(232,163,61,.35)}
+.h2-grid .vf-focus::before{left:50%;top:-14px;width:1px;height:28px}
+.h2-grid .vf-focus::after{top:50%;left:-14px;height:1px;width:28px}
+@keyframes h2-focus{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.75}50%{transform:translate(-50%,-50%) scale(1.045);opacity:1}}
+/* soft camera scan sweep */
+.h2-grid .vf-scan{position:absolute;left:0;right:0;top:-12%;height:12%;
+ background:linear-gradient(180deg,transparent,rgba(242,232,213,.045),transparent);
+ animation:h2-scan 9s ease-in-out infinite}
+@keyframes h2-scan{0%,18%{transform:translateY(0);opacity:0}30%{opacity:1}82%,100%{transform:translateY(980%);opacity:0}}
+/* clean readability over big GS */
+.h2-name{text-shadow:0 6px 44px rgba(0,0,0,.75),0 2px 10px rgba(0,0,0,.65)}
+.h2-kicker,.h2-intro,.h2-preview{text-shadow:0 2px 16px rgba(0,0,0,.9)}
+.h2-canvas{opacity:1}
+/* more clean motion: staggered rails/meta/bottom, kicker lines, button shine, cat blink */
+.h2-meta{animation:h2-side-in 1s cubic-bezier(.2,.9,.25,1) .35s both}
+.h2-meta-r{animation-name:h2-side-in-r}
+@keyframes h2-side-in{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes h2-side-in-r{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.h2-side-l button{animation:h2-side-in .8s cubic-bezier(.2,.9,.25,1) both}
+.h2-side-l button:nth-child(2){animation-delay:.12s}.h2-side-l button:nth-child(3){animation-delay:.24s}.h2-side-l button:nth-child(4){animation-delay:.36s}
+.h2-side-r>*{animation:h2-side-in-r .8s cubic-bezier(.2,.9,.25,1) both}
+.h2-side-r>*:nth-child(2){animation-delay:.12s}.h2-side-r>*:nth-child(3){animation-delay:.24s}
+.h2-bottom>*{animation:h-in .9s cubic-bezier(.2,.9,.25,1) both}
+.h2-bottom>*:nth-child(2){animation-delay:.14s}.h2-bottom>*:nth-child(3){animation-delay:.28s}
+.h2-kicker i{transform-origin:center;animation:h2-line-grow 1.4s cubic-bezier(.76,0,.24,1) .3s both}
+@keyframes h2-line-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.h2-btn{position:relative;overflow:hidden}
+.h2-btn::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 38%,rgba(255,246,223,.38) 50%,transparent 62%);
+ transform:translateX(-130%);transition:transform .7s cubic-bezier(.2,.9,.25,1)}
+.h2-btn:hover::after{transform:translateX(130%)}
+.h2-catwrap{animation:h-in 1s cubic-bezier(.2,.9,.25,1) .55s both}
+.h-pupil{transform-origin:center;transform-box:fill-box;animation:h2-blink 4.8s ease-in-out infinite}
+@keyframes h2-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.h2-stackword{animation:h-stack-in .55s cubic-bezier(.2,.9,.25,1) both}
+@media(max-width:760px){
+ .h2-grid{background-size:48px 48px,48px 48px,192px 192px,192px 192px}
+ .h2-grid .vf{width:24px;height:24px}
+ .h2-grid .tl,.h2-grid .tr{top:84px}.h2-grid .bl,.h2-grid .br{bottom:190px}
+ .h2-grid .vf-focus{width:72vmin;top:40%}
+}
+@media(prefers-reduced-motion:reduce){
+ .h2-grid,.h2-grid .vf,.h2-grid .vf-focus,.h2-grid .vf-scan,.h-pupil{animation:none!important}
+}
