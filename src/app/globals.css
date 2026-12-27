@@ -520,3 +520,65 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.18em)}
  .h-hero{padding-bottom:170px}
 }
 @media(prefers-reduced-motion:reduce){.h-marquee-track,.h-stars,.h-corner,.h-marquee i{animation:none!important}}
+
+/* ===== HERO ANTI-TEMPLATE: editorial poster, no pills/cards/rails ===== */
+.heroworld{background:#1a1510}
+.h-top{background:none;backdrop-filter:none;border-bottom:0;padding:20px clamp(20px,4vw,52px);align-items:baseline}
+.h-nav{background:none;border:0;backdrop-filter:none;padding:0;gap:clamp(18px,3vw,38px)}
+.h-nav button{padding:4px 0;border-radius:0;font-size:15px;font-weight:600;color:#d8c9a8}
+.h-nav button:hover{background:none;color:#f2e8d5;transform:none}
+.h-nav button::after{left:0;right:0;bottom:-2px;height:1px;background:#c2542a}
+.h-topright{background:none;border:0;padding:0;gap:22px;align-items:baseline}
+.h-music{background:none;border:0;padding:4px 0;border-radius:0;color:#d8c9a8;font-size:13.5px}
+.h-music:hover{color:#f2e8d5;transform:none}
+.h-clock{color:#8d7c62}
+.h-hero{background:#1a1510;padding:120px 20px 90px}
+.h-hero::after{opacity:.55}
+.h-avail{font-family:var(--font-mono),monospace;font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:#a68f6b;margin:0}
+.h-name{margin-top:34px}
+.h-mask{display:block;overflow:hidden;padding:.06em 0 .02em;margin:-.06em 0 -.02em}
+.h-mask .h-line{animation:h-mask-in 1.05s cubic-bezier(.76,0,.24,1) both}
+.h-mask:nth-child(2) .h-line{animation-delay:.14s}
+@keyframes h-mask-in{from{transform:translateY(112%)}to{transform:none}}
+.h-line{font-size:clamp(2.6rem,8.8vw,7.9rem)}
+.h-line.serif{font-family:var(--font-serif),Georgia,serif;font-weight:400;letter-spacing:.015em;text-indent:0}
+.h-line.serif em{margin-left:.02em}
+.h-role{margin-top:30px;color:#c9b995;letter-spacing:.44em}
+.h-role::before,.h-role::after{display:none}
+.h-intro{font-family:var(--font-serif),Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(1.15rem,2.5vw,1.45rem);color:#c9b995;border-bottom:0;padding-bottom:0;margin-top:18px;max-width:640px}
+.h-ctas{margin-top:40px;gap:clamp(26px,4vw,52px)}
+.h-btn{background:none;border:0;border-radius:0;box-shadow:none;padding:6px 0;font-size:17px;font-weight:700;color:#f2e8d5;overflow:visible}
+.h-btn::before{display:none}
+.h-btn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#c2542a;transform:scaleX(.28);transform-origin:left;transition:transform .45s cubic-bezier(.76,0,.24,1)}
+.h-btn:hover{background:none;color:#fff;box-shadow:none}
+.h-btn:hover::after{transform:scaleX(1)}
+.h-btn.primary{background:none;color:#f2e8d5;box-shadow:none}
+.h-btn.primary:hover{background:none;color:#fff}
+.h-flagline{margin:34px 0 0;font-size:14.5px;color:#a68f6b}
+.h-flagline a,.h-flagline button{color:#e9dcc2;text-decoration:none;border-bottom:1px solid #55402a;padding:0 0 2px;font:inherit;transition:.25s}
+.h-flagline a:hover,.h-flagline button:hover{color:#fff;border-bottom-color:#c2542a}
+.h-scroll{bottom:30px;background:none;border:0;box-shadow:none;border-radius:0;padding:0;font-size:10.5px;gap:10px}
+.h-scroll:hover{transform:translateX(-50%);color:#e9dcc2}
+.h-scroll i{display:block;width:1px;height:44px;background:linear-gradient(#a68f6b,transparent);animation:h-scroll-line 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes h-scroll-line{0%,100%{transform:scaleY(.55);opacity:.5}50%{transform:scaleY(1);opacity:1}}
+.h-catwrap{bottom:34px;left:clamp(20px,4vw,52px);gap:6px}
+.h-catline{margin:0;max-width:220px;font-family:var(--font-serif),Georgia,serif;font-style:italic;font-size:15px;line-height:1.45;color:#c9b995;animation:h-in .5s ease both}
+.h-catsvg{width:76px}
+.h-cursor-ring{width:24px;height:24px;border-width:1.2px}
+.h-cursor-dot{width:6px;height:6px}
+.h-toast{border-radius:4px;background:#241c15}
+.h-card{border-radius:4px}
+.h-next{background:#171310}
+@media(max-width:760px){
+ .h-top{padding:16px 18px}
+ .h-nav{gap:16px}.h-nav button{font-size:13.5px}
+ .h-clock{display:none}
+ .h-hero{padding:110px 16px 150px}
+ .h-line{font-size:clamp(2.05rem,11vw,3.3rem)}
+ .h-catwrap{bottom:96px;left:18px}
+ .h-catline{max-width:170px;font-size:13.5px}
+ .h-catsvg{width:60px}
+ .h-scroll{left:50%;right:auto;transform:translateX(-50%);bottom:22px}
+ .h-scroll:hover{transform:translateX(-50%)}
+}
+@media(prefers-reduced-motion:reduce){.h-mask .h-line,.h-scroll i{animation:none!important}}

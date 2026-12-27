@@ -5,7 +5,7 @@ const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["builds live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "India, remote worldwide"];
-const CAT = ["Welcome to world two. Mind the name — it moves.", "Hover the letters. They like attention.", "The gym system is live. Click the strip.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
+const CAT = ["Welcome to world two. Mind the name — it moves.", "Hover the letters. They like attention.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Projects", "Retro", "Contact"] as const;
 
 function Rolling({ text }: { text: string }) {
@@ -64,8 +64,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(760 + next * 140)}, "wdth" ${Math.round(92 + next * 28)}`;
         L.style.transform = `translateY(${(-16 * next).toFixed(1)}px) skewX(${(-6 * next).toFixed(1)}deg) scale(${(1 + next * .07).toFixed(3)})`;
-        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 100}%, #e8a33d ${next * 100}%)` : "";
-        L.style.textShadow = next > .04 ? `${(4 * next).toFixed(1)}px ${(4 * next).toFixed(1)}px 0 rgba(194,84,42,${(.55 * next).toFixed(2)})` : "";
+        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 100}%, #d9b87c ${next * 70}%)` : "";
+        L.style.textShadow = next > .04 ? `${(4 * next).toFixed(1)}px ${(4 * next).toFixed(1)}px 0 rgba(194,84,42,${(.32 * next).toFixed(2)})` : "";
       });
     };
     raf = requestAnimationFrame(tick);
@@ -90,8 +90,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const rings: { x: number; y: number; r: number; a: number }[] = [];
     const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
     size(); addEventListener("resize", size);
-    const move = (e: PointerEvent) => { document.documentElement.style.setProperty("--ex", String((e.clientX/innerWidth-.5)*5));
-      document.documentElement.style.setProperty("--ey", String((e.clientY/innerHeight-.5)*4));
+    const move = (e: PointerEvent) => { document.documentElement.style.setProperty("--ex", String((e.clientX/innerWidth-.5)*11));
+      document.documentElement.style.setProperty("--ey", String((e.clientY/innerHeight-.5)*8));
       const n = performance.now(); if (n - last < 90) return; last = n;
       if (scrollY < innerHeight) rings.push({ x: e.clientX, y: e.clientY, r: 4, a: .32 }); if (rings.length > 14) rings.shift(); };
     addEventListener("pointermove", move, { passive: true });
@@ -172,49 +172,27 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
       <main>
         <section className="h-hero" ref={heroRef}>
-          <div className="h-stars" aria-hidden /><HeroCanvas />
-          <span className="h-corner tl" aria-hidden /><span className="h-corner tr" aria-hidden /><span className="h-corner bl" aria-hidden /><span className="h-corner br" aria-hidden />
-          <aside className="h-rail left" aria-label="index">
-            <p className="h-rail-label">INDEX — WORLD 02</p>
-            {NAV.map((n,i)=><button key={n} className="h-rail-link" onClick={()=>setOverlay(n)}><i>0{i+1}</i><span>{n}</span><em>→</em></button>)}
-            <p className="h-coords">28.61° N · 77.20° E<br/>INDIA — REMOTE</p>
-          </aside>
-          <aside className="h-rail right" aria-label="details">
-            <div className="h-tile" tabIndex={0}><p>STACK</p><div className="h-chips">{["TypeScript","React","Next.js","Cloud"].map(c=><span key={c}>{c}</span>)}</div></div>
-            <div className="h-tile" tabIndex={0}><p>DEGREE</p><b>B.E. CSE</b><span>Cloud Computing · 2026</span></div>
-            <div className="h-tile" tabIndex={0}><p>FOCUS</p><b>Live products</b><span>full-stack, end to end</span></div>
-          </aside>
+          <HeroCanvas />
           <div className="h-copy">
-            <button className="h-status" onClick={() => showToast("Available for work — India, remote worldwide.")}>
-              <i className="h-dot" /> AVAILABLE FOR WORK · INDIA · REMOTE
-            </button>
+            <p className="h-avail">Available for work — India, remote worldwide</p>
             <h1 className="h-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
-              <span className="h-line">{name("GURKAMALPREET", 0)}</span>
-              <span className="h-line serif">{name("SINGH", 13)}<em>.</em></span>
+              <span className="h-mask"><span className="h-line">{name("GURKAMALPREET", 0)}</span></span>
+              <span className="h-mask"><span className="h-line serif">{name("SINGH", 13)}<em>.</em></span></span>
             </h1>
             <p className="h-role">SOFTWARE ENGINEER</p>
-            <p className="h-intro" key={intro}>{INTRO[intro]}</p>
+            <p className="h-intro">I build live products, end to end — full-stack, cloud, interfaces with motion.</p>
             <div className="h-ctas">
               <button className="h-btn primary" onPointerMove={magnet} onPointerLeave={unmagnet} onClick={() => setOverlay("Projects")}><Rolling text="View Work" /><span>→</span></button>
               <a className="h-btn" href={GITHUB} target="_blank" rel="noreferrer" onPointerMove={magnet} onPointerLeave={unmagnet}><Rolling text="GitHub" /><span>↗</span></a>
-              <button className="h-btn ghost" onPointerMove={magnet} onPointerLeave={unmagnet} onClick={onBack}><Rolling text="Terminal" /><span>⌁</span></button>
             </div>
-            <a className="h-flagship" href={GYM} target="_blank" rel="noreferrer">
-              <i className="h-dot" /><span><b>Flagship live</b> — gym management system</span><span className="h-flag-arrow">open demo →</span>
-            </a>
-            <div className="h-meta">
-              {["B.E. CSE — CLOUD 2026","FULL-STACK","INTERFACES WITH MOTION","EST. INDIA"].map(m=><span key={m}>{m}</span>)}
-            </div>
+            <p className="h-flagline">Flagship live: <a href={GYM} target="_blank" rel="noreferrer">gym management system — open demo ↗</a> · <button onClick={onBack}>back to terminal</button></p>
           </div>
-          <div className="h-marquee" aria-hidden><div className="h-marquee-track">
-            {[0,1].map(k=><span key={k}>{["SOFTWARE ENGINEER","FULL-STACK","CLOUD","LIVE PRODUCTS","MOTION & 3D","INDIA → WORLDWIDE"].map(w=><b key={w}>{w}<i>✳</i></b>)}</span>)}
-          </div></div>
           <button className="h-scroll" onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}>
-            <span>scroll</span><i>↓</i>
+            <span>scroll</span><i aria-hidden />
           </button>
 
           <div className="h-catwrap">
-            <div className="h-bubble" key={catIdx}><small>CAT · GUIDE</small>{CAT[catIdx]}</div>
+            <p className="h-catline" key={catIdx}>{CAT[catIdx]}</p>
             <button className="h-cat" aria-label="cat companion — click for a line"
               onClick={() => { setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); }}>
               <svg key={catJump} className="h-catsvg" viewBox="0 0 120 104" fill="none" aria-hidden>
