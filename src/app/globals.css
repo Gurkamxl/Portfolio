@@ -1638,3 +1638,25 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 .hs-bigobj.pos0.flip{top:auto;bottom:16%}
 .hs-bigobj.pos1.flip{bottom:auto;top:16%}
 @media(max-width:760px){.hs-bigobj.pos0{width:76px;left:4vw}.hs-bigobj.pos1{width:84px;right:4vw}.hs-bigobj.pos2{width:64px;right:5vw}.hs-bigobj.pos2.flip{left:5vw}}
+
+/* clause objects anchored in corners, clear of phrase text + I BUILD ghost */
+.hs-phrase{width:min(79vw,1220px)}
+.hs-bigobjs{z-index:4}
+.hs-bigobj.pos0{left:1.8vw;top:16.5%;width:clamp(68px,7vw,112px)}
+.hs-bigobj.pos1{right:1.8vw;bottom:11.5%;width:clamp(74px,7.6vw,122px)}
+.hs-bigobj.pos2{right:2.4vw;top:16%;width:clamp(60px,6.2vw,100px)}
+.hs-bigobj.pos0.flip{top:auto;bottom:15%}
+.hs-bigobj.pos1.flip{bottom:auto;top:16.5%}
+.hs-bigobj.pos2.flip{right:auto;left:2.2vw;top:auto;bottom:13.5%}
+.hs-obj-code{right:3.6vw;top:13.5%}
+.hs-obj-crt{left:3.2vw;bottom:9.5%}
+.hs-obj-star{right:3.8vw;top:24%}
+@media(max-width:760px){
+ .hs-phrase{width:88vw}
+ .hs-bigobj.pos0{width:54px;left:2.5vw;top:15%}
+ .hs-bigobj.pos1{width:60px;right:2.5vw;bottom:10%}
+ .hs-bigobj.pos2{width:48px;right:3vw;top:15%}
+ .hs-bigobj.pos2.flip{left:3vw;bottom:12%}
+ .hs-obj-code{right:5vw;top:12%}
+ .hs-obj-crt{left:4vw;bottom:8.5%}
+}
