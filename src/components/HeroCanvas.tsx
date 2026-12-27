@@ -41,26 +41,30 @@ export default function HeroCanvas() {
     const key = new THREE.DirectionalLight(0xf5d9a8, 2.4); key.position.set(6, 5, 7); scene.add(key);
     const fill = new THREE.DirectionalLight(0x8a97a8, .7); fill.position.set(-7, -2, 5); scene.add(fill);
 
-    let px = 0, py = 0, tx = 0, ty = 0, visible = true, raf = 0;
-    const move = (e: PointerEvent) => { tx = (e.clientX / innerWidth - .5) * .5; ty = (e.clientY / innerHeight - .5) * .34; };
+    let px = 0, py = 0, tx = 0, ty = 0, visible = true, raf = 0, boost = 0, pulse = 0, lastX = 0;
+    const move = (e: PointerEvent) => { tx = (e.clientX / innerWidth - .5) * .5; ty = (e.clientY / innerHeight - .5) * .34;
+      boost = Math.min(2.2, boost + Math.abs(e.clientX - lastX) / 900); lastX = e.clientX; };
     addEventListener("pointermove", move, { passive: true });
+    const onPulse = () => { pulse = 1; };
+    addEventListener("gs-pulse", onPulse);
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(cv);
     const resize = () => { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
       const mobile = w < 760;
-      group.scale.setScalar(mobile ? .5 : .78);
+      group.scale.setScalar((mobile ? .5 : .78));
       group.position.x = 0; // centred behind the name
       group.position.y = mobile ? 1.4 : .35; };
     resize(); addEventListener("resize", resize);
 
     const clock = new THREE.Clock();
     const draw = () => {
+      if (!visible || document.hidden) { raf = window.setTimeout(draw, 300) as unknown as number; return; }
       raf = requestAnimationFrame(draw);
-      if (!visible || document.hidden) return;
       const t = clock.getElapsedTime(), sp = Math.min(1, scrollY / Math.max(1, innerHeight));
       px += (tx - px) * .04; py += (ty - py) * .04;
-      group.rotation.y = (reduced ? -.35 : -.35 + Math.sin(t * .28) * .55) + px + sp * .5;
-      orbit.rotation.z = t * .25;
+      group.rotation.y = (reduced ? -.35 : -.35 + Math.sin(t * .28) * .55) + px + sp * .5 + boost * .35;
+      const sc = (innerWidth < 760 ? .5 : .78) * (1 + pulse * .16); group.scale.setScalar(sc);
+      boost *= .96; pulse *= .94; orbit.rotation.z = t * .25 + boost * 1.6;
       group.rotation.x = .12 + py * .55 + sp * .15;
       group.rotation.z = -.14 + Math.sin(t * .22) * .03;
       const baseY = innerWidth < 760 ? 1.4 : .35;
@@ -70,8 +74,8 @@ export default function HeroCanvas() {
       if (reduced) cancelAnimationFrame(raf);
     };
     draw();
-    return () => { cancelAnimationFrame(raf); io.disconnect();
-      removeEventListener("pointermove", move); removeEventListener("resize", resize);
+    return () => { cancelAnimationFrame(raf); clearTimeout(raf); io.disconnect();
+      removeEventListener("pointermove", move); removeEventListener("gs-pulse", onPulse); removeEventListener("resize", resize);
       scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose?.();
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
         if (Array.isArray(mat)) mat.forEach(x => x.dispose()); else mat?.dispose?.(); });
