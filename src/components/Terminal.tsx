@@ -680,9 +680,10 @@ function CatPane({ onEnter, onCommand }: { onEnter: () => void; onCommand: (c: s
 }
 
 export default function Terminal({
-  onEnter, onToggleMusic, musicOn, overlay = false, onClose,
+  onEnter, onSkip, onToggleMusic, musicOn, overlay = false, onClose,
 }: {
   onEnter: () => void;
+  onSkip?: () => void;
   onToggleMusic: () => void;
   musicOn: boolean;
   overlay?: boolean;
@@ -1440,7 +1441,7 @@ export default function Terminal({
             className="underline decoration-dotted underline-offset-4 transition hover:text-gruv-yellow">
             {musicOn ? "♪ on" : "♪ off"}
           </button>
-          <button onClick={(e) => { e.stopPropagation(); enterSite(); }}
+          <button onClick={(e) => { e.stopPropagation(); if (!overlay && onSkip) { haltTour(); onSkip(); } else enterSite(); }}
             className="underline decoration-dotted underline-offset-4 transition hover:text-gruv-orange">
             {overlay ? "close ✕" : "skip →"}
           </button>

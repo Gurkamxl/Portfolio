@@ -2,12 +2,196 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-/* The hero sculpture: a supporting background form, shrunk and
-   pushed to the upper right behind the index rail so it never covers
-   the nav, name or ghost word. Charcoal torus knot, faint amber
-   wireframe skin, sparse particles, lowered opacity. Slow idle turn,
-   gentle pointer parallax, capped scroll turn, fades into paper.
-   Click = spin impulse; three clicks = burst easter egg. */
+/* Hero 3D centrepiece — SWAPPABLE: the whole model lives in this one
+   component behind a fixed contract (big, central, behind copy,
+   slow idle turn, pointer parallax, capped scroll turn, fade into
+   paper, click impulse + triple-click burst). To change the model
+   style, replace buildSculpture() + SCULPTURE tuning below; nothing
+   else in the hero needs to change. */
+const SCULPTURE = {
+  particleCount: { fine: 220, coarse: 110 },
+  // placement per aspect: [baseX, baseY, baseScale]
+  place: { wide: [1.3, -0.12, 0.78], mid: [0.95, 0.4, 0.62], tall: [0.5, 2.68, 0.46] },
+} as const;
+
+type SculptureModel = { animate: (t: number, dt: number) => void; onTap: () => void };
+
+/* The engineer's desk diorama, built from primitives: desk, monitor
+   with a live terminal screen, keyboard, mug, lamp, the house cat,
+   and cloud/server cubes floating above with connecting lines —
+   cloud-computing identity as a place, not an abstract blob. */
+function buildSculpture(group: THREE.Group, coarse: boolean): SculptureModel {
+  void coarse;
+  const mat = (color: number, opacity = 0.95, rough = 0.75) =>
+    new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.08, flatShading: true, transparent: true, opacity });
+  const WOOD = mat(0x8a5a38), WOOD_D = mat(0x5f3d26), CHAR = mat(0x2b2620), CREAM = mat(0xf2ead9),
+    RUST = mat(0xc25e2e), AMBER = mat(0xe8a33d), OLIVE = mat(0x6b7245), GREY = mat(0x8a8175);
+  const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D = group) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+    parent.add(mesh); return mesh;
+  };
+  const cyl = (rt: number, rb: number, h: number, seg: number, m: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D = group) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+    mesh.position.set(x, y, z); mesh.castShadow = true;
+    parent.add(mesh); return mesh;
+  };
+
+  /* desk */
+  box(4.7, 0.18, 2.1, WOOD, 0, -1.25, 0);
+  box(4.7, 0.1, 2.1, WOOD_D, 0, -1.39, 0);
+  [[-2.1, -0.85], [2.1, -0.85], [-2.1, 0.85], [2.1, 0.85]].forEach(([x, z]) => box(0.16, 1.5, 0.16, WOOD_D, x, -2.15, z));
+  box(1.5, 0.55, 1.7, WOOD_D, -1.45, -1.75, 0); /* drawer block */
+  box(0.5, 0.05, 0.05, AMBER, -1.45, -1.68, 0.88);
+
+  /* monitor with live terminal screen (canvas texture) */
+  const screenCanvas = document.createElement("canvas");
+  screenCanvas.width = 512; screenCanvas.height = 320;
+  const sctx = screenCanvas.getContext("2d")!;
+  const screenTex = new THREE.CanvasTexture(screenCanvas);
+  screenTex.colorSpace = THREE.SRGBColorSpace;
+  const LINES = ["$ whoami", "gurkamalpreet — engineer", "$ deploy gym-platform", "✓ live · 3 regions", "$ cat status.txt", "available for work"];
+  let typed = 0;
+  const drawScreen = () => {
+    sctx.fillStyle = "#1d2021"; sctx.fillRect(0, 0, 512, 320);
+    sctx.fillStyle = "#282828"; sctx.fillRect(0, 0, 512, 34);
+    ["#fb4934", "#fabd2f", "#b8bb26"].forEach((c, i) => { sctx.fillStyle = c; sctx.beginPath(); sctx.arc(24 + i * 26, 17, 7, 0, 7); sctx.fill(); });
+    sctx.font = "600 24px monospace";
+    const total = LINES.join("").length;
+    let budget = typed % (total + 40);
+    LINES.forEach((line, i) => {
+      const show = line.slice(0, Math.max(0, Math.min(line.length, budget)));
+      budget -= line.length;
+      sctx.fillStyle = line.startsWith("$") ? "#8ec07c" : line.startsWith("✓") ? "#b8bb26" : "#ebdbb2";
+      sctx.fillText(show, 26, 82 + i * 40);
+      if (show.length < line.length && show.length > 0) { sctx.fillStyle = "#fe8019"; sctx.fillRect(30 + show.length * 12.6, 64 + i * 40, 11, 22); }
+    });
+    screenTex.needsUpdate = true;
+  };
+  drawScreen();
+  const monitor = new THREE.Group(); monitor.position.set(-0.55, 0.05, -0.35); monitor.rotation.y = 0.1; group.add(monitor);
+  box(2.5, 1.6, 0.12, CHAR, 0, 0, 0, monitor);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.42),
+    new THREE.MeshBasicMaterial({ map: screenTex, transparent: true, opacity: 0.97, toneMapped: false }));
+  screen.position.z = 0.07; monitor.add(screen);
+  box(0.18, 0.62, 0.14, CHAR, 0, -1.08, -0.05, monitor);
+  box(0.95, 0.08, 0.55, CHAR, 0, -1.38, 0.05, monitor);
+
+  /* keyboard + mouse */
+  const kb = new THREE.Group(); kb.position.set(-0.55, -1.08, 0.72); kb.rotation.x = -0.1; kb.rotation.y = 0.06; group.add(kb);
+  box(2.05, 0.09, 0.68, CHAR, 0, 0, 0, kb);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++)
+    box(0.125, 0.05, 0.1, (r + c) % 9 === 0 ? AMBER : GREY, -0.88 + c * 0.16, 0.07, -0.22 + r * 0.145, kb);
+  box(0.72, 0.05, 0.1, CREAM, -0.1, 0.07, 0.27, kb);
+  const mouse = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), RUST);
+  mouse.scale.set(1, 0.55, 1.45); mouse.position.set(0.95, -1.08, 0.75); mouse.castShadow = true; group.add(mouse);
+
+  /* mug with steam handled in animate via scale pulse */
+  cyl(0.17, 0.14, 0.34, 12, AMBER, 1.45, -0.99, 0.55);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 8, 14, Math.PI), AMBER);
+  handle.position.set(1.62, -0.99, 0.55); handle.rotation.z = -Math.PI / 2; group.add(handle);
+  cyl(0.15, 0.15, 0.03, 12, mat(0x3a2a1c), 1.45, -0.83, 0.55);
+
+  /* books + plant */
+  box(0.62, 0.11, 0.46, RUST, -1.95, -1.1, 0.45).rotation.y = 0.16;
+  box(0.56, 0.1, 0.42, OLIVE, -1.95, -0.99, 0.45).rotation.y = -0.08;
+  box(0.5, 0.1, 0.38, CREAM, -1.95, -0.89, 0.45).rotation.y = 0.3;
+  cyl(0.16, 0.12, 0.26, 10, RUST, 2.05, -1.03, -0.55);
+  const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), OLIVE);
+  leaves.position.set(2.05, -0.62, -0.55); leaves.castShadow = true; group.add(leaves);
+
+  /* lamp (left), warm glow; click toggles */
+  cyl(0.3, 0.36, 0.09, 14, CHAR, -2.1, -1.12, -0.65);
+  const arm = cyl(0.045, 0.045, 1.9, 8, CHAR, -1.95, -0.2, -0.65); arm.rotation.z = -0.22;
+  const shadeMat = new THREE.MeshStandardMaterial({ color: 0xe8a33d, roughness: 0.5, flatShading: true, transparent: true, opacity: 0.96, emissive: 0xfe8019, emissiveIntensity: 0.55, side: THREE.DoubleSide });
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.55, 14, 1, true), shadeMat);
+  shade.position.set(-1.72, 0.72, -0.6); shade.rotation.z = 0.55; shade.castShadow = true; group.add(shade);
+  const lampLight = new THREE.PointLight(0xffb45e, 14, 9);
+  lampLight.position.set(-1.6, 0.6, -0.3); group.add(lampLight);
+  let lampOn = true;
+
+  /* the house cat, sitting on the desk right side */
+  const cat = new THREE.Group(); cat.position.set(1.5, -1.16, 0.28); cat.rotation.y = -0.35; group.add(cat);
+  const CAT = mat(0x3a332a), CAT_CREAM = mat(0xf2ead9);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), CAT);
+  body.scale.set(1, 1.15, 0.92); body.position.y = 0.36; body.castShadow = true; cat.add(body);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), CAT_CREAM);
+  belly.scale.set(0.85, 1.05, 0.6); belly.position.set(0, 0.32, 0.2); cat.add(belly);
+  const head = new THREE.Group(); head.position.y = 0.86; cat.add(head);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10), CAT);
+  skull.castShadow = true; head.add(skull);
+  [-0.16, 0.16].forEach((x) => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 4), CAT);
+    ear.position.set(x, 0.26, 0); ear.rotation.y = Math.PI / 4; head.add(ear);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), mat(0xe8a33d, 1, 0.3));
+    eye.position.set(x * 0.62, 0.03, 0.245); head.add(eye);
+  });
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.05, 4), RUST);
+  nose.position.set(0, -0.05, 0.27); nose.rotation.x = Math.PI / 2; head.add(nose);
+  [-0.17, 0.17].forEach((x) => {
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), CAT_CREAM);
+    paw.scale.set(1, 0.55, 1.3); paw.position.set(x, 0.05, 0.3); cat.add(paw);
+  });
+  const tail = new THREE.Group(); tail.position.set(0.3, 0.12, -0.1); cat.add(tail);
+  const tailMesh = cyl(0.055, 0.075, 0.72, 8, CAT, 0.16, 0.3, 0, tail); tailMesh.rotation.z = -0.5;
+  const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), RUST);
+  tailTip.position.set(0.34, 0.62, 0); tail.add(tailTip);
+  let catJump = 0, catVel = 0;
+
+  /* cloud / server cubes floating above, wired to the monitor */
+  const cloud = new THREE.Group(); group.add(cloud);
+  const cubeDefs: [number, number, number, number, THREE.Material][] = [
+    [-0.9, 2.0, -0.6, 0.34, CREAM], [-0.1, 2.4, -0.75, 0.44, AMBER], [0.85, 2.1, -0.6, 0.36, CREAM],
+    [1.7, 2.45, -0.8, 0.4, RUST], [0.35, 1.7, -0.4, 0.25, OLIVE],
+  ];
+  const cubes = cubeDefs.map(([x, y, z, s, m], i) => {
+    const c = box(s, s, s, m, x, y, z, cloud);
+    c.rotation.set(0.4, 0.6, 0.15); c.userData = { y, phase: i * 1.3 };
+    return c;
+  });
+  /* server stack */
+  for (let i = 0; i < 3; i++) {
+    box(0.72, 0.2, 0.5, CHAR, 2.0, 1.35 + i * 0.26, -0.7, cloud);
+    box(0.08, 0.08, 0.03, i === 1 ? AMBER : OLIVE, 1.78, 1.35 + i * 0.26, -0.44, cloud);
+  }
+  const linePts: number[] = [];
+  cubeDefs.forEach(([x, y, z]) => { linePts.push(x, y, z, -0.55, 0.85, -0.35); });
+  linePts.push(2.0, 1.6, -0.7, -0.55, 0.85, -0.35);
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(linePts), 3));
+  const lines = new THREE.LineSegments(lineGeo,
+    new THREE.LineBasicMaterial({ color: 0xe8a33d, transparent: true, opacity: 0.4 }));
+  cloud.add(lines);
+
+  let screenTimer = 0;
+  return {
+    animate: (t, dt) => {
+      screenTimer += dt;
+      if (screenTimer > 0.09) { screenTimer = 0; typed += 2; drawScreen(); }
+      tail.rotation.y = Math.sin(t * 2.1) * 0.45;
+      head.rotation.z = Math.sin(t * 0.7) * 0.09;
+      head.rotation.y = Math.sin(t * 0.45) * 0.22;
+      if (catJump > 0 || catVel > 0) {
+        catVel -= dt * 6.5; catJump = Math.max(0, catJump + catVel * dt);
+        if (catJump === 0) catVel = 0;
+      }
+      cat.position.y = -1.16 + catJump + Math.sin(t * 1.6) * 0.012;
+      cubes.forEach((c) => {
+        c.position.y = (c.userData.y as number) + Math.sin(t * 0.9 + (c.userData.phase as number)) * 0.09;
+        c.rotation.y += dt * 0.35; c.rotation.x += dt * 0.12;
+      });
+      cloud.position.y = Math.sin(t * 0.55) * 0.05;
+      lampLight.intensity = lampOn ? 13 + Math.sin(t * 13) * 0.5 : 0;
+      shadeMat.emissiveIntensity = lampOn ? 0.55 : 0.02;
+      leaves.rotation.y = t * 0.15;
+    },
+    onTap: () => {
+      lampOn = !lampOn;
+      if (catJump === 0) catVel = 2.1;
+    },
+  };
+}
+
 export default function HeroCanvas() {
   const mount = useRef<HTMLDivElement>(null);
 
@@ -23,6 +207,8 @@ export default function HeroCanvas() {
       return; /* no WebGL: typography and water stage still carry the hero */
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -32,40 +218,12 @@ export default function HeroCanvas() {
     const group = new THREE.Group();
     scene.add(group);
 
-    const CHARCOAL = 0x38312a, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
+    
+    const model = buildSculpture(group, coarse);
 
-    /* main form */
-    const knotGeo = new THREE.TorusKnotGeometry(1.9, 0.58, 200, 28, 2, 3);
-    const knot = new THREE.Mesh(
-      knotGeo,
-      new THREE.MeshStandardMaterial({
-        color: CHARCOAL, roughness: 0.42, metalness: 0.4, transparent: true, opacity: 0.82,
-      })
-    );
-    const skin = new THREE.Mesh(
-      knotGeo,
-      new THREE.MeshBasicMaterial({
-        color: AMBER, wireframe: true, transparent: true, opacity: 0.1,
-      })
-    );
-    skin.scale.setScalar(1.012);
-
-    group.add(knot, skin);
-
-    /* small orbiting accents so the form reads as a machine, not a blob */
-    const orbiters: THREE.Mesh[] = [];
-    const orbGeo = new THREE.IcosahedronGeometry(0.11, 0);
-    [0xfe8019, 0xe8a33d, 0xf2ead9].forEach((c, i) => {
-      const m = new THREE.Mesh(orbGeo, new THREE.MeshStandardMaterial({
-        color: c, roughness: 0.35, metalness: 0.3, transparent: true, opacity: 0.825,
-        emissive: c, emissiveIntensity: 0.25,
-      }));
-      m.userData.phase = (i / 3) * Math.PI * 2;
-      orbiters.push(m); group.add(m);
-    });
 
     /* sparse particle shell */
-    const COUNT = coarse ? 160 : 340;
+    const COUNT = coarse ? SCULPTURE.particleCount.coarse : SCULPTURE.particleCount.fine;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
     const palette = [new THREE.Color("#f2ead9"), new THREE.Color("#e8a33d"), new THREE.Color("#fe8019")];
@@ -87,9 +245,11 @@ export default function HeroCanvas() {
     }));
     group.add(points);
 
-    scene.add(new THREE.AmbientLight(0xfff2dd, 0.75));
-    const key = new THREE.DirectionalLight(0xffffff, 2.6);
+    scene.add(new THREE.AmbientLight(0xfff2dd, 0.6));
+    const key = new THREE.DirectionalLight(0xffffff, 2.1);
     key.position.set(6, 8, 7);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
     scene.add(key);
     const rim = new THREE.DirectionalLight(0xfe8019, 1.7);
     rim.position.set(-7, -3, -4);
@@ -115,9 +275,9 @@ export default function HeroCanvas() {
       const aspect = w / h;
       /* BIG and in the MIDDLE: centre-right of the hero, behind the
          copy (z-order), filling the gap between name and index */
-      if (aspect > 1.25) { baseX = 1.0; baseY = 0.18; baseScale = 0.8; }
-      else if (aspect > 0.85) { baseX = 0.9; baseY = 0.8; baseScale = 0.66; }
-      else { baseX = 0.7; baseY = 2.45; baseScale = 0.46; }
+      if (aspect > 1.25) { [baseX, baseY, baseScale] = SCULPTURE.place.wide; }
+      else if (aspect > 0.85) { [baseX, baseY, baseScale] = SCULPTURE.place.mid; }
+      else { [baseX, baseY, baseScale] = SCULPTURE.place.tall; }
       if (reduced) renderOnce();
     };
 
@@ -138,8 +298,9 @@ export default function HeroCanvas() {
       const r = renderer.domElement.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
-      if (raycaster.intersectObjects([knot], false).length) {
-        spinVel += 0.85;
+      if (raycaster.intersectObjects(group.children, true).length) {
+        model.onTap();
+        spinVel += 0.35;
         burst = Math.min(1.4, burst + 0.55);
         coreClicks += 1;
         if (coreClicks >= 3) {
@@ -150,7 +311,7 @@ export default function HeroCanvas() {
       }
     };
     const onScroll = () => {
-      scrollTarget = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 1.25)));
+      scrollTarget = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.92)));
     };
     onScroll();
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -175,16 +336,12 @@ export default function HeroCanvas() {
       group.position.set(baseX, baseY + scrollP * 1.15 + Math.sin(t * 0.45) * 0.07, 0);
       group.scale.setScalar(baseScale * (1 - scrollP * 0.14));
       /* slow idle turn + capped scroll turn (half a radian, total) */
-      group.rotation.y = t * 0.07 + spinExtra + scrollP * 0.55;
-      group.rotation.x = 0.34 + Math.sin(t * 0.11) * 0.07 + parY * 0.1;
+      group.rotation.y = -0.2 + Math.sin(t * 0.16) * 0.15 + spinExtra * 0.25 + scrollP * 0.3;
+      group.rotation.x = 0.1 + Math.sin(t * 0.11) * 0.03 + parY * 0.06;
       group.rotation.z = 0.14 + parX * 0.04;
 
       points.rotation.y = t * 0.016;
-      for (const m of orbiters) {
-        const a = t * 0.32 + (m.userData.phase as number);
-        m.position.set(Math.cos(a) * 2.6, Math.sin(a * 1.3) * 1.15, Math.sin(a) * 2.6);
-        m.rotation.x = t * 0.6; m.rotation.y = t * 0.45;
-      }
+      model.animate(t, dt);
 
       const fade = 1 - THREE.MathUtils.smoothstep(scrollP, 0.55, 0.92);
       for (const { mat, base } of fadeMats) mat.opacity = base * fade;

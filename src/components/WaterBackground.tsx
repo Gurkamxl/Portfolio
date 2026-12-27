@@ -95,11 +95,11 @@ void main() {
     vec2 delta = p - r.xy;
     float dist = length(delta);
     float front = age * 0.105; /* ~95px max radius on a 900px stage */
-    float envelope = exp(-pow(dist - front, 2.0) * 3200.0) * exp(-age * 2.6) * smoothstep(0.16, 0.10, dist);
+    float envelope = exp(-pow(dist - front, 2.0) * 1700.0) * exp(-age * 2.6) * smoothstep(0.16, 0.10, dist);
     float wave = sin((dist - front) * 150.0);
-    disp += (delta / max(dist, 0.001)) * wave * envelope * r.w * 0.0055;
+    disp += (delta / max(dist, 0.001)) * wave * envelope * r.w * 0.0095;
     /* small local dent right where the finger is, for the wake */
-    disp += (delta / max(dist, 0.001)) * exp(-dist * dist * 1400.0) * exp(-age * 4.5) * r.w * 0.0035;
+    disp += (delta / max(dist, 0.001)) * exp(-dist * dist * 900.0) * exp(-age * 4.5) * r.w * 0.0065;
   }
 
   vec2 uv = vUv + vec2(disp.x / aspect, disp.y);
@@ -170,9 +170,9 @@ export default function WaterBackground() {
       if (reduced || e.pointerType !== "mouse" || !inHero()) return;
       const t = performance.now();
       const moved = Math.hypot(e.clientX - lastX, e.clientY - lastY);
-      if (moved < 13 && t - lastSpawn < 45) return;
+      if (moved < 8 && t - lastSpawn < 40) return;
       const speed = moved / Math.max(1, t - lastSpawn);
-      spawn(e.clientX, e.clientY, Math.min(0.95, 0.4 + speed * 0.45));
+      spawn(e.clientX, e.clientY, Math.min(1.15, 0.55 + speed * 0.5));
       lastX = e.clientX; lastY = e.clientY; lastSpawn = t;
     };
     const onDown = (e: PointerEvent) => {
@@ -211,7 +211,7 @@ export default function WaterBackground() {
     const draw = () => {
       gl.uniform1f(uTime, now());
       gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uScroll, Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 1.25))));
+      gl.uniform1f(uScroll, Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.92))));
       gl.uniform4fv(uRipples, ripples);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };

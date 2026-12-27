@@ -52,7 +52,7 @@ function About() {
 
   return (
     <section id="about" data-world="paper" aria-label="About Gurkamalpreet Singh"
-      className="relative px-4 py-24 sm:px-8 sm:py-32">
+      className="relative scroll-mt-20 px-4 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-20">
       <div className="mx-auto max-w-6xl">
         <SectionHead index="01" title="About" accent="the engineer" note="world 02 — paper" />
         <div ref={ref} className="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -223,7 +223,7 @@ function Stack() {
   const [picked, setPicked] = useState<string | null>(null);
   return (
     <section id="stack" data-world="paper" aria-label="Skills and stack"
-      className="relative px-4 py-24 sm:px-8 sm:py-32">
+      className="relative scroll-mt-20 px-4 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-20">
       <div className="mx-auto max-w-6xl">
         <SectionHead index="02" title="The" accent="stack" note="tools of the trade" />
         <p className="-mt-6 mb-12 max-w-xl text-ink/70">
@@ -292,7 +292,7 @@ function Credentials() {
   const [open, setOpen] = useState(-1);
   return (
     <section id="credentials" data-world="paper" aria-label="Certifications"
-      className="relative px-4 py-24 sm:px-8 sm:py-32">
+      className="relative scroll-mt-20 px-4 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-20">
       <div className="mx-auto max-w-6xl">
         <SectionHead index="03" title="Creden" accent="tials" note="paper trail" />
         <div className="border-t-2 border-ink">

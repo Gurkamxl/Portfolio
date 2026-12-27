@@ -275,7 +275,7 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
     linear-gradient(to bottom, rgba(242,234,217,.038) 1px, transparent 1px);
   background-size: 72px 72px;
 }
-.ghost-word-dark { color: transparent; -webkit-text-stroke: 1.5px rgba(242,234,217,.13); }
+.ghost-word-dark { color: transparent; -webkit-text-stroke: 1.5px rgba(242,234,217,.30); }
 /* pill nav: boxed buttons, clear hover/active */
 .nav-pill {
   position: relative; border: 1px solid rgba(242,234,217,.22); border-radius: 999px;
@@ -508,3 +508,6 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
 [data-hero-in] { animation: hero-in .85s cubic-bezier(.22,1,.36,1) both; }
 [data-hero-in]:nth-child(2) { animation-delay: .08s; }
 @media (prefers-reduced-motion: reduce) { [data-hero-in] { animation: none; } }
+
+/* hero small-text legibility over the sculpture */
+.index-row-note, .flagship-strip, .meta-tile { text-shadow: 0 1px 10px rgba(16,14,11,.85); }

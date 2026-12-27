@@ -56,7 +56,7 @@ export default function DotCursor() {
           r.style.background = "transparent";
           r.style.borderColor = "#ffffff";
           r.style.transform =
-            `translate(${rx}px, ${ry}px) translate(-50%,-50%) scale(${down ? 0.8 : hover ? 1.9 : 1})`;
+            `translate(${rx}px, ${ry}px) translate(-50%,-50%) scale(${down ? 0.8 : hover ? 1.4 : 1})`;
           r.style.opacity = hover ? "1" : "0.85";
         }
       }

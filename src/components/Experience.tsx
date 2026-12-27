@@ -119,13 +119,13 @@ export default function Experience() {
   /* pinned-hero scroll choreography: progress 0 -> 1 across the pin
      (global scrollY, since the hero mounts after the terminal phase) */
   const { scrollY } = useScroll();
-  const heroProgress = useTransform(scrollY, [0, vh * 1.25], [0, 1]);
+  const heroProgress = useTransform(scrollY, [0, vh * 0.92], [0, 1]);
   const hp = useSpring(heroProgress, { stiffness: 90, damping: 26, mass: 0.4 });
-  const line1X = useTransform(hp, [0, 1], ["0vw", "-7vw"]);
-  const line2X = useTransform(hp, [0, 1], ["0vw", "5vw"]);
-  const nameScale = useTransform(hp, [0, 1], [1, 0.88]);
+  const line1X = useTransform(hp, [0, 1], ["0vw", "-1.2vw"]);
+  const line2X = useTransform(hp, [0, 1], ["0vw", "2vw"]);
+  const nameScale = useTransform(hp, [0, 1], [1, 0.94]);
   const nameY = useTransform(hp, [0, 1], [0, -70]);
-  const nameOpacity = useTransform(hp, [0.72, 1], [1, 0.15]);
+  const nameOpacity = useTransform(hp, [0.62, 0.88], [1, 0]);
   const kickerX = useTransform(hp, [0, 0.55], [0, -140]);
   const kickerOpacity = useTransform(hp, [0.25, 0.55], [1, 0]);
   const introY = useTransform(hp, [0, 0.7], [0, 110]);
@@ -145,6 +145,7 @@ export default function Experience() {
   const heroBg = useTransform(hp, [0.58, 1], ["#171410", "#f2ead9"]);
   const badgeRotate = useTransform(hp, [0, 1], [0, 220]);
   const cueOpacity = useTransform(hp, [0, 0.18], [1, 0]);
+  const scrimOpacity = useTransform(hp, [0.4, 0.72], [1, 0]);
   const scrollVelocity = useVelocity(scrollY);
   const nameSkewRaw = useTransform(scrollVelocity, [-2400, 0, 2400], [5, 0, -5]);
   const nameSkew = useSpring(nameSkewRaw, { stiffness: 140, damping: 24, mass: 0.4 });
@@ -174,7 +175,7 @@ export default function Experience() {
   }, [phase]);
 
   useEffect(() => {
-    const onScroll = () => setInPaper(window.scrollY > window.innerHeight * 1.62);
+    const onScroll = () => setInPaper(window.scrollY > window.innerHeight * 1.18);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -241,6 +242,15 @@ export default function Experience() {
   }, []);
 
   const enterHero = useCallback(() => setPhase("hero"), []);
+  /* skip intro = straight to hero in ONE step: no tour, no hero
+     welcome, no paper welcome later. Normal entry is unchanged. */
+  const skipIntro = useCallback(() => {
+    paperSeenRef.current = true;
+    setHeroWelcome(false);
+    setPaperWelcome(false);
+    setTermOverlay(false);
+    setPhase("hero");
+  }, []);
 
   /* backtick reopens the terminal from anywhere inside the site */
   useEffect(() => {
@@ -423,7 +433,7 @@ export default function Experience() {
                 <div className="h-full bg-gruv-green transition-[width] duration-100" style={{ width: `${progress}%` }} />
               </div>
             </div>
-            <button onClick={() => setTermOverlay(true)}
+            <button onClick={skipIntro}
               className="absolute bottom-8 border border-gruv-gray/45 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gruv-fg transition hover:bg-gruv-yellow hover:text-gruv-bg0h">
               skip boot
             </button>
@@ -434,7 +444,7 @@ export default function Experience() {
           <motion.section key="terminal" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 1.04, filter: "blur(6px)", transition: { duration: 0.65, ease: EASE } }}
             className="relative h-dvh">
-            <Terminal onEnter={enterHero} onToggleMusic={toggleMusic} musicOn={musicOn} />
+            <Terminal onEnter={enterHero} onSkip={skipIntro} onToggleMusic={toggleMusic} musicOn={musicOn} />
           </motion.section>
         )}
 
@@ -443,7 +453,7 @@ export default function Experience() {
             className="relative bg-paper text-ink">
 
             {/* pinned hero: 220vh of scroll, everything scrubs */}
-            <div className="relative h-[210dvh] sm:h-[225dvh]">
+            <div className="relative h-[178dvh] sm:h-[192dvh]">
               <motion.section ref={heroRef} aria-label="Introduction" style={{ backgroundColor: heroBg }}
                 className="grain gridlines-dark sticky top-0 flex h-dvh flex-col overflow-hidden text-[#f2ead9]">
                 {/* water stage: the backdrop itself ripples around the
@@ -454,6 +464,11 @@ export default function Experience() {
                   style={{ scale: canvasScale, opacity: canvasOpacity }}>
                   <HeroCanvas />
                 </motion.div>
+                {/* legibility scrims: sculpture stays big + central, but
+                    dims behind ticker / index / meta text zones */}
+                <motion.div aria-hidden style={{ opacity: scrimOpacity }} className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-36 bg-gradient-to-b from-[#100e0b]/72 via-[#100e0b]/38 to-transparent" />
+                <motion.div aria-hidden style={{ opacity: scrimOpacity }} className="pointer-events-none absolute bottom-0 right-0 top-24 z-[3] hidden w-[460px] bg-gradient-to-l from-[#100e0b]/66 via-[#100e0b]/34 to-transparent lg:block" />
+                <motion.div aria-hidden style={{ opacity: scrimOpacity }} className="pointer-events-none absolute bottom-10 left-0 z-[3] h-64 w-[62%] bg-gradient-to-tr from-[#100e0b]/62 via-[#100e0b]/26 to-transparent" />
                 {([["left-3 top-40", "grid origin"], ["left-[54%] top-32", "contour ring"], ["left-3 bottom-44", "south mark"]] as const).map(([pos, label]) => (
                   <button key={label} type="button" aria-label={`Background mark — ${label}`}
                     onClick={() => catSay(`That plus is the ${label}. Everything here does something.`)}
@@ -463,7 +478,7 @@ export default function Experience() {
                 {/* ghost word: normal letter spacing, centred, fully
                     above the marquee including the final R */}
                 <motion.div style={{ y: ghostY, opacity: ghostOpacity }}
-                  className="ghost-word-dark absolute inset-x-0 bottom-24 z-[1] flex select-none items-baseline justify-center gap-[0.07em] whitespace-nowrap font-black uppercase leading-none">
+                  className="ghost-word-dark absolute inset-x-0 bottom-28 z-[1] flex select-none items-baseline justify-center gap-[0.07em] whitespace-nowrap font-black uppercase leading-none">
                   {"ENGINEER".split("").map((ch, i) => (
                     <button key={i} type="button" aria-label={`Ghost letter ${ch}`}
                       onClick={() => catSay(`E-N-G-I-N-E-E-R. Letter ${i + 1} of 8. He built the machine that spells it.`)}
