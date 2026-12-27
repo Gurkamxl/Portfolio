@@ -20,6 +20,17 @@ const CHUNKS = ["I build products","that work in the real world —","database t
 const SENTENCE = CHUNKS.join(" ").split(" ");
 const RUST = new Set(["real","database","interface,","motion","job."]);
 const GLYPHS = ["$_","GS","✳","↗","{ }","●",">_","⌘"];
+const PHRASES = [
+  { t: "PRODUCTS THAT WORK", ink: "#221006", accent: "#f7ead2" },
+  { t: "IN THE REAL WORLD —", ink: "#f2e8d5", accent: "#e8a33d" },
+  { t: "DATABASE → INTERFACE,", ink: "#241a10", accent: "#c2542a" },
+  { t: "MOTION INCLUDED,", ink: "#f2e8d5", accent: "#e8a33d" },
+  { t: "NOTHING DECORATIVE WITHOUT A JOB.", ink: "#2a1602", accent: "#fff3da" },
+] as const;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+const ease = (t: number) => t * t * (3 - 2 * t);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function Rolling({ text }: { text: string }) {
   return <span className="roll"><span className="h-sr">{text}</span><span aria-hidden>{text.split("").map((c, i) => <span key={i} className="roll-c" style={{ transitionDelay: `${i * 22}ms` }}><i>{c === " " ? "\u00a0" : c}</i><i>{c === " " ? "\u00a0" : c}</i></span>)}</span></span>;
@@ -40,6 +51,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [keysOpen, setKeysOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [sentenceP, setSentenceP] = useState(0);
+  const [entryP, setEntryP] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const archTextRef = useRef<SVGTextPathElement>(null);
   const [catSay, setCatSay] = useState("");
   const found = useRef(new Set<string>());
   const konamiAt = useRef(0);
@@ -120,6 +134,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     let raf = 0;
     const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const y = scrollY, el = heroRef.current; if (!el) return;
+      setScrolled(y > 30);
+      if (archTextRef.current) archTextRef.current.setAttribute("startOffset", String(-((y * .55) % 900)));
       el.style.setProperty("--sy", String(Math.min(y, innerHeight)));
       el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight))));
       const max = document.documentElement.scrollHeight - innerHeight;
@@ -127,7 +143,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       const sec = sentenceRef.current;
       if (sec) { const r = sec.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-        setSentenceP(prev => Math.abs(prev - p) > .004 ? p : prev); }
+        setSentenceP(prev => Math.abs(prev - p) > .004 ? p : prev);
+        const e = clamp01(1 - r.top / Math.max(1, innerHeight));
+        setEntryP(prev => Math.abs(prev - e) > .004 ? e : prev); }
     }); };
     f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f);
     return () => { cancelAnimationFrame(raf); removeEventListener("scroll", f); removeEventListener("resize", f); };
@@ -261,7 +279,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         </div>
       )}
 
-      <header className="h-top">
+      <header className={`h-top ${scrolled ? "capsule" : ""}`}>
         <button className="h-logo" title="GS — click to spin" onClick={() => setSpin(s => s + 360)}>
           <span style={{ transform: `rotate(${spin}deg)` }}>GS<i>.</i></span>
         </button>
@@ -281,6 +299,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <i className="vf-focus" /><i className="vf-scan" />
           </div>
           <HeroCanvas />
+          <span className="h2-obj h2-obj-code" aria-hidden>&lt;/&gt;</span>
+          <span className="h2-obj h2-obj-paw" aria-hidden>✳</span>
+          <span className="h2-obj h2-obj-term" aria-hidden>&gt;_</span>
           <p className="h2-meta h2-meta-l">Available for work<br /><span>India — remote worldwide</span></p>
           <p className="h2-meta h2-meta-r">B.E. CSE · Cloud Computing<br /><span>Class of 2026</span></p>
           <nav className="h2-side h2-side-l" aria-label="work index">
@@ -339,42 +360,107 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
+        <div className="h-arch" aria-hidden>
+          <span className="h-arch-plus pl">+</span><span className="h-arch-plus pr">+</span>
+          <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+            <defs><path id="h-arch-path" d="M -60 205 Q 720 -70 1500 205" /></defs>
+            <text><textPath ref={archTextRef} href="#h-arch-path" startOffset="0">FULL-STACK ✳ CLOUD ✳ INTERFACES WITH MOTION ✳ DATABASE TO INTERFACE ✳ GS ✳ FULL-STACK ✳ CLOUD ✳ INTERFACES WITH MOTION ✳ DATABASE TO INTERFACE ✳ GS ✳ </textPath></text>
+          </svg>
+        </div>
+
         <section className="h-sentence" id="h-next" ref={sentenceRef} aria-label="I build products that work in the real world — database to interface, motion included, nothing decorative without a job.">
           <div className="h-sentence-pin" style={{ ["--p" as string]: sentenceP }}>
-            <div className="hs-objects" aria-hidden>
-              {GLYPHS.map((g,i)=><span key={i} className={`hs-obj o${i}`}>{g}</span>)}
-              <span className="hs-obj hs-paw"><svg viewBox="0 0 60 54"><ellipse cx="30" cy="38" rx="13" ry="10"/><circle cx="10" cy="24" r="6"/><circle cx="22" cy="14" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="50" cy="24" r="6"/></svg></span>
-              <span className="hs-obj hs-cat">/\_/\\<br/>( o.o )</span>
-            </div>
-            <p className="h-next-kicker">WORLD 02 · THE SENTENCE — KEEP SCROLLING</p>
-            {(() => { const seg = Math.min(CHUNKS.length - .001, sentenceP * CHUNKS.length);
-              const ci = Math.floor(seg), t = seg - ci;
-              const enter = Math.min(1, t / .55), shrink = Math.max(0, Math.min(1, (t - .55) / .45));
-              const done = sentenceP > .985;
+            {(() => {
+              const p = sentenceP, e = ease(entryP);
+              const shrink = ease(seg(p, .05, .17));          /* I BUILD contracts left */
+              const burst = ease(seg(p, .17, .29));           /* rust starburst full cover */
+              const phraseStart = .29, phraseLen = .125;
+              const finalT = ease(seg(p, .915, 1));
+              /* colour covers wipe in before each phrase's letters rise */
+              const covers = [
+                { c: "#171310", t: seg(p, phraseStart + phraseLen, phraseStart + phraseLen * 1.35) },
+                { c: "#f0e3c8", t: seg(p, phraseStart + phraseLen * 2, phraseStart + phraseLen * 2.35) },
+                { c: "#171310", t: seg(p, phraseStart + phraseLen * 3, phraseStart + phraseLen * 3.35) },
+                { c: "#e8a33d", t: seg(p, phraseStart + phraseLen * 4, phraseStart + phraseLen * 4.35) },
+                { c: "#14100c", t: finalT },
+              ];
+              const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - phraseStart) / phraseLen)));
+              const onLight = p >= phraseStart && ((active === 0 && burst > .5) || active === 2 || active === 4) && finalT < .5;
+              const chrome = onLight ? "rgba(36,20,8,.72)" : "rgba(242,232,213,.55)";
               return <>
-                {!done && <div className="hs-huge" aria-hidden style={{ opacity: enter * (1 - shrink * .92),
-                  fontSize: `clamp(2.4rem, ${CHUNKS[ci].length > 28 ? 6.4 : CHUNKS[ci].length > 20 ? 7.6 : 9}vw, ${CHUNKS[ci].length > 28 ? 6 : 7.5}rem)`,
-                  transform: `translate(-50%,-50%) scale(${1.35 - shrink * .9}) translateY(${shrink * 70}px)` }}>
-                  {CHUNKS[ci].split("").map((c,i)=>{ const lt = Math.max(0, Math.min(1, enter * 1.7 - i * .045));
-                    return <span key={i} className="hs-mask"><span className="hs-letter" style={{
-                      transform:`translateY(${(1-lt)*115}%) rotate(${(1-lt)*-9}deg)`,
-                      opacity: lt }}>{c === " " ? "\u00a0" : c}</span></span>; })}
-                </div>}
-                <p className="h-sentence-text" aria-hidden>
-                  {CHUNKS.map((chunk,chi)=><span key={chi} className="hs-chunk" style={{
-                    opacity: done ? 1 : chi < ci ? .34 * (1 - enter * (1 - shrink) * .72) : chi === ci ? .1 + shrink * .9 : .07,
-                    transform:`translateY(${chi===ci ? (1-shrink)*26 : 0}px) scale(${chi===ci ? .94 + shrink*.06 : 1})` }}>
-                    {chunk.split(" ").map((w,i)=><span key={i} className={RUST.has(w) ? "rust hs-kw" : "hs-word"}
-                      style={RUST.has(w) ? { ["--wipe" as string]: chi < ci || done ? 1 : chi === ci ? shrink : 0 } : undefined}>{w} </span>)}
-                  </span>)}
+                <div className="hs-burst" aria-hidden style={{
+                  clipPath: `circle(${(burst * 125).toFixed(1)}% at 68% 46%)`,
+                  transform: `rotate(${(burst * 38).toFixed(1)}deg) scale(${1 + burst * .25})` }} />
+                {covers.map((cv, i) => <div key={i} className="hs-cover" aria-hidden style={{
+                  background: cv.c, clipPath: `inset(${((1 - ease(cv.t)) * 100).toFixed(1)}% 0 0 0)` }} />)}
+
+                <p className="hs-kicker" style={{ color: chrome }}>WORLD 02 · THE SENTENCE</p>
+
+                {/* settled lines accumulate, then assemble centre at the end */}
+                <div className="hs-settled" aria-hidden style={{
+                  transform: `translate(-50%, calc(-50% + ${lerp(-30, 0, finalT)}vh)) scale(${lerp(.92, 1.22, finalT)})`,
+                  color: finalT > .4 ? "#f2e8d5" : onLight ? "#241a10" : "#f2e8d5" }}>
+                  <span style={{ opacity: p > .29 ? .55 + finalT * .45 : 0 }}>I build</span>
+                  {PHRASES.map((ph, i) => {
+                    const doneAt = phraseStart + phraseLen * (i + 1);
+                    const o = p >= doneAt - .012 ? .5 + finalT * .5 : 0;
+                    return <span key={i} style={{ opacity: o }}>{ph.t.toLowerCase()}</span>;
+                  })}
+                </div>
+
+                {/* transition: I BUILD rises alone, full cover, holds */}
+                <div className="hs-ibuild" aria-hidden style={{
+                  opacity: burst > .8 ? lerp(1, .16, seg(p, .26, .34)) : 1,
+                  color: burst > .55 ? "#2e1406" : "#f2e8d5",
+                  transform: `translate(calc(-50% + ${(-shrink * 29).toFixed(1)}vw), calc(-50% + ${((1 - e) * 58 - shrink * 33).toFixed(1)}vh)) scale(${(1 - shrink * .66).toFixed(3)})` }}>
+                  I BUILD
+                </div>
+                <span className="hs-obj hs-obj-code" aria-hidden style={{
+                  opacity: 1 - burst, color: "#e8a33d",
+                  transform: `translate(${(shrink * 16).toFixed(1)}vw, ${((1 - e) * 30 - shrink * 9).toFixed(1)}vh) rotate(${(-8 + shrink * 22).toFixed(1)}deg)` }}>&lt;/&gt;</span>
+                <span className="hs-obj hs-obj-crt" aria-hidden style={{
+                  opacity: 1 - burst,
+                  transform: `translate(${(-shrink * 3).toFixed(1)}vw, ${((1 - e) * 34 + shrink * 4).toFixed(1)}vh) rotate(${(-3 - shrink * 5).toFixed(1)}deg)` }}>
+                  <b>&gt;_</b><i /><i /><i />
+                </span>
+                <span className="hs-obj hs-obj-star" aria-hidden style={{
+                  opacity: burst * (1 - finalT), transform: `rotate(${(burst * 160 + p * 90).toFixed(0)}deg) scale(${(.4 + burst).toFixed(2)})` }}>✳</span>
+
+                {/* phrases: cover first, letters rise staggered, shrink into settled line */}
+                {PHRASES.map((ph, i) => {
+                  const t = (p - (phraseStart + phraseLen * i)) / phraseLen;
+                  if (t < 0 || t > 1) return null;
+                  const enter = ease(seg(t, i === 0 ? 0 : .3, i === 0 ? .55 : .78));
+                  const settle = ease(seg(t, .8, 1));
+                  return <div key={i} className="hs-phrase" aria-hidden style={{
+                    color: ph.ink, opacity: 1 - settle * .96,
+                    fontSize: ph.t.length > 26 ? "clamp(2.2rem,7.2vw,7rem)" : ph.t.length > 18 ? "clamp(2.6rem,9vw,9rem)" : "clamp(3rem,11vw,11rem)",
+                    transform: `translate(-50%, calc(-50% + ${(-settle * 31).toFixed(1)}vh)) scale(${(1 - settle * .62).toFixed(3)})` }}>
+                    {ph.t.split("").map((c, ci) => {
+                      const lt = clamp01(enter * 1.55 - ci * .035);
+                      return <span key={ci} className="hs-mask"><span className="hs-letter" style={{
+                        transform: `translateY(${((1 - lt) * 112).toFixed(1)}%) rotate(${((1 - lt) * -8).toFixed(1)}deg)`,
+                        opacity: lt }}>{c === " " ? "\u00a0" : c}</span></span>;
+                    })}
+                  </div>;
+                })}
+
+                {/* drifting objects, popping per phrase */}
+                <div className="hs-objects" aria-hidden style={{ color: onLight ? "rgba(36,20,8,.65)" : undefined }}>
+                  {GLYPHS.map((g, i) => <span key={i} className={`hs-obj o${i}`}>{g}</span>)}
+                  <span className="hs-obj hs-paw"><svg viewBox="0 0 60 54"><ellipse cx="30" cy="38" rx="13" ry="10"/><circle cx="10" cy="24" r="6"/><circle cx="22" cy="14" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="50" cy="24" r="6"/></svg></span>
+                  <span className="hs-obj hs-cat">/\_/\\<br/>( o.o )</span>
+                  <span className="hs-obj hs-cursor">➤</span>
+                </div>
+
+                <p className="h-sentence-meta" style={{ color: chrome }}>
+                  <span>{String(Math.round(p * 100)).padStart(3, "0")}%</span>
+                  {p > .96
+                    ? <button style={{ color: "inherit" }} onClick={() => scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" })}>↑ back to the name</button>
+                    : <button style={{ color: "inherit" }} onClick={() => go("about")}>about ↓</button>}
                 </p>
-              </>; })()}
-            <p className="h-sentence-meta">
-              <span>{String(Math.round(sentenceP * 100)).padStart(3, "0")}%</span>
-              {sentenceP > .96
-                ? <button onClick={() => scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" })}>↑ back to the name</button>
-                : <button onClick={() => go("about")}>about ↓</button>}
-            </p>
+              </>;
+            })()}
           </div>
         </section>
         <PaperWorld />
