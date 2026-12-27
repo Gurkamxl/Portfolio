@@ -1,26 +1,27 @@
-# The Engineer's House — Gurkamalpreet Singh
+# Gurkamalpreet Singh — Portfolio
 
-A portfolio built as a house at dusk. Scroll flies a drone through the gate,
-in the front door, and room to room: a working terminal study, a library,
-a projects gym room with flip cards, a retro arcade with four playable
-games, and a lab. A cat guides the tour. Five keys are hidden in the rooms.
+A multi-world portfolio, built world by world. World one is a complete
+terminal: boot sequence, welcome shutter, blurred play gate with a guided
+tour, and a full-screen Gruvbox shell you can actually type in.
 
 **Live:** https://portfolio-murex-eta-90.vercel.app
 
-## Rooms
+## World 01 — Terminal
 
-- **Foyer** — kinetic name, architectural 3D house, liquid ripple pointer
-- **Study** — Gruvbox terminal, 30+ commands, guided tour, hidden files
-- **Library** — about, stack, credentials, clickable book shelf
-- **Gym Room** — flagship gym management system (live) plus ten clearly
-  labelled concept projects on flip cards
-- **Arcade** — Maze Chomper, Snake, Brick Breaker, House Memory
-- **Lab** — contact, key secret, progress
+- Real inline prompt with history, Tab autocomplete, Ctrl+L / Ctrl+C
+- 30+ commands: `help`, `whoami`, `fastfetch`, `top`, `skills`,
+  `projects`, `contact`, `matrix`, `fortune`, `rules`, and more
+- Guided tour that types itself, with soft key sounds
+- A cat at a clickable workspace — books, coffee, keyboard, mouse,
+  monitor, lamp, plant, sticky note — plus a live IST clock, status
+  bars, rotating tips and one big enter button
+- Easter eggs throughout, including a hidden file
+
+Next worlds (3D, retro) are on the way.
 
 ## Stack
 
-Next.js, TypeScript, Tailwind CSS, Three.js, WebAudio. 3D and games are
-lazy-loaded, rendering pauses off-screen, pixel ratio is capped, and
-progress (keys, eggs, high scores) is saved locally.
+Next.js, TypeScript, Tailwind CSS, WebAudio. No heavy assets; music and
+sounds are generated in code and off by default.
 
 Vibe coded, professionally finished.

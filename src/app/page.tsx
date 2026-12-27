@@ -1,2 +1,2 @@
-import House from "@/components/House";
-export default function Home() { return <House />; }
+import TerminalWorld from "@/components/TerminalWorld";
+export default function Home() { return <TerminalWorld />; }
