@@ -274,7 +274,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       <main>
         <section className="h2-hero" ref={heroRef}>
           <div className="h2-grid" aria-hidden>
-            <i className="vf tl" /><i className="vf tr" /><i className="vf bl" /><i className="vf br" />
+            <i className="vf tl"><b className="vf-rec" /><span>REC</span></i><i className="vf tr"><span>AF · GS</span></i><i className="vf bl" /><i className="vf br" />
             <i className="vf-focus" /><i className="vf-scan" />
           </div>
           <HeroCanvas />
