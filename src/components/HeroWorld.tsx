@@ -53,7 +53,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [sentenceP, setSentenceP] = useState(0);
   const [entryP, setEntryP] = useState(0);
   const [scrolled, setScrolled] = useState(false);
-  const archTextRef = useRef<SVGTextPathElement>(null);
+  const bridgeRef = useRef<HTMLDivElement>(null);
+  const [bridgeP, setBridgeP] = useState(0);
   const [catSay, setCatSay] = useState("");
   const found = useRef(new Set<string>());
   const konamiAt = useRef(0);
@@ -135,17 +136,21 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const y = scrollY, el = heroRef.current; if (!el) return;
       setScrolled(y > 30);
-      if (archTextRef.current) archTextRef.current.setAttribute("startOffset", String(-((y * .55) % 900)));
       el.style.setProperty("--sy", String(Math.min(y, innerHeight)));
-      el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight))));
+      /* one wheel tick must visibly misplace everything: full scatter by 62% of a screen */
+      el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight * .62))));
       const max = document.documentElement.scrollHeight - innerHeight;
       setProgress(max > 0 ? Math.round(Math.min(1, y / max) * 100) : 0);
       const sec = sentenceRef.current;
       if (sec) { const r = sec.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
         setSentenceP(prev => Math.abs(prev - p) > .004 ? p : prev);
-        const e = clamp01(1 - r.top / Math.max(1, innerHeight));
+        const e = clamp01((innerHeight * .72 - r.top) / Math.max(1, innerHeight * .72));
         setEntryP(prev => Math.abs(prev - e) > .004 ? e : prev); }
+      const br = bridgeRef.current;
+      if (br) { const r = br.getBoundingClientRect();
+        const bp = clamp01((innerHeight - r.top) / Math.max(1, innerHeight * .85));
+        setBridgeP(prev => Math.abs(prev - bp) > .01 ? bp : prev); }
     }); };
     f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f);
     return () => { cancelAnimationFrame(raf); removeEventListener("scroll", f); removeEventListener("resize", f); };
@@ -360,29 +365,37 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
-        <div className="h-arch" aria-hidden>
-          <span className="h-arch-plus pl">+</span><span className="h-arch-plus pr">+</span>
-          <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
-            <defs><path id="h-arch-path" d="M -60 205 Q 720 -70 1500 205" /></defs>
-            <text><textPath ref={archTextRef} href="#h-arch-path" startOffset="0">FULL-STACK ✳ CLOUD ✳ INTERFACES WITH MOTION ✳ DATABASE TO INTERFACE ✳ GS ✳ FULL-STACK ✳ CLOUD ✳ INTERFACES WITH MOTION ✳ DATABASE TO INTERFACE ✳ GS ✳ </textPath></text>
-          </svg>
+        {/* unique bridge: follow the cat — paw prints stamp in as you scroll */}
+        <div className="h-bridge" ref={bridgeRef} aria-hidden>
+          <span className="h-bridge-num" style={{ transform: `translateX(${((bridgeP - .5) * -90).toFixed(0)}px)` }}>02</span>
+          <span className="h-bridge-line"><b style={{ transform: `scaleX(${bridgeP.toFixed(3)})` }} /></span>
+          {[0,1,2,3,4,5].map(i => {
+            const t = clamp01(bridgeP * 1.35 - i * .17);
+            return <span key={i} className={`h-pawstep s${i}`} style={{
+              opacity: t * .95,
+              transform: `translateY(${((1 - t) * 26).toFixed(0)}px) rotate(${i % 2 ? 18 : -18}deg) scale(${(.6 + t * .4).toFixed(2)})` }}>
+              <svg viewBox="0 0 60 54"><ellipse cx="30" cy="38" rx="13" ry="10"/><circle cx="10" cy="24" r="6"/><circle cx="22" cy="14" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="50" cy="24" r="6"/></svg>
+            </span>;
+          })}
+          <p className="h-bridge-label" style={{ opacity: .25 + bridgeP * .75 }}>follow the cat <span>↓</span> the sentence</p>
         </div>
 
         <section className="h-sentence" id="h-next" ref={sentenceRef} aria-label="I build products that work in the real world — database to interface, motion included, nothing decorative without a job.">
           <div className="h-sentence-pin" style={{ ["--p" as string]: sentenceP }}>
             {(() => {
               const p = sentenceP, e = ease(entryP);
-              const shrink = ease(seg(p, .05, .17));          /* I BUILD contracts left */
-              const burst = ease(seg(p, .17, .29));           /* rust starburst full cover */
-              const phraseStart = .29, phraseLen = .125;
-              const finalT = ease(seg(p, .915, 1));
+              /* exact beats: hold full cover -> shrink -> burst cover -> hold -> phrases -> assemble -> hold */
+              const shrink = ease(seg(p, .035, .13));         /* I BUILD contracts left */
+              const burst = ease(seg(p, .13, .24));           /* rust starburst full cover */
+              const phraseStart = .27, phraseLen = .116;
+              const finalT = ease(seg(p, .85, .94));
               /* colour covers wipe in before each phrase's letters rise */
               const covers = [
-                { c: "#171310", t: seg(p, phraseStart + phraseLen, phraseStart + phraseLen * 1.35) },
-                { c: "#f0e3c8", t: seg(p, phraseStart + phraseLen * 2, phraseStart + phraseLen * 2.35) },
-                { c: "#171310", t: seg(p, phraseStart + phraseLen * 3, phraseStart + phraseLen * 3.35) },
-                { c: "#e8a33d", t: seg(p, phraseStart + phraseLen * 4, phraseStart + phraseLen * 4.35) },
-                { c: "#14100c", t: finalT },
+                { c: "#171310", t: seg(p, phraseStart + phraseLen, phraseStart + phraseLen * 1.32) },
+                { c: "#f0e3c8", t: seg(p, phraseStart + phraseLen * 2, phraseStart + phraseLen * 2.32) },
+                { c: "#171310", t: seg(p, phraseStart + phraseLen * 3, phraseStart + phraseLen * 3.32) },
+                { c: "#e8a33d", t: seg(p, phraseStart + phraseLen * 4, phraseStart + phraseLen * 4.32) },
+                { c: "#14100c", t: seg(p, .85, .9) },
               ];
               const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - phraseStart) / phraseLen)));
               const onLight = p >= phraseStart && ((active === 0 && burst > .5) || active === 2 || active === 4) && finalT < .5;
@@ -401,7 +414,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   top: `${lerp(34, 50, finalT).toFixed(1)}%`,
                   transform: `translate(-50%, -50%) scale(${lerp(.9, 1.22, finalT)})`,
                   color: finalT > .4 ? "#f2e8d5" : onLight ? "#241a10" : "#f2e8d5" }}>
-                  <span style={{ opacity: p > .29 ? .55 + finalT * .45 : 0 }}>I build</span>
+                  <span style={{ opacity: p > phraseStart ? .55 + finalT * .45 : 0 }}>I build</span>
                   {PHRASES.map((ph, i) => {
                     const doneAt = phraseStart + phraseLen * (i + 1);
                     const o = p >= doneAt - .012 ? .5 + finalT * .5 : 0;
@@ -411,7 +424,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
                 {/* transition: I BUILD rises alone, full cover, holds */}
                 <div className="hs-ibuild" aria-hidden style={{
-                  opacity: burst > .8 ? lerp(1, .42, seg(p, .26, .34)) : 1,
+                  opacity: burst > .8 ? lerp(1, .42, seg(p, .23, .3)) : 1,
                   color: burst > .55 && p >= phraseStart && !onLight ? "#f7ead2" : burst > .55 ? "#2e1406" : "#f2e8d5",
                   textShadow: burst > .55 && p >= phraseStart && !onLight ? "0 2px 18px rgba(0,0,0,.45)" : burst > .55 ? "0 1px 0 rgba(247,234,210,.35)" : "none",
                   transform: `translate(calc(-50% + ${(-shrink * 29).toFixed(1)}vw), calc(-50% + ${((1 - e) * 58 - shrink * 30).toFixed(1)}vh)) scale(${(1 - shrink * .66).toFixed(3)})` }}>
@@ -432,8 +445,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 {PHRASES.map((ph, i) => {
                   const t = (p - (phraseStart + phraseLen * i)) / phraseLen;
                   if (t < 0 || t > 1) return null;
-                  const enter = ease(seg(t, i === 0 ? 0 : .3, i === 0 ? .55 : .78));
-                  const settle = ease(seg(t, .8, 1));
+                  const enter = ease(seg(t, i === 0 ? 0 : .34, i === 0 ? .5 : .72));
+                  const settle = ease(seg(t, .78, .97));
                   return <div key={i} className="hs-phrase" aria-hidden style={{
                     color: ph.ink, opacity: 1 - settle * .96,
                     fontSize: ph.t.length > 26 ? "clamp(2.2rem,7.2vw,7rem)" : ph.t.length > 18 ? "clamp(2.6rem,9vw,9rem)" : "clamp(3rem,11vw,11rem)",

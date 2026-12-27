@@ -57,16 +57,16 @@ export default function HeroCanvas() {
     const draw = () => {
       if (!visible || document.hidden) { raf = window.setTimeout(draw, 300) as unknown as number; return; }
       raf = requestAnimationFrame(draw);
-      const t = clock.getElapsedTime(), sp = Math.min(1, scrollY / Math.max(1, innerHeight));
+      const t = clock.getElapsedTime(), sp = Math.min(1, scrollY / Math.max(1, innerHeight * .62));
       px += (tx - px) * .04; py += (ty - py) * .04;
       group.rotation.y = (reduced ? -.18 : -.18 + Math.sin(t * .34) * .3) + px * .8 + sp * .6 + boost * .35;
       const sc = (innerWidth < 760 ? .78 : 1.12) * (1 + pulse * .12 + Math.sin(t * .6) * .015); group.scale.setScalar(sc);
       boost *= .96; pulse *= .94;
       group.rotation.x = .12 + py * .55 + sp * .15;
-      group.rotation.z = -.14 + Math.sin(t * .22) * .03;
+      group.rotation.z = -.14 + Math.sin(t * .22) * .03 - sp * .55;
       const baseY = innerWidth < 760 ? .55 : .42;
       group.position.y = baseY + Math.sin(t * .5) * .045 + sp * 1.4;
-      group.position.x = px * -.16;
+      group.position.x = px * -.16 + sp * 1.5;
       brass.opacity = .62 - sp * .45; cream.opacity = .56 - sp * .42;
       key.intensity = 2.4 + Math.sin(t * .8) * .55;
       renderer.render(scene, camera);
