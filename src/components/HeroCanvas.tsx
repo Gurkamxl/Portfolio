@@ -32,10 +32,7 @@ export default function HeroCanvas() {
       new THREE.Vector3(.62, -.28, .3), new THREE.Vector3(.55, -.95, .42),
       new THREE.Vector3(-.35, -1.22, .35), new THREE.Vector3(-.78, -.82, .3)]);
     const sTube = new THREE.Mesh(new THREE.TubeGeometry(sCurve, 90, .145, 14, false), cream);
-    const orbit = new THREE.Mesh(new THREE.TorusGeometry(2.25, .018, 8, 140),
-      new THREE.MeshBasicMaterial({ color: 0xc2542a, transparent: true, opacity: .14 }));
-    orbit.rotation.x = Math.PI / 2.35;
-    group.add(gArc, gBar, sTube, orbit);
+    group.add(gArc, gBar, sTube);
 
     scene.add(new THREE.AmbientLight(0xf2e8d5, .55));
     const key = new THREE.DirectionalLight(0xf5d9a8, 2.4); key.position.set(6, 5, 7); scene.add(key);
@@ -51,9 +48,9 @@ export default function HeroCanvas() {
     const resize = () => { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
       const mobile = w < 760;
-      group.scale.setScalar(mobile ? .34 : .46);
-      group.position.x = mobile ? 1.9 : 4.35; // supporting piece, right of the name
-      group.position.y = mobile ? 2.2 : 1.15; };
+      group.scale.setScalar(mobile ? .30 : .40);
+      group.position.x = mobile ? 2.1 : 4.75; // supporting piece, right of the name
+      group.position.y = mobile ? 2.35 : 1.35; };
     resize(); addEventListener("resize", resize);
 
     const clock = new THREE.Clock();
@@ -63,11 +60,11 @@ export default function HeroCanvas() {
       const t = clock.getElapsedTime(), sp = Math.min(1, scrollY / Math.max(1, innerHeight));
       px += (tx - px) * .04; py += (ty - py) * .04;
       group.rotation.y = (reduced ? -.18 : -.18 + Math.sin(t * .3) * .3) + px + sp * .5 + boost * .35;
-      const sc = (innerWidth < 760 ? .34 : .46) * (1 + pulse * .16); group.scale.setScalar(sc);
-      boost *= .96; pulse *= .94; orbit.rotation.z = t * .25 + boost * 1.6;
+      const sc = (innerWidth < 760 ? .30 : .40) * (1 + pulse * .16); group.scale.setScalar(sc);
+      boost *= .96; pulse *= .94;
       group.rotation.x = .12 + py * .55 + sp * .15;
       group.rotation.z = -.14 + Math.sin(t * .22) * .03;
-      const baseY = innerWidth < 760 ? 2.2 : 1.15;
+      const baseY = innerWidth < 760 ? 2.35 : 1.35;
       group.position.y = baseY + Math.sin(t * .5) * .09 + sp * 1.2;
       brass.opacity = .96 - sp * .5; cream.opacity = .94 - sp * .5;
       renderer.render(scene, camera);

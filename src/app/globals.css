@@ -1256,3 +1256,11 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 @media(prefers-reduced-motion:reduce){
  .h2-hero::after,.h2-tail,.h2-line,.h2-stackword{animation:none!important}
 }
+
+/* ===== browser fails: sentence spacing, toast, watermark, header ===== */
+.h-sentence-text span{margin-right:.27em}
+.h-sentence-text span:last-child{margin-right:0}
+.h-toast{bottom:108px;pointer-events:none;max-width:min(92vw,560px);text-align:center}
+.h2-ghost{-webkit-text-stroke:1.5px rgba(242,232,213,.24);color:rgba(242,232,213,.035)}
+.h-top{background:rgba(18,14,10,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(242,232,213,.10)}
+@media(max-width:760px){.h-toast{bottom:150px}}
