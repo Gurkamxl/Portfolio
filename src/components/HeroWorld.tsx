@@ -104,8 +104,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * .16;
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(760 + next * 140)}, "wdth" ${Math.round(92 + next * 28)}`;
-        L.style.transform = `translateY(${(-7 * next).toFixed(1)}px) skewX(${(-2.5 * next).toFixed(1)}deg) scale(${(1 + next * .03).toFixed(3)})`;
-        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 45}%, #ffe3a3 ${next * 45}%)` : "";
+        L.style.transform = `translateY(${(-13 * next).toFixed(1)}px) skewX(${(-6 * next).toFixed(1)}deg) scale(${(1 + next * .09).toFixed(3)})`;
+        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 70}%, #fff6df ${next * 70}%)` : "";
         L.style.textShadow = next > .04 ? `${(4 * next).toFixed(1)}px ${(4 * next).toFixed(1)}px 0 rgba(194,84,42,${(.32 * next).toFixed(2)})` : "";
       });
     };
@@ -169,15 +169,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const move = (e: PointerEvent) => { document.documentElement.style.setProperty("--ex", String((e.clientX/innerWidth-.5)*11));
       document.documentElement.style.setProperty("--ey", String((e.clientY/innerHeight-.5)*8));
       const n = performance.now(); if (n - last < 90) return; last = n;
-      if (scrollY < innerHeight) rings.push({ x: e.clientX, y: e.clientY, r: 4, a: .32 }); if (rings.length > 14) rings.shift(); };
+      if (scrollY < innerHeight) rings.push({ x: e.clientX, y: e.clientY, r: 4, a: .5 }); if (rings.length > 14) rings.shift(); };
     addEventListener("pointermove", move, { passive: true });
     const draw = () => { raf = requestAnimationFrame(draw); ctx.clearRect(0, 0, cv.width, cv.height);
       for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += 1.15; g.a *= .94;
-        if (g.r > 38 || g.a < .01) { rings.splice(i, 1); continue; }
+        if (g.r > 52 || g.a < .01) { rings.splice(i, 1); continue; }
         ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(242,232,213,${g.a})`; ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(g.x, g.y, g.r * .62, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(242,232,213,${g.a * .55})`; ctx.stroke(); } };
+        ctx.strokeStyle = `rgba(242,232,213,${g.a})`; ctx.lineWidth = 1.6; ctx.stroke(); } };
     raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); removeEventListener("resize", size); removeEventListener("pointermove", move); };
   }, []);
@@ -326,7 +324,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <span>scroll</span><i aria-hidden />
           </button>
 
-          <div className="h-catwrap" onPointerEnter={() => { catHover.current = true; }} onPointerLeave={() => { catHover.current = false; }}
+          <div className="h-catwrap" onPointerEnter={() => { catHover.current = true; setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); }} onPointerLeave={() => { catHover.current = false; }}
             onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}>
             <p className="h-catline" key={catSay || catIdx}>{catSay || CAT[catIdx]}</p>
             <button className="h-cat" aria-label="cat companion — click for a line"

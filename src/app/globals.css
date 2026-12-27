@@ -1005,3 +1005,14 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.18em)}
 @keyframes h-grain{0%{transform:translate(0,0)}25%{transform:translate(-22px,14px)}50%{transform:translate(16px,-20px)}75%{transform:translate(-12px,-8px)}100%{transform:translate(0,0)}}
 .h-copy,.h-leftrail,.h-rightrail,.h-catwrap,.h-bottomrow,.h-scroll,.h-preview,.h-corner{z-index:4}
 @media(prefers-reduced-motion:reduce){.h-hero::after{animation:none}}
+
+/* ===== cursor pass fixes ===== */
+.roll{overflow:hidden;padding:.08em 0 .16em;margin:-.08em 0 -.16em}
+.roll-c{height:1.32em;line-height:1.32em}
+.roll-c i{height:1.32em}
+button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
+.h-catwrap:hover .h-catsvg{transform:translateY(-6px) rotate(-3deg) scale(1.06)}
+.h-catwrap:hover .h-tail{animation-duration:.7s}
+.h-catwrap:hover .h-catline{color:#f2e8d5}
+.h-catsvg{transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}
+@media(max-width:1420px){.h-scroll{display:none}}
