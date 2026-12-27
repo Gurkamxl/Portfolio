@@ -16,8 +16,10 @@ const WORK = [
   { n:"03", t:"Retro arcade", st:"playable", ghost:"RETRO", cmd:"cd ~/world-03", desc:"world three: four playable cabinets — maze, snake, bricks, memory. Insert coin.", cat:"World three. I am pixel there. It suits me." },
   { n:"04", t:"This portfolio", st:"you are here", ghost:"GS", cmd:"pwd", desc:"three worlds — a terminal you typed in, this hero, paper, projects and a retro arcade. The site is the proof.", cat:"You are standing in the portfolio. Meta, I know." },
 ] as const;
-const SENTENCE = "I build products that work in the real world — database to interface, motion included, nothing decorative without a job.".split(" ");
-const RUST = new Set(["real","database","interface,","motion"]);
+const CHUNKS = ["I build products","that work in the real world —","database to interface,","motion included,","nothing decorative without a job."];
+const SENTENCE = CHUNKS.join(" ").split(" ");
+const RUST = new Set(["real","database","interface,","motion","job."]);
+const GLYPHS = ["$_","GS","✳","↗","{ }","●",">_","⌘"];
 
 function Rolling({ text }: { text: string }) {
   return <span className="roll"><span className="h-sr">{text}</span><span aria-hidden>{text.split("").map((c, i) => <span key={i} className="roll-c" style={{ transitionDelay: `${i * 22}ms` }}><i>{c === " " ? "\u00a0" : c}</i><i>{c === " " ? "\u00a0" : c}</i></span>)}</span></span>;
@@ -338,11 +340,34 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         </section>
 
         <section className="h-sentence" id="h-next" ref={sentenceRef} aria-label="I build products that work in the real world — database to interface, motion included, nothing decorative without a job.">
-          <div className="h-sentence-pin">
+          <div className="h-sentence-pin" style={{ ["--p" as string]: sentenceP }}>
+            <div className="hs-objects" aria-hidden>
+              {GLYPHS.map((g,i)=><span key={i} className={`hs-obj o${i}`}>{g}</span>)}
+              <span className="hs-obj hs-paw"><svg viewBox="0 0 60 54"><ellipse cx="30" cy="38" rx="13" ry="10"/><circle cx="10" cy="24" r="6"/><circle cx="22" cy="14" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="50" cy="24" r="6"/></svg></span>
+              <span className="hs-obj hs-cat">/\_/\\<br/>( o.o )</span>
+            </div>
             <p className="h-next-kicker">WORLD 02 · THE SENTENCE — KEEP SCROLLING</p>
-            <p className="h-sentence-text" aria-hidden style={{ ["--p" as string]: sentenceP, ["--n" as string]: SENTENCE.length }}>
-              {SENTENCE.map((w, i) => <span key={i} className={RUST.has(w) ? "rust" : ""} style={{ ["--i" as string]: i }}>{w} </span>)}
-            </p>
+            {(() => { const seg = Math.min(CHUNKS.length - .001, sentenceP * CHUNKS.length);
+              const ci = Math.floor(seg), t = seg - ci;
+              const enter = Math.min(1, t / .55), shrink = Math.max(0, Math.min(1, (t - .55) / .45));
+              const done = sentenceP > .985;
+              return <>
+                {!done && <div className="hs-huge" aria-hidden style={{ opacity: enter * (1 - shrink * .92),
+                  transform: `translate(-50%,-50%) scale(${1.55 - shrink * 1.05}) translateY(${shrink * 90}px)` }}>
+                  {CHUNKS[ci].split("").map((c,i)=>{ const lt = Math.max(0, Math.min(1, enter * 1.7 - i * .045));
+                    return <span key={i} className="hs-mask"><span className="hs-letter" style={{
+                      transform:`translateY(${(1-lt)*115}%) rotate(${(1-lt)*-9}deg)`,
+                      opacity: lt }}>{c === " " ? "\u00a0" : c}</span></span>; })}
+                </div>}
+                <p className="h-sentence-text" aria-hidden>
+                  {CHUNKS.map((chunk,chi)=><span key={chi} className="hs-chunk" style={{
+                    opacity: done ? 1 : chi < ci ? .34 : chi === ci ? .18 + shrink * .82 : .1,
+                    transform:`translateY(${chi===ci ? (1-shrink)*26 : 0}px) scale(${chi===ci ? .94 + shrink*.06 : 1})` }}>
+                    {chunk.split(" ").map((w,i)=><span key={i} className={RUST.has(w) ? "rust hs-kw" : "hs-word"}
+                      style={RUST.has(w) ? { ["--wipe" as string]: chi < ci || done ? 1 : chi === ci ? shrink : 0 } : undefined}>{w} </span>)}
+                  </span>)}
+                </p>
+              </>; })()}
             <p className="h-sentence-meta">
               <span>{String(Math.round(sentenceP * 100)).padStart(3, "0")}%</span>
               {sentenceP > .96
