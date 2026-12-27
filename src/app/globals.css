@@ -608,3 +608,15 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
   .hero-name-line { font-size: clamp(2rem, 8.8vw, 3.9rem); }
   .intro-line { max-width: 15.5rem; }
 }
+
+/* Engineer's House foyer */
+.hero-house { position:relative; width:100%; height:100%; }
+.hero-house-slot { position:relative; width:100%; height:min(72dvh,720px); min-height:420px; pointer-events:auto; }
+.hero-copy :is(button,a,.hero-name,.intro-block,.hero-house-slot){pointer-events:auto}
+@media (max-width:1023px){ .hero-house-slot{height:46dvh;min-height:330px;order:-1} .hero-copy{padding-bottom:7rem} }
+@media (max-width:639px){ .hero-house-slot{height:38dvh;min-height:270px} }
+@media (max-width:639px){
+ .hero-house-slot{height:30dvh;min-height:240px}
+ .hero-copy{gap:.5rem;padding-bottom:5.5rem}
+ .intro-block{margin-top:1rem}
+}

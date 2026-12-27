@@ -7,13 +7,13 @@ type Zone = "hero" | "about" | "stack" | "credentials";
 const TIPS: Record<Zone, string[]> = {
   hero: [
     "Hello. I'm the house cat — I keep an eye on this place.",
-    "Scroll slowly. Everything moves here, including me.",
-    "Move your pointer slowly. The background is water. Click the sculpture, it spins.",
+    "Welcome to the house. Scroll to walk in, or click a lit window.",
+    "Move your pointer slowly. The night air ripples like water here.",
     "Try the terminal sometime. Type `help` and see what happens.",
     "The gym system is the flagship project. It's live, go look.",
   ],
   about: [
-    "This is the paper world. Slower here. I approve.",
+    "The Library. Slower here. I approve. Mind the key on the shelf.",
     "That's his monogram. Very official. I sat for it.",
     "One flagship platform, live in production. I checked.",
     "Available for work, apparently. The dot says so.",
@@ -25,7 +25,7 @@ const TIPS: Record<Zone, string[]> = {
   ],
   credentials: [
     "Three certifications, zero inflated claims. Rare, I know.",
-    "Paper trail ends here. Projects open next stage.",
+    "Library ends here. Gym Room and Arcade are being built.",
     "You scrolled the whole way. Treats are in order.",
   ],
 };
@@ -210,7 +210,7 @@ export default function CatCompanion() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.97 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mb-10 max-w-[170px] rounded-xl rounded-br-sm border border-ink/25 bg-paper px-3 py-2 text-xs leading-snug text-ink shadow-[0_12px_32px_rgba(35,32,27,.25)] sm:max-w-[195px]"
+            className="relative mb-10 hidden max-w-[170px] min-[640px]:block rounded-xl rounded-br-sm border border-ink/25 bg-paper px-3 py-2 text-xs leading-snug text-ink shadow-[0_12px_32px_rgba(35,32,27,.25)] sm:max-w-[195px]"
           >
             {asleep ? "z z z … wake me with a scroll." : override ?? tips[tip % tips.length]}
             <button

@@ -18,12 +18,17 @@ import { LiveClock, RollingText, ScrambleText } from "./effects";
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
 
 type Phase = "loading" | "terminal" | "hero";
-const WORLDS = [
-  { name: "About", index: "01", note: "The story, the stack, the route so far." },
-  { name: "Projects", index: "02", note: "The gym system flagship, this portfolio, and concept builds in progress." },
-  { name: "Retro", index: "03", note: "A small arcade corner. Insert coin soon." },
-  { name: "Contact", index: "04", note: "Ways to reach Gurkamalpreet, beyond GitHub." },
-];
+/* The Engineer's House: one concept, rooms in tour order.
+   Tour mode (later) auto-walks ROOMS in this order. */
+const ROOMS = [
+  { id: "foyer", name: "Foyer", index: "00", note: "The front door. The cat greets you here." },
+  { id: "study", name: "Study", index: "01", note: "The terminal room. Type help, run the tour." },
+  { id: "library", name: "Library", index: "02", note: "About, stack and credentials — the paper room." },
+  { id: "gym", name: "Gym Room", index: "03", note: "The gym system flagship, this portfolio, and concept builds in progress." },
+  { id: "arcade", name: "Arcade", index: "04", note: "A small arcade room. Insert coin soon." },
+  { id: "lab", name: "Lab", index: "05", note: "Ways to reach Gurkamalpreet, beyond GitHub." },
+] as const;
+type Room = (typeof ROOMS)[number];
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* magnetic hover: element leans toward the pointer, springs back on leave */
@@ -117,7 +122,23 @@ export default function Experience() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [progress, setProgress] = useState(0);
   const [musicOn, setMusicOn] = useState(false);
-  const [world, setWorld] = useState<(typeof WORLDS)[number] | null>(null);
+  const [world, setWorld] = useState<Room | null>(null);
+  const [keys, setKeys] = useState<string[]>([]);
+  useEffect(() => {
+    try { setKeys(JSON.parse(localStorage.getItem("gs-keys") || "[]")); } catch { /* fresh */ }
+    const onKey = (e: Event) => {
+      const id = (e as CustomEvent).detail?.room as string;
+      if (!id) return;
+      setKeys((prev) => {
+        if (prev.includes(id)) return prev;
+        const next = [...prev, id];
+        localStorage.setItem("gs-keys", JSON.stringify(next));
+        return next;
+      });
+    };
+    window.addEventListener("gs-key", onKey);
+    return () => window.removeEventListener("gs-key", onKey);
+  }, []);
   const [inPaper, setInPaper] = useState(false);
   const [wipe, setWipe] = useState(false);
   const [wipeLabel, setWipeLabel] = useState("01 — about");
@@ -238,7 +259,7 @@ export default function Experience() {
     return () => io.disconnect();
   }, [phase]);
 
-  // deep links: /#about, /#stack, /#credentials land in the paper world
+  // deep links: /#about, /#stack, /#credentials land in the the library
   useEffect(() => {
     const id = window.location.hash.replace("#", "");
     if (!["about", "stack", "credentials"].includes(id)) return;
@@ -257,7 +278,19 @@ export default function Experience() {
     setTimeout(jump, 380);
     setTimeout(() => setWipe(false), 900);
   }, []);
-  const goAbout = useCallback(() => goTo("about", "01 — about"), [goTo]);
+  const goAbout = useCallback(() => goTo("about", "02 — library"), [goTo]);
+  const goRoom = useCallback((room: Room) => {
+    if (room.id === "foyer") window.scrollTo({ top: 0, behavior: "smooth" });
+    else if (room.id === "study") setTermOverlay(true);
+    else if (room.id === "library") goAbout();
+    else setWorld(room);
+  }, [goAbout]);
+  /* tour hook: walks rooms in order; full guided tour comes later */
+  const startTour = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    catSay("Tour time. Foyer first — then scroll, I'll walk you to the Library.");
+    setTimeout(() => goAbout(), 1400);
+  }, [goAbout, catSay]);
 
   const toggleMusic = useCallback(() => {
     setMusicOn((on) => {
@@ -448,7 +481,7 @@ export default function Experience() {
             <h1 className="mt-5 text-center text-3xl font-semibold tracking-tight text-gruv-yellow sm:text-5xl">
               Gurkamalpreet Singh
             </h1>
-            <p className="mt-3 text-sm text-gruv-gray">software engineer — loading worlds…</p>
+            <p className="mt-3 text-sm text-gruv-gray">software engineer — opening the house…</p>
             <div className="mt-10 w-full max-w-sm">
               <div className="flex justify-between text-xs text-gruv-gray">
                 <span>{progress < 40 ? "terminal" : progress < 75 ? "hero" : "cat"}</span>
@@ -484,16 +517,6 @@ export default function Experience() {
                 {/* water stage: the backdrop itself ripples around the
                     pointer like a finger in a pond (grid bends, no colour) */}
                 <WaterBackground />
-                {/* ghost word: normal letter spacing, centred, fully
-                    above the marquee including the final R */}
-                <motion.div style={{ y: ghostY, opacity: ghostOpacity }}
-                  className="ghost-word-dark absolute inset-x-0 bottom-28 z-[1] flex select-none items-baseline justify-center gap-[0.07em] whitespace-nowrap font-black uppercase leading-none">
-                  {"ENGINEER".split("").map((ch, i) => (
-                    <button key={i} type="button" aria-label={`Ghost letter ${ch}`}
-                      onClick={() => catSay(`E-N-G-I-N-E-E-R. Letter ${i + 1} of 8. One engineer, four worlds in orbit around him.`)}
-                      className="ghost-letter text-[clamp(2rem,5.2vw,5rem)]">{ch}</button>
-                  ))}
-                </motion.div>
 
                 {/* nav shell */}
                 <header className="relative z-20 flex items-center justify-between px-4 py-5 sm:px-8">
@@ -502,20 +525,25 @@ export default function Experience() {
                     <span className="text-xl font-black tracking-tight text-[#f2ead9]">GS<span className="text-[#fe8019]">.</span></span>
                     <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/55 md:inline">Gurkamalpreet Singh</span>
                   </button>
-                  <nav aria-label="Portfolio worlds" className="hidden items-center gap-2 rounded-full border border-[#f2ead9]/14 p-1.5 text-sm font-medium md:flex">
-                    {WORLDS.map((w) => (
+                  <nav aria-label="House rooms" className="hidden items-center gap-2 rounded-full border border-[#f2ead9]/14 p-1.5 text-sm font-medium md:flex">
+                    {ROOMS.slice(1).map((w) => (
                       <button key={w.name} data-index={w.index}
-                        onClick={() => (w.name === "About" ? goAbout() : setWorld(w))} className="nav-pill">
+                        onClick={() => goRoom(w)} className="nav-pill">
                         <RollingText text={w.name} />
                       </button>
                     ))}
                     <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" className="nav-pill" data-index="↗"><RollingText text="GitHub" /></a>
                   </nav>
-                  <div className="flex items-center gap-3">{musicButton}</div>
+                  <div className="flex items-center gap-3">
+                    <span className="hidden rounded-full border border-[#e8a33d]/45 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#e8a33d] sm:inline" title="Key pieces found">
+                      ⚿ {keys.length}/5
+                    </span>
+                    {musicButton}
+                  </div>
                 </header>
-                <nav aria-label="Portfolio worlds" className="relative z-20 flex gap-2 overflow-x-auto px-4 pb-2 text-sm font-medium md:hidden">
-                  {WORLDS.map((w) => (
-                    <button key={w.name} data-index={w.index} onClick={() => (w.name === "About" ? goAbout() : setWorld(w))} className="nav-pill shrink-0">{w.name}</button>
+                <nav aria-label="House rooms" className="relative z-20 flex gap-2 overflow-x-auto px-4 pb-2 text-sm font-medium md:hidden">
+                  {ROOMS.slice(1).map((w) => (
+                    <button key={w.name} data-index={w.index} onClick={() => goRoom(w)} className="nav-pill shrink-0">{w.name}</button>
                   ))}
                   <a href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer" data-index="↗" className="nav-pill shrink-0">GitHub</a>
                 </nav>
@@ -523,21 +551,19 @@ export default function Experience() {
                 {/* live status strip — single clean line, every item acts */}
                 <motion.div style={{ opacity: cueOpacity }}
                   className="relative z-20 mx-4 hidden items-center gap-7 border-y border-[#f2ead9]/12 py-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#f2ead9]/60 sm:mx-8 sm:flex">
-                  <button type="button" onClick={() => setWorld(WORLDS[3])}
+                  <button type="button" onClick={() => goRoom(ROOMS[5])}
                     className="flex items-center gap-2 uppercase transition hover:text-[#b8bb26]">
                     <span className="pulse-dot-amber inline-block h-1.5 w-1.5 rounded-full bg-[#b8bb26]" aria-hidden /><ScrambleText text="Available for work" />
                   </button>
                   <button type="button" onClick={() => catSay("Based in India, building for anywhere with a timezone.")}
                     className="hidden uppercase transition hover:text-[#e8a33d] md:inline"><ScrambleText text="India · remote worldwide" /></button>
-                  <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer"
-                    className="hidden uppercase transition hover:text-[#e8a33d] lg:inline"><ScrambleText text="Flagship gym platform — live" /> ↗</a>
                   <button type="button" onClick={() => catSay("That is India time, live. The cat runs on it.")}
                     className="ml-auto text-[#e8a33d] transition hover:text-[#fe8019]"><LiveClock /></button>
                 </motion.div>
 
                 {/* hero copy: type | solar system | index rail.
                     The system has its own column; nothing overlaps. */}
-                <div className="hero-copy relative z-10 grid flex-1 items-center gap-8 px-4 pb-36 pt-2 sm:px-8 lg:grid-cols-[minmax(0,1fr)_240px_300px] lg:gap-6 lg:pb-32 xl:grid-cols-[minmax(0,1fr)_340px_340px] xl:gap-8 min-[1600px]:grid-cols-[minmax(0,1fr)_460px_372px] min-[1600px]:gap-12">
+                <div className="hero-copy relative z-10 grid flex-1 items-center gap-4 px-4 pb-24 pt-2 sm:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-2 lg:pb-20">
                   <div className="min-w-0">
                   <motion.button type="button" style={{ x: kickerX, opacity: kickerOpacity }}
                     onClick={() => catSay("Software engineer, class of 2026. Cloud computing, full-stack, live products.")}
@@ -572,7 +598,7 @@ export default function Experience() {
                             className="hero-letter hero-dot bg-[#fe8019]" />
                         </span>
                       </span>
-                      <button type="button" onClick={() => setWorld(WORLDS[1])}
+                      <button type="button" onClick={() => goRoom(ROOMS[3])}
                         className="builds-shimmer hidden font-serif text-2xl font-normal normal-case italic tracking-normal text-[#e8a33d] transition hover:text-[#fe8019] sm:inline-block lg:text-3xl">
                         builds live products
                       </button>
@@ -602,9 +628,9 @@ export default function Experience() {
                     <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
                       <motion.span style={{ x: cta1X }} className="inline-block">
                         <Magnetic>
-                          <button onClick={() => setWorld(WORLDS[1])}
+                          <button onClick={goAbout}
                             className="cta-rust-pill group inline-flex items-center gap-2.5 rounded-full bg-[#c25e2e] px-7 py-3.5 text-sm font-bold uppercase tracking-[0.08em] text-[#f2ead9]">
-                            <span className="relative z-[1]"><RollingText text="View projects" /></span>
+                            <span className="relative z-[1]"><RollingText text="Enter the house" /></span>
                             <span className="cta-arrow-icon relative z-[1]" aria-hidden>→</span>
                           </button>
                         </Magnetic>
@@ -625,87 +651,27 @@ export default function Experience() {
                           </button>
                         </Magnetic>
                       </motion.span>
-                    </div>
-                  </motion.div>
-
-                  <motion.div style={{ y: metaY, opacity: metaOpacity }}
-                    className="mt-9 hidden w-full max-w-[44rem] grid-cols-4 gap-x-5 gap-y-3 xl:grid border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
-                    {([
-                      ["Role", "Software Engineer", () => goAbout()],
-                      ["Degree", "B.E. CSE Cloud ’26", () => goTo("credentials", "03 — credentials")],
-                      ["Base", "India · remote", () => catSay("India base, remote worldwide. The clock up top is live.")],
-                      ["Flagship", "Gym platform, live", () => window.open("https://gym-v2-five.vercel.app", "_blank", "noopener,noreferrer")],
-                    ] as [string, string, () => void][]).map(([k, v, act]) => (
-                      <button key={k} type="button" onClick={act} className="meta-tile text-left">
-                        <span className="block text-[#e8a33d]">{k}</span>
-                        <span className="mt-1 block whitespace-nowrap normal-case tracking-normal text-[#f2ead9]/90"><ScrambleText text={v} /></span>
+                      <button type="button" onClick={startTour}
+                        className="cta-outline-pill rounded-full border border-[#e8a33d]/60 px-5 py-3 font-mono text-xs uppercase tracking-[0.1em] text-[#e8a33d]">
+                        ▶ House tour
                       </button>
-                    ))}
+                    </div>
+                    <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.24em] text-[#f2ead9]/55">
+                      Scroll to walk in · click a lit window to visit its room
+                      {!keys.includes("foyer") && (
+                        <button type="button" aria-label="A small key piece by the door — collect it"
+                          onClick={() => { window.dispatchEvent(new CustomEvent("gs-key", { detail: { room: "foyer" } })); catSay("Key piece one. Four more hiding in the house."); }}
+                          className="ml-3 inline-block rotate-45 text-base text-[#e8a33d] transition hover:scale-150">⚿</button>
+                      )}
+                    </p>
                   </motion.div>
 
-                    <div data-hero-in className="mt-5 hidden flex-wrap items-center gap-2 xl:flex">
-                      <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.28em] text-[#f2ead9]/45">Stack</span>
-                      {["Next.js", "TypeScript", "Three.js", "GSAP", "Cloud"].map((t) => (
-                        <button key={t} type="button" onClick={() => goTo("stack", "02 — stack")}
-                          className="stack-chip rounded-full border border-[#f2ead9]/22 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ead9]/85">{t}</button>
-                      ))}
-                    </div>
-
-                    {/* compact index for small screens (full rail is lg+) */}
-                    <div className="mt-8 flex gap-2 overflow-x-auto pb-1 lg:hidden">
-                      {WORLDS.map((w) => (
-                        <button key={w.name} type="button"
-                          onClick={() => (w.name === "About" ? goAbout() : setWorld(w))}
-                          className="stack-chip shrink-0 rounded-full border border-[#f2ead9]/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/90">
-                          {w.index} {w.name}
-                        </button>
-                      ))}
-                      <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer"
-                        className="stack-chip shrink-0 rounded-full border border-[#e8a33d]/50 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#e8a33d]">
-                        ● Flagship live ↗
-                      </a>
-                    </div>
                   </div>
 
-                  {/* centre column: one engineer, four worlds */}
-                  <motion.div aria-hidden={false} className="hero-system-slot"
-                    style={{ scale: canvasScale, opacity: canvasOpacity }}>
-                    <HeroCanvas onNavigate={(i) => (i === 0 ? goAbout() : setWorld(WORLDS[i]))} />
+                  <motion.div className="hero-house-slot" style={{ scale: canvasScale, opacity: canvasOpacity }}>
+                    <HeroCanvas onNavigate={(id) => goRoom(ROOMS.find((r) => r.id === id) ?? ROOMS[2])} />
                   </motion.div>
 
-                  {/* right foreground: editorial index, no card boxes. */}
-                  <motion.aside aria-label="Index and live details"
-                    style={{ x: railX, opacity: railOpacity }}
-                    className="hero-rail pointer-events-auto hidden min-w-0 flex-col lg:flex">
-                    <p data-hero-in className="mb-1 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.32em] text-[#f2ead9]/45">
-                      <span>Index — four worlds</span><span className="text-[#e8a33d]">04</span>
-                    </p>
-                    <nav aria-label="World index">
-                      {WORLDS.map((w) => (
-                        <button key={w.name} type="button" data-hero-in
-                          onClick={() => (w.name === "About" ? goAbout() : setWorld(w))}
-                          className="index-row group flex w-full items-baseline gap-4 border-t border-[#f2ead9]/18 py-2.5 text-left last:border-b">
-                          <span className="font-mono text-[11px] text-[#e8a33d]">{w.index}</span>
-                          <span className="min-w-0">
-                            <span className="index-row-name block text-[1.85rem] font-extrabold uppercase leading-none tracking-tight text-[#f2ead9] xl:text-[2.1rem]">{w.name}</span>
-                            <span className="index-row-note mt-1.5 block max-w-[260px] text-[11px] leading-snug text-[#f2ead9]/48">{w.note}</span>
-                          </span>
-                          <span aria-hidden className="index-row-arrow ml-auto flex h-9 w-9 shrink-0 translate-y-1 items-center justify-center rounded-full border border-[#f2ead9]/25 text-[#fe8019]">→</span>
-                        </button>
-                      ))}
-                    </nav>
-
-                    <a href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer" data-hero-in
-                      className="flagship-strip group relative mt-3 block overflow-hidden border-y border-[#e8a33d]/40 py-4">
-                      <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8a33d]">
-                        <span className="pulse-dot-amber inline-block h-2 w-2 rounded-full bg-[#b8bb26]" aria-hidden />
-                        Flagship · live now
-                        <span className="flagship-cta ml-auto inline-flex items-center gap-1.5 text-[#fe8019]">Open demo <span aria-hidden className="flagship-arrow">↗</span></span>
-                      </span>
-                      <span className="mt-1.5 block text-[1.35rem] font-extrabold leading-tight text-[#f2ead9]">Gym management system</span>
-                      <span className="mt-0.5 block text-[13px] leading-relaxed text-[#f2ead9]/60">Owner console, member portal and public gym site — one product, in production.</span>
-                    </a>
-                  </motion.aside>
                 </div>
 
                 <VelocityMarquee onWord={(w) => catSay(`${w}. That is rather the point of the whole site.`)} />
@@ -713,18 +679,18 @@ export default function Experience() {
                 {/* world overlay: honest next-stage panel */}
                 <AnimatePresence>
                   {world && (
-                    <motion.div key={world.name} role="dialog" aria-modal="true" aria-label={`${world.name} world`}
+                    <motion.div key={world.name} role="dialog" aria-modal="true" aria-label={`${world.name} room`}
                       initial={{ clipPath: "inset(0 0 100% 0)" }} animate={{ clipPath: "inset(0 0 0% 0)" }}
                       exit={{ clipPath: "inset(0 0 100% 0)" }} transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
                       className="absolute inset-0 z-30 flex flex-col justify-center bg-ink px-4 text-paper sm:px-8">
                       <div className="mx-auto w-full max-w-3xl">
-                        <p className="font-mono text-xs uppercase tracking-[0.35em] text-amber">World {world.index}</p>
+                        <p className="font-mono text-xs uppercase tracking-[0.35em] text-amber">Room {world.index} · locked for now</p>
                         <h2 className="mt-4 text-6xl font-black uppercase tracking-tight sm:text-8xl">{world.name}</h2>
                         <p className="mt-5 max-w-lg text-lg text-paper/85">{world.note}</p>
                         <p className="mt-3 font-mono text-sm text-paper/55">
-                          This world opens in the next build stage. The cat is supervising construction.
+                          This room is being built. The cat is supervising construction — key pieces will unlock the Lab.
                         </p>
-                        {world.name === "Projects" && (
+                        {world.name === "Gym Room" && (
                           <p className="mt-5 text-paper/85">
                             Meanwhile, the flagship is already live:{" "}
                             <a className="cta-underline font-semibold text-amber" href="https://gym-v2-five.vercel.app" target="_blank" rel="noreferrer">
@@ -732,7 +698,7 @@ export default function Experience() {
                             </a>
                           </p>
                         )}
-                        {world.name === "Contact" && (
+                        {world.name === "Lab" && (
                           <p className="mt-5 text-paper/85">
                             For now:{" "}
                             <a className="cta-underline font-semibold text-amber" href="https://github.com/Gurkamxl" target="_blank" rel="noreferrer">
@@ -742,7 +708,7 @@ export default function Experience() {
                         )}
                         <button onClick={() => setWorld(null)} autoFocus
                           className="cta-arrow mt-10 inline-flex items-center gap-2.5 border border-paper/35 px-6 py-3 text-sm font-bold uppercase tracking-[0.08em] text-paper hover:border-amber hover:text-amber">
-                          <span className="cta-arrow-icon inline-block rotate-180" aria-hidden>→</span> Back to hero
+                          <span className="cta-arrow-icon inline-block rotate-180" aria-hidden>→</span> Back to foyer
                         </button>
                       </div>
                     </motion.div>
@@ -761,11 +727,11 @@ export default function Experience() {
                   transition={{ duration: 0.45, ease: EASE }}
                   className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-3 sm:px-8">
                   <button data-egg-logo onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                    aria-label="Back to hero" className="flex items-baseline gap-2 text-left text-ink">
+                    aria-label="Back to foyer" className="flex items-baseline gap-2 text-left text-ink">
                     <span className="text-xl font-black tracking-tight">GS<span className="text-rust">.</span></span>
-                    <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-ink/55 md:inline">paper world</span>
+                    <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-ink/55 md:inline">the library</span>
                   </button>
-                  <nav aria-label="Paper world sections" className="hidden items-center gap-7 text-sm font-medium text-ink md:flex">
+                  <nav aria-label="Library sections" className="hidden items-center gap-7 text-sm font-medium text-ink md:flex">
                     {[["About", "about"], ["Stack", "stack"], ["Credentials", "credentials"]].map(([label, id]) => (
                       <button key={id} className="paper-nav-link"
                         onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}>
@@ -815,8 +781,8 @@ export default function Experience() {
       {phase === "hero" && paperWelcome && !heroWelcome && !termOverlay && (
         <WorldWelcome
           storageKey="gs-welcome-paper"
-          eyebrow="the paper world · story · stack · credentials"
-          subtitle="to the paper world — slower here, the cat approves"
+          eyebrow="the the library · story · stack · credentials"
+          subtitle="to the the library — slower here, the cat approves"
           theme={{
             bg: "#e9dfc9", bgAlt: "#ded0b2", fg: "#23201b",
             muted: "rgba(35,32,27,0.62)", accent: "#6b7245",

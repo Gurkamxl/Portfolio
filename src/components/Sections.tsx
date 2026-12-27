@@ -51,10 +51,15 @@ function About() {
   const storyX = useTransform(scrollYProgress, [0, 1], [36, -12]);
 
   return (
-    <section id="about" data-world="paper" aria-label="About Gurkamalpreet Singh"
+    <section id="about" data-room="library" aria-label="About Gurkamalpreet Singh"
       className="relative scroll-mt-20 px-4 pb-24 pt-8 sm:px-8 sm:pb-32 sm:pt-10">
       <div className="mx-auto max-w-6xl">
-        <SectionHead index="01" title="About" accent="the engineer" note="world 02 — paper" />
+        <SectionHead index="02" title="Library" accent="about the engineer" note="room 02 — library" />
+        <button type="button" aria-label="A small key piece on the library shelf — collect it"
+          onClick={(e) => { window.dispatchEvent(new CustomEvent("gs-key", { detail: { room: "library" } })); (e.currentTarget as HTMLButtonElement).style.display = "none"; }}
+          className="mb-10 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-rust transition hover:scale-105">
+          <span className="inline-block rotate-45 text-lg" aria-hidden>⚿</span> something glints on the shelf
+        </button>
         <div ref={ref} className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* monogram artwork */}
           <motion.figure style={{ rotate: figRotate }} className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:mx-0"
@@ -74,7 +79,7 @@ function About() {
               {/* top strip */}
               <div aria-hidden className="absolute inset-x-0 top-0 flex items-baseline justify-between px-8 pt-6 font-mono text-[10px] uppercase tracking-[0.28em] text-ink/60">
                 <span>GS—OS</span>
-                <span className="text-rust">world 02</span>
+                <span className="text-rust">library</span>
               </div>
               {/* orbit rings */}
               <svg aria-hidden viewBox="0 0 400 400"
@@ -222,7 +227,7 @@ function Stack() {
   const [active, setActive] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   return (
-    <section id="stack" data-world="paper" aria-label="Skills and stack"
+    <section id="stack" data-room="library" aria-label="Skills and stack"
       className="relative scroll-mt-20 px-4 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-20">
       <div className="mx-auto max-w-6xl">
         <SectionHead index="02" title="The" accent="stack" note="tools of the trade" />
@@ -291,7 +296,7 @@ const CREDS = [
 function Credentials() {
   const [open, setOpen] = useState(-1);
   return (
-    <section id="credentials" data-world="paper" aria-label="Certifications"
+    <section id="credentials" data-room="library" aria-label="Certifications"
       className="relative scroll-mt-20 px-4 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-20">
       <div className="mx-auto max-w-6xl">
         <SectionHead index="03" title="Creden" accent="tials" note="paper trail" />
@@ -350,7 +355,7 @@ export default function Sections() {
       <About />
       <Stack />
       <Credentials />
-      <footer data-world="paper" className="relative px-4 pb-28 pt-4 sm:px-8">
+      <footer data-room="library" className="relative px-4 pb-28 pt-4 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 border-t-2 border-ink pt-8">
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-ink/60">
             Next worlds — Projects · Retro · Contact, opening in the following stages
