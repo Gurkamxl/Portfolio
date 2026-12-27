@@ -243,7 +243,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   return (
     <div className="heroworld">
       <canvas ref={rippleRef} className="ripplecv" aria-hidden />
-      <div ref={ringRef} className="h-cursor-ring" aria-hidden />
       <div ref={dotRef} className="h-cursor-dot" aria-hidden />
       {toast && <div className="h-toast" role="status">{toast}</div>}
       {welcome && (
@@ -278,7 +277,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             {[0,1,2,3,4,5].map(i => <path key={i} d={`M-80 ${640-i*86} C 260 ${520-i*70}, 430 ${760-i*92}, 760 ${610-i*78} S 1220 ${430-i*66}, 1540 ${560-i*80}`} />)}
           </svg>
           <HeroCanvas />
-          <p className="h-corner tl">guest@portfolio:~/world-02 $</p>
+          <div className="h-stage">
           <aside className="h-leftrail" aria-label="work index">
             <span className="h-vertical">selected work — index</span>
             <div className="h-workrows">
@@ -294,7 +293,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <aside className="h-rightrail" aria-label="stack and degree">
             <p className="h-rail-label">working with</p>
             <button className="h-stackword" key={stackIdx} title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>{STACK[stackIdx]}</button>
+            <p className="h-stacklist">{STACK.join(" · ")}</p>
             <p className="h-degree">B.E. CSE<br /><span>Cloud Computing · 2026</span></p>
+            <a className="h-flagship" href={GYM} target="_blank" rel="noreferrer"><i aria-hidden />Flagship live — gym system <span>↗</span></a>
           </aside>
           <div className="h-copy">
             <p className="h-avail">Available for work — India, remote worldwide</p>
@@ -309,21 +310,18 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <button className="h-btn primary" onPointerMove={magnet} onPointerLeave={unmagnet} onClick={() => go("projects")}><Rolling text="View Work" /><span>→</span></button>
               <a className="h-btn" href={GITHUB} target="_blank" rel="noreferrer" onPointerMove={magnet} onPointerLeave={unmagnet}><Rolling text="GitHub" /><span>↗</span></a>
             </div>
-          </div>
           <div className="h-preview" aria-live="polite">
             {preview !== null ? (
               <p key={preview}><span className="h-preview-cmd">$ {WORK[preview].cmd}</span>{WORK[preview].desc}</p>
             ) : <p className="h-preview-idle"><span className="h-preview-cmd">$</span>hover the index — or press <b> ? </b> and drive with keys</p>}
           </div>
-          <div className="h-bottomrow">
-            <button onClick={() => { stopMusic(); onBack(); }} onPointerEnter={() => previewWork(0)} onPointerLeave={() => previewWork(null)} onFocus={() => previewWork(0)} onBlur={() => previewWork(null)}><sup>01</sup> Terminal world <em>you typed there ✓</em></button>
-            <button onClick={() => go("about")} onPointerEnter={() => previewWork(1)} onPointerLeave={() => previewWork(null)} onFocus={() => previewWork(1)} onBlur={() => previewWork(null)}><sup>02</sup> The engineer <em>you are here</em></button>
-            <button onClick={() => go("retro")} onPointerEnter={() => previewWork(2)} onPointerLeave={() => previewWork(null)}><sup>03</sup> Retro arcade <em>insert coin ↓</em></button>
           </div>
-          <button className="h-scroll" onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}>
-            <span>scroll</span><i aria-hidden />
-          </button>
-
+          </div>
+          <div className="h-bottomrow">
+            <a href={GYM} target="_blank" rel="noreferrer"><sup>01</sup> Flagship — gym management system <em>live demo ↗</em></a>
+            <button onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}><sup>02</sup> The sentence <em>keep scrolling ↓</em></button>
+            <button onClick={() => { stopMusic(); onBack(); }}><sup>03</sup> Terminal → Engineer → Retro <em>press ? for keys</em></button>
+          </div>
           <div className="h-catwrap" onPointerEnter={() => { catHover.current = true; setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); }} onPointerLeave={() => { catHover.current = false; }}
             onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}>
             <p className="h-catline" key={catSay || catIdx}>{catSay || CAT[catIdx]}</p>
@@ -365,7 +363,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       <div className="h-progress" aria-hidden>
         <span>02</span><i><b style={{ transform: `scaleY(${progress / 100})` }} /></i>
       </div>
-      <button className="h-keyshint" onClick={() => { setKeysOpen(true); achieve("keys", "keyboard driver"); }}>press <b>?</b> — keys</button>
       {keysOpen && (
         <div className="h-overlay" role="dialog" aria-modal="true" aria-label="keyboard shortcuts" onClick={() => setKeysOpen(false)}>
           <div className="h-keys" onClick={e => e.stopPropagation()}>
