@@ -55,6 +55,15 @@ function About() {
       className="relative scroll-mt-20 px-4 pb-24 pt-8 sm:px-8 sm:pb-32 sm:pt-10">
       <div className="mx-auto max-w-6xl">
         <SectionHead index="02" title="Library" accent="about the engineer" note="room 02 — library" />
+        <div className="mb-8 flex flex-wrap items-end gap-1.5" aria-label="Library book spines">
+          {[["May the Force…", "#6b7245"], ["I'll be back", "#c25e2e"], ["Just keep swimming", "#83a598"], ["Believe in you", "#e8a33d"], ["No place like home", "#d3869b"], ["Stay on target", "#23201b"]].map(([t, col], i) => (
+            <button key={t} type="button" title={t}
+              onClick={() => window.dispatchEvent(new CustomEvent("gs-cat", { detail: { message: `“${t}” — good taste. The cat shelved that one.` } }))}
+              className="flex w-9 items-center justify-center rounded-t-sm px-1 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-paper transition hover:-translate-y-2"
+              style={{ background: col, height: `${104 + (i % 3) * 18}px`, writingMode: "vertical-rl" }}>{t}</button>
+          ))}
+          <span className="ml-3 pb-1 font-mono text-[10px] uppercase tracking-[0.24em] text-ink/50">the cat's shelf — click a spine</span>
+        </div>
         <button type="button" aria-label="A small key piece on the library shelf — collect it"
           onClick={(e) => { window.dispatchEvent(new CustomEvent("gs-key", { detail: { room: "library" } })); (e.currentTarget as HTMLButtonElement).style.display = "none"; }}
           className="mb-10 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-rust transition hover:scale-105">
@@ -358,7 +367,7 @@ export default function Sections() {
       <footer data-room="library" className="relative px-4 pb-28 pt-4 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 border-t-2 border-ink pt-8">
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-ink/60">
-            Next worlds — Projects · Retro · Contact, opening in the following stages
+            Next rooms — Gym Room · Arcade · Lab. “To infinity, and beyond.”
           </p>
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
@@ -373,7 +382,7 @@ export default function Sections() {
           ))}
         </p>
         <p className="mx-auto mt-6 max-w-6xl font-mono text-[11px] text-ink/45">
-          © 2026 Gurkamalpreet Singh — built world by world.
+          © 2026 Gurkamalpreet Singh — built room by room. “I'll be back” with the next room.
         </p>
       </footer>
     </div>

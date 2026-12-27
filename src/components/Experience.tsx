@@ -221,7 +221,15 @@ export default function Experience() {
   }, [phase]);
 
   useEffect(() => {
-    const onScroll = () => setInPaper(window.scrollY > window.innerHeight * 1.18);
+    const seen = new Set<number>();
+    const lines = ["Just keep scrolling, just keep scrolling…", "Roads? Where we're going, we don't need roads.", "Almost there. Stay on target…"];
+    const onScroll = () => {
+      setInPaper(window.scrollY > window.innerHeight * 1.18);
+      const p = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);
+      [0.35, 0.65, 0.92].forEach((m, i) => {
+        if (p > m && !seen.has(i)) { seen.add(i); catSay(lines[i]); }
+      });
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -628,7 +636,7 @@ export default function Experience() {
                     <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
                       <motion.span style={{ x: cta1X }} className="inline-block">
                         <Magnetic>
-                          <button onClick={goAbout}
+                          <button onClick={goAbout} title="Open sesame"
                             className="cta-rust-pill group inline-flex items-center gap-2.5 rounded-full bg-[#c25e2e] px-7 py-3.5 text-sm font-bold uppercase tracking-[0.08em] text-[#f2ead9]">
                             <span className="relative z-[1]"><RollingText text="Enter the house" /></span>
                             <span className="cta-arrow-icon relative z-[1]" aria-hidden>→</span>
@@ -651,13 +659,13 @@ export default function Experience() {
                           </button>
                         </Magnetic>
                       </motion.span>
-                      <button type="button" onClick={startTour}
+                      <button type="button" onClick={startTour} title="One does not simply skip the tour"
                         className="cta-outline-pill rounded-full border border-[#e8a33d]/60 px-5 py-3 font-mono text-xs uppercase tracking-[0.1em] text-[#e8a33d]">
                         ▶ House tour
                       </button>
                     </div>
                     <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.24em] text-[#f2ead9]/55">
-                      Scroll to walk in · click a lit window to visit its room
+                      Scroll to walk in · click a lit window · “there's no place like home”
                       {!keys.includes("foyer") && (
                         <button type="button" aria-label="A small key piece by the door — collect it"
                           onClick={() => { window.dispatchEvent(new CustomEvent("gs-key", { detail: { room: "foyer" } })); catSay("Key piece one. Gotta catch 'em all — four more hiding in the house."); }}
@@ -688,7 +696,7 @@ export default function Experience() {
                         <h2 className="mt-4 text-6xl font-black uppercase tracking-tight sm:text-8xl">{world.name}</h2>
                         <p className="mt-5 max-w-lg text-lg text-paper/85">{world.note}</p>
                         <p className="mt-3 font-mono text-sm text-paper/55">
-                          This room is being built. The cat is supervising — key pieces unlock the Lab. It'll be back soon.
+                          {world.id === 'gym' ? 'This room is being built. Do you even lift… the flagship? It is live below.' : world.id === 'arcade' ? 'This room is being built. Insert coin soon — game over is not an option.' : 'This room is being built. The cat is supervising — key pieces unlock the Lab. It will be back soon.'}
                         </p>
                         {world.name === "Gym Room" && (
                           <p className="mt-5 text-paper/85">

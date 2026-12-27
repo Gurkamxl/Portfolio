@@ -17,11 +17,14 @@ const TIPS: Record<Zone, string[]> = {
     "That's his monogram. Very official. I sat for it.",
     "One flagship platform, live in production. I checked.",
     "Available for work, apparently. The dot says so.",
+    "Houston, we have a portfolio. No problems, though.",
+    "To infinity — and the next room.",
   ],
   stack: [
     "Tap a stack category — he explains himself, briefly.",
     "Rust is for when he wants the machine to be honest.",
     "No percentages. I insisted. Cats hate fake numbers.",
+    "With great stack comes great responsibility.",
   ],
   credentials: [
     "Three certifications, zero inflated claims. Rare, I know.",
@@ -212,7 +215,7 @@ export default function CatCompanion() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="relative mb-10 hidden max-w-[170px] min-[640px]:block rounded-xl rounded-br-sm border border-ink/25 bg-paper px-3 py-2 text-xs leading-snug text-ink shadow-[0_12px_32px_rgba(35,32,27,.25)] sm:max-w-[195px]"
           >
-            {asleep ? "z z z … wake me with a scroll." : override ?? tips[tip % tips.length]}
+            {asleep ? "z z z … wake me up before you go-go. Scroll." : override ?? tips[tip % tips.length]}
             <button
               onClick={() => setOpen(false)}
               aria-label="Hide the cat's message"

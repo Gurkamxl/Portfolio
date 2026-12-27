@@ -132,7 +132,8 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (room: RoomId) 
     const bell = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), mat(0xe8a33d, 0.3));
     bell.position.set(0, 0.52, 0.26); cat.add(bell);
     const ray = new THREE.Raycaster(); const pointer = new THREE.Vector2(-9, -9);
-    let px = 0, py = 0;
+    let px = 0, py = 0; const greeted = new Set<string>();
+    const WINDOW_LINES: Record<string, string> = { study: "The Study. First rule: we do talk about the Study.", library: "The Library. There is no place like home — this is mine.", gym: "Gym Room. Do you even lift? The flagship does.", arcade: "Arcade. Insert coin. Game over is not an option.", lab: "The Lab. May the Force be with whoever finds all five keys." };
     const setPointer = (e: PointerEvent) => {
       const r = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -180,6 +181,10 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (room: RoomId) 
       const hit = ray.intersectObjects(winMeshes, false)[0];
       const hovered = hit ? (hit.object.userData.room as RoomId) : null;
       renderer.domElement.style.cursor = hovered ? "pointer" : "";
+      if (hovered && !greeted.has(hovered)) {
+        greeted.add(hovered);
+        window.dispatchEvent(new CustomEvent("gs-cat", { detail: { message: WINDOW_LINES[hovered] } }));
+      }
       WINDOWS.forEach((w, i) => {
         const m = winMeshes[i].material as THREE.MeshStandardMaterial;
         const target = hovered === w.id ? 2.1 : 0.85 + (reduced ? 0 : Math.sin(t * 1.4 + i * 1.7) * 0.14);
