@@ -95,7 +95,7 @@ body {
 
 /* dot cursor: fine pointers only */
 @media (hover: hover) and (pointer: fine) {
-  body.dot-cursor-on, body.dot-cursor-on a, body.dot-cursor-on button, body.dot-cursor-on input { cursor: none; }
+  body.dot-cursor-on, body.dot-cursor-on * { cursor: none !important; }
 }
 :focus-visible { outline: 2px solid #c25e2e; outline-offset: 3px; }
 #term-input:focus-visible { outline: none; }

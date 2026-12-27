@@ -52,7 +52,7 @@ function About() {
 
   return (
     <section id="about" data-world="paper" aria-label="About Gurkamalpreet Singh"
-      className="relative scroll-mt-20 px-4 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-20">
+      className="relative scroll-mt-20 px-4 pb-24 pt-8 sm:px-8 sm:pb-32 sm:pt-10">
       <div className="mx-auto max-w-6xl">
         <SectionHead index="01" title="About" accent="the engineer" note="world 02 — paper" />
         <div ref={ref} className="grid gap-12 lg:grid-cols-12 lg:gap-16">

@@ -158,7 +158,7 @@ export default function Experience() {
     if (phase !== "loading") return;
     const repeat = typeof window !== "undefined" && localStorage.getItem("gs-visited") === "1";
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const total = reduced ? 150 : repeat ? 450 : 1100;
+    const total = reduced ? 150 : repeat ? 2000 : 2800;
     const t0 = performance.now();
     let raf = 0;
     const step = (t: number) => {
@@ -453,7 +453,7 @@ export default function Experience() {
             className="relative bg-paper text-ink">
 
             {/* pinned hero: 220vh of scroll, everything scrubs */}
-            <div className="relative h-[178dvh] sm:h-[192dvh]">
+            <div className="relative h-[158dvh] sm:h-[170dvh]">
               <motion.section ref={heroRef} aria-label="Introduction" style={{ backgroundColor: heroBg }}
                 className="grain gridlines-dark sticky top-0 flex h-dvh flex-col overflow-hidden text-[#f2ead9]">
                 {/* water stage: the backdrop itself ripples around the

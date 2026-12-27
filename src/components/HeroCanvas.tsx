@@ -11,7 +11,7 @@ import * as THREE from "three";
 const SCULPTURE = {
   particleCount: { fine: 220, coarse: 110 },
   // placement per aspect: [baseX, baseY, baseScale]
-  place: { wide: [1.3, -0.12, 0.78], mid: [0.95, 0.4, 0.62], tall: [0.5, 2.68, 0.46] },
+  place: { wide: [1.45, 0.04, 0.78], mid: [0.95, 0.4, 0.62], tall: [0.5, 2.68, 0.46] },
 } as const;
 
 type SculptureModel = { animate: (t: number, dt: number) => void; onTap: () => void };
@@ -100,14 +100,23 @@ function buildSculpture(group: THREE.Group, coarse: boolean): SculptureModel {
   const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), OLIVE);
   leaves.position.set(2.05, -0.62, -0.55); leaves.castShadow = true; group.add(leaves);
 
-  /* lamp (left), warm glow; click toggles */
-  cyl(0.3, 0.36, 0.09, 14, CHAR, -2.1, -1.12, -0.65);
-  const arm = cyl(0.045, 0.045, 1.9, 8, CHAR, -1.95, -0.2, -0.65); arm.rotation.z = -0.22;
-  const shadeMat = new THREE.MeshStandardMaterial({ color: 0xe8a33d, roughness: 0.5, flatShading: true, transparent: true, opacity: 0.96, emissive: 0xfe8019, emissiveIntensity: 0.55, side: THREE.DoubleSide });
-  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.55, 14, 1, true), shadeMat);
-  shade.position.set(-1.72, 0.72, -0.6); shade.rotation.z = 0.55; shade.castShadow = true; group.add(shade);
+  /* desk lamp (far left, clear of books/cat/mug): round base,
+     two angled arm segments with joints, amber cone shade pointing
+     down at the desk, visible warm bulb inside; click toggles */
+  cyl(0.34, 0.4, 0.1, 18, CHAR, -2.2, -1.11, -0.72);
+  cyl(0.12, 0.16, 0.14, 12, RUST, -2.2, -1.0, -0.72);
+  const armLow = cyl(0.05, 0.05, 1.55, 8, CHAR, -2.32, -0.28, -0.72); armLow.rotation.z = 0.16;
+  const joint = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), RUST);
+  joint.position.set(-2.44, 0.48, -0.72); joint.castShadow = true; group.add(joint);
+  const armHigh = cyl(0.045, 0.045, 1.05, 8, CHAR, -2.12, 0.82, -0.7); armHigh.rotation.z = -0.72;
+  const shadeMat = new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.45, flatShading: true, transparent: true, opacity: 0.98, emissive: 0xfe8019, emissiveIntensity: 0.7, side: THREE.DoubleSide });
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.46, 0.58, 18, 1, true), shadeMat);
+  shade.position.set(-1.78, 1.02, -0.68); shade.rotation.z = 0.5; shade.castShadow = true; group.add(shade);
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.98, toneMapped: false });
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), bulbMat);
+  bulb.position.set(-1.68, 0.86, -0.66); group.add(bulb);
   const lampLight = new THREE.PointLight(0xffb45e, 14, 9);
-  lampLight.position.set(-1.6, 0.6, -0.3); group.add(lampLight);
+  lampLight.position.set(-1.68, 0.82, -0.4); group.add(lampLight);
   let lampOn = true;
 
   /* the house cat, sitting on the desk right side */
@@ -182,7 +191,7 @@ function buildSculpture(group: THREE.Group, coarse: boolean): SculptureModel {
       });
       cloud.position.y = Math.sin(t * 0.55) * 0.05;
       lampLight.intensity = lampOn ? 13 + Math.sin(t * 13) * 0.5 : 0;
-      shadeMat.emissiveIntensity = lampOn ? 0.55 : 0.02;
+      shadeMat.emissiveIntensity = lampOn ? 0.7 : 0.02; bulbMat.opacity = lampOn ? 0.98 : 0.25;
       leaves.rotation.y = t * 0.15;
     },
     onTap: () => {

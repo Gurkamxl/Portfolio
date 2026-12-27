@@ -210,7 +210,7 @@ export function Manifesto({ text }: { text: string }) {
 
   return (
     <p ref={ref} aria-label={text}
-      className="mx-auto max-w-4xl px-4 py-24 text-center text-3xl font-black uppercase leading-[1.12] tracking-tight sm:px-8 sm:py-32 sm:text-5xl">
+      className="mx-auto max-w-4xl px-4 py-12 text-center text-3xl font-black uppercase leading-[1.12] tracking-tight sm:px-8 sm:py-16 sm:text-5xl">
       {words.map((w, i) => (
         <span key={i} aria-hidden
           className={`transition-all duration-300 ${i < lit ? "text-ink opacity-100" : "text-ink opacity-[0.14]"} ${w.endsWith(".") ? "font-serif normal-case italic text-rust" : ""}`}>

@@ -31,7 +31,7 @@ export default function DotCursor() {
     const onDown = () => { down = true; };
     const onUp = () => { down = false; };
     const loop = () => {
-      rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
+      rx += (x - rx) * 0.38; ry += (y - ry) * 0.38;
       if (dot.current) {
         dot.current.style.transform =
           `translate(${x}px, ${y}px) translate(-50%,-50%) scale(${down ? 0.6 : hover ? 0.4 : 1})`;

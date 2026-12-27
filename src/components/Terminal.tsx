@@ -1219,8 +1219,9 @@ export default function Terminal({
 
   /* welcome shutter lifted on its own: now the blurred play gate */
   const onShutterDone = useCallback((action: WelcomeAction) => {
+    if (action === "manual" && !overlay && onSkip) { onSkip(); return; }
     setGate(action === "skip" ? "open" : "play");
-  }, []);
+  }, [overlay, onSkip]);
 
   const playFromGate = useCallback(() => {
     setGate("open");
@@ -1241,12 +1242,12 @@ export default function Terminal({
         manualFromGate();
       } else if (e.key === "Escape") {
         e.preventDefault();
-        manualFromGate();
+        if (!overlay && onSkip) onSkip(); else manualFromGate();
       }
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [gate, manualFromGate]);
+  }, [gate, manualFromGate, overlay, onSkip]);
 
   const stopTour = useCallback((why: string) => {
     tourTokenRef.current += 1;
@@ -1585,6 +1586,12 @@ export default function Terminal({
               <span className="text-[10px] font-bold uppercase tracking-[0.24em]">run tour</span>
             </button>
           </div>
+          {!overlay && onSkip && (
+            <button onClick={(e) => { e.stopPropagation(); onSkip(); }}
+              className="absolute bottom-8 right-8 border border-gruv-gray/45 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gruv-fg transition hover:bg-gruv-yellow hover:text-gruv-bg0h">
+              skip to site →
+            </button>
+          )}
           <p className="absolute left-1/2 top-[calc(50%+92px)] w-full max-w-md -translate-x-1/2 px-6 text-center text-[12px] text-gruv-gray sm:top-[calc(50%+100px)]">
             click anywhere else, or press Enter, to explore yourself
           </p>
