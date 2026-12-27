@@ -480,33 +480,17 @@ export default function Experience() {
             {/* pinned hero: 220vh of scroll, everything scrubs */}
             <div className="relative h-[158dvh] sm:h-[170dvh]">
               <motion.section ref={heroRef} aria-label="Introduction" style={{ backgroundColor: heroBg }}
-                className="grain gridlines-dark sticky top-0 flex h-dvh flex-col overflow-hidden text-[#f2ead9]">
+                className="sticky top-0 flex h-dvh flex-col overflow-hidden text-[#f2ead9]">
                 {/* water stage: the backdrop itself ripples around the
                     pointer like a finger in a pond (grid bends, no colour) */}
                 <WaterBackground />
-                {/* big 3D sculpture living in the background, behind copy */}
-                <motion.div aria-hidden className="absolute inset-0 z-[2]"
-                  style={{ scale: canvasScale, opacity: canvasOpacity }}>
-                  <HeroCanvas />
-                </motion.div>
-                {/* legibility scrims: sculpture stays big + central, but
-                    dims behind ticker / index / meta text zones */}
-                <motion.div aria-hidden style={{ opacity: scrimOpacity }} className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-36 bg-gradient-to-b from-[#100e0b]/72 via-[#100e0b]/38 to-transparent" />
-                <motion.div aria-hidden style={{ opacity: scrimOpacity }} className="pointer-events-none absolute bottom-0 right-0 top-24 z-[3] hidden w-[460px] bg-gradient-to-l from-[#100e0b]/66 via-[#100e0b]/34 to-transparent lg:block" />
-                <motion.div aria-hidden style={{ opacity: scrimOpacity }} className="pointer-events-none absolute bottom-10 left-0 z-[3] h-64 w-[62%] bg-gradient-to-tr from-[#100e0b]/62 via-[#100e0b]/26 to-transparent" />
-                {([["left-3 top-40", "grid origin"], ["left-[54%] top-32", "contour ring"], ["left-3 bottom-44", "south mark"]] as const).map(([pos, label]) => (
-                  <button key={label} type="button" aria-label={`Background mark — ${label}`}
-                    onClick={() => catSay(`That plus is the ${label}. Everything here does something.`)}
-                    className={`absolute ${pos} z-[6] hidden font-mono text-sm text-[#e8a33d]/60 transition hover:rotate-90 hover:text-[#e8a33d] lg:block`}>+</button>
-                ))}
-
                 {/* ghost word: normal letter spacing, centred, fully
                     above the marquee including the final R */}
                 <motion.div style={{ y: ghostY, opacity: ghostOpacity }}
                   className="ghost-word-dark absolute inset-x-0 bottom-28 z-[1] flex select-none items-baseline justify-center gap-[0.07em] whitespace-nowrap font-black uppercase leading-none">
                   {"ENGINEER".split("").map((ch, i) => (
                     <button key={i} type="button" aria-label={`Ghost letter ${ch}`}
-                      onClick={() => catSay(`E-N-G-I-N-E-E-R. Letter ${i + 1} of 8. He built the machine that spells it.`)}
+                      onClick={() => catSay(`E-N-G-I-N-E-E-R. Letter ${i + 1} of 8. One engineer, four worlds in orbit around him.`)}
                       className="ghost-letter text-[clamp(2rem,5.2vw,5rem)]">{ch}</button>
                   ))}
                 </motion.div>
@@ -551,9 +535,9 @@ export default function Experience() {
                     className="ml-auto text-[#e8a33d] transition hover:text-[#fe8019]"><LiveClock /></button>
                 </motion.div>
 
-                {/* hero copy: left = name/intro/meta, right = index rail.
-                    Sculpture sits behind the rail; nothing overlaps. */}
-                <div className="hero-copy relative z-10 grid flex-1 items-center gap-8 px-4 pb-36 pt-2 sm:px-8 lg:grid-cols-[minmax(0,1fr)_372px] lg:gap-12 lg:pb-32">
+                {/* hero copy: type | solar system | index rail.
+                    The system has its own column; nothing overlaps. */}
+                <div className="hero-copy relative z-10 grid flex-1 items-center gap-8 px-4 pb-36 pt-2 sm:px-8 lg:grid-cols-[minmax(0,1fr)_240px_300px] lg:gap-6 lg:pb-32 xl:grid-cols-[minmax(0,1fr)_340px_340px] xl:gap-8 min-[1600px]:grid-cols-[minmax(0,1fr)_460px_372px] min-[1600px]:gap-12">
                   <div className="min-w-0">
                   <motion.button type="button" style={{ x: kickerX, opacity: kickerOpacity }}
                     onClick={() => catSay("Software engineer, class of 2026. Cloud computing, full-stack, live products.")}
@@ -645,7 +629,7 @@ export default function Experience() {
                   </motion.div>
 
                   <motion.div style={{ y: metaY, opacity: metaOpacity }}
-                    className="mt-9 hidden w-full grid-cols-4 gap-x-5 gap-y-3 sm:grid border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
+                    className="mt-9 hidden w-full max-w-[44rem] grid-cols-4 gap-x-5 gap-y-3 xl:grid border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
                     {([
                       ["Role", "Software Engineer", () => goAbout()],
                       ["Degree", "B.E. CSE Cloud ’26", () => goTo("credentials", "03 — credentials")],
@@ -659,7 +643,7 @@ export default function Experience() {
                     ))}
                   </motion.div>
 
-                    <div data-hero-in className="mt-5 hidden flex-wrap items-center gap-2 pl-24 lg:flex">
+                    <div data-hero-in className="mt-5 hidden flex-wrap items-center gap-2 xl:flex">
                       <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.28em] text-[#f2ead9]/45">Stack</span>
                       {["Next.js", "TypeScript", "Three.js", "GSAP", "Cloud"].map((t) => (
                         <button key={t} type="button" onClick={() => goTo("stack", "02 — stack")}
@@ -683,8 +667,13 @@ export default function Experience() {
                     </div>
                   </div>
 
-                  {/* right foreground: editorial index, no card boxes.
-                      Sculpture shows through the middle behind it. */}
+                  {/* centre column: one engineer, four worlds */}
+                  <motion.div aria-hidden={false} className="hero-system-slot"
+                    style={{ scale: canvasScale, opacity: canvasOpacity }}>
+                    <HeroCanvas onNavigate={(i) => (i === 0 ? goAbout() : setWorld(WORLDS[i]))} />
+                  </motion.div>
+
+                  {/* right foreground: editorial index, no card boxes. */}
                   <motion.aside aria-label="Index and live details"
                     style={{ x: railX, opacity: railOpacity }}
                     className="hero-rail pointer-events-auto hidden min-w-0 flex-col lg:flex">
@@ -718,19 +707,6 @@ export default function Experience() {
                     </a>
                   </motion.aside>
                 </div>
-
-                {/* the one scroll indicator: rotating badge, clickable */}
-                <motion.button type="button" onClick={goAbout} aria-label="Scroll to About"
-                  style={{ opacity: cueOpacity }}
-                  className="scroll-badge absolute bottom-32 left-8 z-[12] hidden h-20 w-20 xl:block">
-                  <motion.svg aria-hidden viewBox="0 0 100 100" style={{ rotate: badgeRotate }} className="h-full w-full">
-                    <defs><path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
-                    <text className="fill-[#f2ead9]/60 font-mono text-[10.5px] uppercase" letterSpacing="3.5">
-                      <textPath href="#badge-circle">scroll · explore · scroll · explore ·</textPath>
-                    </text>
-                    <text x="50" y="57" textAnchor="middle" className="fill-[#fe8019] text-[16px]">↓</text>
-                  </motion.svg>
-                </motion.button>
 
                 <VelocityMarquee onWord={(w) => catSay(`${w}. That is rather the point of the whole site.`)} />
 

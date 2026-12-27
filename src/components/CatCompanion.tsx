@@ -201,7 +201,7 @@ export default function CatCompanion() {
         </span>
       ))}
     <motion.div style={{ x: catX, y: catY, rotate: catRotate }}
-      className="fixed bottom-20 right-4 z-40 flex items-end gap-2 sm:bottom-24 sm:right-6">
+      className="fixed bottom-20 right-4 z-40 flex items-end gap-2 sm:bottom-16 sm:right-6">
       <AnimatePresence mode="wait">
         {open && (
           <motion.div
@@ -210,7 +210,7 @@ export default function CatCompanion() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.97 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mb-14 max-w-[185px] rounded-xl rounded-br-sm border border-ink/25 bg-paper px-3.5 py-2.5 text-[13px] leading-snug text-ink shadow-[0_12px_32px_rgba(35,32,27,.25)] sm:max-w-[220px]"
+            className="relative mb-10 max-w-[170px] rounded-xl rounded-br-sm border border-ink/25 bg-paper px-3 py-2 text-xs leading-snug text-ink shadow-[0_12px_32px_rgba(35,32,27,.25)] sm:max-w-[195px]"
           >
             {asleep ? "z z z … wake me with a scroll." : override ?? tips[tip % tips.length]}
             <button
@@ -244,7 +244,7 @@ export default function CatCompanion() {
           }}
           aria-label="Ask the cat for a tip"
           data-cursor-label="Meow"
-          className="h-[56px] w-[63px] sm:h-[80px] sm:w-[90px]"
+          className="h-[48px] w-[54px] sm:h-[64px] sm:w-[72px]"
         >
           <CatSvg blink={blink || asleep} dark={zone === "hero"} />
         </motion.button>

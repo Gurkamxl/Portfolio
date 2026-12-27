@@ -572,3 +572,39 @@ a:focus-visible .rolling-letter-inner, button:focus-visible .rolling-letter-inne
   .intro-rise,.intro-sub,.stack-chip,.hero-badge,.cta-rust-pill .cta-arrow-icon,.intro-arrow,.flagship-strip .flagship-arrow { animation:none; }
   .intro-key::after { animation:none; transform:scaleX(1); }
 }
+
+/* hero round 9: clean — one engineer, four worlds.
+   Type | solar system | index, each in its own column. */
+.hero-copy { pointer-events: none; }
+.hero-copy :is(button, a, .hero-name, .intro-block, .hero-system-slot) { pointer-events: auto; }
+.hero-system-slot {
+  position: absolute; z-index: 5; pointer-events: auto;
+  width: 190px; aspect-ratio: 1; right: -14px; top: 108px;
+}
+@media (min-width: 640px) {
+  .hero-system-slot { width: 240px; right: 2vw; top: 120px; }
+}
+@media (min-width: 1024px) {
+  .hero-system-slot {
+    position: relative; right: auto; top: auto;
+    width: 100%; align-self: center; justify-self: center;
+  }
+  .hero-name-line { font-size: clamp(3.3rem, 4.7vw, 6rem); }
+}
+.hero-system { position: relative; width: 100%; height: 100%; }
+.planet-label {
+  position: absolute; z-index: 6; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -190%); white-space: nowrap;
+  font-family: var(--font-mono), monospace; font-size: 10px;
+  letter-spacing: 0.22em; text-transform: uppercase; color: #f2ead9;
+  background: rgba(23,20,16,.82); border: 1px solid rgba(232,163,61,.55);
+  border-radius: 999px; padding: 4px 10px;
+  transition: opacity .25s;
+}
+/* quieter small text now that nothing sits behind it */
+.hero-rail, .index-row-note, .flagship-strip, .meta-tile, .intro-line { text-shadow: none; }
+@media (max-width: 639px) {
+  .hero-system-slot { width: 165px; right: -40px; top: 116px; }
+  .hero-name-line { font-size: clamp(2rem, 8.8vw, 3.9rem); }
+  .intro-line { max-width: 15.5rem; }
+}
