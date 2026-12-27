@@ -68,14 +68,46 @@ let lid = 0;
 const L = (node:React.ReactNode, cls=""):Line => ({ id:++lid, node, cls });
 const sleep = (ms:number)=>new Promise(r=>setTimeout(r,ms));
 
-/* ---------- audio (WebAudio, off by default) ---------- */
+/* ---------- audio (WebAudio, off by default) ----------
+   One shared context for the whole page. Browsers start it "suspended"
+   until a real tap/click/key, and resume() is async — so never check
+   state synchronously after calling resume(), and never drop a blip
+   just because the context is still waking up. */
+const BLIP_LEVEL = .9;
 let actx: AudioContext|null = null, blipGain: GainNode|null = null, musicNodes: OscillatorNode[] = [], musicGain: GainNode|null = null;
-function audio(){ if(!actx){ actx = new (window.AudioContext||(window as any).webkitAudioContext)(); blipGain = actx.createGain(); blipGain.gain.value=.12; blipGain.connect(actx.destination);} if(actx.state==="suspended") actx.resume().catch(()=>{}); return actx; }
-let userInteracted=false;
-function unlockAudio(){ userInteracted=true; try{ const a=audio(); if(a.state==="suspended") a.resume().catch(()=>{}); return a.state==="running"; }catch{ return false; } }
-function blip(){ if(!userInteracted||!actx||actx.state!=="running")return; try{ const a=actx; const o=a.createOscillator(), g=a.createGain(); o.type="square"; o.frequency.value=900+Math.random()*500; g.gain.setValueAtTime(.5,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.05); o.connect(g); g.connect(blipGain!); o.start(); o.stop(a.currentTime+.06);}catch{} }
-function stopBlips(){ try{ if(blipGain&&actx){ blipGain.gain.cancelScheduledValues(actx.currentTime); blipGain.gain.setValueAtTime(0,actx.currentTime); blipGain.gain.linearRampToValueAtTime(.12,actx.currentTime+.4);} }catch{} }
-function setMusic(on:boolean){ try{ const a=audio(); musicNodes.forEach(o=>{try{o.stop()}catch{}}); musicNodes=[]; if(!on) return;
+let userInteracted=false, pendingBlipAt=0;
+const audioListeners = new Set<(running:boolean)=>void>();
+function notifyAudio(){ const r=!!actx&&actx.state==="running"; audioListeners.forEach(f=>{try{f(r)}catch{}}); }
+function ensureAudio(){ if(!actx){ actx = new (window.AudioContext||(window as any).webkitAudioContext)();
+    blipGain = actx.createGain(); blipGain.gain.value=BLIP_LEVEL; blipGain.connect(actx.destination);
+    actx.onstatechange=notifyAudio; } return actx; }
+async function unlockAudio():Promise<boolean>{ userInteracted=true;
+  try{ const a=ensureAudio();
+    if(a.state!=="running") await a.resume();
+    notifyAudio(); return a.state==="running";
+  }catch{ notifyAudio(); return false; } }
+function playBlip(a:AudioContext){ try{ const t=a.currentTime;
+    const o=a.createOscillator(), g=a.createGain();
+    o.type="triangle"; o.frequency.value=840+Math.random()*360;
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(.2,t+.006);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.06);
+    o.connect(g); g.connect(blipGain!); o.start(t); o.stop(t+.07);
+  }catch{} }
+function blip(){ if(!userInteracted) return;
+  try{ const a=ensureAudio();
+    if(a.state==="running"){ playBlip(a); return; }
+    /* still waking up: remember one blip and play it the moment the
+       context runs, instead of silently dropping every keystroke */
+    pendingBlipAt=Date.now();
+    void unlockAudio().then(ok=>{ if(ok&&Date.now()-pendingBlipAt<700) playBlip(a); });
+  }catch{} }
+function stopBlips(){ pendingBlipAt=0;
+  try{ if(blipGain&&actx){ const t=actx.currentTime, g=blipGain.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(0,t);
+    g.linearRampToValueAtTime(0,t+.3);
+    g.linearRampToValueAtTime(BLIP_LEVEL,t+.75); } }catch{} }
+function setMusic(on:boolean){ try{ const a=ensureAudio(); void unlockAudio(); musicNodes.forEach(o=>{try{o.stop()}catch{}}); musicNodes=[]; if(!on) return;
   musicGain=a.createGain(); musicGain.gain.value=0; musicGain.gain.linearRampToValueAtTime(.045,a.currentTime+1.2); musicGain.connect(a.destination);
   [110,164.81,220,261.63].forEach((f,i)=>{ const o=a.createOscillator(); o.type=i<2?"sine":"triangle"; o.frequency.value=f; o.detune.value=i*3-4; o.connect(musicGain!); o.start(); musicNodes.push(o); });
 }catch{} }
@@ -117,6 +149,8 @@ export default function TerminalWorld(){
   const [quoteIdx,setQuoteIdx]=useState(0);
   const [typedCount,setTypedCount]=useState(0);
   const [soundReady,setSoundReady]=useState(false);
+  const [mouseRun,setMouseRun]=useState(0);
+  const [mouseWiggle,setMouseWiggle]=useState(false);
   const startRef=useRef(Date.now());
   const tourToken=useRef(0);
   const inputRef=useRef<HTMLInputElement>(null);
@@ -147,14 +181,26 @@ export default function TerminalWorld(){
     window.addEventListener("keydown",key);
     return ()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener("keydown",key);}; },[phase,finishWelcome]);
   useEffect(()=>{ if(phase==="terminal"&&pendingTour.current){ pendingTour.current=false; const t=setTimeout(()=>startTourRef.current(),350); return ()=>clearTimeout(t);} },[phase]);
-  useEffect(()=>{ const mark=()=>{ if(unlockAudio()) setSoundReady(true); else setTimeout(()=>setSoundReady(!!actx&&actx.state==="running"),120); };
+  /* every real interaction tries to wake the shared context until it
+     is actually running; the indicator follows the context state */
+  useEffect(()=>{ const onState=(r:boolean)=>setSoundReady(r);
+    audioListeners.add(onState); onState(!!actx&&actx.state==="running");
+    const mark=()=>{ if(actx&&actx.state==="running"){ setSoundReady(true); return; }
+      void unlockAudio().then(ok=>setSoundReady(ok)); };
     window.addEventListener("pointerdown",mark,true); window.addEventListener("keydown",mark,true); window.addEventListener("touchstart",mark,true);
-    return ()=>{window.removeEventListener("pointerdown",mark,true);window.removeEventListener("keydown",mark,true);window.removeEventListener("touchstart",mark,true);}; },[]);
+    return ()=>{audioListeners.delete(onState);
+      window.removeEventListener("pointerdown",mark,true);window.removeEventListener("keydown",mark,true);window.removeEventListener("touchstart",mark,true);}; },[]);
   useEffect(()=>{ const iv=setInterval(()=>setQuoteIdx(i=>(i+1)%QUOTES.length),8000); return ()=>clearInterval(iv); },[]);
   useEffect(()=>{ if(phase==="terminal"){ localStorage.setItem("gs-terminal-visited","1"); setTimeout(()=>inputRef.current?.focus(),60);} },[phase]);
   useEffect(()=>{ setNow(new Date()); const iv=setInterval(()=>setNow(new Date()),1000); return ()=>clearInterval(iv); },[]);
   useEffect(()=>{ const iv=setInterval(()=>{ setTipIdx(i=>{const n=(i+1)%TIPS.length; setSpeech(TIPS[n]); return n;}); },5600); return ()=>clearInterval(iv); },[]);
-  useEffect(()=>{ scrollRef.current?.scrollTo({top:scrollRef.current.scrollHeight,behavior:reduced?"auto":"smooth"}); },[lines,tourTyping,reduced]);
+  /* follow output only when the prompt would fall out of view, and
+     never yank the view if the visitor scrolled up to read */
+  const stickRef=useRef(true);
+  useEffect(()=>{ const el=scrollRef.current; if(!el) return;
+    if(stickRef.current&&el.scrollHeight>el.scrollTop+el.clientHeight+4)
+      el.scrollTop=el.scrollHeight;
+  },[lines,tourStep,topMode]);
   useEffect(()=>{ if(!topMode)return; const iv=setInterval(()=>setTopTick(t=>t+1),700); return ()=>clearInterval(iv); },[topMode]);
   useEffect(()=>{ let idle:ReturnType<typeof setTimeout>; const mv=(e:PointerEvent)=>{setCursor(c=>({...c,x:e.clientX,y:e.clientY,seen:true})); clearTimeout(idle); idle=setTimeout(()=>setCursor(c=>({...c,seen:false})),2600);};
     const dn=()=>setCursor(c=>({...c,down:true})), up=()=>setCursor(c=>({...c,down:false}));
@@ -265,6 +311,7 @@ export default function TerminalWorld(){
 
   const startTour=useCallback(async()=>{
     const token=++tourToken.current; setReplayHint(false); setPhase("terminal");
+    stickRef.current=true; if(scrollRef.current) scrollRef.current.scrollTop=0;
     const cmds=["whoami","fastfetch","skills","projects","contact"];
     for(let i=0;i<cmds.length;i++){
       if(tourToken.current!==token) return;
@@ -335,11 +382,14 @@ export default function TerminalWorld(){
       {phase==="boot"&&<div className="boot">
         <button className="skip" onClick={e=>{e.stopPropagation();enter();}}>skip boot →</button>
         <div className="boot-inner">
-          <p className="c-gray">world 01 · terminal</p>
+          <div className="boot-logo"><Logo spin={0}/></div>
+          <p className="boot-kicker">world 01 · terminal</p>
           <h2>Gurkamalpreet Singh</h2>
-          <div className="bootbar"><div style={{width:bootPct+"%"}}/></div>
-          <p className="c-gray">{bootPct}% · loading creativity, coffee, cat…</p>
-          <p className="c-purple">“A wizard is never late.”</p>
+          <div className="bootbar" role="progressbar" aria-valuenow={bootPct} aria-valuemin={0} aria-valuemax={100}><div style={{width:bootPct+"%"}}/></div>
+          <p className="boot-status"><span className="c-yellow">{bootPct}%</span><span className="c-gray"> · loading creativity, coffee, cat…</span></p>
+          <p className="c-purple boot-quote">“A wizard is never late.”</p>
+          <pre className="boot-cat" aria-hidden>{"  /\\_/\\\n ( o.o )"}</pre>
+          <p className="boot-hint">{soundReady?"typing sound on":"click anywhere for typing sound"}</p>
         </div></div>}
 
       {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} onClick={e=>{e.stopPropagation();finishWelcome();}}>
@@ -365,15 +415,16 @@ export default function TerminalWorld(){
             <span className="headquote" key={quoteIdx}>"{QUOTES[quoteIdx][0]}" <span className="c-gray">— {QUOTES[quoteIdx][1]}</span></span>
           </button>
           <div className="headbtns">
-            <button onClick={e=>{e.stopPropagation(); if(unlockAudio())setSoundReady(true); setTimeout(()=>{setSoundReady(!!actx&&actx.state==="running"); blip();},80);}} title="typing sound — browsers need one tap/click first">{soundReady?"keys on":"keys: tap"}</button>
+            <button onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{ setSoundReady(ok); if(ok) blip(); });}} title="typing sound — browsers need one tap/click first">{soundReady?"keys on":"keys: tap"}</button>
             <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"music on":"music off"}</button>
             <button onClick={e=>{e.stopPropagation();enter();}}>skip →</button>
           </div>
         </header>
 
         <div className="termbody">
-          <section className="termleft" onClick={()=>{ if(tourStep>0&&tourStep<6) stopTour(); }}>
-            <div className="termout" ref={scrollRef}>
+          <section className="termleft">
+            <div className="termout" ref={scrollRef} onScroll={e=>{ const el=e.currentTarget;
+              stickRef.current=el.scrollHeight-el.scrollTop-el.clientHeight<140; }}>
               {lines.map(l=><div key={l.id} className={`tline ${l.cls}`}>{l.node}</div>)}
               {topMode&&<div className="topbox">
                 <div className="c-yellow">top — live processes · q / Esc to exit</div>
@@ -438,7 +489,11 @@ export default function TerminalWorld(){
                   <g clipPath="url(#cat-code-clip)"><g className="pane-code">
                     {[0,96].map(dy=><g key={dy}>{[62,88,44,74,52,96,38,68].map((w,i)=>{const cols=[["#d3869b","#83a598","#a89984","#b8bb26","#fabd2f","#8ec07c","#a89984","#fe8019"],["#8ec07c","#fabd2f","#a89984","#83a598","#d3869b","#b8bb26","#a89984","#fb4934"],["#83a598","#fe8019","#a89984","#fabd2f","#8ec07c","#d3869b","#a89984","#b8bb26"]][palette];
                       return <rect key={i} x={250+(i%3)*10} y={58+dy+i*11} width={w} height="4.5" rx="2" fill={cols[i]} opacity="0.85" />;})}</g>)}
-                  </g><rect x="250" y="128" width="7" height="11" fill="#fabd2f" className="caret-blink" /></g>
+                  </g><rect x="250" y="128" width="7" height="11" fill="#fabd2f" className="caret-blink" />
+                  <g key={mouseRun} className={mouseRun?"pane-cursor run":"pane-cursor"} pointerEvents="none">
+                    <circle className="pane-cursor-ripple" cx="1" cy="1" r="4" fill="none" stroke="#fabd2f" strokeWidth="2"/>
+                    <polygon points="0,0 0,15 4.2,11.2 6.8,17 9,16 6.4,10.2 12,10.2" fill="#ebdbb2" stroke="#282828" strokeWidth="1.4" strokeLinejoin="round"/>
+                  </g></g>
                   <path d="M310 146 L310 222" stroke="#a89984" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" /><ellipse cx="310" cy="226" rx="30" ry="5" fill="#3c3836" stroke="#a89984" strokeOpacity="0.45" strokeWidth="1.4" /></g>
                 <path d="M14 230 L390 230" stroke="#a89984" strokeOpacity="0.4" strokeWidth="1.6" strokeDasharray="5 5" />
                 <g className="clickable" onClick={item("books",()=>{setSpeech("the library. Skills live here.");run("skills");})}><title>books</title>
@@ -467,10 +522,12 @@ export default function TerminalWorld(){
                   <rect x="156" y="240" width="188" height="48" fill="transparent" />
                   <polygon points="176,252 322,252 338,278 160,278" fill="#1d2021" stroke="#a89984" strokeOpacity="0.55" strokeWidth="1.5" />
                   <g fill="#a89984" opacity="0.65">{[260,269].map(y=>[188,214,240,266,292].map(x=><rect key={`${x}-${y}`} x={x} y={y} width="16" height="4" rx="2" fill={fastKeys?"#fabd2f":"#a89984"} />))}</g></g>
-                <g className="clickable" onClick={item("mouse",()=>setSpeech("the mouse moves. The cursor obeys. Mostly."))}><title>mouse</title>
+                <g className="clickable" onClick={item("mouse",()=>{ setMouseRun(n=>n+1); setMouseWiggle(true);
+                    setTimeout(()=>setMouseWiggle(false),2800);
+                    setSpeech(["the mouse moves. Watch the cursor on my screen.","click. Somewhere, a bug just got nervous.","cursor deployed. It knows the way."][mouseRun%3]); })}><title>mouse — watch the cursor</title>
                   <rect x="336" y="240" width="52" height="44" fill="transparent" />
                   <path d="M356 254 q-6 -22 14 -30" fill="none" stroke="#a89984" strokeOpacity="0.5" strokeWidth="1.6" />
-                  <ellipse cx="360" cy="266" rx="17" ry="11" fill="#3c3836" stroke="#8ec07c" strokeWidth="1.6" />
+                  <ellipse className={mouseWiggle?"pane-mouse wiggle":"pane-mouse"} cx="360" cy="266" rx="17" ry="11" fill="#3c3836" stroke="#8ec07c" strokeWidth="1.6" />
                   <path d="M360 256 L360 264" stroke="#8ec07c" strokeWidth="2" strokeLinecap="round" /></g>
                 <g className="clickable" onClick={item("coffee",()=>{setCoffeeBar(96);setSteamBurst(true);setTimeout(()=>setSteamBurst(false),1600);setSpeech("coffee refilled. Plus Ultra.");})}><title>coffee</title>
                   <rect x="224" y="168" width="66" height="66" fill="transparent" />
@@ -488,7 +545,7 @@ export default function TerminalWorld(){
                     <ellipse cx="180" cy="152" rx="14" ry="17" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.9" strokeWidth="2" transform="rotate(-18 180 152)" />
                   </g>) : (<g>
                     <ellipse className={`pane-paw-a ${fastKeys ? "pane-paw-fast" : ""}`} cx="208" cy="260" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
-                    <ellipse className={`pane-paw-b ${fastKeys ? "pane-paw-fast" : ""}`} cx="248" cy="264" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+                    <ellipse className={`pane-paw-b ${fastKeys||mouseWiggle ? "pane-paw-fast" : ""}`} cx="248" cy="264" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
                   </g>)}
                 <g className="clickable" onClick={item("cat",catClick)}><title>cat — poke it</title>
                   <circle cx="158" cy="128" r="48" fill="transparent" /><ellipse cx="158" cy="228" rx="52" ry="52" fill="transparent" /></g>

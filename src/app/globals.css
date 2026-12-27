@@ -225,3 +225,43 @@ a{color:inherit}
 @media(max-width:640px){.termout{font-size:14.5px}.headbtns{gap:8px}.headbtns button{font-size:11.5px}}
 
 @media(max-width:640px){.headmeta{display:none}}
+
+/* ---- sound/scroll/loading pass ---- */
+/* loading: truly centred composition, nothing clipped at the top */
+.boot{position:fixed;inset:0;height:100dvh;z-index:90;display:grid;place-items:center;padding:64px 24px 40px;
+  background:radial-gradient(ellipse at 50% 42%,#32302f 0%,var(--bg) 55%,var(--bgd) 130%)}
+.boot-inner{align-items:center;text-align:center;gap:16px;max-width:min(640px,92vw)}
+.boot-logo .gslogo{font-size:9px}
+.boot-kicker{margin:0;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gray)}
+.boot h2{font-size:clamp(30px,5.4vw,56px);line-height:1.05}
+.bootbar{width:min(480px,82vw)}
+.boot-status{margin:0;font-size:14.5px}
+.boot-quote{margin:0;font-size:15px}
+.boot-cat{margin:6px 0 0;font-size:13px;line-height:1.35;color:#d5c4a1}
+.boot-hint{margin:0;font-size:12px;color:#7c6f64}
+.boot .skip{top:22px;right:26px;z-index:2}
+/* cat workspace fills its pane instead of letterboxing */
+.workspace{width:114%;max-width:none;margin-left:-7%;margin-right:-7%}
+/* fastfetch colour bar spans the info column width */
+.ff-bar{width:100%}
+.ff-bar i{flex:1;width:auto}
+@media(max-width:640px){.boot{padding:56px 18px 32px}.boot-inner{gap:13px}}
+/* cursor on the cat's monitor: idle drift, click-the-mouse tour + ripple */
+.pane-cursor{transform:translate(262px,66px);animation:cursoridle 7s ease-in-out infinite;will-change:transform}
+@keyframes cursoridle{0%,100%{transform:translate(262px,66px)}45%{transform:translate(318px,84px)}70%{transform:translate(288px,108px)}}
+.pane-cursor.run{animation:cursortour 2.8s cubic-bezier(.45,.05,.35,1) 1 both}
+@keyframes cursortour{
+  0%{transform:translate(262px,66px)}
+  18%{transform:translate(332px,72px)}
+  34%{transform:translate(332px,72px)}
+  52%{transform:translate(284px,94px)}
+  68%{transform:translate(356px,106px)}
+  82%{transform:translate(356px,106px)}
+  100%{transform:translate(300px,126px)}}
+.pane-cursor-ripple{opacity:0;transform-origin:1px 1px}
+.pane-cursor.run .pane-cursor-ripple{animation:cursorripple 2.8s ease-out 1 both}
+@keyframes cursorripple{0%,26%{opacity:0;transform:scale(.4)}34%{opacity:.95;transform:scale(1)}46%{opacity:0;transform:scale(2.6)}
+  74%{opacity:0;transform:scale(.4)}82%{opacity:.95;transform:scale(1)}94%,100%{opacity:0;transform:scale(2.6)}}
+.pane-mouse{transform-origin:360px 266px}
+.pane-mouse.wiggle{animation:mousewiggle .45s ease-in-out 6}
+@keyframes mousewiggle{0%,100%{transform:rotate(0) translate(0,0)}25%{transform:rotate(-7deg) translate(-3px,-1px)}75%{transform:rotate(7deg) translate(3px,1px)}}
