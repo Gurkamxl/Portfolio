@@ -1,54 +1,26 @@
-# Gurkamalpreet Singh — Portfolio
+# The Engineer's House — Gurkamalpreet Singh
 
-Personal portfolio of **Gurkamalpreet Singh**, software engineer (B.E. CSE, Cloud
-Computing, 2026), based in India and available for work and freelance projects.
+A portfolio built as a house at dusk. Scroll flies a drone through the gate,
+in the front door, and room to room: a working terminal study, a library,
+a projects gym room with flip cards, a retro arcade with four playable
+games, and a lab. A cat guides the tour. Five keys are hidden in the rooms.
 
-The site is built as a set of connected "worlds", each with its own palette,
-motion language and sound:
+**Live:** https://portfolio-murex-eta-90.vercel.app
 
-- **Terminal OS** — the site boots like a small operating system. Press Enter to
-  go in, or type real commands (`help`, `whoami`, `skills`, `projects`,
-  `contact`, `retro`, `music`, `clear`).
-- **Hero** — warm cream editorial world with giant kinetic typography, a
-  mouse- and scroll-reactive Three.js particle field with orbit rings, a
-  scrubbed marquee, magnetic buttons, and a cat companion who greets
-  visitors, travels with the scroll, and offers tips per section.
-- **Paper world** — the hero pins while everything choreographs on scroll,
-  then releases into About (with monogram artwork), the stack, and
-  credentials, in an editorial layout with scroll-driven motion throughout.
-- More worlds (projects, retro arcade, contact) are being added in stages;
-  the navigation already routes to them.
+## Rooms
 
-Details worth noticing: a dot cursor with a trailing ring, a different motion
-treatment on every button, smooth colour transitions between worlds, and
-ambient music generated live with WebAudio (off by default, toggle in the nav —
-no audio files).
+- **Foyer** — kinetic name, architectural 3D house, liquid ripple pointer
+- **Study** — Gruvbox terminal, 30+ commands, guided tour, hidden files
+- **Library** — about, stack, credentials, clickable book shelf
+- **Gym Room** — flagship gym management system (live) plus ten clearly
+  labelled concept projects on flip cards
+- **Arcade** — Maze Chomper, Snake, Brick Breaker, House Memory
+- **Lab** — contact, key secret, progress
 
 ## Stack
 
-- Next.js (App Router) + TypeScript
-- Tailwind CSS
-- Three.js for the hero scene (dynamically imported)
-- GSAP and Framer Motion for entrance and scroll choreography, Lenis for smooth scrolling
-- WebAudio for generated ambient sound and terminal blips
+Next.js, TypeScript, Tailwind CSS, Three.js, WebAudio. 3D and games are
+lazy-loaded, rendering pauses off-screen, pixel ratio is capped, and
+progress (keys, eggs, high scores) is saved locally.
 
-## Run locally
-
-```bash
-npm install
-npm run dev
-```
-
-Then open http://localhost:3000.
-
-## Build
-
-```bash
-npm run build
-npm run start
-```
-
-## Links
-
-- GitHub: https://github.com/Gurkamxl
-- Flagship project (live): gym management system — https://gym-v2-five.vercel.app
+Vibe coded, professionally finished.

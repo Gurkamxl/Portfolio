@@ -1,5 +1,2 @@
-import Experience from "@/components/Experience";
-
-export default function Home() {
-  return <Experience />;
-}
+import House from "@/components/House";
+export default function Home() { return <House />; }
