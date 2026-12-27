@@ -25,21 +25,21 @@ const PHRASES = [
 ] as const;
 
 const PawObj = ({ c = "#f7ead2" }: { c?: string }) => (
-  <svg viewBox="0 0 60 54"><ellipse cx="30" cy="38" rx="13" ry="10" fill={c}/><circle cx="10" cy="24" r="6" fill={c}/><circle cx="22" cy="14" r="6" fill={c}/><circle cx="38" cy="14" r="6" fill={c}/><circle cx="50" cy="24" r="6" fill={c}/></svg>);
+  <svg viewBox="0 0 72 64"><g transform="translate(7 7)" fill="#0d0906" opacity=".55"><ellipse cx="30" cy="38" rx="13" ry="10"/><circle cx="10" cy="24" r="6"/><circle cx="22" cy="14" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="50" cy="24" r="6"/></g><g fill={c}><ellipse cx="30" cy="38" rx="13" ry="10"/><circle cx="10" cy="24" r="6"/><circle cx="22" cy="14" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="50" cy="24" r="6"/></g><ellipse cx="25" cy="34" rx="6" ry="4" fill="rgba(255,255,255,.55)"/><rect x="56" y="44" width="7" height="7" fill={c}/><rect x="63" y="51" width="5" height="5" fill={c} opacity=".7"/></svg>);
 const SparkObj = ({ c = "#e8a33d" }: { c?: string }) => (
-  <svg viewBox="0 0 100 100"><path d="M50 0 L60 40 L100 50 L60 60 L50 100 L40 60 L0 50 L40 40 Z" fill={c}/><path d="M50 18 L55 45 L82 50 L55 55 L50 82 L45 55 L18 50 L45 45 Z" fill="rgba(255,255,255,.35)"/></svg>);
+  <svg viewBox="0 0 112 112"><path d="M56 6 L66 46 L106 56 L66 66 L56 106 L46 66 L6 56 L46 46 Z" transform="translate(7 7)" fill="#0d0906" opacity=".55"/><path d="M50 0 L60 40 L100 50 L60 60 L50 100 L40 60 L0 50 L40 40 Z" fill={c}/><path d="M50 0 L60 40 L50 50 L40 40 Z" fill="rgba(255,255,255,.65)"/><path d="M100 50 L60 60 L50 50 L60 40 Z" fill="rgba(0,0,0,.18)"/><path d="M50 100 L40 60 L50 50 L60 60 Z" fill="rgba(0,0,0,.30)"/><path d="M0 50 L40 40 L50 50 L40 60 Z" fill="rgba(255,255,255,.28)"/><rect x="88" y="8" width="8" height="8" fill={c}/><rect x="98" y="18" width="5" height="5" fill={c} opacity=".7"/></svg>);
 const CursorObj = ({ c = "#f2e8d5" }: { c?: string }) => (
-  <svg viewBox="0 0 80 100"><path d="M8 4 L72 52 L44 58 L58 92 L40 100 L26 66 L8 84 Z" fill={c} stroke="#171310" strokeWidth="4" strokeLinejoin="round"/></svg>);
+  <svg viewBox="0 0 96 112"><path d="M8 4 L72 52 L44 58 L58 92 L40 100 L26 66 L8 84 Z" transform="translate(11 10)" fill="#0d0906" opacity=".6"/><path d="M8 4 L72 52 L44 58 L58 92 L40 100 L26 66 L8 84 Z" transform="translate(5 5)" fill="#9a743f"/><path d="M8 4 L72 52 L44 58 L58 92 L40 100 L26 66 L8 84 Z" fill={c} stroke="#171310" strokeWidth="4" strokeLinejoin="round"/><path d="M8 4 L40 28 L26 66 L8 84 Z" fill="rgba(255,255,255,.55)"/><path d="M44 58 L58 92 L40 100 L34 72 Z" fill="rgba(0,0,0,.16)"/><rect x="76" y="30" width="8" height="8" fill={c}/><rect x="86" y="42" width="5" height="5" fill={c} opacity=".7"/></svg>);
 const TermObj = () => (
-  <svg viewBox="0 0 140 104"><rect x="4" y="4" width="132" height="96" rx="12" fill="#1d1712" stroke="#e8a33d" strokeWidth="4"/><circle cx="22" cy="20" r="5" fill="#c2542a"/><circle cx="40" cy="20" r="5" fill="#e8a33d"/><circle cx="58" cy="20" r="5" fill="#8ec07c"/><path d="M20 46 L40 58 L20 70" fill="none" stroke="#f2e8d5" strokeWidth="6" strokeLinecap="round"/><rect x="48" y="64" width="34" height="7" rx="3" fill="#e8a33d"/></svg>);
+  <svg viewBox="0 0 156 118"><path d="M16 16 L140 16 L152 28 L152 104 L28 104 L16 92 Z" fill="#0d0906" opacity=".55"/><path d="M128 4 L140 16 L140 92 L128 104 Z" fill="#8a5a1e"/><path d="M4 104 L128 104 L140 92 L16 92 Z" fill="#6e4517"/><rect x="4" y="4" width="124" height="100" rx="12" fill="#241a12" stroke="#e8a33d" strokeWidth="4"/><rect x="12" y="30" width="108" height="62" rx="6" fill="#120d09"/><path d="M12 30 H120 L84 92 H12 Z" fill="rgba(247,234,210,.10)"/><path d="M12 42 H120 M12 54 H120 M12 66 H120 M12 78 H120" stroke="rgba(232,163,61,.16)" strokeWidth="2"/><circle cx="22" cy="18" r="5" fill="#c2542a"/><circle cx="40" cy="18" r="5" fill="#e8a33d"/><circle cx="58" cy="18" r="5" fill="#8ec07c"/><path d="M24 48 L44 60 L24 72" fill="none" stroke="#f2e8d5" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><rect x="54" y="66" width="36" height="8" rx="2" fill="#e8a33d"/><rect x="98" y="40" width="7" height="7" fill="#e8a33d"/><rect x="107" y="49" width="5" height="5" fill="#e8a33d" opacity=".65"/></svg>);
 const DbObj = ({ c = "#c2542a" }: { c?: string }) => (
-  <svg viewBox="0 0 110 120"><ellipse cx="55" cy="18" rx="46" ry="15" fill={c}/><path d="M9 18 V58 a46 15 0 0 0 92 0 V18" fill={c} opacity=".82"/><path d="M9 58 V98 a46 15 0 0 0 92 0 V58" fill={c} opacity=".62"/><ellipse cx="55" cy="18" rx="30" ry="9" fill="rgba(255,255,255,.35)"/></svg>);
+  <svg viewBox="0 0 122 132"><g transform="translate(8 8)" opacity=".5"><ellipse cx="55" cy="18" rx="46" ry="15" fill="#0d0906"/><path d="M9 18 V98 a46 15 0 0 0 92 0 V18" fill="#0d0906"/></g><ellipse cx="55" cy="18" rx="46" ry="15" fill={c}/><path d="M9 18 V58 a46 15 0 0 0 92 0 V18" fill={c} opacity=".85"/><path d="M9 58 V98 a46 15 0 0 0 92 0 V58" fill={c} opacity=".65"/><path d="M9 18 V98 a46 15 0 0 0 30 12 V26 a46 15 0 0 1 -30 -8Z" fill="rgba(255,255,255,.28)"/><path d="M72 30 V104 a46 15 0 0 0 29 -6 V18 a46 15 0 0 1 -29 12Z" fill="rgba(0,0,0,.22)"/><ellipse cx="55" cy="18" rx="30" ry="9" fill="rgba(255,255,255,.4)"/></svg>);
 const CatObj = ({ c = "#f2e8d5" }: { c?: string }) => (
-  <svg viewBox="0 0 120 104"><path d="M22 38 L14 8 L44 24 M98 38 L106 8 L76 24" fill="none" stroke={c} strokeWidth="7" strokeLinejoin="round"/><ellipse cx="60" cy="58" rx="42" ry="36" fill="none" stroke={c} strokeWidth="7"/><circle cx="44" cy="54" r="5" fill={c}/><circle cx="76" cy="54" r="5" fill={c}/><path d="M54 70 q6 6 12 0" fill="none" stroke={c} strokeWidth="5" strokeLinecap="round"/></svg>);
+  <svg viewBox="0 0 134 118"><g transform="translate(8 8)" opacity=".55"><path d="M22 40 L14 8 L46 26 L74 26 L106 8 L98 40 a44 38 0 1 1 -76 0Z" fill="#0d0906"/></g><path d="M22 40 L14 8 L46 26 L74 26 L106 8 L98 40 a44 38 0 1 1 -76 0Z" fill="#1b140e" stroke={c} strokeWidth="6" strokeLinejoin="round"/><path d="M24 34 L20 18 L38 28 Z M96 34 L100 18 L82 28 Z" fill="#c2542a"/><path d="M26 44 a40 34 0 0 1 26 -18 a44 38 0 0 0 -18 66 a40 34 0 0 1 -8 -48Z" fill="rgba(255,255,255,.13)"/><circle cx="44" cy="56" r="5.5" fill={c}/><circle cx="76" cy="56" r="5.5" fill={c}/><path d="M57 68 h6 l-3 4 Z" fill="#e8a33d"/><path d="M52 76 q8 7 16 0 M14 64 h18 M16 76 l16 -4 M106 64 H88 M104 76 l-16 -4" fill="none" stroke={c} strokeWidth="4" strokeLinecap="round"/><rect x="112" y="88" width="7" height="7" fill={c}/><rect x="121" y="97" width="5" height="5" fill={c} opacity=".65"/></svg>);
 const GsObj = ({ c = "#e8a33d" }: { c?: string }) => (
-  <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke={c} strokeWidth="5" strokeDasharray="8 7"/><text x="60" y="76" textAnchor="middle" fontFamily="Georgia,serif" fontStyle="italic" fontWeight="700" fontSize="44" fill={c}>GS</text></svg>);
+  <svg viewBox="0 0 132 132"><circle cx="68" cy="68" r="54" fill="#0d0906" opacity=".5"/><circle cx="60" cy="60" r="54" fill="rgba(23,19,16,.88)" stroke={c} strokeWidth="5" strokeDasharray="8 7"/><path d="M18 38 a54 54 0 0 1 42 -32 a54 54 0 0 0 -24 88 a54 54 0 0 1 -18 -56Z" fill="rgba(255,255,255,.14)"/><text x="60" y="77" textAnchor="middle" fontFamily="Georgia,serif" fontStyle="italic" fontWeight="700" fontSize="44" fill={c}>GS</text></svg>);
 const CodeObj = ({ c = "#e8a33d" }: { c?: string }) => (
-  <svg viewBox="0 0 140 90"><path d="M42 14 L10 45 L42 76 M98 14 L130 45 L98 76" fill="none" stroke={c} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/><path d="M80 8 L60 82" stroke={c} strokeWidth="11" strokeLinecap="round"/></svg>);
+  <svg viewBox="0 0 154 102"><g transform="translate(8 8)" opacity=".5"><path d="M42 14 L10 45 L42 76 M98 14 L130 45 L98 76" fill="none" stroke="#0d0906" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/><path d="M80 8 L60 82" stroke="#0d0906" strokeWidth="11" strokeLinecap="round"/></g><path d="M42 14 L10 45 L42 76 M98 14 L130 45 L98 76" fill="none" stroke={c} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/><path d="M80 8 L60 82" stroke={c} strokeWidth="11" strokeLinecap="round"/><path d="M42 14 L10 45 L24 45 L48 22 Z M80 8 L68 46 L76 46 L86 14 Z" fill="rgba(255,255,255,.4)"/></svg>);
 const CLAUSE_OBJECTS = [
   [<SparkObj key="a" c="#f7ead2" />, <TermObj key="b" />],
   [<CursorObj key="a" />, <CatObj key="b" />],
@@ -423,9 +423,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   opacity: burst > 0 && p < clauseStart + clauseLen * .3 ? 1 : 0,
                   transform: `translate(-50%,-50%) rotate(${(shrink * 40 + burst * 130).toFixed(1)}deg) scale(${(.035 + shrink * .05 + burst * 1.25).toFixed(3)})` }} />
                 {/* colour flips as masked burst wedges, alternating origins */}
-                {PHRASES.map((ph, i) => i === 0 ? null : (
+                {PHRASES.map((ph, i) => (
                   <div key={i} className="hs-cover" aria-hidden style={{ background: ph.cover,
-                    clipPath: wedge(ease(seg(clauseT(i), 0, .3)), i % 2 ? 82 : 18, i % 2 ? 78 : 22) }} />
+                    clipPath: i === 0
+                      ? wedge(ease(seg(p, .2, .315)), 30, 20)
+                      : wedge(ease(seg(clauseT(i), 0, .3)), i % 2 ? 82 : 18, i % 2 ? 78 : 22) }} />
                 ))}
                 <div className="hs-cover" aria-hidden style={{ background: "#14100c",
                   clipPath: wedge(ease(seg(p, .9, .945)), 50, 50) }} />
@@ -434,12 +436,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
                 {/* accumulating line: each clause lands here as it shrinks */}
                 <div className="hs-accum" aria-hidden style={{ opacity: 1 - finalT, color: onLight ? "#241a10" : "#f2e8d5" }}>
-                  <span style={{ opacity: settled(0) * .9 }}>I build</span>
+                  <span style={{ opacity: settled(0) * .9 }}>I build{" "}</span>
                   {PHRASES.map((ph, i) => (
                     <span key={i} style={{ opacity: settled(i) * (i === active ? .95 : .5) }}>
                       {ph.t.toLowerCase().split(" ").map((w, wi) => (
-                        <b key={wi} style={w === ph.key.toLowerCase() ? { color: ph.accent === "#f7ead2" || ph.accent === "#fff3da" ? "#c2542a" : ph.accent } : undefined}>{w} </b>
-                      ))}
+                        <b key={wi} style={w === ph.key.toLowerCase() ? { color: onLight ? (i === 0 ? "#f7ead2" : "#c2542a") : "#e8a33d" } : undefined}>{w}</b>
+                      ))}{" "}
                     </span>
                   ))}
                 </div>
@@ -447,7 +449,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 {/* ghost of previous clause behind the current one */}
                 {active > 0 && p >= clauseStart && finalT < .5 && (
                   <div className="hs-ghostprev" aria-hidden style={{
-                    opacity: .13 * (1 - ease(seg(clauseT(active), .55, .85))),
+                    opacity: .21 * (1 - ease(seg(clauseT(active), .55, .85))),
+                    fontSize: PHRASES[active - 1].t.length > 18 ? "clamp(2.4rem,9vw,9.5rem)" : "clamp(2.8rem,11vw,11.5rem)",
                     color: PHRASES[active].ink }}>{PHRASES[active - 1].t}</div>
                 )}
 
@@ -480,7 +483,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   return <div key={i} className="hs-phrase" aria-hidden style={{
                     color: ph.ink, opacity: (1 - settle) * (1 - finalT),
                     fontSize: ph.t.length > 26 ? "clamp(2.6rem,9.8vw,10.5rem)" : ph.t.length > 18 ? "clamp(3rem,12.8vw,13.5rem)" : "clamp(3.4rem,15.8vw,16.5rem)",
-                    transform: `translate(-50%, calc(-50% + ${(-settle * 34).toFixed(1)}vh)) scale(${(1 - settle * .8).toFixed(3)})` }}>
+                    transform: `translate(-50%, calc(-46% + ${(-settle * 36).toFixed(1)}vh)) scale(${(1 - settle * .8).toFixed(3)})` }}>
                     {words.map((word, wi) => {
                       const isKey = word === ph.key;
                       return <span key={wi} className="hs-word" style={isKey ? {
@@ -527,6 +530,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   <span>nothing decorative without a <b>job</b>.</span>
                 </div>
 
+                <div className="hs-floor" aria-hidden style={{ color: chrome, opacity: (p >= clauseStart ? 1 : 0) * (1 - finalT) }}>
+                  <span>02</span><i><b style={{ transform: `scaleX(${clamp01((p - clauseStart) / (clauseLen * PHRASES.length))})` }} /></i>
+                  <span>{String(Math.min(active + 1, PHRASES.length)).padStart(2, "0")} / 05 ✳</span>
+                </div>
                 <p className="h-sentence-meta" style={{ color: chrome, opacity: 1 - noText }}>
                   <span>{String(Math.round(p * 100)).padStart(3, "0")}%</span>
                   {p > .96
