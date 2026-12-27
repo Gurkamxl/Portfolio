@@ -94,13 +94,17 @@ function playBlip(a:AudioContext){ try{ const t=a.currentTime;
     g.gain.exponentialRampToValueAtTime(.0001,t+.06);
     o.connect(g); g.connect(blipGain!); o.start(t); o.stop(t+.07);
   }catch{} }
+let pendingBlips=0;
 function blip(){ if(!userInteracted) return;
   try{ const a=ensureAudio();
     if(a.state==="running"){ playBlip(a); return; }
-    /* still waking up: remember one blip and play it the moment the
-       context runs, instead of silently dropping every keystroke */
-    pendingBlipAt=Date.now();
-    void unlockAudio().then(ok=>{ if(ok&&Date.now()-pendingBlipAt<700) playBlip(a); });
+    /* still waking up (clicked during boot/welcome/tour): queue the
+       keystrokes and replay the recent ones spaced out the moment
+       the context runs, instead of dropping them silently */
+    pendingBlipAt=Date.now(); pendingBlips=Math.min(pendingBlips+1,4);
+    void unlockAudio().then(ok=>{ if(!ok) return;
+      const n=Date.now()-pendingBlipAt<1500?pendingBlips:0; pendingBlips=0;
+      for(let i=0;i<n;i++) setTimeout(()=>{ if(actx&&actx.state==="running") playBlip(actx); },i*75); });
   }catch{} }
 function stopBlips(){ pendingBlipAt=0;
   try{ if(blipGain&&actx){ const t=actx.currentTime, g=blipGain.gain;
@@ -134,6 +138,8 @@ export default function TerminalWorld(){
   const [catClicks,setCatClicks]=useState(0);
   const [disturbed,setDisturbed]=useState(false);
   const [coffeeBar,setCoffeeBar]=useState(72);
+  const [creativityBar,setCreativityBar]=useState(86);
+  const [catFocusBar,setCatFocusBar]=useState(88);
   const [lampOn,setLampOn]=useState(true);
   const [palette,setPalette]=useState(0);
   const [fastKeys,setFastKeys]=useState(false);
@@ -191,6 +197,19 @@ export default function TerminalWorld(){
     return ()=>{audioListeners.delete(onState);
       window.removeEventListener("pointerdown",mark,true);window.removeEventListener("keydown",mark,true);window.removeEventListener("touchstart",mark,true);}; },[]);
   useEffect(()=>{ const iv=setInterval(()=>setQuoteIdx(i=>(i+1)%QUOTES.length),8000); return ()=>clearInterval(iv); },[]);
+  /* live monitor bars: smooth drift, no jitter; static under reduced motion.
+     creativity wanders, coffee slowly drains (click/command refills to 96),
+     cat-focus climbs while typing and dips when the cat is disturbed */
+  const typingNow=tourTyping!==null||fastKeys||input.length>0;
+  useEffect(()=>{ if(reduced||phase!=="terminal")return;
+    let t=Math.random()*100;
+    const iv=setInterval(()=>{ t+=0.55;
+      setCreativityBar(86+Math.sin(t*0.7)*5+Math.sin(t*0.23+1.7)*3);
+      setCoffeeBar(c=>Math.max(52,c-0.22));
+      setCatFocusBar(f=>{ const target=disturbed?14:typingNow?96:88+Math.sin(t*0.5)*4;
+        return f+(target-f)*0.16; });
+    },900);
+    return ()=>clearInterval(iv); },[reduced,phase,disturbed,typingNow]);
   useEffect(()=>{ if(phase==="terminal"){ localStorage.setItem("gs-terminal-visited","1"); setTimeout(()=>inputRef.current?.focus(),60);} },[phase]);
   useEffect(()=>{ setNow(new Date()); const iv=setInterval(()=>setNow(new Date()),1000); return ()=>clearInterval(iv); },[]);
   useEffect(()=>{ const iv=setInterval(()=>{ setTipIdx(i=>{const n=(i+1)%TIPS.length; setSpeech(TIPS[n]); return n;}); },5600); return ()=>clearInterval(iv); },[]);
@@ -311,6 +330,7 @@ export default function TerminalWorld(){
 
   const startTour=useCallback(async()=>{
     const token=++tourToken.current; setReplayHint(false); setPhase("terminal");
+    if(userInteracted) await Promise.race([unlockAudio(),sleep(450)]);
     stickRef.current=true; if(scrollRef.current) scrollRef.current.scrollTop=0;
     const cmds=["whoami","fastfetch","skills","projects","contact"];
     for(let i=0;i<cmds.length;i++){
@@ -392,14 +412,21 @@ export default function TerminalWorld(){
           <p className="boot-hint">{soundReady?"typing sound on":"click anywhere for typing sound"}</p>
         </div></div>}
 
-      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} onClick={e=>{e.stopPropagation();finishWelcome();}}>
+      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok) blip();});}}>
         {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,["--i" as any]:i}}/>)}
+        <div className="welcome-frame" aria-hidden/>
+        <div className="welcome-top" aria-hidden><span className="welcome-mark">GS<span className="welcome-dot">.</span></span><span>WORLD 01 — TERMINAL</span><span className="hide-m">EST. 2026 · INDIA</span></div>
         <div className="welcome-text">
-          <p className="welcome-kicker">WORLD 01 · TERMINAL</p>
-          <h2>Welcome<span className="c-orange">.</span></h2>
+          <p className="welcome-kicker"><i/>THE PORTFOLIO OF<i/></p>
+          <h2>Welcome<span className="welcome-dot">.</span></h2>
           <p className="welcome-name">Gurkamalpreet Singh</p>
+          <p className="welcome-rule" aria-hidden><i/></p>
           <p className="welcome-ser">software engineer — India, remote worldwide</p>
-          <p className="welcome-skip">click anywhere for typing sound · Enter / Esc to skip</p>
+        </div>
+        <div className="welcome-bottom">
+          <span className="welcome-quote hide-m">“A wizard is never late.”</span>
+          <span className={`welcome-sound ${soundReady?"on":""}`}>{soundReady?"♪ typing sound on":"click anywhere for typing sound"}</span>
+          <span className="welcome-skip hide-m">Enter / Esc to skip</span>
         </div>
       </div>}
 
@@ -558,8 +585,8 @@ export default function TerminalWorld(){
                 {clockMode===2?<><span className="clockbig">{dateStr}</span><span className="c-gray">session up {uptime()} · IST</span></>
                 :<><span className="clockbig">{clockStr.split(":").map((p,i)=><span key={i}>{i>0&&<span className="colon">:</span>}{p}</span>)}</span><span className="c-gray">{dateStr} · IST</span></>}
               </button>
-              {[["creativity",86],["coffee",coffeeBar],["cat-focus",disturbed?12:88]].map(([n,v])=>(
-                <div className="bar" key={n as string}><span>{n}</span><div><i style={{width:v+"%"}}/></div><b>{v}%</b></div>))}
+              {[["creativity",creativityBar],["coffee",coffeeBar],["cat-focus",catFocusBar]].map(([n,v])=>(
+                <div className="bar" key={n as string}><span>{n}</span><div><i style={{width:(v as number)+"%"}}/></div><b>{Math.round(v as number)}%</b></div>))}
               <div className="pane-status">
                 <div><span className="c-gray">status</span><span><span className="c-green">●</span> available for work</span></div>
                 <div><span className="c-gray">flagship</span><span>gym system · live</span></div>
