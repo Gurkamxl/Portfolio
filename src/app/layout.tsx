@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${archivo.variable} ${serif.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <head><style dangerouslySetInnerHTML={{__html:"html,body{background:#1d2021;color:#ebdbb2;margin:0;min-height:100%}"}}/></head>
+      <body style={{background:"#1d2021"}}>{children}</body>
     </html>
   );
 }

@@ -92,7 +92,7 @@ export default function TerminalWorld(){
   const [spin,setSpin]=useState(0);
   const [replayHint,setReplayHint]=useState(false);
   const [toast,setToast]=useState("");
-  const [cursor,setCursor]=useState({x:-100,y:-100,down:false});
+  const [cursor,setCursor]=useState({x:-100,y:-100,down:false,seen:false});
   const [reduced,setReduced]=useState(false);
   const startRef=useRef(Date.now());
   const tourToken=useRef(0);
@@ -121,7 +121,7 @@ export default function TerminalWorld(){
   useEffect(()=>{ const iv=setInterval(()=>{ setTipIdx(i=>{const n=(i+1)%TIPS.length; setSpeech(TIPS[n]); return n;}); },5600); return ()=>clearInterval(iv); },[]);
   useEffect(()=>{ scrollRef.current?.scrollTo({top:scrollRef.current.scrollHeight,behavior:reduced?"auto":"smooth"}); },[lines,tourTyping,reduced]);
   useEffect(()=>{ if(!topMode)return; const iv=setInterval(()=>setTopTick(t=>t+1),700); return ()=>clearInterval(iv); },[topMode]);
-  useEffect(()=>{ const mv=(e:PointerEvent)=>setCursor(c=>({...c,x:e.clientX,y:e.clientY}));
+  useEffect(()=>{ let idle:ReturnType<typeof setTimeout>; const mv=(e:PointerEvent)=>{setCursor(c=>({...c,x:e.clientX,y:e.clientY,seen:true})); clearTimeout(idle); idle=setTimeout(()=>setCursor(c=>({...c,seen:false})),2600);};
     const dn=()=>setCursor(c=>({...c,down:true})), up=()=>setCursor(c=>({...c,down:false}));
     window.addEventListener("pointermove",mv); window.addEventListener("pointerdown",dn); window.addEventListener("pointerup",up);
     return ()=>{window.removeEventListener("pointermove",mv);window.removeEventListener("pointerdown",dn);window.removeEventListener("pointerup",up);}; },[]);
@@ -161,11 +161,16 @@ export default function TerminalWorld(){
         L(<span className="c-yellow">— do not press</span>),
         L(<span className="c-gray">  sudo · rm · matrix · coffee · fortune · cowsay · sl · vim · ping · hack · meow · secret · rules · konami</span>)); break;
       case "whoami": case "whois": out(L(<b>Gurkamalpreet Singh</b>),L(<span className="c-gray">Software Engineer — B.E. CSE, Cloud Computing, 2026 · India, remote worldwide.</span>),L("I build full-stack and cloud products end to end — database to the last pixel of motion.")); break;
-      case "fastfetch": case "neofetch": out(
-        L(<span><span className="c-orange">guest</span><span className="c-gray">@</span><span className="c-aqua">portfolio</span></span>),
-        L(<span className="c-gray">─────────────────────────</span>),
-        ...[["OS","GS-OS (terminal world)"],["Host","Gurkamalpreet Singh"],["Kernel","software-engineer 2026"],["Uptime",uptime()],["Shell","guest-shell · Gruvbox"],["Degree","B.E. CSE · Cloud Computing"],["Location","India · remote worldwide"],["Flagship","gym management system — live"]].map(([k,v])=>L(<span><span className="c-yellow">{k.padEnd(9)}</span><span className="c-gray">: </span>{v}</span>)),
-        L(<span>{["#fb4934","#b8bb26","#fabd2f","#83a598","#d3869b","#8ec07c","#fe8019","#ebdbb2"].map(c=><span key={c} style={{background:c,color:c}}>███</span>)}</span>)); break;
+      case "fastfetch": case "neofetch": out(L(
+        <span className="ff">
+          <span className="ff-logo" aria-hidden>{GS_LOGO.map((r,i)=><span key={i} className="ff-row"><span className="c-orange">{r.slice(0,9)}</span><span className="c-yellow">{r.slice(9)}</span></span>)}</span>
+          <span className="ff-info">
+            <span><span className="c-orange">guest</span><span className="c-gray">@</span><span className="c-aqua">portfolio</span></span>
+            <span className="c-gray">─────────────────────────</span>
+            {[["OS","GS-OS (terminal world)"],["Host","Gurkamalpreet Singh"],["Kernel","software-engineer 2026"],["Uptime",uptime()],["Shell","guest-shell · Gruvbox"],["Degree","B.E. CSE · Cloud Computing"],["Location","India · remote worldwide"],["Flagship","gym management system — live"]].map(([k,v])=><span key={k}><span className="c-yellow">{k.padEnd(9)}</span><span className="c-gray">: </span>{v}</span>)}
+            <span>{["#fb4934","#b8bb26","#fabd2f","#83a598","#d3869b","#8ec07c","#fe8019","#ebdbb2"].map(c=><span key={c} style={{background:c,color:c}}>███</span>)}</span>
+          </span>
+        </span>)); break;
       case "skills": case "stack": out(
         L(<span className="c-yellow">Languages   </span>),L("  TypeScript · JavaScript · SQL · Rust (learning in public)"),
         L(<span className="c-yellow">Frontend    </span>),L("  Next.js · React · Tailwind · Three.js · GSAP · Framer Motion"),
@@ -258,12 +263,15 @@ export default function TerminalWorld(){
   const catClick=()=>{ const n=catClicks+1; setCatClicks(n); setDisturbed(true); setSpeech(CAT_LINES[Math.min(n-1,CAT_LINES.length-1)]);
     setTimeout(()=>setDisturbed(false),3600); };
   const item=(name:string,fn:()=>void)=>(e:React.SyntheticEvent)=>{ e.stopPropagation(); fn(); };
-  const clockStr=(now??new Date(0)).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour12:clockMode===1,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const istParts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(now??new Date(0));
+  const ip=(t:string)=>istParts.find(x=>x.type===t)?.value??"00";
+  const h24=Number(ip("hour"))%24;
+  const clockStr=`${String(clockMode===1?((h24+11)%12)+1:h24).padStart(2,"0")}:${ip("minute")}:${ip("second")}`;
   const dateStr=(now??new Date(0)).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",year:"numeric"});
 
   if(phase==="entered") return (
     <main className="entered">
-      <div className="cursor-block" style={{left:cursor.x,top:cursor.y,transform:`translate(-50%,-50%) scale(${cursor.down?.8:1})`}}/>
+      <div className="cursor-block" style={{left:cursor.x,top:cursor.y,opacity:cursor.seen?1:0,transform:`translate(-50%,-50%) scale(${cursor.down?.8:1})`}}/>
       <p className="kicker2">WORLD 01 · TERMINAL — COMPLETE</p>
       <h1>Gurkamalpreet<br/>Singh<span className="c-orange">.</span></h1>
       <p className="entered-sub">The next world is being built. For now, the terminal is the whole show — and it has secrets.</p>
@@ -277,7 +285,7 @@ export default function TerminalWorld(){
 
   return (
     <main className="termworld" onClick={()=>inputRef.current?.focus()}>
-      <div className="cursor-block" style={{left:cursor.x,top:cursor.y,transform:`translate(-50%,-50%) scale(${cursor.down?.8:1})`}}/>
+      <div className="cursor-block" style={{left:cursor.x,top:cursor.y,opacity:cursor.seen?1:0,transform:`translate(-50%,-50%) scale(${cursor.down?.8:1})`}}/>
       {toast&&<div className="toast2">{toast}</div>}
       {matrix&&<canvas ref={matrixRef} className="matrixcv" onClick={()=>setMatrix(false)}/>}
       {crash&&<div className="crash"><p className="c-red">KERNEL PANIC — rm -rf /</p><p className="c-gray">rebooting… the cat is holding the power button</p></div>}
@@ -300,7 +308,7 @@ export default function TerminalWorld(){
         <p className="c-gray mono-sm">click / Enter / Esc to skip</p>
       </div>}
 
-      <div className={`termwrap ${phase==="gate"?"blurred":""}`} aria-hidden={phase==="gate"}>
+      {(phase==="gate"||phase==="terminal")&&<div className={`termwrap ${phase==="gate"?"blurred":""}`} aria-hidden={phase==="gate"}>
         <header className="termhead">
           <button className="logobtn" title="GS — click to spin" onClick={e=>{e.stopPropagation();setSpin(s=>s+360);}}><Logo spin={spin}/></button>
           <div className="headmeta">
@@ -354,60 +362,84 @@ export default function TerminalWorld(){
           <aside className="pane" onClick={e=>e.stopPropagation()}>
             <div className="pane-top">
               <div className="pane-label">pane 01 · cat@work · <span className={disturbed?"c-red":"c-green"}>● {disturbed?"disturbed":"coding"}</span></div>
-              <svg viewBox="0 0 360 250" className="workspace" role="img" aria-label="Cat coding at a desk">
-                {lampOn&&<ellipse cx="70" cy="120" rx="95" ry="80" fill="#fabd2f" opacity=".06"/>}
-                <rect x="18" y="196" width="324" height="8" rx="3" fill="#504945"/>
-                <rect x="30" y="204" width="8" height="34" fill="#3c3836"/><rect x="322" y="204" width="8" height="34" fill="#3c3836"/>
-                {/* shelf + plant */}
-                <rect x="252" y="52" width="92" height="5" fill="#504945"/>
-                <g className="clickable" onClick={item("plant",()=>{setTipIdx(i=>(i+1)%TIPS.length);setSpeech("The plant says: water your commits.");})}>
-                  <title>plant</title><rect x="292" y="34" width="18" height="18" rx="2" fill="#d65d0e"/>
-                  <path d="M301 34 C290 18 282 22 284 10 M301 34 C301 16 310 14 314 6 M301 34 C312 22 320 26 320 16" stroke="#8ec07c" strokeWidth="3" fill="none" strokeLinecap="round"/></g>
-                {/* sticky */}
-                <g className="clickable" onClick={item("sticky",()=>setSpeech("note says: type `secret`"))}>
-                  <title>sticky note</title><rect x="256" y="66" width="26" height="26" fill="#fabd2f" transform="rotate(-4 269 79)"/><path d="M261 74h16M261 81h12" stroke="#282828" strokeWidth="2"/></g>
-                {/* lamp */}
-                <g className="clickable" onClick={item("lamp",()=>{setLampOn(v=>!v);setSpeech(lampOn?"lights out. Dark mode, literally.":"let there be light. And code.");})}>
-                  <title>lamp</title><ellipse cx="52" cy="196" rx="18" ry="5" fill="#665c54"/><path d="M52 196 L66 138 L92 116" stroke="#a89984" strokeWidth="5" fill="none" strokeLinecap="round"/>
-                  <path d="M92 100 L116 124 L84 132 Z" fill={lampOn?"#fabd2f":"#665c54"}/>{lampOn&&<circle cx="98" cy="124" r="6" fill="#fff3c4"/>}</g>
-                {/* monitor */}
-                <g className="clickable" onClick={item("monitor",()=>{setPalette(p=>(p+1)%3);setSpeech("palette changed. Taste is a feature.");run("fastfetch");})}>
-                  <title>monitor</title><rect x="118" y="58" width="124" height="84" rx="6" fill="#1d2021" stroke="#504945" strokeWidth="3"/>
-                  {[0,1,2,3,4,5].map(i=>{const cols=[["#b8bb26","#83a598","#d3869b"],["#fabd2f","#fe8019","#8ec07c"],["#83a598","#ebdbb2","#fb4934"]][palette];
-                    return <rect key={i} x={128+(i%2)*14} y={70+i*11} width={52+((i*23)%44)} height="5" rx="2" fill={cols[i%3]} opacity=".9"/>;})}
-                  <rect x="172" y="142" width="16" height="20" fill="#504945"/><rect x="150" y="162" width="60" height="5" fill="#504945"/></g>
-                {/* books */}
-                <g className="clickable" onClick={item("books",()=>{setSpeech("the library. Skills live here.");run("skills");})}>
-                  <title>books</title><rect x="86" y="168" width="34" height="9" fill="#cc241d"/><rect x="90" y="159" width="30" height="9" fill="#458588"/><rect x="94" y="150" width="26" height="9" fill="#d79921"/></g>
-                {/* coffee */}
-                <g className="clickable" onClick={item("coffee",()=>{setCoffeeBar(96);setSteamBurst(true);setTimeout(()=>setSteamBurst(false),1600);setSpeech("coffee refilled. Plus Ultra.");})}>
-                  <title>coffee</title><ellipse cx="292" cy="196" rx="20" ry="4" fill="#504945"/>
-                  <path d="M278 172 h28 l-4 22 h-20 Z" fill="#ebdbb2"/><path d="M306 178 q14 4 0 14" stroke="#ebdbb2" strokeWidth="4" fill="none"/>
-                  <path className={steamBurst?"steam burst":"steam"} d="M286 164 q-4-8 0-14 M298 164 q-4-8 0-14" stroke="#a89984" strokeWidth="2.5" fill="none" strokeLinecap="round"/></g>
-                {/* keyboard + mouse */}
-                <g className="clickable" onClick={item("keyboard",()=>{setFastKeys(true);setTimeout(()=>setFastKeys(false),2600);setSpeech("typing speed: anime protagonist.");})}>
-                  <title>keyboard</title><rect x="126" y="182" width="108" height="16" rx="4" fill="#3c3836"/>
-                  {[0,1,2,3,4,5,6,7].map(i=><rect key={i} x={132+i*13} y="186" width="9" height="7" rx="1.5" fill={fastKeys&&i%2?"#fabd2f":"#665c54"}/>)}</g>
-                <g className="clickable" onClick={item("mouse",()=>setSpeech("the mouse moves. The cursor obeys. Mostly."))}>
-                  <title>mouse</title><ellipse cx="258" cy="190" rx="11" ry="8" fill="#504945"/><path d="M258 182 q6-16 22-20" stroke="#665c54" strokeWidth="2" fill="none"/></g>
-                {/* cat from behind / look back */}
-                <g className="clickable catg" onClick={item("cat",catClick)}>
-                  <title>cat — click gently</title>
-                  <path className="tailpath" d="M138 232 q-34 6-40-22" stroke="#1d2021" strokeWidth="11" fill="none" strokeLinecap="round"/>
-                  <ellipse cx="180" cy="222" rx="46" ry="30" fill="#282828" stroke="#665c54" strokeWidth="1.5"/>
-                  <circle cx="180" cy="178" r="30" fill="#282828" stroke="#665c54" strokeWidth="1.5"/>
-                  <path d="M156 160 L150 132 L176 150 Z" fill="#1d2021"/><path d="M204 160 L210 132 L184 150 Z" fill="#1d2021"/>
-                  <path d="M158 156 L155 140 L170 150 Z" fill="#d3869b"/><path d="M202 156 L205 140 L190 150 Z" fill="#d3869b"/>
-                  {disturbed?<>
-                    <circle cx="168" cy="176" r="4" fill="#fabd2f"/><circle cx="192" cy="176" r="4" fill="#fabd2f"/>
-                    <path d="M172 192 q8 5 16 0" stroke="#ebdbb2" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
-                    <ellipse cx="180" cy="198" rx="10" ry="13" fill="#282828" stroke="#504945"/>
-                    <path d="M150 186 h-18 M152 194 l-16 6 M210 186 h18 M208 194 l16 6" stroke="#a89984" strokeWidth="2" strokeLinecap="round"/>
-                  </>:<>
-                    <ellipse className={fastKeys?"paw fast":"paw"} cx="150" cy="196" rx="13" ry="8" fill="#1d2021"/>
-                    <ellipse className={fastKeys?"paw fast alt":"paw alt"} cx="210" cy="196" rx="13" ry="8" fill="#1d2021"/>
-                  </>}
+              <svg viewBox="0 0 400 312" className="workspace" role="img" aria-label="A cat typing code at a desk with books, coffee, lamp and plant" preserveAspectRatio="xMidYMid meet">
+                <defs><clipPath id="cat-code-clip"><rect x="242" y="50" width="136" height="88" /></clipPath></defs>
+                <polygon points="66,132 104,124 168,230 34,230" fill="#fabd2f" opacity={lampOn ? 0.1 : 0} className="pane-glow" />
+                <g className="clickable" onClick={item("sticky",()=>setSpeech("note says: type `secret`"))}><title>sticky note</title>
+                  <rect x="140" y="18" width="58" height="52" fill="transparent" />
+                  <rect x="148" y="26" width="34" height="34" fill="#fabd2f" opacity="0.88" transform="rotate(-4 165 43)" />
+                  <path d="M155 38 L176 36 M155 46 L170 44" stroke="#282828" strokeWidth="2" strokeLinecap="round" />
+                  <rect x="182" y="36" width="26" height="26" fill="#d3869b" opacity="0.8" transform="rotate(5 195 49)" />
+                  <path d="M188 47 L202 48" stroke="#282828" strokeWidth="2" strokeLinecap="round" /></g>
+                <g className="clickable" onClick={item("plant",()=>{setTipIdx(i=>(i+1)%TIPS.length);setSpeech("The plant says: water your commits.");})}><title>plant</title>
+                  <rect x="8" y="6" width="74" height="64" fill="transparent" />
+                  <path d="M12 62 L82 62" stroke="#a89984" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="4 4" />
+                  <path d="M47 44 q-16 -20 -28 -18 q8 16 24 22 M47 42 q-2 -24 8 -32 q8 16 -2 30 M47 44 q14 -18 27 -16 q-6 15 -23 20" fill="none" stroke="#b8bb26" strokeWidth="3" strokeLinecap="round" />
+                  <path d="M34 44 L60 44 L56 62 L38 62 Z" fill="#3c3836" stroke="#fe8019" strokeWidth="1.6" strokeLinejoin="round" /></g>
+                <g className="clickable" onClick={item("lamp",()=>{setLampOn(v=>!v);setSpeech(lampOn?"lights out. Dark mode, literally.":"let there be light. And code.");})}><title>lamp</title>
+                  <rect x="18" y="92" width="96" height="140" fill="transparent" />
+                  <path d="M44 228 L44 156 L76 122" fill="none" stroke="#a89984" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx="44" cy="156" r="4" fill="#a89984" />
+                  <polygon points="58,112 94,100 106,128 68,138" fill={lampOn ? "#fabd2f" : "#3c3836"} stroke="#a89984" strokeOpacity="0.7" strokeWidth="1.6" strokeLinejoin="round" className="pane-glow" />
+                  <ellipse cx="44" cy="230" rx="18" ry="4" fill="#3c3836" stroke="#a89984" strokeOpacity="0.6" strokeWidth="1.4" /></g>
+                <g className="clickable" onClick={item("monitor",()=>{setPalette(p=>(p+1)%3);setSpeech("palette changed. Taste is a feature.");run("fastfetch");})}><title>monitor</title>
+                  <rect x="226" y="34" width="168" height="122" fill="transparent" />
+                  <rect x="232" y="42" width="156" height="104" rx="6" fill="#1d2021" stroke="#a89984" strokeOpacity="0.55" strokeWidth="1.6" />
+                  <g clipPath="url(#cat-code-clip)"><g className="pane-code">
+                    {[0,96].map(dy=><g key={dy}>{[62,88,44,74,52,96,38,68].map((w,i)=>{const cols=[["#d3869b","#83a598","#a89984","#b8bb26","#fabd2f","#8ec07c","#a89984","#fe8019"],["#8ec07c","#fabd2f","#a89984","#83a598","#d3869b","#b8bb26","#a89984","#fb4934"],["#83a598","#fe8019","#a89984","#fabd2f","#8ec07c","#d3869b","#a89984","#b8bb26"]][palette];
+                      return <rect key={i} x={250+(i%3)*10} y={58+dy+i*11} width={w} height="4.5" rx="2" fill={cols[i]} opacity="0.85" />;})}</g>)}
+                  </g><rect x="250" y="128" width="7" height="11" fill="#fabd2f" className="caret-blink" /></g>
+                  <path d="M310 146 L310 168 M274 168 L346 168 M292 168 L292 228 M328 168 L328 228" stroke="#a89984" strokeOpacity="0.4" strokeWidth="2.2" strokeLinecap="round" /></g>
+                <path d="M14 230 L390 230" stroke="#a89984" strokeOpacity="0.4" strokeWidth="1.6" strokeDasharray="5 5" />
+                <g className="clickable" onClick={item("books",()=>{setSpeech("the library. Skills live here.");run("skills");})}><title>books</title>
+                  <rect x="40" y="164" width="86" height="68" fill="transparent" /><g transform="translate(-10 0)">
+                  <rect x="58" y="212" width="70" height="16" rx="2" fill="#3c3836" stroke="#83a598" strokeWidth="1.6" />
+                  <rect x="64" y="196" width="60" height="16" rx="2" fill="#3c3836" stroke="#d3869b" strokeWidth="1.6" />
+                  <rect x="70" y="180" width="50" height="16" rx="2" fill="#3c3836" stroke="#fabd2f" strokeWidth="1.6" />
+                  <path d="M66 220 L118 220 M72 204 L116 204 M78 188 L112 188" stroke="#ebdbb2" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" /></g></g>
+                <path className="pane-tail" d="M104 262 q-40 8 -48 -24 q-4 -20 12 -30" fill="none" stroke="#ebdbb2" strokeOpacity="0.8" strokeWidth="7" strokeLinecap="round" />
+                <path d="M92 282 q0 -88 66 -88 q66 0 66 88" fill="none" stroke="#a89984" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 6" />
+                <ellipse cx="158" cy="228" rx="54" ry="56" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+                <path d="M126 198 q32 13 64 0 M122 226 q36 13 72 0" fill="none" stroke="#ebdbb2" strokeOpacity="0.28" strokeWidth="2.4" strokeLinecap="round" />
+                <g className={`pane-head ${disturbed ? "pane-head-back" : ""}`}>
+                  <polygon points="124,104 118,64 150,86" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" strokeLinejoin="round" />
+                  <polygon points="192,104 198,64 166,86" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" strokeLinejoin="round" />
+                  <polygon points="128,96 125,75 142,87" fill="#d3869b" opacity="0.75" />
+                  <polygon points="188,96 191,75 174,87" fill="#d3869b" opacity="0.75" />
+                  <circle cx="158" cy="128" r="44" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+                  <path d="M136 92 q4 12 0 22 M158 88 q0 12 0 22 M180 92 q-4 12 0 22" fill="none" stroke="#ebdbb2" strokeOpacity="0.3" strokeWidth="2.4" strokeLinecap="round" />
+                  <g className="pane-face" opacity={disturbed ? 1 : 0}>
+                    <circle cx="142" cy="126" r="4.2" fill="#fabd2f" /><circle cx="174" cy="126" r="4.2" fill="#fabd2f" />
+                    <path d="M153 140 q5 4 10 0 M158 140 q0 6 -6 7 M158 140 q0 6 6 7" fill="none" stroke="#ebdbb2" strokeWidth="2" strokeLinecap="round" />
+                    <path d="M106 134 L132 138 M108 148 L132 144 M210 134 L184 138 M208 148 L184 144" stroke="#a89984" strokeWidth="1.6" strokeLinecap="round" />
+                  </g>
                 </g>
+                <g className="clickable" onClick={item("keyboard",()=>{setFastKeys(true);setTimeout(()=>setFastKeys(false),2600);setSpeech("typing speed: anime protagonist.");})}><title>keyboard</title>
+                  <rect x="156" y="240" width="188" height="48" fill="transparent" />
+                  <polygon points="176,252 322,252 338,278 160,278" fill="#1d2021" stroke="#a89984" strokeOpacity="0.55" strokeWidth="1.5" />
+                  <g fill="#a89984" opacity="0.65">{[260,269].map(y=>[188,214,240,266,292].map(x=><rect key={`${x}-${y}`} x={x} y={y} width="16" height="4" rx="2" fill={fastKeys?"#fabd2f":"#a89984"} />))}</g></g>
+                <g className="clickable" onClick={item("mouse",()=>setSpeech("the mouse moves. The cursor obeys. Mostly."))}><title>mouse</title>
+                  <rect x="336" y="240" width="52" height="44" fill="transparent" />
+                  <path d="M356 254 q-6 -22 14 -30" fill="none" stroke="#a89984" strokeOpacity="0.5" strokeWidth="1.6" />
+                  <ellipse cx="360" cy="266" rx="17" ry="11" fill="#3c3836" stroke="#8ec07c" strokeWidth="1.6" />
+                  <path d="M360 256 L360 264" stroke="#8ec07c" strokeWidth="2" strokeLinecap="round" /></g>
+                <g className="clickable" onClick={item("coffee",()=>{setCoffeeBar(96);setSteamBurst(true);setTimeout(()=>setSteamBurst(false),1600);setSpeech("coffee refilled. Plus Ultra.");})}><title>coffee</title>
+                  <rect x="224" y="168" width="66" height="66" fill="transparent" />
+                  <path className={steamBurst?"pane-steam burst":"pane-steam"} d="M248 202 q4 -8 0 -15 q-4 -7 0 -14" fill="none" stroke="#a89984" strokeWidth="1.8" strokeLinecap="round" />
+                  <path className={steamBurst?"pane-steam pane-steam-2 burst":"pane-steam pane-steam-2"} d="M260 202 q4 -8 0 -15 q-4 -7 0 -14" fill="none" stroke="#a89984" strokeWidth="1.8" strokeLinecap="round" />
+                  <ellipse cx="256" cy="230" rx="25" ry="4" fill="#1d2021" stroke="#a89984" strokeOpacity="0.55" strokeWidth="1.4" />
+                  <rect x="238" y="206" width="32" height="22" rx="3" fill="#3c3836" stroke="#fe8019" strokeWidth="1.6" />
+                  <path d="M270 210 q11 3 0 13" fill="none" stroke="#fe8019" strokeWidth="1.8" />
+                  <path d="M244 217 L264 217" stroke="#fe8019" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" /></g>
+                {disturbed ? (<g>
+                    <ellipse cx="216" cy="262" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+                    <ellipse cx="180" cy="152" rx="14" ry="17" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.9" strokeWidth="2" transform="rotate(-18 180 152)" />
+                  </g>) : (<g>
+                    <ellipse className={`pane-paw-a ${fastKeys ? "pane-paw-fast" : ""}`} cx="208" cy="260" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+                    <ellipse className={`pane-paw-b ${fastKeys ? "pane-paw-fast" : ""}`} cx="248" cy="264" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
+                  </g>)}
+                <g className="clickable" onClick={item("cat",catClick)}><title>cat — poke it</title>
+                  <circle cx="158" cy="128" r="48" fill="transparent" /><ellipse cx="158" cy="228" rx="52" ry="52" fill="transparent" /></g>
               </svg>
               <div className="speech" onClick={()=>{const n=(tipIdx+1)%TIPS.length;setTipIdx(n);setSpeech(TIPS[n]);}} title="next tip">{speech}</div>
             </div>
@@ -419,8 +451,11 @@ export default function TerminalWorld(){
               </button>
               {[["creativity",86],["coffee",coffeeBar],["cat-focus",disturbed?12:88]].map(([n,v])=>(
                 <div className="bar" key={n as string}><span>{n}</span><div><i style={{width:v+"%"}}/></div><b>{v}%</b></div>))}
-              <div className="quick">
-                {["help","projects","contact"].map(c=><button key={c} className="term-chip" onClick={()=>run(c)}>{c}</button>)}
+              <div className="pane-status">
+                <div><span className="c-gray">status</span><span><span className="c-green">●</span> available for work</span></div>
+                <div><span className="c-gray">flagship</span><span>gym system · live</span></div>
+                <div><span className="c-gray">typed</span><span>{history.length} command{history.length===1?"":"s"} this session</span></div>
+                <div><span className="c-gray">hint</span><span className="c-purple">try `rules` · `secret` · `top`</span></div>
               </div>
               <button className="enter-btn big" onClick={enter}>↵ ENTER THE SITE</button>
             </div>
@@ -430,7 +465,7 @@ export default function TerminalWorld(){
         <div className="mobilecat" onClick={e=>{e.stopPropagation();catClick();}} title="cat">
           <span className="mobilecat-face">/\_/\<br/>( o.o )</span>
         </div>
-      </div>
+      </div>}
 
       {phase==="gate"&&<div className="gate" onClick={()=>setPhase("terminal")}>
         <button className="playbtn" aria-label="Run the tour" onClick={e=>{e.stopPropagation();startTour();}}>
