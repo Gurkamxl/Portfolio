@@ -279,10 +279,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <svg className="h-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
             {[0,1,2,3,4,5].map(i => <path key={i} d={`M-80 ${640-i*86} C 260 ${520-i*70}, 430 ${760-i*92}, 760 ${610-i*78} S 1220 ${430-i*66}, 1540 ${560-i*80}`} />)}
           </svg>
-          <div className="h-ghost" key={preview ?? "eng"} aria-hidden>{preview !== null ? WORK[preview].ghost : "ENGINEER"}</div>
           <HeroCanvas />
           <p className="h-corner tl">guest@portfolio:~/world-02 $</p>
-          <p className="h-corner br">india · remote worldwide · building in public</p>
           <aside className="h-leftrail" aria-label="work index">
             <span className="h-vertical">selected work — index</span>
             <div className="h-workrows">
@@ -298,7 +296,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <aside className="h-rightrail" aria-label="stack and degree">
             <p className="h-rail-label">working with</p>
             <button className="h-stackword" key={stackIdx} title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>{STACK[stackIdx]}</button>
-            <p className="h-stacklist">{STACK.join(" · ")}</p>
             <p className="h-degree">B.E. CSE<br /><span>Cloud Computing · 2026</span></p>
           </aside>
           <div className="h-copy">
@@ -334,14 +331,16 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <p className="h-catline" key={catSay || catIdx}>{catSay || CAT[catIdx]}</p>
             <button className="h-cat" aria-label="cat companion — click for a line"
               onClick={() => { setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
-              <svg key={catJump} className="h-catsvg" viewBox="0 0 120 104" fill="none" aria-hidden>
-                <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-                <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="3" />
-                <circle className="h-pupil" cx="46" cy="52" r="3.4" fill="currentColor" />
-                <circle className="h-pupil" cx="74" cy="52" r="3.4" fill="currentColor" />
-                <path d="M56 64 q4 4 8 0 M60 60 v4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M14 58 h22 M16 68 l20-4 M106 58 H84 M104 68 l-20-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                <path className="h-tail" d="M96 84 q20-4 14-24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <svg key={catJump} className="h-catsvg" viewBox="0 0 120 138" fill="none" aria-hidden>
+                <path d="M28 34 L22 10 L46 23 M92 34 L98 10 L74 23" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+                <ellipse cx="60" cy="48" rx="36" ry="31" stroke="currentColor" strokeWidth="3" />
+                <circle className="h-pupil" cx="47" cy="45" r="3.4" fill="currentColor" />
+                <circle className="h-pupil" cx="73" cy="45" r="3.4" fill="currentColor" />
+                <path d="M56 56 q4 4 8 0 M60 52 v4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M16 50 h20 M18 59 l18-3 M104 50 H84 M102 59 l-18-3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M38 76 q-8 34 8 48 h28 q16-14 8-48" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                <path d="M46 124 q7-7 14 0 M62 124 q7-7 14 0" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                <path className="h-tail" d="M84 116 q30 2 26-30" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
               </svg>
             </button>
           </div>
@@ -367,7 +366,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
       <div className="h-progress" aria-hidden>
         <span>02</span><i><b style={{ transform: `scaleY(${progress / 100})` }} /></i>
-        <span>{String(progress).padStart(3, "0")}%</span>
       </div>
       <button className="h-keyshint" onClick={() => { setKeysOpen(true); achieve("keys", "keyboard driver"); }}>press <b>?</b> — keys</button>
       {keysOpen && (

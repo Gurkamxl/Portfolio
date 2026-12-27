@@ -853,3 +853,64 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.18em)}
 @media(prefers-reduced-motion:reduce){
  .r-slat,.r-card-in,.r-cab,.c-rows a,.c-rows button{transition:none!important}
 }
+
+/* ===== batch 2.1 hero fix: visible blueprint background, clean centre ===== */
+.h-hero{
+  background:
+    radial-gradient(900px 520px at 50% 30%,rgba(232,163,61,.14),transparent 62%),
+    radial-gradient(620px 460px at 12% 78%,rgba(194,84,42,.12),transparent 65%),
+    radial-gradient(560px 420px at 88% 18%,rgba(138,151,168,.09),transparent 65%),
+    linear-gradient(rgba(242,232,213,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(242,232,213,.075) 1px,transparent 1px),
+    linear-gradient(rgba(242,232,213,.032) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(242,232,213,.032) 1px,transparent 1px),
+    #1a1510;
+  background-size:auto,auto,auto,72px 72px,72px 72px,18px 18px,18px 18px,auto;
+  padding:118px 20px 150px;
+}
+.h-hero::after{opacity:.42;z-index:1}
+.h-contours{opacity:.9;z-index:0}
+.h-contours path{stroke:rgba(201,143,61,.24);stroke-width:1.1}
+.h-contours path:nth-child(even){stroke:rgba(242,232,213,.13)}
+.h-canvas{z-index:1;opacity:.9}
+.h-copy{z-index:3}
+.h-intro{color:#e9dcc2;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 34px rgba(26,21,16,.9)}
+.h-role{text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.h-corner.tl{width:auto;height:auto;border:0;white-space:nowrap;top:88px}
+.h-leftrail,.h-rightrail{z-index:4}
+.h-rightrail{right:clamp(44px,4.5vw,68px);max-width:250px}
+.h-degree{margin-top:22px}
+.h-preview{bottom:96px;z-index:4}
+.h-scroll{bottom:28px;z-index:4}
+.h-catwrap{bottom:34px;z-index:4;gap:2px}
+.h-catline{border-left:1px solid rgba(194,84,42,.75);padding-left:12px;margin-left:18px;max-width:240px}
+.h-catsvg{width:104px}
+.h-progress{right:16px;opacity:.85}
+.h-keyshint{bottom:24px}
+/* one work list on desktop: left index only; bottom row is the small-screen fallback */
+@media(min-width:1421px){.h-bottomrow{display:none}}
+@media(max-width:1420px){
+  .h-bottomrow{bottom:78px;z-index:4}
+  .h-bottomrow a,.h-bottomrow button{flex-wrap:wrap;row-gap:2px}
+  .h-bottomrow em{white-space:nowrap}
+  .h-preview{display:none}
+  .h-catwrap{bottom:170px}
+  .h-hero{padding-bottom:230px}
+}
+@media(max-width:760px){
+  .h-hero{padding:104px 16px 300px}
+  .h-corner.tl{top:70px;font-size:9.5px;letter-spacing:.12em}
+  .h-bottomrow{bottom:64px;left:18px;right:18px}
+  .h-catwrap{bottom:238px;left:18px}
+  .h-catsvg{width:78px}
+  .h-catline{max-width:190px;font-size:14px}
+  .h-scroll{bottom:18px}
+  .h-keyshint{display:none}
+  .h-progress{display:none}
+}
+@media(max-height:780px) and (min-width:761px){
+  .h-hero{padding-top:92px;padding-bottom:132px}
+  .h-preview{bottom:82px}
+  .h-catwrap{bottom:24px}.h-catsvg{width:82px}
+}
+@media(prefers-reduced-motion:reduce){.h-contours{opacity:.55}}

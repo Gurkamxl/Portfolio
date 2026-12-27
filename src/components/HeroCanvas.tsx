@@ -20,8 +20,8 @@ export default function HeroCanvas() {
 
     // GS monogram sculpture: G = open brass arc + crossbar,
     // S = cream tube swept along an S curve, interlocked centre.
-    const brass = new THREE.MeshStandardMaterial({ color: 0xc98f3d, roughness: .32, metalness: .85, transparent: true, opacity: .95 });
-    const cream = new THREE.MeshStandardMaterial({ color: 0xe9dcc2, roughness: .45, metalness: .25, transparent: true, opacity: .92 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xc98f3d, roughness: .32, metalness: .85, transparent: true, opacity: .328 });
+    const cream = new THREE.MeshStandardMaterial({ color: 0xe9dcc2, roughness: .45, metalness: .25, transparent: true, opacity: .325 });
     const gArc = new THREE.Mesh(new THREE.TorusGeometry(1.55, .17, 20, 90, Math.PI * 1.55), brass);
     gArc.rotation.z = Math.PI * .72;
     const gBar = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, 1.15, 16), brass);
@@ -33,7 +33,7 @@ export default function HeroCanvas() {
       new THREE.Vector3(-.35, -1.22, .35), new THREE.Vector3(-.78, -.82, .3)]);
     const sTube = new THREE.Mesh(new THREE.TubeGeometry(sCurve, 90, .145, 14, false), cream);
     const orbit = new THREE.Mesh(new THREE.TorusGeometry(2.25, .018, 8, 140),
-      new THREE.MeshBasicMaterial({ color: 0xc2542a, transparent: true, opacity: .5 }));
+      new THREE.MeshBasicMaterial({ color: 0xc2542a, transparent: true, opacity: .32 }));
     orbit.rotation.x = Math.PI / 2.35;
     group.add(gArc, gBar, sTube, orbit);
 
@@ -51,9 +51,9 @@ export default function HeroCanvas() {
     const resize = () => { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
       const mobile = w < 760;
-      group.scale.setScalar((mobile ? .5 : .78));
-      group.position.x = 0; // centred behind the name
-      group.position.y = mobile ? 1.4 : .35; };
+      group.scale.setScalar((mobile ? .36 : .5));
+      group.position.x = mobile ? 1.7 : 3.35; // offset clear of the name
+      group.position.y = mobile ? 2.15 : 1.55; };
     resize(); addEventListener("resize", resize);
 
     const clock = new THREE.Clock();
@@ -63,13 +63,13 @@ export default function HeroCanvas() {
       const t = clock.getElapsedTime(), sp = Math.min(1, scrollY / Math.max(1, innerHeight));
       px += (tx - px) * .04; py += (ty - py) * .04;
       group.rotation.y = (reduced ? -.35 : -.35 + Math.sin(t * .28) * .55) + px + sp * .5 + boost * .35;
-      const sc = (innerWidth < 760 ? .5 : .78) * (1 + pulse * .16); group.scale.setScalar(sc);
+      const sc = (innerWidth < 760 ? .36 : .5) * (1 + pulse * .16); group.scale.setScalar(sc);
       boost *= .96; pulse *= .94; orbit.rotation.z = t * .25 + boost * 1.6;
       group.rotation.x = .12 + py * .55 + sp * .15;
       group.rotation.z = -.14 + Math.sin(t * .22) * .03;
-      const baseY = innerWidth < 760 ? 1.4 : .35;
+      const baseY = innerWidth < 760 ? 2.15 : 1.55;
       group.position.y = baseY + Math.sin(t * .5) * .09 + sp * 1.2;
-      brass.opacity = .95 - sp * .55; cream.opacity = .92 - sp * .55;
+      brass.opacity = .58 - sp * .34; cream.opacity = .55 - sp * .32;
       renderer.render(scene, camera);
       if (reduced) cancelAnimationFrame(raf);
     };
