@@ -1721,3 +1721,56 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 .hs-settled{width:min(96vw,1240px);font-size:clamp(1.6rem,4.6vw,4.4rem);line-height:1.08}
 .hs-cover{will-change:clip-path}
 @media(max-width:760px){.hs-ibuild{font-size:25vw}.hs-phrase{width:96vw}}
+
+/* ===== JOSE BEATS FINAL: hero together, burst hold, wedge flips, lockup ===== */
+/* hero: copy layers parallax + dim together as one, cat/GS slowest sinking */
+.h2-kicker,.h2-name .h2-mask,.h2-intro,.h2-ctas,.h2-preview,.h2-bottom>*{
+ translate:0 calc(var(--sp,0)*-150px);rotate:0deg;
+ opacity:calc(1 - var(--sp,0)*1.05);
+ filter:brightness(calc(1 - var(--sp,0)*.6)) saturate(calc(1 - var(--sp,0)*.75))}
+.h2-ctas .h2-btn{translate:none;rotate:0deg}
+.h2-meta-l,.h2-meta-r{--scx:0px;--scy:calc(var(--sp,0)*-150px);rotate:0deg;opacity:calc(1 - var(--sp,0)*1.05);
+ filter:brightness(calc(1 - var(--sp,0)*.6)) saturate(calc(1 - var(--sp,0)*.75))}
+.h2-side-l button,.h2-side-label,.h2-stackword,.h2-stacklist{
+ translate:0 calc(var(--sp,0)*-150px);rotate:0deg;opacity:calc(1 - var(--sp,0)*1.05);
+ filter:brightness(calc(1 - var(--sp,0)*.6)) saturate(calc(1 - var(--sp,0)*.75))}
+.h2-catwrap{translate:0 calc(var(--sp,0)*80px);rotate:0deg;opacity:calc(1 - var(--sp,0)*.8);
+ filter:saturate(calc(1 - var(--sp,0)*.85)) brightness(calc(1 - var(--sp,0)*.35))}
+.h2-canvas{opacity:calc(.95 - var(--sp,0)*.55)}
+/* burst star sits right of the shrunken D, explodes from there */
+.hs-burst{left:30%;top:20%;z-index:3}
+.hs-cover{z-index:2}
+.hs-diag{display:inline-block;vertical-align:bottom}
+/* accumulating sentence line, upper centre under capsule */
+.hs-accum{position:absolute;left:50%;top:12.5%;translate:-50% 0;z-index:5;width:min(92vw,980px);
+ text-align:center;pointer-events:none;font-family:var(--font-display),Georgia,serif;
+ font-size:clamp(1.15rem,2.5vw,2.1rem);line-height:1.28;font-weight:620;transition:color .3s}
+.hs-accum span{display:inline;transition:opacity .25s}
+.hs-accum b{font-weight:760}
+/* previous clause ghost behind current */
+.hs-ghostprev{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:3;width:97vw;
+ text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;
+ font-family:var(--font-archivo),system-ui,sans-serif;font-weight:900;font-stretch:62%;
+ font-size:clamp(3rem,13vw,14rem);line-height:.92;letter-spacing:-.015em}
+/* object pairs: one corner each */
+.hs-bigobj.pair-l{left:2vw;top:auto;bottom:12%;width:clamp(96px,11vw,172px)}
+.hs-bigobj.pair-r{right:2vw;top:14%;bottom:auto;width:clamp(96px,11vw,172px)}
+.hs-bigobj.pair-l.flip{bottom:auto;top:14%}
+.hs-bigobj.pair-r.flip{top:auto;bottom:12%}
+/* final lockup */
+.hs-lockup{position:absolute;left:50%;top:50%;z-index:6;width:min(96vw,1240px);text-align:center;
+ pointer-events:none;font-family:var(--font-display),Georgia,serif;font-weight:620;
+ font-size:clamp(1.7rem,4.8vw,4.6rem);line-height:1.14;color:#f2e8d5;will-change:transform,opacity}
+.hs-lockup span{display:block}
+.hs-lockup b{color:#e8a33d;font-weight:820;font-style:italic}
+.hs-lockup i{color:#c2542a;font-style:normal;font-size:.62em;vertical-align:.35em}
+@media(max-width:760px){
+ .hs-accum{top:11%;font-size:clamp(1rem,4.6vw,1.4rem)}
+ .hs-bigobj.pair-l,.hs-bigobj.pair-r{width:72px}
+ .hs-lockup{font-size:clamp(1.5rem,7.6vw,2.6rem)}
+ .hs-burst{left:34%;top:18%}
+}
+@media(prefers-reduced-motion:reduce){
+ .hs-accum,.hs-ghostprev{display:none!important}
+ .hs-lockup{position:static;transform:none!important;opacity:1!important;margin:0 auto}
+}

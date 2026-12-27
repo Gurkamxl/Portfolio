@@ -16,16 +16,12 @@ const WORK = [
   { n:"03", t:"Retro arcade", st:"playable", ghost:"RETRO", cmd:"cd ~/world-03", desc:"world three: four playable cabinets — maze, snake, bricks, memory. Insert coin.", cat:"World three. I am pixel there. It suits me." },
   { n:"04", t:"This portfolio", st:"you are here", ghost:"GS", cmd:"pwd", desc:"three worlds — a terminal you typed in, this hero, paper, projects and a retro arcade. The site is the proof.", cat:"You are standing in the portfolio. Meta, I know." },
 ] as const;
-const CHUNKS = ["I build products","that work in the real world —","database to interface,","motion included,","nothing decorative without a job."];
-const SENTENCE = CHUNKS.join(" ").split(" ");
-const RUST = new Set(["real","database","interface,","motion","job."]);
-const GLYPHS = ["$_","GS","✳","↗","{ }","●",">_","⌘"];
 const PHRASES = [
-  { t: "PRODUCTS THAT WORK", ink: "#221006", accent: "#f7ead2" },
-  { t: "IN THE REAL WORLD —", ink: "#f2e8d5", accent: "#e8a33d" },
-  { t: "DATABASE → INTERFACE,", ink: "#241a10", accent: "#c2542a" },
-  { t: "MOTION INCLUDED,", ink: "#f2e8d5", accent: "#e8a33d" },
-  { t: "NOTHING DECORATIVE WITHOUT A JOB.", ink: "#2a1602", accent: "#fff3da" },
+  { t: "PRODUCTS THAT WORK", key: "WORK", cover: "#c2542a", ink: "#221006", accent: "#f7ead2" },
+  { t: "IN THE REAL WORLD \u2014", key: "REAL", cover: "#171310", ink: "#f2e8d5", accent: "#e8a33d" },
+  { t: "DATABASE \u2192 INTERFACE,", key: "INTERFACE,", cover: "#f0e3c8", ink: "#241a10", accent: "#c2542a" },
+  { t: "MOTION INCLUDED,", key: "MOTION", cover: "#171310", ink: "#f2e8d5", accent: "#e8a33d" },
+  { t: "NOTHING DECORATIVE WITHOUT A JOB.", key: "JOB.", cover: "#e8a33d", ink: "#2a1602", accent: "#fff3da" },
 ] as const;
 
 const PawObj = ({ c = "#f7ead2" }: { c?: string }) => (
@@ -45,11 +41,11 @@ const GsObj = ({ c = "#e8a33d" }: { c?: string }) => (
 const CodeObj = ({ c = "#e8a33d" }: { c?: string }) => (
   <svg viewBox="0 0 140 90"><path d="M42 14 L10 45 L42 76 M98 14 L130 45 L98 76" fill="none" stroke={c} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/><path d="M80 8 L60 82" stroke={c} strokeWidth="11" strokeLinecap="round"/></svg>);
 const CLAUSE_OBJECTS = [
-  [<SparkObj key="a" c="#f7ead2" />, <TermObj key="b" />, <PawObj key="c" c="#2a1602" />],
-  [<GsObj key="a" />, <CursorObj key="b" />, <CatObj key="c" />],
-  [<DbObj key="a" />, <CodeObj key="b" c="#241a10" />, <SparkObj key="c" c="#c2542a" />],
-  [<PawObj key="a" c="#e8a33d" />, <SparkObj key="b" c="#f2e8d5" />, <CursorObj key="c" c="#e8a33d" />],
-  [<CatObj key="a" c="#2a1602" />, <GsObj key="b" c="#2a1602" />, <TermObj key="c" />],
+  [<SparkObj key="a" c="#f7ead2" />, <TermObj key="b" />],
+  [<CursorObj key="a" />, <CatObj key="b" />],
+  [<DbObj key="a" />, <CodeObj key="b" c="#241a10" />],
+  [<PawObj key="a" c="#e8a33d" />, <SparkObj key="b" c="#f2e8d5" />],
+  [<CatObj key="a" c="#2a1602" />, <GsObj key="b" c="#2a1602" />],
 ];
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
@@ -159,10 +155,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     let raf = 0;
     const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const y = scrollY, el = heroRef.current; if (!el) return;
-      setScrolled(y > 30);
+      setScrolled(y > innerHeight * .2);
       el.style.setProperty("--sy", String(Math.min(y, innerHeight)));
       /* one wheel tick must visibly misplace everything: full scatter by 62% of a screen */
-      el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight * .85))));
+      el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight))));
       const max = document.documentElement.scrollHeight - innerHeight;
       setProgress(max > 0 ? Math.round(Math.min(1, y / max) * 100) : 0);
       const sec = sentenceRef.current;
@@ -394,98 +390,144 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <div className="h-sentence-pin" style={{ ["--p" as string]: sentenceP }}>
             {(() => {
               const p = sentenceP, e = ease(entryP);
-              /* exact beats: hold full cover -> shrink -> burst cover -> hold -> phrases -> assemble -> hold */
-              const shrink = ease(seg(p, .045, .16));         /* I BUILD contracts left */
-              const burst = ease(seg(p, .16, .30));
-              const ghost = ease(seg(p, .30, .38));           /* rust starburst full cover */
-              const phraseStart = .34, phraseLen = .102;
-              const finalT = ease(seg(p, .87, .95));
-              /* colour covers wipe in before each phrase's letters rise */
-              const covers = [
-                { c: "#171310", t: seg(p, phraseStart + phraseLen, phraseStart + phraseLen * 1.32) },
-                { c: "#f0e3c8", t: seg(p, phraseStart + phraseLen * 2, phraseStart + phraseLen * 2.32) },
-                { c: "#171310", t: seg(p, phraseStart + phraseLen * 3, phraseStart + phraseLen * 3.32) },
-                { c: "#e8a33d", t: seg(p, phraseStart + phraseLen * 4, phraseStart + phraseLen * 4.32) },
-                { c: "#14100c", t: seg(p, .87, .92) },
-              ];
-              const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - phraseStart) / phraseLen)));
-              const onLight = p >= phraseStart && ((active === 0 && burst > .5) || active === 2 || active === 4) && finalT < .5;
+              /* Jose beats, our sentence/colours:
+                 I BUILD rises -> full-cover hold -> shrink left to 22%,
+                 starburst at right of D -> explode to full rust -> hold, no text
+                 -> clause diagonal-stagger flatten -> keyword huge centre ->
+                 shrink into accumulating line, previous clause ghost behind ->
+                 wedge colour flips between clauses -> final lockup hold. */
+              const shrink = ease(seg(p, .06, .17));
+              const burst = ease(seg(p, .17, .30));
+              const noText = seg(p, .29, .315) * (1 - seg(p, .345, .37));
+              const clauseStart = .36, clauseLen = .108;
+              const finalT = ease(seg(p, .905, .955));
+              const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - clauseStart) / clauseLen)));
+              const onLight = p >= clauseStart && finalT < .5 && (active === 0 || active === 2 || active === 4);
               const chrome = onLight ? "rgba(36,20,8,.72)" : "rgba(242,232,213,.55)";
+              const wedge = (t: number, cx: number, cy: number) => {
+                if (t <= 0) return "polygon(50% 50%,50% 50%,50% 50%)";
+                if (t >= 1) return "polygon(0 0,100% 0,100% 100%,0 100%)";
+                const pts: string[] = [], spikes = 14;
+                for (let i = 0; i < spikes * 2; i++) {
+                  const a = (i / (spikes * 2)) * Math.PI * 2 + t * .9;
+                  const r = (i % 2 ? .52 : 1) * t * 165;
+                  pts.push(`${(cx + Math.cos(a) * r).toFixed(1)}% ${(cy + Math.sin(a) * r * 1.35).toFixed(1)}%`);
+                }
+                return `polygon(${pts.join(",")})`;
+              };
+              const clauseT = (i: number) => (p - (clauseStart + clauseLen * i)) / clauseLen;
+              const settled = (i: number) => ease(seg(clauseT(i), .7, .9));
               return <>
-                <div className="hs-burst" aria-hidden style={{ opacity: burst > 0 ? 1 : 0, transform: `translate(-50%,-50%) rotate(${(burst * 55).toFixed(1)}deg) scale(${(burst * 1.15).toFixed(3)})` }} />
-                {covers.map((cv, i) => <div key={i} className="hs-cover" aria-hidden style={{
-                  background: cv.c, clipPath: `inset(${((1 - ease(cv.t)) * 100).toFixed(1)}% 0 0 0)` }} />)}
+                {/* rust starburst: small at right of D, explodes rotating to full colour */}
+                <div className="hs-burst" aria-hidden style={{
+                  opacity: burst > 0 && p < clauseStart + clauseLen * .3 ? 1 : 0,
+                  transform: `translate(-50%,-50%) rotate(${(shrink * 40 + burst * 130).toFixed(1)}deg) scale(${(.035 + shrink * .05 + burst * 1.25).toFixed(3)})` }} />
+                {/* colour flips as masked burst wedges, alternating origins */}
+                {PHRASES.map((ph, i) => i === 0 ? null : (
+                  <div key={i} className="hs-cover" aria-hidden style={{ background: ph.cover,
+                    clipPath: wedge(ease(seg(clauseT(i), 0, .3)), i % 2 ? 82 : 18, i % 2 ? 78 : 22) }} />
+                ))}
+                <div className="hs-cover" aria-hidden style={{ background: "#14100c",
+                  clipPath: wedge(ease(seg(p, .9, .945)), 50, 50) }} />
 
-                <p className="hs-kicker" style={{ color: chrome }}>WORLD 02 · THE SENTENCE</p>
+                <p className="hs-kicker" style={{ color: chrome, opacity: 1 - noText }}>WORLD 02 · THE SENTENCE</p>
 
-                {/* settled lines accumulate, then assemble centre at the end */}
-                <div className="hs-settled" aria-hidden style={{
-                  top: "50%",
-                  transform: `translate(-50%, -50%) scale(${lerp(.94, 1.18, finalT)})`,
-                  color: "#f2e8d5" }}>
-                  <span style={{ opacity: finalT }}>I build</span>
+                {/* accumulating line: each clause lands here as it shrinks */}
+                <div className="hs-accum" aria-hidden style={{ opacity: 1 - finalT, color: onLight ? "#241a10" : "#f2e8d5" }}>
+                  <span style={{ opacity: settled(0) * .9 }}>I build</span>
                   {PHRASES.map((ph, i) => (
-                    <span key={i} style={{ opacity: clamp01(finalT * 1.6 - i * .14) }}>{ph.t.toLowerCase()}</span>
+                    <span key={i} style={{ opacity: settled(i) * (i === active ? .95 : .5) }}>
+                      {ph.t.toLowerCase().split(" ").map((w, wi) => (
+                        <b key={wi} style={w === ph.key.toLowerCase() ? { color: ph.accent === "#f7ead2" || ph.accent === "#fff3da" ? "#c2542a" : ph.accent } : undefined}>{w} </b>
+                      ))}
+                    </span>
                   ))}
                 </div>
 
-                {/* transition: I BUILD rises alone, full cover, holds */}
+                {/* ghost of previous clause behind the current one */}
+                {active > 0 && p >= clauseStart && finalT < .5 && (
+                  <div className="hs-ghostprev" aria-hidden style={{
+                    opacity: .13 * (1 - ease(seg(clauseT(active), .55, .85))),
+                    color: PHRASES[active].ink }}>{PHRASES[active - 1].t}</div>
+                )}
+
+                {/* I BUILD: rises alone, holds full cover, shrinks left to 22% */}
                 <div className="hs-ibuild" aria-hidden style={{
-                  opacity: lerp(1, .4, ghost),
-                  color: burst > .55 && p >= phraseStart && !onLight ? "#f7ead2" : burst > .55 ? "#2e1406" : "#f2e8d5",
-                  textShadow: burst > .55 && p >= phraseStart && !onLight ? "0 2px 18px rgba(0,0,0,.45)" : burst > .55 ? "0 1px 0 rgba(247,234,210,.35)" : "none",
-                  transform: `translate(calc(-50% + ${(-shrink * 27 - ghost * 13).toFixed(1)}vw), calc(-50% + ${((1 - e) * 72 - ghost * 34).toFixed(1)}vh)) scale(${((1 - shrink * .66) * (1 - ghost * .45)).toFixed(3)})` }}>
+                  opacity: (1 - seg(burst, .55, .95)) * (1 - noText),
+                  color: "#f2e8d5",
+                  transform: `translate(calc(-50% + ${(-shrink * 33).toFixed(1)}vw), calc(-50% + ${((1 - e) * 74 - shrink * 33).toFixed(1)}vh)) scale(${(1 - shrink * .78).toFixed(3)})` }}>
                   I BUILD
                 </div>
                 <span className="hs-obj hs-obj-code" aria-hidden style={{
-                  opacity: 1 - seg(burst, .65, 1), color: "#e8a33d",
-                  transform: `translate(${(shrink * 13).toFixed(1)}vw, ${((1 - e) * 46 - shrink * 8).toFixed(1)}vh) rotate(${(-8 + shrink * 22).toFixed(1)}deg)` }}>&lt;/&gt;</span>
+                  opacity: (1 - seg(burst, .4, .9)) * (1 - noText), color: "#e8a33d",
+                  transform: `translate(${(shrink * 16).toFixed(1)}vw, ${((1 - e) * 48 - shrink * 12).toFixed(1)}vh) rotate(${(-8 + shrink * 26).toFixed(1)}deg)` }}>&lt;/&gt;</span>
                 <span className="hs-obj hs-obj-crt" aria-hidden style={{
-                  opacity: 1 - seg(burst, .6, 1),
-                  transform: `translate(${(-shrink * 4).toFixed(1)}vw, ${((1 - e) * 52 + shrink * 5).toFixed(1)}vh) rotate(${(-3 - shrink * 5).toFixed(1)}deg)` }}>
+                  opacity: (1 - seg(burst, .35, .85)) * (1 - noText),
+                  transform: `translate(${(-shrink * 3).toFixed(1)}vw, ${((1 - e) * 54 + shrink * 6).toFixed(1)}vh) rotate(${(-3 - shrink * 6).toFixed(1)}deg)` }}>
                   <b>&gt;_</b><i /><i /><i />
                 </span>
-                <span className="hs-obj hs-obj-star" aria-hidden style={{
-                  opacity: burst * (1 - finalT), transform: `rotate(${(burst * 160 + p * 90).toFixed(0)}deg) scale(${(.4 + burst).toFixed(2)})` }}>✳</span>
 
-                {/* phrases: cover first, letters rise staggered, shrink into settled line */}
+                {/* clauses: letters in, keyword huge centre, shrink into accumulating line */}
                 {PHRASES.map((ph, i) => {
-                  const t = (p - (phraseStart + phraseLen * i)) / phraseLen;
-                  if (t < 0 || t > 1) return null;
-                  const enter = ease(seg(t, i === 0 ? 0 : .3, i === 0 ? .48 : .68));
-                  const settle = ease(seg(t, .78, .97));
+                  const t = clauseT(i);
+                  if (t < 0 || t > 1.02) return null;
+                  const enter = ease(seg(t, i === 0 ? 0 : .22, i === 0 ? .42 : .58));
+                  const holdK = ease(seg(t, .58, .7));
+                  const settle = ease(seg(t, .7, .9));
+                  const words = ph.t.split(" ");
+                  const total = ph.t.replace(/ /g, "").length;
+                  let li = 0;
                   return <div key={i} className="hs-phrase" aria-hidden style={{
-                    color: ph.ink, opacity: 1 - settle,
-                    fontSize: ph.t.length > 26 ? "clamp(2.6rem,9.6vw,10rem)" : ph.t.length > 18 ? "clamp(3rem,12.5vw,13rem)" : "clamp(3.4rem,15.5vw,16rem)",
-                    transform: `translate(-50%, calc(-50% + ${(-settle * 18).toFixed(1)}vh)) scale(${(1 - settle * .62).toFixed(3)})` }}>
-                    {(() => { let li = 0; return ph.t.split(" ").map((word, wi) => (
-                      <span key={wi} className="hs-word" style={wi === ph.t.split(" ").length - 1 ? { color: ph.accent } : undefined}>{word.split("").map((c, ci) => {
-                        const lt = clamp01(enter * 1.55 - (li++) * .035);
-                        return <span key={ci} className="hs-mask"><span className="hs-letter" style={{
-                          transform: `translateY(${((1 - lt) * 112).toFixed(1)}%) rotate(${((1 - lt) * -8).toFixed(1)}deg)`,
-                          opacity: lt }}>{c}</span></span>;
-                      })}</span>
-                    )); })()}
+                    color: ph.ink, opacity: (1 - settle) * (1 - finalT),
+                    fontSize: ph.t.length > 26 ? "clamp(2.6rem,9.8vw,10.5rem)" : ph.t.length > 18 ? "clamp(3rem,12.8vw,13.5rem)" : "clamp(3.4rem,15.8vw,16.5rem)",
+                    transform: `translate(-50%, calc(-50% + ${(-settle * 34).toFixed(1)}vh)) scale(${(1 - settle * .8).toFixed(3)})` }}>
+                    {words.map((word, wi) => {
+                      const isKey = word === ph.key;
+                      return <span key={wi} className="hs-word" style={isKey ? {
+                        color: ph.accent, display: "inline-block",
+                        transform: `scale(${(1 + holdK * .22).toFixed(3)})` } : undefined}>
+                        {word.split("").map((c, ci) => {
+                          const idx = li++;
+                          const lt = clamp01(enter * 1.6 - idx * .04);
+                          const diag = i === 0 ? (1 - lt) : 0;
+                          return <span key={ci} className={i === 0 ? "hs-diag" : "hs-mask"}><span className="hs-letter" style={{
+                            transform: i === 0
+                              ? `translateY(${((idx - total / 2) * diag * 4.2).toFixed(1)}vh) rotate(${(diag * -16).toFixed(1)}deg)`
+                              : `translateY(${((1 - lt) * 112).toFixed(1)}%) rotate(${((1 - lt) * -8).toFixed(1)}deg)`,
+                            opacity: lt }}>{c}</span></span>;
+                        })}
+                      </span>;
+                    })}
                   </div>;
                 })}
 
-                {/* 2-3 large crafted objects anchored per clause, pop in with it, leave on settle */}
+                {/* object pairs in corners per clause */}
                 {PHRASES.map((ph, i) => {
-                  const t = (p - (phraseStart + phraseLen * i)) / phraseLen;
-                  if (t < -.05 || t > 1) return null;
-                  const pop = ease(seg(t, i === 0 ? 0 : .28, i === 0 ? .4 : .62));
-                  const out = ease(seg(t, .8, .97));
-                  const k = pop * (1 - out);
+                  const t = clauseT(i);
+                  if (t < -.02 || t > 1) return null;
+                  const pop = ease(seg(t, i === 0 ? .05 : .25, i === 0 ? .4 : .58));
+                  const out = ease(seg(t, .72, .9));
+                  const k = pop * (1 - out) * (1 - finalT);
                   return <div key={i} className="hs-bigobjs" aria-hidden>
                     {CLAUSE_OBJECTS[i].map((o, j) => (
-                      <span key={j} className={`hs-bigobj pos${j} ${i % 2 ? "flip" : ""}`} style={{
+                      <span key={j} className={`hs-bigobj ${j === 0 ? "pair-l" : "pair-r"} ${i % 2 ? "flip" : ""}`} style={{
                         opacity: k,
-                        transform: `translate(${((1 - pop) * (j === 0 ? -46 : j === 1 ? 46 : 40)).toFixed(1)}vw, ${((1 - pop) * (j === 2 ? -34 : 34) + out * -8).toFixed(1)}vh) rotate(${((1 - pop) * (j % 2 ? 30 : -30) + out * 16).toFixed(0)}deg) scale(${(.3 + k * .82).toFixed(2)})` }}>{o}</span>
+                        transform: `translate(${((1 - pop) * (j === 0 ? -34 : 34)).toFixed(1)}vw, ${((1 - pop) * 26 + out * -10).toFixed(1)}vh) rotate(${((1 - pop) * (j ? 34 : -34) + out * 18).toFixed(0)}deg) scale(${(.3 + k * .85).toFixed(2)})` }}>{o}</span>
                     ))}
                   </div>;
                 })}
 
-                <p className="h-sentence-meta" style={{ color: chrome }}>
+                {/* final lockup: full sentence, keywords accent, inline glyphs, hold */}
+                <div className="hs-lockup" aria-hidden style={{
+                  opacity: finalT, transform: `translate(-50%,-50%) scale(${lerp(.92, 1, finalT)})` }}>
+                  <span>I build <b>products</b> that <b>work</b> <i>✳</i></span>
+                  <span>in the <b>real</b> world — <i>↗</i></span>
+                  <span><b>database</b> → <b>interface</b>, <i>●</i></span>
+                  <span><b>motion</b> included, <i>✳</i></span>
+                  <span>nothing decorative without a <b>job</b>.</span>
+                </div>
+
+                <p className="h-sentence-meta" style={{ color: chrome, opacity: 1 - noText }}>
                   <span>{String(Math.round(p * 100)).padStart(3, "0")}%</span>
                   {p > .96
                     ? <button style={{ color: "inherit" }} onClick={() => scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" })}>↑ back to the name</button>
