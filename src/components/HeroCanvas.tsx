@@ -50,8 +50,15 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (room: RoomId) 
     const WALL = mat(0x40362b), WALL2 = mat(0x332b22), ROOF = mat(0x8a4520), TRIM = mat(0xf2ead9),
       WOOD = mat(0x6e4a2a), DARK = mat(0x1d1a16), OLIVE = mat(0x55603a), STONE = mat(0x8a8175);
     const house = new THREE.Group(); scene.add(house);
+    const geoCache = new Map<string, THREE.BoxGeometry>();
+    const boxGeo = (w: number, h: number, d: number) => {
+      const k = `${w}|${h}|${d}`;
+      let g = geoCache.get(k);
+      if (!g) { g = new THREE.BoxGeometry(w, h, d); geoCache.set(k, g); }
+      return g;
+    };
     const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D = house) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      const mesh = new THREE.Mesh(boxGeo(w, h, d), m);
       mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
       parent.add(mesh); return mesh;
     };

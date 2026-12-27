@@ -9,8 +9,8 @@ const TIPS: Record<Zone, string[]> = {
     "Hello. I'm the house cat — I keep an eye on this place.",
     "Welcome to the house. Scroll to walk in, or click a lit window.",
     "Move your pointer slowly. The night air ripples like water here.",
-    "Try the terminal sometime. Type `help` and see what happens.",
-    "The gym system is the flagship project. It's live, go look.",
+    "Try the terminal sometime. Type `help`. First rule of the Study: we do talk about the Study.",
+    "The gym system is live. May the Force — and good uptime — be with it.",
   ],
   about: [
     "The Library. Slower here. I approve. Mind the key on the shelf.",

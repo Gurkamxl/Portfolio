@@ -660,7 +660,7 @@ export default function Experience() {
                       Scroll to walk in · click a lit window to visit its room
                       {!keys.includes("foyer") && (
                         <button type="button" aria-label="A small key piece by the door — collect it"
-                          onClick={() => { window.dispatchEvent(new CustomEvent("gs-key", { detail: { room: "foyer" } })); catSay("Key piece one. Four more hiding in the house."); }}
+                          onClick={() => { window.dispatchEvent(new CustomEvent("gs-key", { detail: { room: "foyer" } })); catSay("Key piece one. Gotta catch 'em all — four more hiding in the house."); }}
                           className="ml-3 inline-block rotate-45 text-base text-[#e8a33d] transition hover:scale-150">⚿</button>
                       )}
                     </p>
@@ -688,7 +688,7 @@ export default function Experience() {
                         <h2 className="mt-4 text-6xl font-black uppercase tracking-tight sm:text-8xl">{world.name}</h2>
                         <p className="mt-5 max-w-lg text-lg text-paper/85">{world.note}</p>
                         <p className="mt-3 font-mono text-sm text-paper/55">
-                          This room is being built. The cat is supervising construction — key pieces will unlock the Lab.
+                          This room is being built. The cat is supervising — key pieces unlock the Lab. It'll be back soon.
                         </p>
                         {world.name === "Gym Room" && (
                           <p className="mt-5 text-paper/85">

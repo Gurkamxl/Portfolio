@@ -1072,6 +1072,11 @@ export default function Terminal({
           break;
         case "fortune": {
           const fortunes = [
+            "First rule of this terminal: we DO talk about this terminal.",
+            "I'll be back. — every deploy, eventually.",
+            "May the Force be with your uptime.",
+            "Believe in the me that believes in you. Ship it.",
+            "It's dangerous to go alone. Take the cat.",
             "ship the small thing today; the big thing is watching.",
             "the cat says: nap, then deploy.",
             "a recruiter will click the orbit machine. make it spin well.",
