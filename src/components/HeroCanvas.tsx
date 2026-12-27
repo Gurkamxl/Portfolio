@@ -33,7 +33,7 @@ export default function HeroCanvas() {
       new THREE.Vector3(-.35, -1.22, .35), new THREE.Vector3(-.78, -.82, .3)]);
     const sTube = new THREE.Mesh(new THREE.TubeGeometry(sCurve, 90, .145, 14, false), cream);
     const orbit = new THREE.Mesh(new THREE.TorusGeometry(2.25, .018, 8, 140),
-      new THREE.MeshBasicMaterial({ color: 0xc2542a, transparent: true, opacity: .32 }));
+      new THREE.MeshBasicMaterial({ color: 0xc2542a, transparent: true, opacity: .14 }));
     orbit.rotation.x = Math.PI / 2.35;
     group.add(gArc, gBar, sTube, orbit);
 
@@ -69,7 +69,7 @@ export default function HeroCanvas() {
       group.rotation.z = -.14 + Math.sin(t * .22) * .03;
       const baseY = innerWidth < 760 ? .55 : .3;
       group.position.y = baseY + Math.sin(t * .5) * .09 + sp * 1.2;
-      brass.opacity = .58 - sp * .34; cream.opacity = .55 - sp * .32;
+      brass.opacity = .8 - sp * .4; cream.opacity = .78 - sp * .38;
       renderer.render(scene, camera);
       if (reduced) cancelAnimationFrame(raf);
     };

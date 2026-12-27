@@ -100,12 +100,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         const r = L.getBoundingClientRect();
         const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
         let k = Math.max(0, 1 - d / 300); k = k * k * (3 - 2 * k);
-        if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .62);
+        if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .3);
         const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * .16;
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(760 + next * 140)}, "wdth" ${Math.round(92 + next * 28)}`;
-        L.style.transform = `translateY(${(-16 * next).toFixed(1)}px) skewX(${(-6 * next).toFixed(1)}deg) scale(${(1 + next * .07).toFixed(3)})`;
-        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 100}%, #d9b87c ${next * 70}%)` : "";
+        L.style.transform = `translateY(${(-7 * next).toFixed(1)}px) skewX(${(-2.5 * next).toFixed(1)}deg) scale(${(1 + next * .03).toFixed(3)})`;
+        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 100}%, #d9b87c ${next * 38}%)` : "";
         L.style.textShadow = next > .04 ? `${(4 * next).toFixed(1)}px ${(4 * next).toFixed(1)}px 0 rgba(194,84,42,${(.32 * next).toFixed(2)})` : "";
       });
     };
@@ -190,9 +190,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       hov = !!(e.target as HTMLElement).closest?.("a,button,.h-letter");
       if (dotRef.current) { dotRef.current.style.opacity = "1"; dotRef.current.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${down?.7:1})`; } };
     const dn = () => { down = true; }; const up = () => { down = false; };
-    const loop = () => { raf = requestAnimationFrame(loop); rx += (x-rx)*.16; ry += (y-ry)*.16;
+    const loop = () => { raf = requestAnimationFrame(loop); rx += (x-rx)*.38; ry += (y-ry)*.38;
       if (ringRef.current) { ringRef.current.style.opacity = "1";
-        ringRef.current.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%) scale(${down?.75:hov?1.9:1})`; } };
+        ringRef.current.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%) scale(${down?.75:hov?1.35:1})`; } };
     const hide = () => { if (dotRef.current) dotRef.current.style.opacity = "0"; if (ringRef.current) ringRef.current.style.opacity = "0"; };
     addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", dn); addEventListener("pointerup", up);
     document.documentElement.addEventListener("pointerleave", hide); addEventListener("blur", hide);
@@ -315,7 +315,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <div className="h-preview" aria-live="polite">
             {preview !== null ? (
               <p key={preview}><span className="h-preview-cmd">$ {WORK[preview].cmd}</span>{WORK[preview].desc}</p>
-            ) : <p className="h-preview-idle"><span className="h-preview-cmd">$</span>hover the index — or press <b>?</b> and drive with keys</p>}
+            ) : <p className="h-preview-idle"><span className="h-preview-cmd">$</span>hover the index — or press <b> ? </b> and drive with keys</p>}
           </div>
           <div className="h-bottomrow">
             <a href={GYM} target="_blank" rel="noreferrer" onPointerEnter={() => previewWork(0)} onPointerLeave={() => previewWork(null)} onFocus={() => previewWork(0)} onBlur={() => previewWork(null)}><sup>01</sup> Flagship — gym management system <em>live demo ↗</em></a>
