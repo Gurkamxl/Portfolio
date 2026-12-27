@@ -272,73 +272,67 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       </header>
 
       <main>
-        <section className="h-hero" ref={heroRef}>
-          <svg className="h-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
-            {[0,1,2,3,4,5].map(i => <path key={i} d={`M-80 ${640-i*86} C 260 ${520-i*70}, 430 ${760-i*92}, 760 ${610-i*78} S 1220 ${430-i*66}, 1540 ${560-i*80}`} />)}
+        <section className="h2-hero" ref={heroRef}>
+          <svg className="h2-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
+            {[0,1,2,3,4].map(i => <path key={i} d={`M-80 ${700-i*110} C 300 ${580-i*96}, 520 ${800-i*118}, 860 ${650-i*104} S 1240 ${470-i*88}, 1540 ${600-i*100}`} />)}
           </svg>
+          <div className="h2-ghost" aria-hidden>ENGINEER</div>
           <HeroCanvas />
-          <div className="h-stage">
-          <aside className="h-leftrail" aria-label="work index">
-            <span className="h-vertical">selected work — index</span>
-            <div className="h-workrows">
-              {WORK.map((w,i) => (
-                <button key={w.n} className={`h-workrow ${preview===i?"on":""}`}
-                  onPointerEnter={() => previewWork(i)} onPointerLeave={() => previewWork(null)}
-                  onFocus={() => previewWork(i)} onBlur={() => previewWork(null)}
-                  onClick={() => i===0 ? window.open(GYM,"_blank","noopener,noreferrer") : i===1 ? go("projects") : i===3 ? showToast("pwd → ~/world-02 — you are here") : go("retro")}>
-                  <sup>{w.n}</sup><span className="h-workname">{w.t}</span><em>{w.st}</em><i aria-hidden>→</i>
-                </button>))}
-            </div>
-          </aside>
-          <aside className="h-rightrail" aria-label="stack and degree">
-            <p className="h-rail-label">working with</p>
-            <button className="h-stackword" key={stackIdx} title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>{STACK[stackIdx]}</button>
-            <p className="h-stacklist">{STACK.join(" · ")}</p>
-            <p className="h-degree">B.E. CSE<br /><span>Cloud Computing · 2026</span></p>
-            <a className="h-flagship" href={GYM} target="_blank" rel="noreferrer"><i aria-hidden />Flagship live — gym system <span>↗</span></a>
-          </aside>
-          <div className="h-copy">
-            <p className="h-avail">Available for work — India, remote worldwide</p>
-            <h1 className="h-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
-              <span className="h-mask"><span className="h-line">{name("GURKAMALPREET", 0)}</span></span>
-              <span className="h-mask"><span className="h-line serif">{name("SINGH", 13)}<em>.</em></span></span>
+          <p className="h2-meta h2-meta-l">Available for work<br /><span>India — remote worldwide</span></p>
+          <p className="h2-meta h2-meta-r">B.E. CSE · Cloud Computing<br /><span>Class of 2026</span></p>
+          <nav className="h2-side h2-side-l" aria-label="work index">
+            {WORK.map((w,i) => (
+              <button key={w.n} onPointerEnter={() => previewWork(i)} onPointerLeave={() => previewWork(null)}
+                onFocus={() => previewWork(i)} onBlur={() => previewWork(null)}
+                onClick={() => i===0 ? window.open(GYM,"_blank","noopener,noreferrer") : i===1 ? go("projects") : i===3 ? showToast("pwd \u2192 ~/world-02 \u2014 you are here") : go("retro")}>
+                <sup>{w.n}</sup>{w.t}<em>{w.st}</em>
+              </button>))}
+          </nav>
+          <div className="h2-side h2-side-r" aria-label="stack">
+            <p className="h2-side-label">working with</p>
+            <button className="h2-stackword" key={stackIdx} title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>{STACK[stackIdx]}</button>
+            <p className="h2-stacklist">{STACK.join(" \u00b7 ")}</p>
+          </div>
+          <div className="h2-copy">
+            <p className="h2-kicker"><i aria-hidden />Software Engineer<i aria-hidden /></p>
+            <h1 className="h2-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
+              <span className="h2-mask"><span className="h2-line">{name("GURKAMALPREET", 0)}</span></span>
+              <span className="h2-mask"><span className="h2-line serif">{name("SINGH", 13)}<em>.</em></span></span>
             </h1>
-            <p className="h-role">SOFTWARE ENGINEER</p>
-            <p className="h-intro" key={intro} aria-hidden>{INTRO[intro]}</p>
+            <p className="h2-intro" key={intro} aria-hidden>{INTRO[intro]}</p>
             <span className="h-sr">I build live products, end to end — full-stack, cloud, interfaces with motion.</span>
-            <div className="h-ctas">
-              <button className="h-btn primary" onPointerMove={magnet} onPointerLeave={unmagnet} onClick={() => go("projects")}><Rolling text="View Work" /><span>→</span></button>
-              <a className="h-btn" href={GITHUB} target="_blank" rel="noreferrer" onPointerMove={magnet} onPointerLeave={unmagnet}><Rolling text="GitHub" /><span>↗</span></a>
+            <div className="h2-ctas">
+              <button className="h2-btn solid" onPointerMove={magnet} onPointerLeave={unmagnet} onClick={() => go("projects")}><Rolling text="View Work" /><span>→</span></button>
+              <a className="h2-btn line" href={GITHUB} target="_blank" rel="noreferrer" onPointerMove={magnet} onPointerLeave={unmagnet}><Rolling text="GitHub" /><span>↗</span></a>
             </div>
-          <div className="h-preview" aria-live="polite">
-            {preview !== null ? (
-              <p key={preview}><span className="h-preview-cmd">$ {WORK[preview].cmd}</span>{WORK[preview].desc}</p>
-            ) : <p className="h-preview-idle"><span className="h-preview-cmd">$</span>hover the index — or press <b> ? </b> and drive with keys</p>}
+            <p className="h2-preview" aria-live="polite">
+              {preview !== null
+                ? <span key={preview}><b>$ {WORK[preview].cmd}</b>{WORK[preview].desc}</span>
+                : <span className="idle"><b>$</b>hover the index — or press <b>?</b> and drive with keys</span>}
+            </p>
           </div>
-          </div>
-          </div>
-          <div className="h-bottomrow">
-            <a href={GYM} target="_blank" rel="noreferrer"><sup>01</sup> Flagship — gym management system <em>live demo ↗</em></a>
-            <button onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}><sup>02</sup> The sentence <em>keep scrolling ↓</em></button>
-            <button onClick={() => { stopMusic(); onBack(); }}><sup>03</sup> Terminal → Engineer → Retro <em>press ? for keys</em></button>
-          </div>
-          <div className="h-catwrap" onPointerEnter={() => { catHover.current = true; setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); }} onPointerLeave={() => { catHover.current = false; }}
+          <div className="h2-catwrap" onPointerEnter={() => { catHover.current = true; setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); }} onPointerLeave={() => { catHover.current = false; }}
             onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}>
-            <p className="h-catline" key={catSay || catIdx}>{catSay || CAT[catIdx]}</p>
-            <button className="h-cat" aria-label="cat companion — click for a line"
+            <p className="h2-catline" key={catSay || catIdx}>{catSay || CAT[catIdx]}</p>
+            <button className="h2-cat" aria-label="cat companion — click for a line"
               onClick={() => { setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
-              <svg key={catJump} className="h-catsvg" viewBox="0 0 120 138" fill="none" aria-hidden>
-                <path d="M28 34 L22 10 L46 23 M92 34 L98 10 L74 23" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-                <ellipse cx="60" cy="48" rx="36" ry="31" stroke="currentColor" strokeWidth="3" />
-                <circle className="h-pupil" cx="47" cy="45" r="3.4" fill="currentColor" />
-                <circle className="h-pupil" cx="73" cy="45" r="3.4" fill="currentColor" />
-                <path d="M56 56 q4 4 8 0 M60 52 v4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M16 50 h20 M18 59 l18-3 M104 50 H84 M102 59 l-18-3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                <path d="M38 76 q-8 34 8 48 h28 q16-14 8-48" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                <path d="M46 124 q7-7 14 0 M62 124 q7-7 14 0" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-                <path className="h-tail" d="M84 116 q30 2 26-30" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <svg key={catJump} className="h2-catsvg" viewBox="0 0 140 150" fill="none" aria-hidden>
+                <path className="h2-tail" d="M104 128 q34 4 30-38" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                <path d="M42 96 q-10 30 6 42 h44 q16-12 6-42" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                <path d="M38 44 L30 14 L58 30 M102 44 L110 14 L82 30" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
+                <ellipse cx="70" cy="58" rx="40" ry="34" stroke="currentColor" strokeWidth="4" />
+                <circle className="h-pupil" cx="55" cy="54" r="4" fill="currentColor" />
+                <circle className="h-pupil" cx="85" cy="54" r="4" fill="currentColor" />
+                <path d="M65 68 q5 5 10 0 M70 63 v5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                <path d="M20 60 h22 M22 70 l20-3 M120 60 H98 M118 70 l-20-3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M52 138 q8-8 16 0 M74 138 q8-8 16 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
               </svg>
             </button>
+          </div>
+          <div className="h2-bottom">
+            <a href={GYM} target="_blank" rel="noreferrer"><sup>01</sup><span>Flagship — gym management system</span><em>live demo ↗</em></a>
+            <button onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}><sup>02</sup><span>The sentence</span><em>keep scrolling ↓</em></button>
+            <button onClick={() => { stopMusic(); onBack(); }}><sup>03</sup><span>Terminal → Engineer → Retro</span><em>worlds 01 · 02 · 03</em></button>
           </div>
         </section>
 
