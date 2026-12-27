@@ -70,8 +70,9 @@ const sleep = (ms:number)=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- audio (WebAudio, off by default) ---------- */
 let actx: AudioContext|null = null, blipGain: GainNode|null = null, musicNodes: OscillatorNode[] = [], musicGain: GainNode|null = null;
-function audio(){ if(!actx){ actx = new (window.AudioContext||(window as any).webkitAudioContext)(); blipGain = actx.createGain(); blipGain.gain.value=.12; blipGain.connect(actx.destination);} if(actx.state==="suspended") actx.resume(); return actx; }
-function blip(){ try{ const a=audio(); const o=a.createOscillator(), g=a.createGain(); o.type="square"; o.frequency.value=900+Math.random()*500; g.gain.setValueAtTime(.5,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.05); o.connect(g); g.connect(blipGain!); o.start(); o.stop(a.currentTime+.06);}catch{} }
+function audio(){ if(!actx){ actx = new (window.AudioContext||(window as any).webkitAudioContext)(); blipGain = actx.createGain(); blipGain.gain.value=.12; blipGain.connect(actx.destination);} if(actx.state==="suspended") actx.resume().catch(()=>{}); return actx; }
+let userInteracted=false;
+function blip(){ if(!userInteracted||!actx||actx.state!=="running")return; try{ const a=actx; const o=a.createOscillator(), g=a.createGain(); o.type="square"; o.frequency.value=900+Math.random()*500; g.gain.setValueAtTime(.5,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.05); o.connect(g); g.connect(blipGain!); o.start(); o.stop(a.currentTime+.06);}catch{} }
 function stopBlips(){ try{ if(blipGain&&actx){ blipGain.gain.cancelScheduledValues(actx.currentTime); blipGain.gain.setValueAtTime(0,actx.currentTime); blipGain.gain.linearRampToValueAtTime(.12,actx.currentTime+.4);} }catch{} }
 function setMusic(on:boolean){ try{ const a=audio(); musicNodes.forEach(o=>{try{o.stop()}catch{}}); musicNodes=[]; if(!on) return;
   musicGain=a.createGain(); musicGain.gain.value=0; musicGain.gain.linearRampToValueAtTime(.045,a.currentTime+1.2); musicGain.connect(a.destination);
@@ -82,7 +83,7 @@ const GS_LOGO = [" ██████╗ ███████╗","██╔═
 function Logo({spin}:{spin:number}){ return <pre aria-hidden className="gslogo" style={{transform:`rotate(${spin}deg)`}}>{GS_LOGO.map((r,i)=><div key={i}><span className="c-orange">{r.slice(0,9)}</span><span className="c-yellow">{r.slice(9)}</span></div>)}</pre>; }
 
 export default function TerminalWorld(){
-  const [phase,setPhase]=useState<"boot"|"welcome"|"gate"|"terminal"|"entered">("boot");
+  const [phase,setPhase]=useState<"boot"|"welcome"|"terminal"|"entered">("boot");
   const [bootPct,setBootPct]=useState(0);
   const [lines,setLines]=useState<Line[]>([]);
   const [input,setInput]=useState("");
@@ -125,7 +126,7 @@ export default function TerminalWorld(){
   const push=useCallback((...ls:Line[])=>setLines(p=>[...p.slice(-400),...ls]),[]);
   const showToast=(t:string)=>{ setToast(t); setTimeout(()=>setToast(""),3200); };
 
-  /* boot -> welcome -> gate (repeat: straight terminal, ?welcome=1 forces) */
+  /* boot -> light welcome -> terminal + auto tour (repeat: straight terminal, ?welcome=1 forces) */
   useEffect(()=>{
     const rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches; setReduced(rm);
     const force=new URLSearchParams(location.search).has("welcome");
@@ -135,12 +136,17 @@ export default function TerminalWorld(){
     let p=0; const iv=setInterval(()=>{ p+=Math.random()*16+7; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setPhase("welcome"),220);} setBootPct(Math.floor(p)); },110);
     return ()=>clearInterval(iv);
   },[]);
+  const pendingTour=useRef(false);
+  const finishWelcome=useCallback(()=>{ pendingTour.current=true; setPhase("terminal"); },[]);
   useEffect(()=>{ if(phase!=="welcome")return; setLifting(false);
-    const t1=setTimeout(()=>setLifting(true),1500);
-    const t2=setTimeout(()=>setPhase("gate"),2840);
-    const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape") setPhase("gate"); };
+    const t1=setTimeout(()=>setLifting(true),1400);
+    const t2=setTimeout(finishWelcome,2860);
+    const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); finishWelcome(); } };
     window.addEventListener("keydown",key);
-    return ()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener("keydown",key);}; },[phase]);
+    return ()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener("keydown",key);}; },[phase,finishWelcome]);
+  useEffect(()=>{ if(phase==="terminal"&&pendingTour.current){ pendingTour.current=false; const t=setTimeout(()=>startTourRef.current(),350); return ()=>clearTimeout(t);} },[phase]);
+  useEffect(()=>{ const mark=()=>{userInteracted=true;}; window.addEventListener("pointerdown",mark); window.addEventListener("keydown",mark);
+    return ()=>{window.removeEventListener("pointerdown",mark);window.removeEventListener("keydown",mark);}; },[]);
   useEffect(()=>{ const iv=setInterval(()=>setQuoteIdx(i=>(i+1)%QUOTES.length),8000); return ()=>clearInterval(iv); },[]);
   useEffect(()=>{ if(phase==="terminal"){ localStorage.setItem("gs-terminal-visited","1"); setTimeout(()=>inputRef.current?.focus(),60);} },[phase]);
   useEffect(()=>{ setNow(new Date()); const iv=setInterval(()=>setNow(new Date()),1000); return ()=>clearInterval(iv); },[]);
@@ -165,8 +171,8 @@ export default function TerminalWorld(){
     return ()=>{clearInterval(iv);window.removeEventListener("keydown",esc);}; },[matrix]);
 
   useEffect(()=>{ if(lines.length===0) setLines([L(<span><span className="c-gray">Last login: </span>{new Date().toDateString()} <span className="c-gray">on ttys001</span></span>),
-    L(<span><b>Gurkamalpreet Singh</b> <span className="c-gray">— Software Engineer · India · remote worldwide</span></span>),
-    L(<><span className="c-gray">Type </span><button className="cmdlink" onClick={()=>runRef.current("help")}>help</button><span className="c-gray">, press </span><span className="c-yellow">▶ play</span><span className="c-gray"> for the tour, or </span><span className="c-green">Enter</span><span className="c-gray"> to go inside. Secrets: </span><span className="c-purple">fortune · rules · quote · ls -la</span></>)]); },[]); // eslint-disable-line
+    L(<span><b>Gurkamalpreet Singh</b> <span className="c-gray">— Software Engineer</span></span>),
+    L(<><span className="c-gray">Type </span><button className="cmdlink" onClick={()=>runRef.current("help")}>help</button><span className="c-gray"> to explore, or </span><span className="c-green">Enter</span><span className="c-gray"> to go inside. Secrets: </span><span className="c-purple">fortune · rules · quote · ls -la</span></>)]); },[]); // eslint-disable-line
 
   const enter=useCallback(()=>{ tourToken.current++; stopBlips(); enteredRef.current=true; setPhase("entered"); },[]);
   const toggleMusic=(on?:boolean)=>{ const v=on??!music; setMusicState(v); setMusic(v); if(!v) stopBlips(); };
@@ -195,7 +201,7 @@ export default function TerminalWorld(){
             <span><span className="c-orange">guest</span><span className="c-gray">@</span><span className="c-aqua">portfolio</span></span>
             <span className="c-gray">─────────────────────────</span>
             {[["OS","terminal world · Gruvbox"],["Host","Gurkamalpreet Singh"],["Kernel","software-engineer 2026"],["Uptime",uptime()],["Shell","guest-shell · Gruvbox"],["Degree","B.E. CSE · Cloud Computing"],["Location","India · remote worldwide"],["Flagship","gym management system — live"]].map(([k,v])=><span key={k}><span className="c-yellow">{k.padEnd(9)}</span><span className="c-gray">: </span>{v}</span>)}
-            <span>{["#fb4934","#b8bb26","#fabd2f","#83a598","#d3869b","#8ec07c","#fe8019","#ebdbb2"].map(c=><span key={c} style={{background:c,color:c}}>███</span>)}</span>
+            <span className="ff-bar">{["#fb4934","#b8bb26","#fabd2f","#83a598","#d3869b","#8ec07c","#fe8019","#ebdbb2"].map(c=><i key={c} style={{background:c}}/>)}</span>
           </span>
         </span>)); break;
       case "skills": case "stack": out(
@@ -269,14 +275,19 @@ export default function TerminalWorld(){
     stopBlips(); setTourStep(6); setReplayHint(true);
     push(L(<span className="c-green">✓ tour complete.</span>),L(<span className="c-gray">Press Enter or use the enter button to go inside · stay and type `help` · Tab accepts `tour` to replay.</span>));
   },[push]);
-  const stopTour=()=>{ tourToken.current++; stopBlips(); setTourTyping(null); setTourStep(0); };
+  const stopTour=useCallback(()=>{ tourToken.current++; stopBlips(); setTourTyping(null); setTourStep(0); setTimeout(()=>inputRef.current?.focus(),40); },[]);
+  const startTourRef=useRef(startTour); startTourRef.current=startTour;
+  /* any key interrupts the auto tour (input is unmounted while it types) */
+  useEffect(()=>{ if(tourStep<1||tourStep>5)return;
+    const h=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"||e.key.length===1){ e.preventDefault(); stopTour(); } };
+    window.addEventListener("keydown",h,true); return ()=>window.removeEventListener("keydown",h,true); },[tourStep,stopTour]);
 
   const ghost=useMemo(()=>{ if(!input||input.includes(" "))return ""; const m=COMMANDS.find(c=>c.startsWith(input.toLowerCase())&&c!==input.toLowerCase()); return m?m.slice(input.length):""; },[input]);
 
   const onKey=(e:React.KeyboardEvent)=>{
     if(topMode){ if(["q","Escape"].includes(e.key)||(e.ctrlKey&&e.key==="c")){setTopMode(false); push(L(<span className="c-gray">top closed. Processes continue without supervision.</span>));} return; }
     if(e.key==="Enter"){ const v=input; setInput(""); setHIdx(-1);
-      if(tourStep>0&&tourStep<6) stopTour();
+      if(tourStep>0&&tourStep<6){ stopTour(); return; }
       if(!v.trim()){ enter(); return; }
       setHistory(h=>[...h,v]); setReplayHint(false); run(v); }
     else if(e.key==="Tab"){ e.preventDefault(); if(replayHint&&!input){setInput("tour");setReplayHint(false);} else if(ghost) setInput(input+ghost); }
@@ -328,17 +339,18 @@ export default function TerminalWorld(){
           <p className="c-purple">“A wizard is never late.”</p>
         </div></div>}
 
-      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} onClick={e=>{e.stopPropagation();setPhase("gate");}}>
-        {[0,1,2,3,4,5,6,7].map(i=><div key={i} className="slat" style={{top:`${i*12.5}%`,transitionDelay:`${(7-i)*55}ms`}}/>)}
+      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} onClick={e=>{e.stopPropagation();finishWelcome();}}>
+        {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,transitionDelay:`${(7-i)*45}ms`}}/>)}
         <div className="welcome-text">
-          <p className="kicker2">WORLD 01 · TERMINAL</p>
+          <p className="welcome-kicker">WORLD 01 · TERMINAL</p>
           <h2>Welcome<span className="c-orange">.</span></h2>
-          <p className="serif-i">to Gurkamalpreet Singh's corner of the internet</p>
-          <p className="c-gray mono-sm">click / Enter / Esc to skip</p>
+          <p className="welcome-name">Gurkamalpreet Singh</p>
+          <p className="welcome-ser">software engineer — India, remote worldwide</p>
+          <p className="welcome-skip">click / Enter / Esc to skip</p>
         </div>
       </div>}
 
-      {(phase==="welcome"||phase==="gate"||phase==="terminal")&&<div className={`termwrap ${phase!=="terminal"?"blurred":""}`} aria-hidden={phase!=="terminal"}>
+      {(phase==="welcome"||phase==="terminal")&&<div className="termwrap" aria-hidden={phase!=="terminal"}>
         <header className="termhead">
           <button className="logobtn" title="GS — click to spin" onClick={e=>{e.stopPropagation();setSpin(s=>s+360);}}><Logo spin={spin}/></button>
           <div className="headmeta">
@@ -347,7 +359,7 @@ export default function TerminalWorld(){
           </div>
           <button className="headcentre" title="next quote" onClick={e=>{e.stopPropagation();setQuoteIdx(i=>(i+1)%QUOTES.length);}}>
             <span className="headname">GURKAMALPREET SINGH</span>
-            <span className="headquote">"{QUOTES[quoteIdx][0]}" <span className="c-gray">— {QUOTES[quoteIdx][1]}</span></span>
+            <span className="headquote" key={quoteIdx}>"{QUOTES[quoteIdx][0]}" <span className="c-gray">— {QUOTES[quoteIdx][1]}</span></span>
           </button>
           <div className="headbtns">
             <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"♪ on":"♪ off"}</button>
@@ -356,7 +368,7 @@ export default function TerminalWorld(){
         </header>
 
         <div className="termbody">
-          <section className="termleft">
+          <section className="termleft" onClick={()=>{ if(tourStep>0&&tourStep<6) stopTour(); }}>
             <div className="termout" ref={scrollRef}>
               {lines.map(l=><div key={l.id} className={`tline ${l.cls}`}>{l.node}</div>)}
               {topMode&&<div className="topbox">
@@ -398,7 +410,7 @@ export default function TerminalWorld(){
               <div className="pane-label">pane 01 · cat@work · <span className={disturbed?"c-red":"c-green"}>● {disturbed?"disturbed":"coding"}</span></div>
               <svg viewBox="0 0 400 312" className="workspace" role="img" aria-label="A cat typing code at a desk with books, coffee, lamp and plant" preserveAspectRatio="xMidYMid meet">
                 <defs><clipPath id="cat-code-clip"><rect x="242" y="50" width="136" height="88" /></clipPath></defs>
-                <polygon points="60,134 90,128 150,230 30,230" fill="#fabd2f" opacity={lampOn ? 0.1 : 0} className="pane-glow" />
+                <polygon points="46,138 74,130 140,230 16,230" fill="#fabd2f" opacity={lampOn ? 0.1 : 0} className="pane-glow" />
                 <g className="clickable" onClick={item("sticky",()=>setSpeech("note says: type `secret`"))}><title>sticky note</title>
                   <rect x="88" y="8" width="64" height="52" fill="transparent" />
                   <rect x="96" y="14" width="32" height="32" fill="#fabd2f" opacity="0.88" transform="rotate(-4 112 30)" />
@@ -412,10 +424,10 @@ export default function TerminalWorld(){
                   <path d="M34 44 L60 44 L56 62 L38 62 Z" fill="#3c3836" stroke="#fe8019" strokeWidth="1.6" strokeLinejoin="round" /></g>
                 <g className="clickable" onClick={item("lamp",()=>{setLampOn(v=>!v);setSpeech(lampOn?"lights out. Dark mode, literally.":"let there be light. And code.");})}><title>lamp</title>
                   <rect x="18" y="92" width="96" height="140" fill="transparent" />
-                  <path d="M44 228 L44 156 L76 122" fill="none" stroke="#a89984" strokeWidth="3" strokeLinecap="round" />
-                  <circle cx="44" cy="156" r="4" fill="#a89984" />
-                  <polygon points="52,116 82,106 92,130 60,138" fill={lampOn ? "#fabd2f" : "#3c3836"} stroke="#a89984" strokeOpacity="0.7" strokeWidth="1.6" strokeLinejoin="round" className="pane-glow" />
-                  <ellipse cx="44" cy="230" rx="18" ry="4" fill="#3c3836" stroke="#a89984" strokeOpacity="0.6" strokeWidth="1.4" /></g>
+                  <path d="M30 228 L30 158 L54 112" fill="none" stroke="#a89984" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx="30" cy="158" r="4" fill="#a89984" />
+                  <polygon points="42,106 68,106 80,132 30,132" fill={lampOn ? "#fabd2f" : "#3c3836"} stroke="#a89984" strokeOpacity="0.7" strokeWidth="1.6" strokeLinejoin="round" className="pane-glow" /><ellipse cx="55" cy="134" rx="10" ry="3.5" fill={lampOn?"#fbf1c7":"#504945"} className="pane-glow" />
+                  <ellipse cx="30" cy="230" rx="17" ry="4" fill="#3c3836" stroke="#a89984" strokeOpacity="0.6" strokeWidth="1.4" /></g>
                 <g className="clickable" onClick={item("monitor",()=>{setPalette(p=>(p+1)%3);setSpeech("palette changed. Taste is a feature.");run("fastfetch");})}><title>monitor</title>
                   <rect x="226" y="34" width="168" height="122" fill="transparent" />
                   <rect x="232" y="42" width="156" height="104" rx="6" fill="#1d2021" stroke="#a89984" strokeOpacity="0.55" strokeWidth="1.6" />
@@ -426,13 +438,12 @@ export default function TerminalWorld(){
                   <path d="M310 146 L310 222" stroke="#a89984" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" /><ellipse cx="310" cy="226" rx="30" ry="5" fill="#3c3836" stroke="#a89984" strokeOpacity="0.45" strokeWidth="1.4" /></g>
                 <path d="M14 230 L390 230" stroke="#a89984" strokeOpacity="0.4" strokeWidth="1.6" strokeDasharray="5 5" />
                 <g className="clickable" onClick={item("books",()=>{setSpeech("the library. Skills live here.");run("skills");})}><title>books</title>
-                  <rect x="40" y="164" width="86" height="68" fill="transparent" /><g transform="translate(-10 0)">
+                  <rect x="40" y="164" width="86" height="68" fill="transparent" /><g transform="translate(-26 0)">
                   <rect x="58" y="212" width="70" height="16" rx="2" fill="#3c3836" stroke="#83a598" strokeWidth="1.6" />
                   <rect x="64" y="196" width="60" height="16" rx="2" fill="#3c3836" stroke="#d3869b" strokeWidth="1.6" />
                   <rect x="70" y="180" width="50" height="16" rx="2" fill="#3c3836" stroke="#fabd2f" strokeWidth="1.6" />
                   <path d="M66 220 L118 220 M72 204 L116 204 M78 188 L112 188" stroke="#ebdbb2" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" /></g></g>
-                <path className="pane-tail" d="M104 262 q-40 8 -48 -24 q-4 -20 12 -30" fill="none" stroke="#ebdbb2" strokeOpacity="0.8" strokeWidth="7" strokeLinecap="round" />
-                <path d="M92 282 q0 -88 66 -88 q66 0 66 88" fill="none" stroke="#a89984" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 6" />
+                <path className="pane-tail" d="M132 276 q-60 12 -70 -18 q-6 -26 16 -38" fill="none" stroke="#d5c4a1" strokeOpacity="0.9" strokeWidth="9" strokeLinecap="round" />
                 <path d="M104 286 C100 224 118 176 158 172 C198 176 216 224 212 286 C186 296 130 296 104 286 Z" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" strokeLinejoin="round" /><ellipse cx="158" cy="176" rx="34" ry="18" fill="#3c3836" />
                 <path d="M126 198 q32 13 64 0 M122 226 q36 13 72 0" fill="none" stroke="#ebdbb2" strokeOpacity="0.28" strokeWidth="2.4" strokeLinecap="round" />
                 <g className={`pane-head ${disturbed ? "pane-head-back" : ""}`}>
@@ -465,8 +476,9 @@ export default function TerminalWorld(){
                   <rect x="238" y="206" width="32" height="22" rx="3" fill="#3c3836" stroke="#fe8019" strokeWidth="1.6" />
                   <path d="M270 210 q11 3 0 13" fill="none" stroke="#fe8019" strokeWidth="1.8" />
                   <path d="M244 217 L264 217" stroke="#fe8019" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" /></g>
-                {!disturbed&&<g fill="none" stroke="#ebdbb2" strokeOpacity="0.55" strokeWidth="9" strokeLinecap="round">
-                    <path d="M196 224 Q206 244 208 256" /><path d="M214 232 Q234 248 246 258" /></g>}
+                {!disturbed&&<g fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.55" strokeWidth="1.8" strokeLinejoin="round">
+                    <path d="M192 210 C208 226 214 240 212 254 L192 258 C186 240 184 224 184 214 Z" />
+                    <path d="M206 224 C228 234 244 246 252 256 L240 268 C224 254 208 242 198 234 Z" /></g>}
                 {disturbed ? (<g>
                     <ellipse cx="216" cy="262" rx="17" ry="11" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.75" strokeWidth="2" />
                     <ellipse cx="180" cy="152" rx="14" ry="17" fill="#3c3836" stroke="#ebdbb2" strokeOpacity="0.9" strokeWidth="2" transform="rotate(-18 180 152)" />
@@ -493,7 +505,7 @@ export default function TerminalWorld(){
                 <div><span className="c-gray">commands</span><span>{typedCount} run this session</span></div>
                 <div><span className="c-gray">hint</span><span className="c-purple">try `rules` · `secret` · `top`</span></div>
               </div>
-              <button className="enter-btn big" onClick={enter}><span>ENTER THE SITE -&gt;</span></button>
+              <button className="enter-btn big" onClick={enter}><span>ENTER THE SITE <i className="enter-arrow">-&gt;</i></span></button>
             </div>
           </aside>
         </div>
@@ -503,13 +515,6 @@ export default function TerminalWorld(){
         </div>
       </div>}
 
-      {phase==="gate"&&<div className="gate" onClick={()=>setPhase("terminal")}>
-        <button className="playbtn" aria-label="Run the tour" onClick={e=>{e.stopPropagation();startTour();}}>
-          <span className="playtri">▶</span><span>run tour</span>
-        </button>
-        <p className="gatehint">click play for the guided tour · click anywhere else to type yourself</p>
-        <button className="skip gate-skip" onClick={e=>{e.stopPropagation();enter();}}>skip to site →</button>
-      </div>}
     </main>
   );
 }
