@@ -50,7 +50,7 @@ vec3 stage(vec2 uv, vec2 p) {
   vec2 cell = uv * uRes / 72.0;
   vec2 g = abs(fract(cell) - 0.5);
   float line = smoothstep(0.485, 0.5, max(g.x, g.y));
-  col = mix(col, inkLine, line * mix(0.055, 0.05, paper));
+  col = mix(col, inkLine, line * mix(0.11, 0.05, paper));
 
   /* star field: one hashed point per coarse cell */
   vec2 sc = floor(uv * vec2(46.0, 30.0));
@@ -88,22 +88,27 @@ void main() {
 
   /* ripple displacement: expanding wavefronts bend the sample point */
   vec2 disp = vec2(0.0);
+  float rippleGlow = 0.0;
   for (int i = 0; i < ${MAX_RIPPLES}; i++) {
     vec4 r = uRipples[i];
     float age = uTime - r.z;
-    if (r.w <= 0.0 || age < 0.0 || age > 1.15) continue;
+    if (r.w <= 0.0 || age < 0.0 || age > 1.45) continue;
     vec2 delta = p - r.xy;
     float dist = length(delta);
-    float front = age * 0.105; /* ~95px max radius on a 900px stage */
-    float envelope = exp(-pow(dist - front, 2.0) * 1700.0) * exp(-age * 2.6) * smoothstep(0.16, 0.10, dist);
-    float wave = sin((dist - front) * 150.0);
-    disp += (delta / max(dist, 0.001)) * wave * envelope * r.w * 0.0095;
+    float front = age * 0.135; /* ~120px max radius */
+    float envelope = exp(-pow(dist - front, 2.0) * 620.0) * exp(-age * 2.1) * smoothstep(0.20, 0.13, dist);
+    float wave = sin((dist - front) * 110.0);
+    disp += (delta / max(dist, 0.001)) * wave * envelope * r.w * 0.042;
+    rippleGlow += envelope * r.w * (0.55 + 0.45 * wave);
     /* small local dent right where the finger is, for the wake */
-    disp += (delta / max(dist, 0.001)) * exp(-dist * dist * 900.0) * exp(-age * 4.5) * r.w * 0.0065;
+    disp += (delta / max(dist, 0.001)) * exp(-dist * dist * 420.0) * exp(-age * 3.6) * r.w * 0.020;
   }
 
   vec2 uv = vUv + vec2(disp.x / aspect, disp.y);
-  gl_FragColor = vec4(stage(uv, vec2(uv.x * aspect, uv.y)), 1.0);
+  vec3 col = stage(uv, vec2(uv.x * aspect, uv.y));
+  /* refraction highlight on the wavefront — light bending, no colour */
+  col += vec3(0.949, 0.918, 0.851) * clamp(rippleGlow, 0.0, 1.4) * 0.30 * (1.0 - smoothstep(0.58, 1.0, uScroll));
+  gl_FragColor = vec4(col, 1.0);
 }`;
 
 export default function WaterBackground() {
@@ -170,14 +175,14 @@ export default function WaterBackground() {
       if (reduced || e.pointerType !== "mouse" || !inHero()) return;
       const t = performance.now();
       const moved = Math.hypot(e.clientX - lastX, e.clientY - lastY);
-      if (moved < 8 && t - lastSpawn < 40) return;
+      if (moved < 5 && t - lastSpawn < 32) return;
       const speed = moved / Math.max(1, t - lastSpawn);
-      spawn(e.clientX, e.clientY, Math.min(1.15, 0.55 + speed * 0.5));
+      spawn(e.clientX, e.clientY, Math.min(1.5, 0.85 + speed * 0.6));
       lastX = e.clientX; lastY = e.clientY; lastSpawn = t;
     };
     const onDown = (e: PointerEvent) => {
       if (reduced || !inHero()) return;
-      spawn(e.clientX, e.clientY, 1.7); /* click: stronger, same small radius */
+      spawn(e.clientX, e.clientY, 2.2); /* click: stronger, same small radius */
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });

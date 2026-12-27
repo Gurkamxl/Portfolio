@@ -11,7 +11,7 @@ import * as THREE from "three";
 const SCULPTURE = {
   particleCount: { fine: 220, coarse: 110 },
   // placement per aspect: [baseX, baseY, baseScale]
-  place: { wide: [1.45, 0.04, 0.78], mid: [0.95, 0.4, 0.62], tall: [0.5, 2.68, 0.46] },
+  place: { wide: [0.75, 0.1, 0.66], mid: [0.55, 0.45, 0.54], tall: [0.1, 2.95, 0.32] },
 } as const;
 
 type SculptureModel = { animate: (t: number, dt: number) => void; onTap: () => void };
@@ -172,6 +172,101 @@ function buildSculpture(group: THREE.Group, coarse: boolean): SculptureModel {
     new THREE.LineBasicMaterial({ color: 0xe8a33d, transparent: true, opacity: 0.4 }));
   cloud.add(lines);
 
+
+  /* ===== concept: desk -> server -> cloud -> live app =====
+     Four islands, one story: code written at the desk ships to a
+     server, scales in the cloud, lands as a live app on a phone.
+     Glowing paths + travelling packets show the journey. */
+  const island = (x: number, y: number, z: number, r: number) => {
+    const g = new THREE.Group(); g.position.set(x, y, z); group.add(g);
+    cyl(r, r * 0.92, 0.16, 28, mat(0x3a332a), 0, 0, 0, g);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r, 0.045, 8, 40), AMBER);
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.08; g.add(rim);
+    const rock = new THREE.Mesh(new THREE.ConeGeometry(r * 0.72, r * 1.15, 7), mat(0x4a3a2a));
+    rock.position.y = -r * 0.62; rock.rotation.x = Math.PI; rock.castShadow = true; g.add(rock);
+    return g;
+  };
+  const label = (text: string, x: number, y: number, z: number) => {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 96;
+    const g2 = c.getContext("2d")!;
+    g2.font = "700 52px monospace"; g2.textAlign = "center";
+    g2.fillStyle = "rgba(16,14,11,0.55)"; g2.fillRect(66, 14, 380, 68);
+    g2.strokeStyle = "rgba(232,163,61,0.8)"; g2.lineWidth = 3; g2.strokeRect(66, 14, 380, 68);
+    g2.fillStyle = "#f2ead9"; g2.fillText(text, 256, 66);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.95, depthWrite: false }));
+    sp.position.set(x, y, z); sp.scale.set(1.8, 0.34, 1); group.add(sp);
+    return sp;
+  };
+  /* desk island ground (desk no longer floats alone) */
+  island(0, -3.02, 0, 2.55);
+  label("01 · DESK", -1.6, -2.55, 1.3);
+
+  /* server island */
+  const server = island(3.65, 0.95, -1.25, 1.05);
+  box(0.95, 1.9, 0.8, CHAR, 0, 1.05, 0, server);
+  const serverLights: THREE.Mesh[] = [];
+  for (let i = 0; i < 5; i++) {
+    box(0.78, 0.26, 0.04, mat(0x1d2021), 0, 0.38 + i * 0.35, 0.42, server);
+    const dot = box(0.09, 0.09, 0.03, i % 2 ? AMBER : mat(0xb8bb26), -0.28, 0.38 + i * 0.35, 0.45, server);
+    serverLights.push(dot);
+    box(0.34, 0.05, 0.03, GREY, 0.12, 0.38 + i * 0.35, 0.45, server);
+  }
+  label("02 · SERVER", 3.65, 0.35, 0.4);
+
+  /* cloud island: stylised cloud puffs around the cubes */
+  const cloudIsle = island(1.15, 2.95, -1.5, 1.25);
+  [[-0.55, 0.45, 0, 0.5], [0, 0.68, 0, 0.66], [0.58, 0.45, 0, 0.52], [0.1, 0.38, 0.3, 0.45]].forEach(([x, y, z, r]) => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat(0xf2ead9, 0.92));
+    puff.scale.y = 0.68; puff.position.set(x, y, z); puff.castShadow = true; cloudIsle.add(puff);
+  });
+  label("03 · CLOUD", 1.15, 2.3, 0.6);
+
+  /* phone / live-app island */
+  const phoneIsle = island(3.55, -2.15, -0.35, 1.0);
+  const phone = new THREE.Group(); phone.position.set(0, 0.95, 0); phone.rotation.y = -0.28; phone.rotation.z = 0.06; phoneIsle.add(phone);
+  box(0.92, 1.8, 0.12, CHAR, 0, 0, 0, phone);
+  const appCanvas = document.createElement("canvas"); appCanvas.width = 256; appCanvas.height = 512;
+  const actx = appCanvas.getContext("2d")!;
+  actx.fillStyle = "#171410"; actx.fillRect(0, 0, 256, 512);
+  actx.fillStyle = "#fe8019"; actx.fillRect(0, 0, 256, 74);
+  actx.fillStyle = "#171410"; actx.font = "800 34px sans-serif"; actx.fillText("GYM · LIVE", 22, 50);
+  actx.fillStyle = "#b8bb26"; actx.beginPath(); actx.arc(222, 38, 11, 0, 7); actx.fill();
+  [0.85, 0.55, 0.7, 0.4].forEach((v, i) => {
+    actx.fillStyle = "#2b2620"; actx.fillRect(22, 112 + i * 78, 212, 52);
+    actx.fillStyle = i % 2 ? "#e8a33d" : "#c25e2e"; actx.fillRect(22, 112 + i * 78, 212 * v, 52);
+  });
+  actx.fillStyle = "#f2ead9"; actx.font = "700 26px monospace"; actx.fillText("members ↑", 22, 478);
+  const appTex = new THREE.CanvasTexture(appCanvas); appTex.colorSpace = THREE.SRGBColorSpace;
+  const appScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.66),
+    new THREE.MeshBasicMaterial({ map: appTex, transparent: true, opacity: 0.98, toneMapped: false }));
+  appScreen.position.z = 0.07; phone.add(appScreen);
+  label("04 · LIVE APP", 3.55, -2.9, 1.0);
+
+  /* glowing data paths + travelling packets */
+  const pathMat = new THREE.MeshBasicMaterial({ color: 0xe8a33d, transparent: true, opacity: 0.5 });
+  const mkPath = (pts: [number, number, number][]) => {
+    const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.028, 6), pathMat);
+    group.add(tube);
+    return curve;
+  };
+  const paths = [
+    mkPath([[0.6, -0.4, -0.4], [2.0, 0.5, -1.1], [3.3, 1.3, -1.25]]),
+    mkPath([[3.5, 2.4, -1.3], [2.5, 3.5, -1.5], [1.5, 3.6, -1.5]]),
+    mkPath([[1.9, 3.1, -1.2], [3.4, 1.2, -0.7], [3.6, -0.9, -0.4]]),
+  ];
+  const packets: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; off: number }[] = [];
+  paths.forEach((curve, ci) => {
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),
+        new THREE.MeshBasicMaterial({ color: ci === 1 ? 0xfe8019 : 0xffd9a0, transparent: true, opacity: 0.98, toneMapped: false }));
+      group.add(m);
+      packets.push({ mesh: m, curve, off: i / 3 + ci * 0.17 });
+    }
+  });
+  let packetBoost = 0;
+
   let screenTimer = 0;
   return {
     animate: (t, dt) => {
@@ -193,9 +288,24 @@ function buildSculpture(group: THREE.Group, coarse: boolean): SculptureModel {
       lampLight.intensity = lampOn ? 13 + Math.sin(t * 13) * 0.5 : 0;
       shadeMat.emissiveIntensity = lampOn ? 0.7 : 0.02; bulbMat.opacity = lampOn ? 0.98 : 0.25;
       leaves.rotation.y = t * 0.15;
+      /* concept chain motion */
+      packetBoost *= Math.pow(0.3, dt);
+      packets.forEach((pk) => {
+        const u = (t * (0.14 + packetBoost * 0.5) + pk.off) % 1;
+        pk.mesh.position.copy(pk.curve.getPointAt(u));
+        const sc = 0.75 + Math.sin(u * Math.PI) * 0.6;
+        pk.mesh.scale.setScalar(sc);
+      });
+      server.position.y = 0.95 + Math.sin(t * 0.7 + 1) * 0.07;
+      cloudIsle.position.y = 2.95 + Math.sin(t * 0.55 + 2) * 0.09;
+      phoneIsle.position.y = -2.15 + Math.sin(t * 0.65 + 3) * 0.07;
+      phone.rotation.y = -0.28 + Math.sin(t * 0.6) * 0.14;
+      serverLights.forEach((d, i) => { d.visible = Math.sin(t * 3 + i * 1.7) > -0.35; });
+
     },
     onTap: () => {
       lampOn = !lampOn;
+      packetBoost = 1;
       if (catJump === 0) catVel = 2.1;
     },
   };

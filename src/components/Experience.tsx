@@ -88,6 +88,31 @@ function VelocityMarquee({ onWord }: { onWord: (w: string) => void }) {
   );
 }
 
+/* rotating product word inside the intro line */
+function RotatingWord() {
+  const words = ["full-stack products", "cloud systems", "live gym platforms", "motion-rich interfaces"];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setI((v) => (v + 1) % words.length), 2600);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <span className="intro-rotator" aria-hidden>
+      <AnimatePresence mode="wait">
+        <motion.span key={i} className="intro-key"
+          initial={{ y: "0.7em", opacity: 0, rotateX: -70 }}
+          animate={{ y: 0, opacity: 1, rotateX: 0 }}
+          exit={{ y: "-0.7em", opacity: 0, rotateX: 70 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+          {words[i]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
 export default function Experience() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [progress, setProgress] = useState(0);
@@ -570,11 +595,25 @@ export default function Experience() {
                     </motion.span>
                   </motion.h1>
 
-                  <motion.div style={{ y: introY, opacity: introOpacity }} className="mt-7 max-w-xl">
-                    <p className="text-base leading-relaxed text-[#f2ead9]/78 sm:text-lg" aria-label="I build full-stack and cloud products end to end, from database to the last pixel of motion. B.E. CSE, Cloud Computing, 2026. Based in India, building for anywhere.">
-                      {"I build full-stack and cloud products end to end — from database to the last pixel of motion. B.E. CSE, Cloud Computing, 2026. Based in India, building for anywhere.".split(" ").map((w, i) => (
-                        <span key={i} aria-hidden><span className="intro-word" style={{ transitionDelay: `${(i % 7) * 18}ms` }}>{w}</span>{" "}</span>
-                      ))}
+                  <motion.div style={{ y: introY, opacity: introOpacity }} className="intro-block mt-7 max-w-2xl">
+                    <p className="intro-line" aria-label="I build full-stack products, cloud systems and live platforms end to end, from database to the last pixel of motion.">
+                      <span aria-hidden>
+                        {"I build ".split(" ").filter(Boolean).map((w, i) => (
+                          <span key={i}><span className="intro-word intro-rise" style={{ animationDelay: `${i * 70}ms` }}>{w}</span>{" "}</span>
+                        ))}
+                        <RotatingWord />{" "}
+                        <span className="intro-dash" aria-hidden>—</span>{" "}
+                        {"from".split(" ").map((w) => <span key={w}><span className="intro-word intro-rise" style={{ animationDelay: "220ms" }}>{w}</span>{" "}</span>)}
+                        <span className="intro-key intro-key-rust intro-rise" style={{ animationDelay: "300ms" }}>database</span>{" "}
+                        {"to the last".split(" ").map((w, i) => (
+                          <span key={w}><span className="intro-word intro-rise" style={{ animationDelay: `${380 + i * 70}ms` }}>{w}</span>{" "}</span>
+                        ))}
+                        <span className="intro-key intro-rise" style={{ animationDelay: "600ms" }}>pixel of motion.</span>
+                      </span>
+                    </p>
+                    <p className="intro-sub" aria-hidden>
+                      <span className="intro-sub-mark" />B.E. CSE · Cloud Computing ’26
+                      <span className="intro-sub-sep">/</span>India <span className="intro-arrow">→</span> anywhere
                     </p>
                     <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
                       <motion.span style={{ x: cta1X }} className="inline-block">
