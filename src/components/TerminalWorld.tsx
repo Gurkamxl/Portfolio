@@ -111,6 +111,7 @@ function stopBlips(){ pendingBlipAt=0;
     g.cancelScheduledValues(t); g.setValueAtTime(0,t);
     g.linearRampToValueAtTime(0,t+.3);
     g.linearRampToValueAtTime(BLIP_LEVEL,t+.75); } }catch{} }
+function resetBlipGain(){ try{ if(blipGain&&actx){ const t=actx.currentTime; blipGain.gain.cancelScheduledValues(t); blipGain.gain.setValueAtTime(BLIP_LEVEL,t); } }catch{} }
 function setMusic(on:boolean){ try{ const a=ensureAudio(); void unlockAudio(); musicNodes.forEach(o=>{try{o.stop()}catch{}}); musicNodes=[]; if(!on) return;
   musicGain=a.createGain(); musicGain.gain.value=0; musicGain.gain.linearRampToValueAtTime(.045,a.currentTime+1.2); musicGain.connect(a.destination);
   [110,164.81,220,261.63].forEach((f,i)=>{ const o=a.createOscillator(); o.type=i<2?"sine":"triangle"; o.frequency.value=f; o.detune.value=i*3-4; o.connect(musicGain!); o.start(); musicNodes.push(o); });
@@ -163,6 +164,11 @@ export default function TerminalWorld(){
   const scrollRef=useRef<HTMLDivElement>(null);
   const matrixRef=useRef<HTMLCanvasElement>(null);
   const enteredRef=useRef(false);
+  const tourStepRef=useRef(0); tourStepRef.current=tourStep;
+  const phaseRef=useRef(phase); phaseRef.current=phase;
+  const tourStartedAtRef=useRef(0);
+  const tourSilentRef=useRef(false);
+  const tourRestartedForSoundRef=useRef(false);
 
   const uptime=()=>{ const s=Math.floor((Date.now()-startRef.current)/1000); return `${Math.floor(s/60)}m ${s%60}s`; };
   const push=useCallback((...ls:Line[])=>setLines(p=>[...p.slice(-400),...ls]),[]);
@@ -191,8 +197,22 @@ export default function TerminalWorld(){
      is actually running; the indicator follows the context state */
   useEffect(()=>{ const onState=(r:boolean)=>setSoundReady(r);
     audioListeners.add(onState); onState(!!actx&&actx.state==="running");
-    const mark=()=>{ if(actx&&actx.state==="running"){ setSoundReady(true); return; }
-      void unlockAudio().then(ok=>setSoundReady(ok)); };
+    const mark=(e:Event)=>{ const wasRunning=!!actx&&actx.state==="running";
+      void unlockAudio().then(ok=>{ setSoundReady(ok);
+        /* First tap during a silent auto tour, early enough that the
+           visitor missed the start: restart once, now audible, so the
+           whole tour is heard. Later taps just enable the rest.
+           Clicks on real controls keep their own meaning. */
+        const t=e.target as HTMLElement|null;
+        const onControl=!!t?.closest?.("button,a,input,textarea,select");
+        if(ok&&!wasRunning&&e.type!=="keydown"&&!onControl&&phaseRef.current==="terminal"
+          &&tourStepRef.current>=1&&tourStepRef.current<=5&&tourSilentRef.current
+          &&!tourRestartedForSoundRef.current&&Date.now()-tourStartedAtRef.current<7000){
+          tourRestartedForSoundRef.current=true; tourSilentRef.current=false;
+          setLines([]); setTypedCount(0); setTourTyping(null);
+          setTimeout(()=>startTourRef.current(),60);
+        }
+      }); };
     window.addEventListener("pointerdown",mark,true); window.addEventListener("keydown",mark,true); window.addEventListener("touchstart",mark,true);
     return ()=>{audioListeners.delete(onState);
       window.removeEventListener("pointerdown",mark,true);window.removeEventListener("keydown",mark,true);window.removeEventListener("touchstart",mark,true);}; },[]);
@@ -330,7 +350,12 @@ export default function TerminalWorld(){
 
   const startTour=useCallback(async()=>{
     const token=++tourToken.current; setReplayHint(false); setPhase("terminal");
-    if(userInteracted) await Promise.race([unlockAudio(),sleep(450)]);
+    tourStartedAtRef.current=Date.now();
+    if(userInteracted) await Promise.race([unlockAudio(),sleep(1200)]);
+    if(tourToken.current!==token) return;
+    resetBlipGain();
+    tourSilentRef.current=!(actx&&actx.state==="running");
+    setSoundReady(!tourSilentRef.current);
     stickRef.current=true; if(scrollRef.current) scrollRef.current.scrollTop=0;
     const cmds=["whoami","fastfetch","skills","projects","contact"];
     for(let i=0;i<cmds.length;i++){
@@ -409,7 +434,9 @@ export default function TerminalWorld(){
           <p className="boot-status"><span className="c-yellow">{bootPct}%</span><span className="c-gray"> · loading creativity, coffee, cat…</span></p>
           <p className="c-purple boot-quote">“A wizard is never late.”</p>
           <pre className="boot-cat" aria-hidden>{"  /\\_/\\\n ( o.o )"}</pre>
-          <p className="boot-hint">{soundReady?"typing sound on":"click anywhere for typing sound"}</p>
+          <button type="button" className="boot-hint boot-sound" aria-pressed={soundReady}
+            onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
+            {soundReady?"♪ typing sound on":"♪ tap for typing sound"}</button>
         </div></div>}
 
       {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok) blip();});}}>
@@ -425,7 +452,9 @@ export default function TerminalWorld(){
         </div>
         <div className="welcome-bottom">
           <span className="welcome-quote hide-m">“A wizard is never late.”</span>
-          <span className={`welcome-sound ${soundReady?"on":""}`}>{soundReady?"♪ typing sound on":"click anywhere for typing sound"}</span>
+          <button type="button" className={`welcome-sound ${soundReady?"on":""}`} aria-pressed={soundReady}
+            onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
+            {soundReady?"♪ typing sound on":"♪ tap for typing sound"}</button>
           <span className="welcome-skip hide-m">Enter / Esc to skip</span>
         </div>
       </div>}

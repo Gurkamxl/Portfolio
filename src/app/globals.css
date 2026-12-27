@@ -294,15 +294,29 @@ a{color:inherit}
 .welcome-skip{font-size:11.5px;letter-spacing:.18em;color:#7c6f64;margin:0}
 @media(max-width:640px){.welcome-frame{inset:12px}.welcome-top{left:24px;right:24px;top:24px}.welcome-bottom{left:24px;right:24px;bottom:24px;justify-content:center}.welcome-kicker i{width:24px}}
 
-/* ---- terminal background: dot grid + contours + vignette + faint GS ---- */
+/* ---- terminal background: blueprint grid + diagonal contours + glow + glyphs ---- */
 .termworld{background:
-  radial-gradient(ellipse 120% 90% at 50% 42%,transparent 55%,rgba(20,22,23,.55) 100%),
-  radial-gradient(rgba(235,219,178,.05) 1px,transparent 1.35px),
-  repeating-radial-gradient(circle at 88% 108%,transparent 0 72px,rgba(184,187,38,.028) 72px 73px,transparent 73px 144px),
-  radial-gradient(ellipse at 50% 40%,#32302f 0%,var(--bg) 55%,var(--bgd) 130%);
-  background-size:auto,26px 26px,auto,auto}
-.termworld::before{content:"GS";position:absolute;right:-1.5vw;bottom:-6vh;z-index:0;pointer-events:none;
-  font-family:var(--font-archivo),sans-serif;font-weight:800;font-size:clamp(220px,30vw,460px);line-height:1;letter-spacing:-.05em;
-  color:transparent;-webkit-text-stroke:1px rgba(235,219,178,.045)}
+  radial-gradient(ellipse 55% 45% at 12% 0%,rgba(250,189,47,.17),transparent 70%),
+  radial-gradient(ellipse 50% 45% at 100% 100%,rgba(254,128,25,.15),transparent 70%),
+  radial-gradient(ellipse 45% 40% at 85% 8%,rgba(131,165,152,.12),transparent 70%),
+  repeating-linear-gradient(135deg,transparent 0 46px,rgba(184,187,38,.075) 46px 47px,transparent 47px 92px),
+  linear-gradient(rgba(131,165,152,.13) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(131,165,152,.13) 1px,transparent 1px),
+  linear-gradient(rgba(235,219,178,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(235,219,178,.045) 1px,transparent 1px),
+  radial-gradient(ellipse at 50% 40%,#35322e 0%,var(--bg) 58%,var(--bgd) 135%);
+  background-size:auto,auto,auto,auto,60px 60px,60px 60px,15px 15px,15px 15px,auto}
+.termworld::before{content:"{ }  </>  $ _\A=>  ;  [ ]  ( )\A#  ~/  *  &&  ||";white-space:pre;
+  position:absolute;right:2vw;bottom:4vh;z-index:0;pointer-events:none;text-align:right;
+  font-family:var(--font-mono),monospace;font-weight:700;font-size:clamp(34px,4.6vw,72px);line-height:1.55;letter-spacing:.08em;
+  color:rgba(235,219,178,.065)}
 .termwrap{position:relative;z-index:1}
-.termworld::after{background:repeating-linear-gradient(180deg,rgba(235,219,178,.018) 0 1px,transparent 1px 3px)}
+.termhead{background:rgba(29,32,33,.42)}
+.pane{background:rgba(36,36,36,.55)}
+.termworld::after{background:repeating-linear-gradient(180deg,rgba(235,219,178,.02) 0 1px,transparent 1px 3px)}
+/* explicit sound pills (boot + welcome) */
+.boot-sound{border:1px dashed rgba(235,219,178,.35);border-radius:999px;padding:8px 16px;color:#d5c4a1;letter-spacing:.12em;transition:all .25s}
+.boot-sound:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-1px)}
+.welcome-sound{cursor:pointer;transition:all .25s;font-family:inherit}
+.welcome-sound:hover{border-color:rgba(175,58,3,.6);color:#af3a03;transform:translateY(-1px)}
+.welcome-sound.on:hover{color:#79740e;border-color:rgba(121,116,14,.7)}
