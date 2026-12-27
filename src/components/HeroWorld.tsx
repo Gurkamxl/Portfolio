@@ -353,7 +353,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               const done = sentenceP > .985;
               return <>
                 {!done && <div className="hs-huge" aria-hidden style={{ opacity: enter * (1 - shrink * .92),
-                  transform: `translate(-50%,-50%) scale(${1.55 - shrink * 1.05}) translateY(${shrink * 90}px)` }}>
+                  fontSize: `clamp(2.4rem, ${CHUNKS[ci].length > 28 ? 6.4 : CHUNKS[ci].length > 20 ? 7.6 : 9}vw, ${CHUNKS[ci].length > 28 ? 6 : 7.5}rem)`,
+                  transform: `translate(-50%,-50%) scale(${1.35 - shrink * .9}) translateY(${shrink * 70}px)` }}>
                   {CHUNKS[ci].split("").map((c,i)=>{ const lt = Math.max(0, Math.min(1, enter * 1.7 - i * .045));
                     return <span key={i} className="hs-mask"><span className="hs-letter" style={{
                       transform:`translateY(${(1-lt)*115}%) rotate(${(1-lt)*-9}deg)`,
@@ -361,7 +362,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 </div>}
                 <p className="h-sentence-text" aria-hidden>
                   {CHUNKS.map((chunk,chi)=><span key={chi} className="hs-chunk" style={{
-                    opacity: done ? 1 : chi < ci ? .34 : chi === ci ? .18 + shrink * .82 : .1,
+                    opacity: done ? 1 : chi < ci ? .34 * (1 - enter * (1 - shrink) * .72) : chi === ci ? .1 + shrink * .9 : .07,
                     transform:`translateY(${chi===ci ? (1-shrink)*26 : 0}px) scale(${chi===ci ? .94 + shrink*.06 : 1})` }}>
                     {chunk.split(" ").map((w,i)=><span key={i} className={RUST.has(w) ? "rust hs-kw" : "hs-word"}
                       style={RUST.has(w) ? { ["--wipe" as string]: chi < ci || done ? 1 : chi === ci ? shrink : 0 } : undefined}>{w} </span>)}

@@ -1474,3 +1474,16 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 .hs-cat{left:16%;bottom:11%;white-space:pre;line-height:1.25;color:#f2e8d5;transform:translateY(calc(var(--p)*-60px)) rotate(-4deg)}
 @media (max-width:700px){.h-sentence{height:380dvh}.hs-huge{font-size:13vw}.hs-obj{font-size:12px}.hs-cat{display:none}}
 @media (prefers-reduced-motion:reduce){.h-sentence{height:auto}.hs-huge,.hs-objects{display:none}.hs-chunk{opacity:1!important;transform:none!important}}
+
+/* sentence overlap fixes: huge chunk legible, objects clear of header, settled line inset */
+.hs-huge{top:44%;width:min(88vw,1100px);z-index:4}
+.hs-huge::before{content:"";position:absolute;inset:-.35em -.5em;z-index:-1;border-radius:50%;
+ background:radial-gradient(ellipse at center,rgba(18,14,10,.88) 0%,rgba(18,14,10,.72) 55%,transparent 78%)}
+.h-sentence-pin{padding-left:clamp(28px,8vw,120px);padding-right:clamp(28px,8vw,120px)}
+.h-sentence-text{max-width:900px;font-size:clamp(1.75rem,4.5vw,3.85rem)}
+.hs-obj.o0{top:19%;transform:translateY(calc(var(--p)*-36px)) rotate(-8deg)}
+.hs-obj.o1{top:19%;transform:translateY(calc(var(--p)*-34px)) rotate(7deg)}
+.hs-obj.o4{top:15%}
+.hs-obj.o5{top:14%;transform:translateY(calc(var(--p)*-24px)) scale(calc(.7 + var(--p)))}
+.hs-obj.o6{transform:translateY(calc(var(--p)*-90px))}
+@media (max-width:700px){.hs-huge{width:92vw}.h-sentence-text{font-size:clamp(1.55rem,7.4vw,2.4rem)}}
