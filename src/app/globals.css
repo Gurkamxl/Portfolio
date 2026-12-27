@@ -1425,3 +1425,22 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 @media(prefers-reduced-motion:reduce){
  .heroworld *, .heroworld *::before, .heroworld *::after{animation:none!important;transition:none!important}
 }
+
+/* ===== screenshot fixes: corners, focus alignment, display font, clean grid ===== */
+.h2-meta{top:112px}.h2-meta-l{left:118px}.h2-meta-r{right:118px}
+.h2-grid{background-image:linear-gradient(rgba(242,232,213,.026) 1px,transparent 1px),linear-gradient(90deg,rgba(242,232,213,.026) 1px,transparent 1px),linear-gradient(rgba(242,232,213,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(242,232,213,.05) 1px,transparent 1px);background-size:96px 96px,96px 96px,384px 384px,384px 384px}
+.h2-grid::before{opacity:.55}
+.h2-grid .vf-focus{top:45.2%;width:min(44vmin,500px)}
+.h2-name{font-family:var(--font-display),Georgia,serif;font-weight:560;letter-spacing:-.028em;line-height:.9}
+.h2-line{font-size:clamp(2.9rem,8.35vw,8.7rem);font-variation-settings:"opsz" 110,"SOFT" 18,"WONK" 0}
+.h2-line.serif{font-family:var(--font-display),Georgia,serif;font-style:italic;font-weight:480;letter-spacing:-.018em;font-size:clamp(3.1rem,9vw,9.3rem)}
+.h2-letter{transform-origin:50% 88%}
+.h2-side-r{min-height:168px;justify-content:flex-start}
+.h2-stackword{display:block;min-height:1.08em;min-width:190px;animation:h2-stack-swap .38s cubic-bezier(.2,.9,.25,1) both,h2-tilt-float 4.8s ease-in-out .5s infinite}
+@keyframes h2-stack-swap{from{opacity:.22;transform:translateY(12px) rotate(-1deg)}to{opacity:1;transform:none}}
+.h2-cat{order:1}.h2-catline{order:2;margin-bottom:42px}
+.h2-catwrap{bottom:88px}
+.h2-copy{padding-bottom:64px}
+.h2-bottom{padding:22px 0 26px}
+@media(max-width:1280px){.h2-meta-l{left:96px}.h2-meta-r{right:96px}}
+@media(max-width:760px){.h2-grid .vf-focus{top:43%;width:68vmin}.h2-catline{margin-bottom:24px}}

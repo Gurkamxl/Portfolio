@@ -99,14 +99,14 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       letters.forEach((L, i) => {
         const r = L.getBoundingClientRect();
         const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
-        let k = Math.max(0, 1 - d / 300); k = k * k * (3 - 2 * k);
+        let k = Math.max(0, 1 - d / 340); k = k * k * (3 - 2 * k);
         if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .3);
         const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * .16;
         L.dataset.k = String(next);
-        L.style.fontVariationSettings = `"wght" ${Math.round(760 + next * 140)}, "wdth" ${Math.round(92 + next * 28)}`;
-        L.style.transform = `translateY(${(-13 * next).toFixed(1)}px) skewX(${(-6 * next).toFixed(1)}deg) scale(${(1 + next * .09).toFixed(3)})`;
-        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 70}%, #fff6df ${next * 70}%)` : "";
-        L.style.textShadow = next > .04 ? `${(4 * next).toFixed(1)}px ${(4 * next).toFixed(1)}px 0 rgba(194,84,42,${(.32 * next).toFixed(2)})` : "";
+        L.style.fontVariationSettings = `"wght" ${Math.round(560 + next * 340)}, "opsz" ${Math.round(72 + next * 72)}, "SOFT" ${Math.round(next * 55)}, "WONK" ${next > .45 ? 1 : 0}`;
+        L.style.transform = `translateY(${(-16 * next).toFixed(1)}px) rotate(${(-3.2 * next).toFixed(2)}deg) skewX(${(-5 * next).toFixed(1)}deg) scale(${(1 + next * .1).toFixed(3)},${(1 + next * .16).toFixed(3)})`;
+        L.style.color = next > .03 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 78}%, #ffb14e ${next * 78}%)` : "";
+        L.style.textShadow = next > .03 ? `${(5 * next).toFixed(1)}px ${(6 * next).toFixed(1)}px 0 rgba(194,84,42,${(.42 * next).toFixed(2)}), 0 0 ${(34 * next).toFixed(0)}px rgba(232,163,61,${(.38 * next).toFixed(2)})` : "";
       });
     };
     raf = requestAnimationFrame(tick);
@@ -137,7 +137,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      if (scrollY > innerHeight * 1.6) return; /* hero keys only in hero — never hijack paper/retro */
       konamiAt.current = e.key === seq[konamiAt.current] ? konamiAt.current + 1 : (e.key === seq[0] ? 1 : 0); const at = konamiAt.current;
       if (at === seq.length) { konamiAt.current = 0; dispatchEvent(new Event("gs-pulse")); achieve("konami", "old-school code");
         say("Plus Ultra. You found the old code."); return; }
@@ -145,8 +144,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       if (e.key === "Escape") { setKeysOpen(false); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
+      const digit = ["Digit1","Digit2","Digit3","Digit4","Numpad1","Numpad2","Numpad3","Numpad4"].indexOf(e.code) % 4;
       if (k === "?") { setKeysOpen(v => !v); achieve("keys", "keyboard driver"); }
-      else if (["1","2","3","4"].includes(k)) navGo(NAV[Number(k) - 1]);
+      else if (digit >= 0 || ["1","2","3","4"].includes(k)) { e.preventDefault(); navGo(NAV[digit >= 0 ? digit : Number(k) - 1]); }
+      else if (scrollY > innerHeight * 1.6) return; /* other hero keys only in hero — never hijack paper/retro games */
       else if (k === "g") window.open(GITHUB, "_blank", "noopener,noreferrer");
       else if (k === "w") go("projects");
       else if (k === "t") { stopMusic(); onBack(); }
@@ -263,7 +264,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <span style={{ transform: `rotate(${spin}deg)` }}>GS<i>.</i></span>
         </button>
         <nav className="h-nav" aria-label="sections">
-          {NAV.map((n, i) => <button key={n} onClick={() => navGo(n)}><sup>0{i + 1}</sup><Rolling text={n} /></button>)}
+          {NAV.map((n, i) => <button key={n} onClick={e => { navGo(n); e.currentTarget.blur(); }}><sup>0{i + 1}</sup><Rolling text={n} /></button>)}
         </nav>
         <div className="h-topright">
           <span className="h-clock" title="India time">{clock} IST</span>
@@ -284,7 +285,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             {WORK.map((w,i) => (
               <button key={w.n} onPointerEnter={() => previewWork(i)} onPointerLeave={() => previewWork(null)}
                 onFocus={() => previewWork(i)} onBlur={() => previewWork(null)}
-                onClick={() => i===0 ? window.open(GYM,"_blank","noopener,noreferrer") : i===1 ? go("projects") : i===3 ? showToast("pwd \u2192 ~/world-02 \u2014 you are here") : go("retro")}>
+                onClick={e => { e.currentTarget.blur(); i===0 ? window.open(GYM,"_blank","noopener,noreferrer") : i===1 ? go("projects") : i===3 ? showToast("pwd \u2192 ~/world-02 \u2014 you are here") : go("retro"); }}>
                 <sup>{w.n}</sup>{w.t}<em>{w.st}</em>
               </button>))}
           </nav>
