@@ -1451,6 +1451,7 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 .hs-huge{position:absolute;left:50%;top:46%;z-index:3;width:min(94vw,1200px);text-align:center;
  font-family:var(--font-display),Georgia,serif;font-size:clamp(3.2rem,9.5vw,9rem);line-height:.98;font-weight:800;
  letter-spacing:-.03em;color:#f2e8d5;pointer-events:none;text-shadow:0 24px 70px rgba(0,0,0,.55)}
+.hs-word{display:inline-block;white-space:nowrap;margin:0 .13em;vertical-align:bottom}
 .hs-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em;margin-bottom:-.12em}
 .hs-letter{display:inline-block;will-change:transform,opacity}
 .h-sentence-text{position:relative;z-index:2}
@@ -1539,12 +1540,12 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
  font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.34em}
 .hs-ibuild{position:absolute;left:50%;top:50%;z-index:5;white-space:nowrap;pointer-events:none;
  font-family:var(--font-archivo),system-ui,sans-serif;font-weight:900;letter-spacing:-.045em;line-height:.9;
- font-size:clamp(4.2rem,17.5vw,17.5rem);will-change:transform,opacity}
+ font-size:clamp(4.2rem,17.5vw,17.5rem);will-change:transform,opacity;transition:color .35s ease}
 .hs-phrase{position:absolute;left:50%;top:50%;z-index:6;width:min(96vw,1400px);text-align:center;pointer-events:none;
  font-family:var(--font-archivo),system-ui,sans-serif;font-weight:900;letter-spacing:-.035em;line-height:.96;
  will-change:transform,opacity}
-.hs-settled{position:absolute;left:50%;top:50%;z-index:4;width:min(92vw,980px);text-align:center;pointer-events:none;
- font-family:var(--font-display),Georgia,serif;font-size:clamp(1.35rem,3.1vw,2.7rem);line-height:1.28;font-weight:620}
+.hs-settled{position:absolute;left:50%;top:34%;z-index:4;width:min(92vw,920px);text-align:center;pointer-events:none;
+ font-family:var(--font-display),Georgia,serif;font-size:clamp(1.2rem,2.7vw,2.35rem);line-height:1.22;font-weight:620}
 .hs-settled span{display:block;transition:opacity .3s}
 .hs-obj-code{right:15%;top:19%;z-index:7;font-size:clamp(26px,3.4vw,46px);font-weight:800}
 .hs-obj-crt{left:8%;bottom:13%;z-index:7;width:118px;padding:14px 16px;border:2px solid rgba(242,232,213,.5);
@@ -1562,6 +1563,8 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
  .h-arch{height:16vh;min-height:112px}.h-arch text{font-size:40px}
  .h-sentence{height:760dvh}
  .hs-ibuild{font-size:19vw}
+ .hs-settled{width:94vw;font-size:clamp(1.05rem,5vw,1.35rem);line-height:1.24}
+ .hs-word{margin:0 .1em}
  .hs-obj-crt{width:82px;left:5%;bottom:11%}
  .hs-kicker{top:86px}
 }

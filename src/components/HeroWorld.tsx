@@ -398,7 +398,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
                 {/* settled lines accumulate, then assemble centre at the end */}
                 <div className="hs-settled" aria-hidden style={{
-                  transform: `translate(-50%, calc(-50% + ${lerp(-30, 0, finalT)}vh)) scale(${lerp(.92, 1.22, finalT)})`,
+                  top: `${lerp(34, 50, finalT).toFixed(1)}%`,
+                  transform: `translate(-50%, -50%) scale(${lerp(.9, 1.22, finalT)})`,
                   color: finalT > .4 ? "#f2e8d5" : onLight ? "#241a10" : "#f2e8d5" }}>
                   <span style={{ opacity: p > .29 ? .55 + finalT * .45 : 0 }}>I build</span>
                   {PHRASES.map((ph, i) => {
@@ -410,9 +411,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
                 {/* transition: I BUILD rises alone, full cover, holds */}
                 <div className="hs-ibuild" aria-hidden style={{
-                  opacity: burst > .8 ? lerp(1, .16, seg(p, .26, .34)) : 1,
-                  color: burst > .55 ? "#2e1406" : "#f2e8d5",
-                  transform: `translate(calc(-50% + ${(-shrink * 29).toFixed(1)}vw), calc(-50% + ${((1 - e) * 58 - shrink * 33).toFixed(1)}vh)) scale(${(1 - shrink * .66).toFixed(3)})` }}>
+                  opacity: burst > .8 ? lerp(1, .42, seg(p, .26, .34)) : 1,
+                  color: burst > .55 && p >= phraseStart && !onLight ? "#f7ead2" : burst > .55 ? "#2e1406" : "#f2e8d5",
+                  textShadow: burst > .55 && p >= phraseStart && !onLight ? "0 2px 18px rgba(0,0,0,.45)" : burst > .55 ? "0 1px 0 rgba(247,234,210,.35)" : "none",
+                  transform: `translate(calc(-50% + ${(-shrink * 29).toFixed(1)}vw), calc(-50% + ${((1 - e) * 58 - shrink * 30).toFixed(1)}vh)) scale(${(1 - shrink * .66).toFixed(3)})` }}>
                   I BUILD
                 </div>
                 <span className="hs-obj hs-obj-code" aria-hidden style={{
@@ -435,13 +437,15 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   return <div key={i} className="hs-phrase" aria-hidden style={{
                     color: ph.ink, opacity: 1 - settle * .96,
                     fontSize: ph.t.length > 26 ? "clamp(2.2rem,7.2vw,7rem)" : ph.t.length > 18 ? "clamp(2.6rem,9vw,9rem)" : "clamp(3rem,11vw,11rem)",
-                    transform: `translate(-50%, calc(-50% + ${(-settle * 31).toFixed(1)}vh)) scale(${(1 - settle * .62).toFixed(3)})` }}>
-                    {ph.t.split("").map((c, ci) => {
-                      const lt = clamp01(enter * 1.55 - ci * .035);
-                      return <span key={ci} className="hs-mask"><span className="hs-letter" style={{
-                        transform: `translateY(${((1 - lt) * 112).toFixed(1)}%) rotate(${((1 - lt) * -8).toFixed(1)}deg)`,
-                        opacity: lt }}>{c === " " ? "\u00a0" : c}</span></span>;
-                    })}
+                    transform: `translate(-50%, calc(-50% + ${(-settle * 18).toFixed(1)}vh)) scale(${(1 - settle * .62).toFixed(3)})` }}>
+                    {(() => { let li = 0; return ph.t.split(" ").map((word, wi) => (
+                      <span key={wi} className="hs-word">{word.split("").map((c, ci) => {
+                        const lt = clamp01(enter * 1.55 - (li++) * .035);
+                        return <span key={ci} className="hs-mask"><span className="hs-letter" style={{
+                          transform: `translateY(${((1 - lt) * 112).toFixed(1)}%) rotate(${((1 - lt) * -8).toFixed(1)}deg)`,
+                          opacity: lt }}>{c}</span></span>;
+                      })}</span>
+                    )); })()}
                   </div>;
                 })}
 
