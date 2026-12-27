@@ -105,7 +105,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(760 + next * 140)}, "wdth" ${Math.round(92 + next * 28)}`;
         L.style.transform = `translateY(${(-7 * next).toFixed(1)}px) skewX(${(-2.5 * next).toFixed(1)}deg) scale(${(1 + next * .03).toFixed(3)})`;
-        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 100}%, #d9b87c ${next * 38}%)` : "";
+        L.style.color = next > .04 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 45}%, #ffe3a3 ${next * 45}%)` : "";
         L.style.textShadow = next > .04 ? `${(4 * next).toFixed(1)}px ${(4 * next).toFixed(1)}px 0 rgba(194,84,42,${(.32 * next).toFixed(2)})` : "";
       });
     };
@@ -188,7 +188,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, raf = 0, hov = false, down = false;
     const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY;
       hov = !!(e.target as HTMLElement).closest?.("a,button,.h-letter");
-      if (dotRef.current) { dotRef.current.style.opacity = "1"; dotRef.current.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${down?.7:1})`; } };
+      if (dotRef.current) { dotRef.current.style.opacity = "1"; dotRef.current.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${down?.7:hov?1.8:1})`; } };
     const dn = () => { down = true; }; const up = () => { down = false; };
     const loop = () => { raf = requestAnimationFrame(loop); rx += (x-rx)*.38; ry += (y-ry)*.38;
       if (ringRef.current) { ringRef.current.style.opacity = "1";

@@ -51,9 +51,9 @@ export default function HeroCanvas() {
     const resize = () => { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
       const mobile = w < 760;
-      group.scale.setScalar((mobile ? .58 : .92));
+      group.scale.setScalar((mobile ? .42 : .55));
       group.position.x = 0; // centred behind the name
-      group.position.y = mobile ? .55 : .3; };
+      group.position.y = mobile ? .9 : 1.05; };
     resize(); addEventListener("resize", resize);
 
     const clock = new THREE.Clock();
@@ -63,13 +63,13 @@ export default function HeroCanvas() {
       const t = clock.getElapsedTime(), sp = Math.min(1, scrollY / Math.max(1, innerHeight));
       px += (tx - px) * .04; py += (ty - py) * .04;
       group.rotation.y = (reduced ? -.35 : -.35 + Math.sin(t * .28) * .55) + px + sp * .5 + boost * .35;
-      const sc = (innerWidth < 760 ? .58 : .92) * (1 + pulse * .16); group.scale.setScalar(sc);
+      const sc = (innerWidth < 760 ? .42 : .55) * (1 + pulse * .16); group.scale.setScalar(sc);
       boost *= .96; pulse *= .94; orbit.rotation.z = t * .25 + boost * 1.6;
       group.rotation.x = .12 + py * .55 + sp * .15;
       group.rotation.z = -.14 + Math.sin(t * .22) * .03;
-      const baseY = innerWidth < 760 ? .55 : .3;
+      const baseY = innerWidth < 760 ? .9 : 1.05;
       group.position.y = baseY + Math.sin(t * .5) * .09 + sp * 1.2;
-      brass.opacity = .8 - sp * .4; cream.opacity = .78 - sp * .38;
+      brass.opacity = .34 - sp * .18; cream.opacity = .32 - sp * .17;
       renderer.render(scene, camera);
       if (reduced) cancelAnimationFrame(raf);
     };

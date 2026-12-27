@@ -964,3 +964,22 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.18em)}
 .h-cursor-ring{width:22px;height:22px}
 .h-hero{box-shadow:inset 0 -120px 90px -60px #0d0a07}
 .h-sentence{background:linear-gradient(#120e0a,#171310 18%)}
+
+/* ===== hero remaining browser fails ===== */
+.h-cursor-ring{display:none!important}
+.h-canvas{opacity:.55}
+.h-top{background:rgba(18,14,10,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(242,232,213,.08);overflow:visible}
+.h-topright{overflow:visible;padding-right:6px}
+.h-music{overflow:visible;line-height:1.5;padding:6px 12px 6px 8px;white-space:nowrap}
+.heroworld{background:linear-gradient(180deg,#1a1510 0,#120e0a 100dvh,#171310 170dvh)}
+.h-hero{background:radial-gradient(120% 90% at 50% 42%,rgba(36,28,21,.92) 0%,rgba(26,21,16,.72) 52%,rgba(18,14,10,0) 100%);box-shadow:none}
+.h-hero::before{background:radial-gradient(90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.5) 100%),linear-gradient(rgba(242,232,213,.045),transparent 22%,transparent 72%,#120e0a 100%)}
+.h-sentence{background:linear-gradient(#120e0a,#171310 22%);border-top:0}
+.h-leftrail,.h-rightrail,.h-catwrap,.h-bottomrow,.h-scroll,.h-preview,.h-corner{opacity:calc(1 - var(--sp,0)*1.4)}
+@media(max-width:1420px) and (min-width:761px){
+ .h-bottomrow{left:300px;right:clamp(24px,4vw,52px);bottom:72px}
+ .h-catwrap{bottom:64px;left:clamp(20px,3vw,40px)}
+ .h-catsvg{width:84px}.h-catline{max-width:200px;font-size:14.5px}
+ .h-scroll{bottom:12px;gap:4px}.h-scroll i{height:22px}
+ .h-hero{padding-bottom:210px}
+}
