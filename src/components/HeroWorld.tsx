@@ -162,14 +162,14 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       setScrolled(y > 30);
       el.style.setProperty("--sy", String(Math.min(y, innerHeight)));
       /* one wheel tick must visibly misplace everything: full scatter by 62% of a screen */
-      el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight * .62))));
+      el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight * .85))));
       const max = document.documentElement.scrollHeight - innerHeight;
       setProgress(max > 0 ? Math.round(Math.min(1, y / max) * 100) : 0);
       const sec = sentenceRef.current;
       if (sec) { const r = sec.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
         setSentenceP(prev => Math.abs(prev - p) > .004 ? p : prev);
-        const e = clamp01((innerHeight * .72 - r.top) / Math.max(1, innerHeight * .72));
+        const e = clamp01((innerHeight - r.top) / Math.max(1, innerHeight));
         setEntryP(prev => Math.abs(prev - e) > .004 ? e : prev); }
       const br = bridgeRef.current;
       if (br) { const r = br.getBoundingClientRect();
@@ -389,45 +389,30 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
-        {/* unique bridge: follow the cat — paw prints stamp in as you scroll */}
-        <div className="h-bridge" ref={bridgeRef} aria-hidden>
-          <span className="h-bridge-num" style={{ transform: `translateX(${((bridgeP - .5) * -90).toFixed(0)}px)` }}>02</span>
-          <span className="h-bridge-line"><b style={{ transform: `scaleX(${bridgeP.toFixed(3)})` }} /></span>
-          {[0,1,2,3,4,5].map(i => {
-            const t = clamp01(bridgeP * 1.35 - i * .17);
-            return <span key={i} className={`h-pawstep s${i}`} style={{
-              opacity: t * .95,
-              transform: `translateY(${((1 - t) * 26).toFixed(0)}px) rotate(${i % 2 ? 18 : -18}deg) scale(${(.6 + t * .4).toFixed(2)})` }}>
-              <svg viewBox="0 0 60 54"><ellipse cx="30" cy="38" rx="13" ry="10"/><circle cx="10" cy="24" r="6"/><circle cx="22" cy="14" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="50" cy="24" r="6"/></svg>
-            </span>;
-          })}
-          <p className="h-bridge-label" style={{ opacity: .25 + bridgeP * .75 }}>follow the cat <span>↓</span> the sentence</p>
-        </div>
 
         <section className="h-sentence" id="h-next" ref={sentenceRef} aria-label="I build products that work in the real world — database to interface, motion included, nothing decorative without a job.">
           <div className="h-sentence-pin" style={{ ["--p" as string]: sentenceP }}>
             {(() => {
               const p = sentenceP, e = ease(entryP);
               /* exact beats: hold full cover -> shrink -> burst cover -> hold -> phrases -> assemble -> hold */
-              const shrink = ease(seg(p, .035, .13));         /* I BUILD contracts left */
-              const burst = ease(seg(p, .13, .24));           /* rust starburst full cover */
-              const phraseStart = .27, phraseLen = .116;
-              const finalT = ease(seg(p, .85, .94));
+              const shrink = ease(seg(p, .045, .16));         /* I BUILD contracts left */
+              const burst = ease(seg(p, .16, .30));
+              const ghost = ease(seg(p, .30, .38));           /* rust starburst full cover */
+              const phraseStart = .34, phraseLen = .102;
+              const finalT = ease(seg(p, .87, .95));
               /* colour covers wipe in before each phrase's letters rise */
               const covers = [
                 { c: "#171310", t: seg(p, phraseStart + phraseLen, phraseStart + phraseLen * 1.32) },
                 { c: "#f0e3c8", t: seg(p, phraseStart + phraseLen * 2, phraseStart + phraseLen * 2.32) },
                 { c: "#171310", t: seg(p, phraseStart + phraseLen * 3, phraseStart + phraseLen * 3.32) },
                 { c: "#e8a33d", t: seg(p, phraseStart + phraseLen * 4, phraseStart + phraseLen * 4.32) },
-                { c: "#14100c", t: seg(p, .85, .9) },
+                { c: "#14100c", t: seg(p, .87, .92) },
               ];
               const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - phraseStart) / phraseLen)));
               const onLight = p >= phraseStart && ((active === 0 && burst > .5) || active === 2 || active === 4) && finalT < .5;
               const chrome = onLight ? "rgba(36,20,8,.72)" : "rgba(242,232,213,.55)";
               return <>
-                <div className="hs-burst" aria-hidden style={{
-                  clipPath: `circle(${(burst * 125).toFixed(1)}% at 68% 46%)`,
-                  transform: `rotate(${(burst * 38).toFixed(1)}deg) scale(${1 + burst * .25})` }} />
+                <div className="hs-burst" aria-hidden style={{ opacity: burst > 0 ? 1 : 0, transform: `translate(-50%,-50%) rotate(${(burst * 55).toFixed(1)}deg) scale(${(burst * 1.15).toFixed(3)})` }} />
                 {covers.map((cv, i) => <div key={i} className="hs-cover" aria-hidden style={{
                   background: cv.c, clipPath: `inset(${((1 - ease(cv.t)) * 100).toFixed(1)}% 0 0 0)` }} />)}
 
@@ -446,18 +431,18 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
                 {/* transition: I BUILD rises alone, full cover, holds */}
                 <div className="hs-ibuild" aria-hidden style={{
-                  opacity: burst > .8 ? lerp(1, .42, seg(p, .23, .3)) : 1,
+                  opacity: lerp(1, .4, ghost),
                   color: burst > .55 && p >= phraseStart && !onLight ? "#f7ead2" : burst > .55 ? "#2e1406" : "#f2e8d5",
                   textShadow: burst > .55 && p >= phraseStart && !onLight ? "0 2px 18px rgba(0,0,0,.45)" : burst > .55 ? "0 1px 0 rgba(247,234,210,.35)" : "none",
-                  transform: `translate(calc(-50% + ${(-shrink * 29).toFixed(1)}vw), calc(-50% + ${((1 - e) * 58 - shrink * 30).toFixed(1)}vh)) scale(${(1 - shrink * .66).toFixed(3)})` }}>
+                  transform: `translate(calc(-50% + ${(-shrink * 27 - ghost * 13).toFixed(1)}vw), calc(-50% + ${((1 - e) * 72 - ghost * 34).toFixed(1)}vh)) scale(${((1 - shrink * .66) * (1 - ghost * .45)).toFixed(3)})` }}>
                   I BUILD
                 </div>
                 <span className="hs-obj hs-obj-code" aria-hidden style={{
-                  opacity: 1 - burst, color: "#e8a33d",
-                  transform: `translate(${(shrink * 16).toFixed(1)}vw, ${((1 - e) * 30 - shrink * 9).toFixed(1)}vh) rotate(${(-8 + shrink * 22).toFixed(1)}deg)` }}>&lt;/&gt;</span>
+                  opacity: 1 - seg(burst, .65, 1), color: "#e8a33d",
+                  transform: `translate(${(shrink * 13).toFixed(1)}vw, ${((1 - e) * 46 - shrink * 8).toFixed(1)}vh) rotate(${(-8 + shrink * 22).toFixed(1)}deg)` }}>&lt;/&gt;</span>
                 <span className="hs-obj hs-obj-crt" aria-hidden style={{
-                  opacity: 1 - burst,
-                  transform: `translate(${(-shrink * 3).toFixed(1)}vw, ${((1 - e) * 34 + shrink * 4).toFixed(1)}vh) rotate(${(-3 - shrink * 5).toFixed(1)}deg)` }}>
+                  opacity: 1 - seg(burst, .6, 1),
+                  transform: `translate(${(-shrink * 4).toFixed(1)}vw, ${((1 - e) * 52 + shrink * 5).toFixed(1)}vh) rotate(${(-3 - shrink * 5).toFixed(1)}deg)` }}>
                   <b>&gt;_</b><i /><i /><i />
                 </span>
                 <span className="hs-obj hs-obj-star" aria-hidden style={{

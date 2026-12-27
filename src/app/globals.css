@@ -1660,3 +1660,56 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
  .hs-obj-code{right:5vw;top:12%}
  .hs-obj-crt{left:4vw;bottom:8.5%}
 }
+
+/* ===== EXACT JOSE BEATS: rates, capsule geometry, burst, condensed ===== */
+.h-top.capsule{top:16px;left:clamp(14px,4.7vw,90px);right:clamp(14px,4.7vw,90px);
+ padding:16px clamp(20px,2.6vw,36px);background:rgba(20,16,12,.55);
+ border:1px solid rgba(242,232,213,.28);backdrop-filter:blur(18px) saturate(1.3)}
+/* scatter rates: eyebrow/meta fastest out top, headline dims grey moving up,
+   sub/buttons fade near place, cat slowest sinking, objects detach fastest */
+.h2-kicker{translate:0 calc(var(--sp,0)*-260px);rotate:0deg;opacity:calc(1 - var(--sp,0)*2.2)}
+.h2-meta-l{--scx:0px;--scy:calc(var(--sp,0)*-240px);rotate:0deg;opacity:calc(1 - var(--sp,0)*2)}
+.h2-meta-r{--scx:0px;--scy:calc(var(--sp,0)*-240px);rotate:0deg;opacity:calc(1 - var(--sp,0)*2)}
+.h2-name .h2-mask:first-child{translate:0 calc(var(--sp,0)*-300px);rotate:0deg;
+ opacity:calc(1 - var(--sp,0)*.9);filter:brightness(calc(1 - var(--sp,0)*.55)) saturate(calc(1 - var(--sp,0)*.7))}
+.h2-name .h2-mask:last-child{translate:0 calc(var(--sp,0)*-240px);rotate:0deg;
+ opacity:calc(1 - var(--sp,0)*.9);filter:brightness(calc(1 - var(--sp,0)*.55)) saturate(calc(1 - var(--sp,0)*.7))}
+.h2-intro{translate:0 calc(var(--sp,0)*-90px);rotate:0deg;opacity:calc(1 - var(--sp,0)*1.7)}
+.h2-ctas{translate:0 calc(var(--sp,0)*-70px);opacity:calc(1 - var(--sp,0)*1.7)}
+.h2-ctas .h2-btn:first-child,.h2-ctas .h2-btn:last-child{translate:none;rotate:0deg}
+.h2-preview{translate:0 calc(var(--sp,0)*-80px);rotate:0deg;opacity:calc(1 - var(--sp,0)*1.9)}
+.h2-side-l button{translate:calc(var(--sp,0)*-90px) calc(var(--sp,0)*-160px);rotate:0deg;opacity:calc(1 - var(--sp,0)*1.6)}
+.h2-side-label,.h2-stackword,.h2-stacklist{translate:calc(var(--sp,0)*90px) calc(var(--sp,0)*-160px);rotate:0deg;opacity:calc(1 - var(--sp,0)*1.6)}
+.h2-catwrap{translate:0 calc(var(--sp,0)*90px);rotate:0deg;opacity:calc(1 - var(--sp,0)*.85);
+ filter:saturate(calc(1 - var(--sp,0)*.85)) brightness(calc(1 - var(--sp,0)*.3))}
+.h2-catline{translate:none;rotate:0deg}
+.h2-bottom>*{translate:0 calc(var(--sp,0)*-120px);rotate:0deg;opacity:calc(1 - var(--sp,0)*1.8)}
+.h2-obj-code{translate:calc(var(--sp,0)*-260px) calc(var(--sp,0)*-340px);rotate:calc(var(--sp,0)*-28deg)}
+.h2-obj-paw{translate:calc(var(--sp,0)*-160px) calc(var(--sp,0)*-280px);rotate:calc(var(--sp,0)*-90deg)}
+.h2-obj-term{translate:calc(var(--sp,0)*180px) calc(var(--sp,0)*-260px);rotate:calc(var(--sp,0)*24deg)}
+/* sentence: total pacing like his (~4.75 viewports from top incl hero+entry) */
+.h-sentence{height:400dvh}
+.hs-ibuild,.hs-phrase{font-stretch:62%;letter-spacing:-.015em}
+.hs-ibuild{font-size:clamp(4.6rem,19vw,19rem)}
+/* solid rust starburst expanding rotating from behind the D, not rays */
+.hs-burst{inset:auto;left:35%;top:46%;width:175vmax;height:175vmax;background:#c2542a;
+ clip-path:polygon(50% 0%,56% 34%,72% 8%,62% 38%,88% 22%,66% 44%,100% 38%,68% 52%,96% 64%,64% 58%,82% 86%,58% 64%,64% 100%,50% 68%,36% 100%,42% 64%,18% 86%,36% 58%,4% 64%,32% 52%,0% 38%,34% 44%,12% 22%,38% 38%,28% 8%,44% 34%);
+ will-change:transform,opacity}
+/* large transition objects: pixel code above/right of D, CRT bottom-left */
+.hs-obj-code{right:16%;top:15%;font-size:clamp(44px,5.5vw,84px);letter-spacing:-.06em;
+ text-shadow:5px 6px 0 rgba(0,0,0,.35)}
+.hs-obj-crt{left:6%;bottom:10%;width:clamp(130px,13vw,190px);border-width:3px;border-radius:14px;
+ box-shadow:8px 10px 0 rgba(0,0,0,.3)}
+.hs-obj-star{right:6%;top:18%;font-size:72px}
+/* large clause objects at edges, behind text */
+.hs-bigobj.pos0{left:1.6vw;top:15%;width:clamp(92px,10.5vw,164px)}
+.hs-bigobj.pos1{right:1.6vw;bottom:11%;width:clamp(100px,11.5vw,180px)}
+.hs-bigobj.pos2{right:2.2vw;top:14.5%;width:clamp(82px,9vw,142px)}
+.hs-bigobj.pos0.flip{top:auto;bottom:14%}
+.hs-bigobj.pos1.flip{bottom:auto;top:15%}
+.hs-bigobj.pos2.flip{right:auto;left:2vw;top:auto;bottom:12.5%}
+@media(max-width:760px){
+ .h-sentence{height:380dvh}
+ .hs-obj-code{right:7%;top:12%}.hs-obj-crt{left:4%;bottom:8%}
+ .hs-bigobj.pos0{width:70px}.hs-bigobj.pos1{width:76px}.hs-bigobj.pos2{width:62px}
+}
