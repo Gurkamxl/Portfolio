@@ -1713,3 +1713,11 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
  .hs-obj-code{right:7%;top:12%}.hs-obj-crt{left:4%;bottom:8%}
  .hs-bigobj.pos0{width:70px}.hs-bigobj.pos1{width:76px}.hs-bigobj.pos2{width:62px}
 }
+
+/* full-window word positions + pop-outs like his */
+.hs-ibuild{font-size:clamp(5rem,24vw,24rem);line-height:.88}
+.hs-burst{left:36%}
+.hs-phrase{width:97vw;line-height:.92}
+.hs-settled{width:min(96vw,1240px);font-size:clamp(1.6rem,4.6vw,4.4rem);line-height:1.08}
+.hs-cover{will-change:clip-path}
+@media(max-width:760px){.hs-ibuild{font-size:25vw}.hs-phrase{width:96vw}}

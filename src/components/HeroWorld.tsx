@@ -456,10 +456,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   const settle = ease(seg(t, .78, .97));
                   return <div key={i} className="hs-phrase" aria-hidden style={{
                     color: ph.ink, opacity: 1 - settle,
-                    fontSize: ph.t.length > 26 ? "clamp(2.2rem,7.2vw,7rem)" : ph.t.length > 18 ? "clamp(2.6rem,9vw,9rem)" : "clamp(3rem,11vw,11rem)",
+                    fontSize: ph.t.length > 26 ? "clamp(2.6rem,9.6vw,10rem)" : ph.t.length > 18 ? "clamp(3rem,12.5vw,13rem)" : "clamp(3.4rem,15.5vw,16rem)",
                     transform: `translate(-50%, calc(-50% + ${(-settle * 18).toFixed(1)}vh)) scale(${(1 - settle * .62).toFixed(3)})` }}>
                     {(() => { let li = 0; return ph.t.split(" ").map((word, wi) => (
-                      <span key={wi} className="hs-word">{word.split("").map((c, ci) => {
+                      <span key={wi} className="hs-word" style={wi === ph.t.split(" ").length - 1 ? { color: ph.accent } : undefined}>{word.split("").map((c, ci) => {
                         const lt = clamp01(enter * 1.55 - (li++) * .035);
                         return <span key={ci} className="hs-mask"><span className="hs-letter" style={{
                           transform: `translateY(${((1 - lt) * 112).toFixed(1)}%) rotate(${((1 - lt) * -8).toFixed(1)}deg)`,
@@ -480,7 +480,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                     {CLAUSE_OBJECTS[i].map((o, j) => (
                       <span key={j} className={`hs-bigobj pos${j} ${i % 2 ? "flip" : ""}`} style={{
                         opacity: k,
-                        transform: `translate(${((1 - pop) * (j === 0 ? -70 : j === 1 ? 70 : 40)).toFixed(0)}px, ${((1 - pop) * (j === 2 ? -60 : 60) + out * -50).toFixed(0)}px) rotate(${((1 - pop) * (j % 2 ? 24 : -24) + out * 14).toFixed(0)}deg) scale(${(.45 + k * .55).toFixed(2)})` }}>{o}</span>
+                        transform: `translate(${((1 - pop) * (j === 0 ? -46 : j === 1 ? 46 : 40)).toFixed(1)}vw, ${((1 - pop) * (j === 2 ? -34 : 34) + out * -8).toFixed(1)}vh) rotate(${((1 - pop) * (j % 2 ? 30 : -30) + out * 16).toFixed(0)}deg) scale(${(.3 + k * .82).toFixed(2)})` }}>{o}</span>
                     ))}
                   </div>;
                 })}
