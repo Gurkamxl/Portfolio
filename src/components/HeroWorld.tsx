@@ -27,6 +27,30 @@ const PHRASES = [
   { t: "MOTION INCLUDED,", ink: "#f2e8d5", accent: "#e8a33d" },
   { t: "NOTHING DECORATIVE WITHOUT A JOB.", ink: "#2a1602", accent: "#fff3da" },
 ] as const;
+
+const PawObj = ({ c = "#f7ead2" }: { c?: string }) => (
+  <svg viewBox="0 0 60 54"><ellipse cx="30" cy="38" rx="13" ry="10" fill={c}/><circle cx="10" cy="24" r="6" fill={c}/><circle cx="22" cy="14" r="6" fill={c}/><circle cx="38" cy="14" r="6" fill={c}/><circle cx="50" cy="24" r="6" fill={c}/></svg>);
+const SparkObj = ({ c = "#e8a33d" }: { c?: string }) => (
+  <svg viewBox="0 0 100 100"><path d="M50 0 L60 40 L100 50 L60 60 L50 100 L40 60 L0 50 L40 40 Z" fill={c}/><path d="M50 18 L55 45 L82 50 L55 55 L50 82 L45 55 L18 50 L45 45 Z" fill="rgba(255,255,255,.35)"/></svg>);
+const CursorObj = ({ c = "#f2e8d5" }: { c?: string }) => (
+  <svg viewBox="0 0 80 100"><path d="M8 4 L72 52 L44 58 L58 92 L40 100 L26 66 L8 84 Z" fill={c} stroke="#171310" strokeWidth="4" strokeLinejoin="round"/></svg>);
+const TermObj = () => (
+  <svg viewBox="0 0 140 104"><rect x="4" y="4" width="132" height="96" rx="12" fill="#1d1712" stroke="#e8a33d" strokeWidth="4"/><circle cx="22" cy="20" r="5" fill="#c2542a"/><circle cx="40" cy="20" r="5" fill="#e8a33d"/><circle cx="58" cy="20" r="5" fill="#8ec07c"/><path d="M20 46 L40 58 L20 70" fill="none" stroke="#f2e8d5" strokeWidth="6" strokeLinecap="round"/><rect x="48" y="64" width="34" height="7" rx="3" fill="#e8a33d"/></svg>);
+const DbObj = ({ c = "#c2542a" }: { c?: string }) => (
+  <svg viewBox="0 0 110 120"><ellipse cx="55" cy="18" rx="46" ry="15" fill={c}/><path d="M9 18 V58 a46 15 0 0 0 92 0 V18" fill={c} opacity=".82"/><path d="M9 58 V98 a46 15 0 0 0 92 0 V58" fill={c} opacity=".62"/><ellipse cx="55" cy="18" rx="30" ry="9" fill="rgba(255,255,255,.35)"/></svg>);
+const CatObj = ({ c = "#f2e8d5" }: { c?: string }) => (
+  <svg viewBox="0 0 120 104"><path d="M22 38 L14 8 L44 24 M98 38 L106 8 L76 24" fill="none" stroke={c} strokeWidth="7" strokeLinejoin="round"/><ellipse cx="60" cy="58" rx="42" ry="36" fill="none" stroke={c} strokeWidth="7"/><circle cx="44" cy="54" r="5" fill={c}/><circle cx="76" cy="54" r="5" fill={c}/><path d="M54 70 q6 6 12 0" fill="none" stroke={c} strokeWidth="5" strokeLinecap="round"/></svg>);
+const GsObj = ({ c = "#e8a33d" }: { c?: string }) => (
+  <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke={c} strokeWidth="5" strokeDasharray="8 7"/><text x="60" y="76" textAnchor="middle" fontFamily="Georgia,serif" fontStyle="italic" fontWeight="700" fontSize="44" fill={c}>GS</text></svg>);
+const CodeObj = ({ c = "#e8a33d" }: { c?: string }) => (
+  <svg viewBox="0 0 140 90"><path d="M42 14 L10 45 L42 76 M98 14 L130 45 L98 76" fill="none" stroke={c} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/><path d="M80 8 L60 82" stroke={c} strokeWidth="11" strokeLinecap="round"/></svg>);
+const CLAUSE_OBJECTS = [
+  [<SparkObj key="a" c="#f7ead2" />, <TermObj key="b" />, <PawObj key="c" c="#2a1602" />],
+  [<GsObj key="a" />, <CursorObj key="b" />, <CatObj key="c" />],
+  [<DbObj key="a" />, <CodeObj key="b" c="#241a10" />, <SparkObj key="c" c="#c2542a" />],
+  [<PawObj key="a" c="#e8a33d" />, <SparkObj key="b" c="#f2e8d5" />, <CursorObj key="c" c="#e8a33d" />],
+  [<CatObj key="a" c="#2a1602" />, <GsObj key="b" c="#2a1602" />, <TermObj key="c" />],
+];
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -411,15 +435,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
                 {/* settled lines accumulate, then assemble centre at the end */}
                 <div className="hs-settled" aria-hidden style={{
-                  top: `${lerp(34, 50, finalT).toFixed(1)}%`,
-                  transform: `translate(-50%, -50%) scale(${lerp(.9, 1.22, finalT)})`,
-                  color: finalT > .4 ? "#f2e8d5" : onLight ? "#241a10" : "#f2e8d5" }}>
-                  <span style={{ opacity: p > phraseStart ? .55 + finalT * .45 : 0 }}>I build</span>
-                  {PHRASES.map((ph, i) => {
-                    const doneAt = phraseStart + phraseLen * (i + 1);
-                    const o = p >= doneAt - .012 ? .5 + finalT * .5 : 0;
-                    return <span key={i} style={{ opacity: o }}>{ph.t.toLowerCase()}</span>;
-                  })}
+                  top: "50%",
+                  transform: `translate(-50%, -50%) scale(${lerp(.94, 1.18, finalT)})`,
+                  color: "#f2e8d5" }}>
+                  <span style={{ opacity: finalT }}>I build</span>
+                  {PHRASES.map((ph, i) => (
+                    <span key={i} style={{ opacity: clamp01(finalT * 1.6 - i * .14) }}>{ph.t.toLowerCase()}</span>
+                  ))}
                 </div>
 
                 {/* transition: I BUILD rises alone, full cover, holds */}
@@ -445,10 +467,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 {PHRASES.map((ph, i) => {
                   const t = (p - (phraseStart + phraseLen * i)) / phraseLen;
                   if (t < 0 || t > 1) return null;
-                  const enter = ease(seg(t, i === 0 ? 0 : .34, i === 0 ? .5 : .72));
+                  const enter = ease(seg(t, i === 0 ? 0 : .3, i === 0 ? .48 : .68));
                   const settle = ease(seg(t, .78, .97));
                   return <div key={i} className="hs-phrase" aria-hidden style={{
-                    color: ph.ink, opacity: 1 - settle * .96,
+                    color: ph.ink, opacity: 1 - settle,
                     fontSize: ph.t.length > 26 ? "clamp(2.2rem,7.2vw,7rem)" : ph.t.length > 18 ? "clamp(2.6rem,9vw,9rem)" : "clamp(3rem,11vw,11rem)",
                     transform: `translate(-50%, calc(-50% + ${(-settle * 18).toFixed(1)}vh)) scale(${(1 - settle * .62).toFixed(3)})` }}>
                     {(() => { let li = 0; return ph.t.split(" ").map((word, wi) => (
@@ -462,13 +484,21 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   </div>;
                 })}
 
-                {/* drifting objects, popping per phrase */}
-                <div className="hs-objects" aria-hidden style={{ color: onLight ? "rgba(36,20,8,.65)" : undefined }}>
-                  {GLYPHS.map((g, i) => <span key={i} className={`hs-obj o${i}`}>{g}</span>)}
-                  <span className="hs-obj hs-paw"><svg viewBox="0 0 60 54"><ellipse cx="30" cy="38" rx="13" ry="10"/><circle cx="10" cy="24" r="6"/><circle cx="22" cy="14" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="50" cy="24" r="6"/></svg></span>
-                  <span className="hs-obj hs-cat">/\_/\\<br/>( o.o )</span>
-                  <span className="hs-obj hs-cursor">➤</span>
-                </div>
+                {/* 2-3 large crafted objects anchored per clause, pop in with it, leave on settle */}
+                {PHRASES.map((ph, i) => {
+                  const t = (p - (phraseStart + phraseLen * i)) / phraseLen;
+                  if (t < -.05 || t > 1) return null;
+                  const pop = ease(seg(t, i === 0 ? 0 : .28, i === 0 ? .4 : .62));
+                  const out = ease(seg(t, .8, .97));
+                  const k = pop * (1 - out);
+                  return <div key={i} className="hs-bigobjs" aria-hidden>
+                    {CLAUSE_OBJECTS[i].map((o, j) => (
+                      <span key={j} className={`hs-bigobj pos${j} ${i % 2 ? "flip" : ""}`} style={{
+                        opacity: k,
+                        transform: `translate(${((1 - pop) * (j === 0 ? -70 : j === 1 ? 70 : 40)).toFixed(0)}px, ${((1 - pop) * (j === 2 ? -60 : 60) + out * -50).toFixed(0)}px) rotate(${((1 - pop) * (j % 2 ? 24 : -24) + out * 14).toFixed(0)}deg) scale(${(.45 + k * .55).toFixed(2)})` }}>{o}</span>
+                    ))}
+                  </div>;
+                })}
 
                 <p className="h-sentence-meta" style={{ color: chrome }}>
                   <span>{String(Math.round(p * 100)).padStart(3, "0")}%</span>
