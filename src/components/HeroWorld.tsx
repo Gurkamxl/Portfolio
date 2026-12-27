@@ -28,6 +28,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; oscs: OscillatorNode[] } | null>(null);
   const reduced = useRef(false);
 
+  useEffect(() => { document.body.style.overflow = "auto"; return () => { document.body.style.overflow = ""; }; }, []);
   useEffect(() => {
     reduced.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const force = new URLSearchParams(location.search).has("welcome");
@@ -53,12 +54,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       raf = requestAnimationFrame(tick);
       const el = nameRef.current; if (!el) return;
       const letters = el.querySelectorAll<HTMLElement>(".h-letter");
-      const idle = Date.now() - lastMove > 5000, t = Date.now() / 1000;
+      const idle = Date.now() - lastMove > 1200, t = Date.now() / 1000;
       letters.forEach((L, i) => {
         const r = L.getBoundingClientRect();
         const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
         let k = Math.max(0, 1 - d / 300); k = k * k * (3 - 2 * k);
-        if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.2 - i * .55)) ** 3 * .8);
+        if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .62);
         const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * .16;
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(760 + next * 140)}, "wdth" ${Math.round(92 + next * 28)}`;
@@ -105,6 +106,22 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     return () => { cancelAnimationFrame(raf); removeEventListener("resize", size); removeEventListener("pointermove", move); };
   }, []);
 
+  const dotRef = useRef<HTMLDivElement>(null); const ringRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (matchMedia("(pointer: coarse)").matches) return;
+    let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, raf = 0, hov = false, down = false;
+    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY;
+      hov = !!(e.target as HTMLElement).closest?.("a,button,.h-tile,.h-letter");
+      if (dotRef.current) { dotRef.current.style.opacity = "1"; dotRef.current.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${down?.7:1})`; } };
+    const dn = () => { down = true; }; const up = () => { down = false; };
+    const loop = () => { raf = requestAnimationFrame(loop); rx += (x-rx)*.16; ry += (y-ry)*.16;
+      if (ringRef.current) { ringRef.current.style.opacity = "1";
+        ringRef.current.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%) scale(${down?.75:hov?1.9:1})`; } };
+    addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", dn); addEventListener("pointerup", up);
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerdown", dn); removeEventListener("pointerup", up); };
+  }, []);
+
   const toggleMusic = () => {
     if (music) { audioRef.current?.oscs.forEach(o => { try { o.stop(); } catch {} }); audioRef.current = null; setMusic(false); return; }
     try {
@@ -126,6 +143,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   return (
     <div className="heroworld">
       <canvas ref={rippleRef} className="ripplecv" aria-hidden />
+      <div ref={ringRef} className="h-cursor-ring" aria-hidden />
+      <div ref={dotRef} className="h-cursor-dot" aria-hidden />
       {toast && <div className="h-toast" role="status">{toast}</div>}
       {welcome && (
         <div className={`h-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" aria-label="skip welcome">
@@ -153,7 +172,18 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
       <main>
         <section className="h-hero" ref={heroRef}>
-          <HeroCanvas />
+          <div className="h-stars" aria-hidden /><HeroCanvas />
+          <span className="h-corner tl" aria-hidden /><span className="h-corner tr" aria-hidden /><span className="h-corner bl" aria-hidden /><span className="h-corner br" aria-hidden />
+          <aside className="h-rail left" aria-label="index">
+            <p className="h-rail-label">INDEX — WORLD 02</p>
+            {NAV.map((n,i)=><button key={n} className="h-rail-link" onClick={()=>setOverlay(n)}><i>0{i+1}</i><span>{n}</span><em>→</em></button>)}
+            <p className="h-coords">28.61° N · 77.20° E<br/>INDIA — REMOTE</p>
+          </aside>
+          <aside className="h-rail right" aria-label="details">
+            <div className="h-tile" tabIndex={0}><p>STACK</p><div className="h-chips">{["TypeScript","React","Next.js","Cloud"].map(c=><span key={c}>{c}</span>)}</div></div>
+            <div className="h-tile" tabIndex={0}><p>DEGREE</p><b>B.E. CSE</b><span>Cloud Computing · 2026</span></div>
+            <div className="h-tile" tabIndex={0}><p>FOCUS</p><b>Live products</b><span>full-stack, end to end</span></div>
+          </aside>
           <div className="h-copy">
             <button className="h-status" onClick={() => showToast("Available for work — India, remote worldwide.")}>
               <i className="h-dot" /> AVAILABLE FOR WORK · INDIA · REMOTE
@@ -172,13 +202,19 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <a className="h-flagship" href={GYM} target="_blank" rel="noreferrer">
               <i className="h-dot" /><span><b>Flagship live</b> — gym management system</span><span className="h-flag-arrow">open demo →</span>
             </a>
+            <div className="h-meta">
+              {["B.E. CSE — CLOUD 2026","FULL-STACK","INTERFACES WITH MOTION","EST. INDIA"].map(m=><span key={m}>{m}</span>)}
+            </div>
           </div>
+          <div className="h-marquee" aria-hidden><div className="h-marquee-track">
+            {[0,1].map(k=><span key={k}>{["SOFTWARE ENGINEER","FULL-STACK","CLOUD","LIVE PRODUCTS","MOTION & 3D","INDIA → WORLDWIDE"].map(w=><b key={w}>{w}<i>✳</i></b>)}</span>)}
+          </div></div>
           <button className="h-scroll" onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}>
             <span>scroll</span><i>↓</i>
           </button>
 
           <div className="h-catwrap">
-            <div className="h-bubble" key={catIdx}>{CAT[catIdx]}</div>
+            <div className="h-bubble" key={catIdx}><small>CAT · GUIDE</small>{CAT[catIdx]}</div>
             <button className="h-cat" aria-label="cat companion — click for a line"
               onClick={() => { setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); }}>
               <svg key={catJump} className="h-catsvg" viewBox="0 0 120 104" fill="none" aria-hidden>
