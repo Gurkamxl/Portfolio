@@ -125,7 +125,7 @@ export default function EasterEggs({ terminalOpen }: { terminalOpen: boolean }) 
   /* machine core triple-click burst */
   useEffect(() => {
     const onBurst = () => {
-      showToast("core burst! The orbit machine likes being poked.");
+      showToast("core burst! The sculpture likes being poked.");
       window.dispatchEvent(new CustomEvent("gs-cat", { detail: { message: "Careful. That machine is older than both of us." } }));
     };
     window.addEventListener("gs-core-burst", onBurst);

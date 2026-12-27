@@ -2,47 +2,16 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export type NodeTarget = "about" | "stack" | "credentials" | "github";
-
-const NODES: { id: NodeTarget; label: string; color: string; radius: number; speed: number; phase: number; tilt: number }[] = [
-  { id: "about", label: "ABOUT", color: "#c25e2e", radius: 2.95, speed: 0.3, phase: 0.4, tilt: 0.4 },
-  { id: "stack", label: "STACK", color: "#8a9455", radius: 3.65, speed: -0.21, phase: 2.4, tilt: -0.28 },
-  { id: "credentials", label: "CREDENTIALS", color: "#e8a33d", radius: 4.3, speed: 0.15, phase: 4.2, tilt: 0.16 },
-  { id: "github", label: "GITHUB", color: "#f2ead9", radius: 2.35, speed: -0.4, phase: 5.3, tilt: -0.52 },
-];
-
-function makeLabel(text: string, color: string) {
-  const c = document.createElement("canvas");
-  const ctx = c.getContext("2d")!;
-  const font = "700 44px ui-monospace, monospace";
-  ctx.font = font;
-  const w = Math.ceil(ctx.measureText(text).width) + 56;
-  c.width = w; c.height = 84;
-  const g = c.getContext("2d")!;
-  g.fillStyle = color;
-  g.beginPath();
-  g.roundRect(2, 2, w - 4, 80, 40);
-  g.fill();
-  g.font = font;
-  g.fillStyle = color === "#f2ead9" ? "#171410" : "#f2ead9";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillText(text, w / 2, 45);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  const scale = 0.0064;
-  sprite.scale.set(w * scale, 84 * scale, 1);
-  return sprite;
-}
-
-/* The orbit machine: a GS core with tilted rings and labelled planets.
-   Drag to spin it (with inertia), hover a planet, click to travel there.
-   Scroll dollies the camera in and pulls the rings apart. */
-export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget) => void }) {
+/* The hero sculpture: one big slow-turning form living in the
+   background, right of the name and partly behind the copy.
+   A charcoal torus knot with an amber wireframe skin, a rust core
+   glowing through its openings, two thin halo rings and a sparse
+   particle shell. Idle rotation is slow; the pointer only parallaxes
+   the camera gently; scroll turns it a capped half-radian and fades
+   it into the paper world. Clicking it gives it a spin impulse —
+   three clicks fire the core-burst easter egg. */
+export default function HeroCanvas() {
   const mount = useRef<HTMLDivElement>(null);
-  const navRef = useRef(onNavigate);
-  navRef.current = onNavigate;
 
   useEffect(() => {
     const el = mount.current;
@@ -53,236 +22,149 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
-      return; // no WebGL: typography and legend chips still carry the hero
+      return; /* no WebGL: typography and water stage still carry the hero */
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
     el.appendChild(renderer.domElement);
-    renderer.domElement.style.touchAction = "pan-y";
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
-    camera.position.set(0, 0, 10.4);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(0, 0, 10);
 
-    const machine = new THREE.Group();
-    scene.add(machine);
+    const group = new THREE.Group();
+    scene.add(group);
 
-    const INK = 0x2e2820, RUST = 0xc25e2e, OLIVE = 0x8a9455, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
+    const CHARCOAL = 0x38312a, RUST = 0xc25e2e, AMBER = 0xe8a33d, PAPER = 0xf2ead9;
 
-    // core: faceted ink sculpture, rust wireframe skin, amber heart
+    /* main form */
+    const knotGeo = new THREE.TorusKnotGeometry(1.9, 0.58, 260, 36, 2, 3);
+    const knot = new THREE.Mesh(
+      knotGeo,
+      new THREE.MeshStandardMaterial({
+        color: CHARCOAL, roughness: 0.3, metalness: 0.55, transparent: true,
+      })
+    );
+    const skin = new THREE.Mesh(
+      knotGeo,
+      new THREE.MeshBasicMaterial({
+        color: AMBER, wireframe: true, transparent: true, opacity: 0.13,
+      })
+    );
+    skin.scale.setScalar(1.012);
+
+    /* rust core visible through the knot's openings */
     const core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.68, 0),
-      new THREE.MeshStandardMaterial({ color: INK, flatShading: true, roughness: 0.38, metalness: 0.42 })
+      new THREE.IcosahedronGeometry(0.85, 0),
+      new THREE.MeshStandardMaterial({
+        color: RUST, emissive: 0x5a2405, flatShading: true,
+        roughness: 0.35, metalness: 0.3, transparent: true,
+      })
     );
-    const coreWire = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.8, 1),
-      new THREE.MeshBasicMaterial({ color: AMBER, wireframe: true, transparent: true, opacity: 0.32 })
+
+    /* thin halo rings, tilted like a gyroscope at rest */
+    const halo1 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.45, 0.014, 8, 220),
+      new THREE.MeshBasicMaterial({ color: AMBER, transparent: true, opacity: 0.5 })
     );
-    const heart = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.54, 0),
-      new THREE.MeshStandardMaterial({ color: 0xfe8019, emissive: 0x7a2d00, flatShading: true, roughness: 0.3 })
+    halo1.rotation.set(Math.PI / 2.35, 0, 0.35);
+    const halo2 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.85, 0.009, 8, 220),
+      new THREE.MeshBasicMaterial({ color: PAPER, transparent: true, opacity: 0.22 })
     );
-    core.userData.core = true;
-    machine.add(core, coreWire, heart);
+    halo2.rotation.set(Math.PI / 1.85, 0.4, -0.2);
 
-    scene.add(new THREE.AmbientLight(0xfff2dd, 0.85));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
-    sun.position.set(6, 8, 7);
-    scene.add(sun);
-    const rim = new THREE.DirectionalLight(0xfe8019, 1.5);
-    rim.position.set(-7, -3, -4);
-    scene.add(rim);
+    group.add(knot, skin, core, halo1, halo2);
 
-    // tilted orbit rings (real torus geometry, not lines)
-    const rings: THREE.Mesh[] = [];
-    const ringDefs = [
-      { r: 2.35, color: PAPER, tilt: -0.52, tube: 0.02 },
-      { r: 2.95, color: RUST, tilt: 0.4, tube: 0.032 },
-      { r: 3.65, color: OLIVE, tilt: -0.28, tube: 0.024 },
-      { r: 4.3, color: AMBER, tilt: 0.16, tube: 0.02 },
-    ];
-    for (const d of ringDefs) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(d.r, d.tube, 10, 160),
-        new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.45, metalness: 0.25 })
-      );
-      ring.rotation.x = Math.PI / 2 + d.tilt;
-      ring.userData.baseTilt = ring.rotation.x;
-      rings.push(ring);
-      machine.add(ring);
-    }
-
-    // planets with labels
-    type Planet = {
-      def: (typeof NODES)[number];
-      group: THREE.Group;
-      ball: THREE.Mesh;
-      label: THREE.Sprite;
-      hoverScale: number;
-    };
-    const planets: Planet[] = [];
-    const pickables: THREE.Object3D[] = [];
-    for (const def of NODES) {
-      const group = new THREE.Group();
-      const ball = new THREE.Mesh(
-        new THREE.SphereGeometry(0.3, 28, 28),
-        new THREE.MeshStandardMaterial({ color: new THREE.Color(def.color), roughness: 0.35, metalness: 0.2 })
-      );
-      const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(0.44, 0.026, 8, 48),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(def.color), transparent: true, opacity: 0.65 })
-      );
-      halo.rotation.x = Math.PI / 2.4;
-      const label = makeLabel(def.label, def.color);
-      label.position.y = 0.72;
-      ball.userData.target = def.id;
-      label.userData.target = def.id;
-      group.add(ball, halo, label);
-      machine.add(group);
-      planets.push({ def, group, ball, label, hoverScale: 1 });
-      pickables.push(ball, label);
-    }
-
-    pickables.push(core);
-
-    // HUD rings behind the machine — stage graphics, not dead space
-    for (const [r, color, op] of [[5.1, AMBER, 0.22], [5.7, PAPER, 0.12], [4.55, RUST, 0.3]] as const) {
-      const hud = new THREE.Mesh(
-        new THREE.TorusGeometry(r, 0.008, 8, 180),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op })
-      );
-      hud.rotation.x = Math.PI / 2.6;
-      hud.userData.hud = true;
-      machine.add(hud);
-      rings.push(hud as THREE.Mesh);
-    }
-
-    // small orbiting cubes — spare parts of the machine
-    const cubes: THREE.Mesh[] = [];
-    const cubeColors = [RUST, OLIVE, AMBER, INK, PAPER];
-    for (let i = 0; i < 8; i++) {
-      const s = 0.07 + Math.random() * 0.09;
-      const cube = new THREE.Mesh(
-        new THREE.BoxGeometry(s, s, s),
-        new THREE.MeshStandardMaterial({ color: cubeColors[i % cubeColors.length], flatShading: true, roughness: 0.5 })
-      );
-      cube.userData = {
-        radius: 1.9 + Math.random() * 3.1,
-        speed: (0.12 + Math.random() * 0.3) * (Math.random() < 0.5 ? -1 : 1),
-        phase: Math.random() * Math.PI * 2,
-        tilt: (Math.random() - 0.5) * 1.1,
-        spin: Math.random() * 2,
-      };
-      cubes.push(cube);
-      machine.add(cube);
-    }
-
-    // particle shell
-    const COUNT = coarse ? 420 : 1150;
+    /* sparse particle shell */
+    const COUNT = coarse ? 260 : 520;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
-    const palette = [new THREE.Color("#f2ead9"), new THREE.Color("#fe8019"), new THREE.Color("#e8a33d")];
+    const palette = [new THREE.Color("#f2ead9"), new THREE.Color("#e8a33d"), new THREE.Color("#fe8019")];
     for (let i = 0; i < COUNT; i++) {
-      const r = 4.5 + Math.random() * 1.9;
+      const r = 3.6 + Math.random() * 2.4;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      pos[i * 3 + 1] = r * Math.cos(phi) * 0.8;
+      pos[i * 3 + 1] = r * Math.cos(phi) * 0.85;
       pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-      const c = palette[Math.random() < 0.14 ? 1 : Math.random() < 0.24 ? 2 : 0];
+      const c = palette[Math.random() < 0.16 ? 1 : Math.random() < 0.22 ? 2 : 0];
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     const pgeo = new THREE.BufferGeometry();
     pgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     pgeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const points = new THREE.Points(pgeo, new THREE.PointsMaterial({
-      size: 0.07, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false,
+      size: 0.045, vertexColors: true, transparent: true, opacity: 0.65, depthWrite: false,
     }));
-    machine.add(points);
+    group.add(points);
 
-    /* interaction state */
-    let rotY = 0.4, rotX = 0.12, velY = 0.0016, velX = 0;
-    let dragging = false, dragMoved = 0, lastX = 0, lastY = 0;
-    let pointerNX = 0, pointerNY = 0, parX = 0, parY = 0;
-    let scrollP = 0, scrollTarget = 0;
-    let hovered: NodeTarget | null = null;
-    let coreClicks = 0;
-    let burst = 0;
-    const raycaster = new THREE.Raycaster();
-    const ndc = new THREE.Vector2();
+    scene.add(new THREE.AmbientLight(0xfff2dd, 0.75));
+    const key = new THREE.DirectionalLight(0xffffff, 2.6);
+    key.position.set(6, 8, 7);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xfe8019, 1.7);
+    rim.position.set(-7, -3, -4);
+    scene.add(rim);
+    const glow = new THREE.PointLight(0xe8a33d, 18, 16);
+    glow.position.set(2.5, 1.5, 3.5);
+    scene.add(glow);
 
-    const pick = (clientX: number, clientY: number): NodeTarget | "core" | null => {
-      const r = renderer.domElement.getBoundingClientRect();
-      ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
-      raycaster.setFromCamera(ndc, camera);
-      const hit = raycaster.intersectObjects(pickables, false)[0];
-      if (!hit) return null;
-      return hit.object.userData.core ? "core" : (hit.object.userData.target as NodeTarget);
-    };
+    /* fade bookkeeping: remember each material's resting opacity */
+    const fadeMats: { mat: THREE.Material & { opacity: number }; base: number }[] = [];
+    group.traverse((o) => {
+      const mat = (o as THREE.Mesh).material as (THREE.Material & { opacity: number }) | undefined;
+      if (mat) { mat.transparent = true; fadeMats.push({ mat, base: mat.opacity }); }
+    });
 
-    const dom = renderer.domElement;
-    const onDown = (e: PointerEvent) => {
-      dragging = true; dragMoved = 0; lastX = e.clientX; lastY = e.clientY;
-      dom.setPointerCapture(e.pointerId);
-    };
-    const onMove = (e: PointerEvent) => {
-      pointerNX = (e.clientX / window.innerWidth - 0.5) * 2;
-      pointerNY = (e.clientY / window.innerHeight - 0.5) * 2;
-      if (dragging) {
-        const dx = e.clientX - lastX, dy = e.clientY - lastY;
-        dragMoved += Math.abs(dx) + Math.abs(dy);
-        velY = dx * 0.00045;
-        velX = dy * 0.0003;
-        rotY += dx * 0.0055;
-        rotX = THREE.MathUtils.clamp(rotX + dy * 0.0035, -0.85, 0.85);
-        lastX = e.clientX; lastY = e.clientY;
-      } else if (e.pointerType === "mouse") {
-        const picked = pick(e.clientX, e.clientY);
-        hovered = picked && picked !== "core" ? picked : null;
-        el.dataset.cursorLabel = picked === "core" ? "Poke" : hovered ? "Open" : "Drag";
-      }
-    };
-    const onUp = (e: PointerEvent) => {
-      const wasDrag = dragMoved > 7;
-      dragging = false;
-      if (!wasDrag) {
-        const target = pick(e.clientX, e.clientY);
-        if (target === "core") {
-          coreClicks += 1;
-          burst = Math.min(1, burst + 0.45);
-          if (coreClicks >= 3) {
-            coreClicks = 0;
-            burst = 1.6;
-            window.dispatchEvent(new CustomEvent("gs-core-burst"));
-          }
-        } else if (target) navRef.current(target);
-      }
-    };
-    const onLeave = () => { hovered = null; delete el.dataset.cursorLabel; };
-    dom.addEventListener("pointerleave", onLeave);
-    dom.addEventListener("pointerdown", onDown);
-    dom.addEventListener("pointermove", onMove);
-    dom.addEventListener("pointerup", onUp);
-    el.dataset.cursorLabel = "Drag";
-
-    const onScroll = () => {
-      scrollTarget = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 1.25)));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-
+    let baseX = 3.1, baseY = 0.25, baseScale = 1;
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      const mobile = w < 1024;
-      machine.position.x = mobile ? 0.9 : 0;
-      machine.position.y = 0;
-      /* fill the stage box: scale from the smaller dimension */
-      machine.scale.setScalar(mobile ? 0.62 : Math.min(1.42, Math.max(1.08, Math.min(w, h) / 350)));
+      const aspect = w / h;
+      if (aspect > 1.25) { baseX = 3.15; baseY = 0.3; baseScale = 1.02; }
+      else if (aspect > 0.85) { baseX = 2.1; baseY = 0.7; baseScale = 0.88; }
+      else { baseX = 1.05; baseY = 2.0; baseScale = 0.66; }
+      if (reduced) renderOnce();
     };
-    resize();
+
+    let pointerNX = 0, pointerNY = 0, parX = 0, parY = 0;
+    let scrollP = 0, scrollTarget = 0;
+    let spinVel = 0, spinExtra = 0, coreClicks = 0, burst = 0;
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+
+    const onMove = (e: PointerEvent) => {
+      pointerNX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerNY = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+    const onClick = (e: MouseEvent) => {
+      if (window.scrollY > window.innerHeight * 1.1) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("a, button, input, [role='button']")) return;
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      if (raycaster.intersectObjects([knot, core], false).length) {
+        spinVel += 0.85;
+        burst = Math.min(1.4, burst + 0.55);
+        coreClicks += 1;
+        if (coreClicks >= 3) {
+          coreClicks = 0;
+          burst = 1.7;
+          window.dispatchEvent(new CustomEvent("gs-core-burst"));
+        }
+      }
+    };
+    const onScroll = () => {
+      scrollTarget = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 1.25)));
+    };
+    onScroll();
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("click", onClick);
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", resize);
 
     let raf = 0;
@@ -291,101 +173,67 @@ export default function HeroCanvas({ onNavigate }: { onNavigate: (t: NodeTarget)
     io.observe(el);
     const clock = new THREE.Clock();
 
-    const placeOnOrbit = (obj: THREE.Object3D, radius: number, angle: number, tilt: number) => {
-      obj.position.set(
-        Math.cos(angle) * radius,
-        Math.sin(angle) * radius * Math.sin(tilt),
-        Math.sin(angle) * radius * Math.cos(tilt)
-      );
+    const frame = (t: number, dt: number) => {
+      scrollP += (scrollTarget - scrollP) * 0.06;
+      parX += (pointerNX - parX) * 0.035;
+      parY += (pointerNY - parY) * 0.035;
+      spinVel *= Math.pow(0.35, dt); /* impulse decays over ~a second */
+      spinExtra += spinVel * dt;
+      burst *= Math.pow(0.25, dt);
+
+      group.position.set(baseX, baseY + scrollP * 1.15 + Math.sin(t * 0.45) * 0.07, 0);
+      group.scale.setScalar(baseScale * (1 - scrollP * 0.14));
+      /* slow idle turn + capped scroll turn (half a radian, total) */
+      group.rotation.y = t * 0.07 + spinExtra + scrollP * 0.55;
+      group.rotation.x = 0.34 + Math.sin(t * 0.11) * 0.07 + parY * 0.1;
+      group.rotation.z = 0.14 + parX * 0.04;
+
+      core.rotation.y = -t * 0.22;
+      core.rotation.x = t * 0.13;
+      core.scale.setScalar(1 + Math.sin(t * 1.6) * 0.05 + burst * 0.45);
+      halo1.rotation.z = 0.35 + t * 0.03;
+      halo2.rotation.z = -0.2 - t * 0.02;
+      points.rotation.y = t * 0.016;
+
+      const fade = 1 - THREE.MathUtils.smoothstep(scrollP, 0.55, 0.92);
+      for (const { mat, base } of fadeMats) mat.opacity = base * fade;
+
+      camera.position.x = parX * 0.5;
+      camera.position.y = -parY * 0.35;
+      camera.lookAt(baseX * 0.45, baseY * 0.5, 0);
+      renderer.render(scene, camera);
     };
+    const renderOnce = () => frame(2.4, 0);
+    resize();
 
-    const tick = () => {
-      const t = clock.getElapsedTime();
-      scrollP += (scrollTarget - scrollP) * 0.055;
-      parX += (pointerNX - parX) * 0.04;
-      parY += (pointerNY - parY) * 0.04;
-
-      if (!dragging && !reduced) {
-        rotY += velY + 0.0016;
-        rotX += velX;
-        rotX = THREE.MathUtils.clamp(rotX, -0.85, 0.85);
-        velY *= 0.95; velX *= 0.92;
-        rotX += (0.12 - rotX) * 0.004;
-      }
-      machine.rotation.y = rotY + scrollP * 1.9;
-      machine.rotation.x = rotX + scrollP * 0.35;
-      machine.position.y = scrollP * 1.7 + Math.sin(t * 0.8) * 0.07;
-
-      core.rotation.y = t * 0.25;
-      core.rotation.x = Math.sin(t * 0.4) * 0.18;
-      coreWire.rotation.y = -t * 0.16;
-      coreWire.rotation.z = t * 0.08;
-      heart.rotation.y = -t * 0.9;
-      const pulse = 1 + Math.sin(t * 2.1) * 0.09;
-      burst *= 0.94;
-      core.scale.setScalar(1 + scrollP * 0.22 + burst * 0.35);
-      coreWire.scale.setScalar(1 + burst * 0.5);
-      heart.scale.setScalar(pulse + burst * 0.8);
-
-      rings.forEach((ring, i) => {
-        ring.rotation.z = t * (i % 2 ? -0.05 : 0.07) * (1 + scrollP * 2.2);
-        ring.rotation.x = (ring.userData.baseTilt ?? Math.PI / 2.6) + scrollP * (i - 1.5) * 0.16;
-        const spread = 1 + scrollP * 0.14 * (i + 1);
-        ring.scale.setScalar(spread);
-      });
-
-      for (const p of planets) {
-        const angle = p.def.phase + t * p.def.speed * (1 + scrollP * 0.7);
-        placeOnOrbit(p.group, p.def.radius * (1 + scrollP * 0.1), angle, p.def.tilt);
-        const target = hovered === p.def.id ? 1.45 : 1;
-        p.hoverScale += (target - p.hoverScale) * 0.16;
-        p.ball.scale.setScalar(p.hoverScale);
-        p.label.scale.set(
-          (p.def.label.length * 30 + 56) * 0.0064 * (0.9 + p.hoverScale * 0.18),
-          84 * 0.0064 * (0.9 + p.hoverScale * 0.18),
-          1
-        );
-        p.ball.rotation.y = t * 0.8;
-      }
-
-      for (const cube of cubes) {
-        const u = cube.userData;
-        placeOnOrbit(cube, u.radius, u.phase + t * u.speed, u.tilt);
-        cube.rotation.x = t * u.spin;
-        cube.rotation.y = t * u.spin * 0.7;
-      }
-
-      points.rotation.y = t * 0.03;
-      camera.position.z = 10.4 - scrollP * 2.6;
-      camera.position.x = parX * 0.55;
-      camera.position.y = -parY * 0.4;
-      camera.lookAt(machine.position.x * 0.55, machine.position.y * 0.4, 0);
-
-      if (visible) renderer.render(scene, camera);
-      if (!reduced) raf = requestAnimationFrame(tick);
-      else if (visible) renderer.render(scene, camera);
-    };
-    tick();
+    if (reduced) {
+      renderOnce();
+    } else {
+      const tick = () => {
+        const dt = Math.min(0.05, clock.getDelta());
+        if (visible && !document.hidden) frame(clock.elapsedTime, dt);
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
 
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
-      dom.removeEventListener("pointerleave", onLeave);
-      dom.removeEventListener("pointerdown", onDown);
-      dom.removeEventListener("pointermove", onMove);
-      dom.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("click", onClick);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
         mesh.geometry?.dispose?.();
-        const mat = (mesh as THREE.Mesh).material as THREE.Material | undefined;
+        const mat = mesh.material as THREE.Material | undefined;
         mat?.dispose?.();
       });
       renderer.dispose();
-      if (dom.parentElement === el) el.removeChild(dom);
+      if (renderer.domElement.parentElement === el) el.removeChild(renderer.domElement);
     };
   }, []);
 
-  return <div ref={mount} className="absolute inset-0" aria-hidden />;
+  return <div ref={mount} className="pointer-events-none absolute inset-0" aria-hidden />;
 }

@@ -8,7 +8,7 @@ const TIPS: Record<Zone, string[]> = {
   hero: [
     "Hello. I'm the house cat — I keep an eye on this place.",
     "Scroll slowly. Everything moves here, including me.",
-    "That machine on the right? Drag it. Tap a planet to travel.",
+    "Move your pointer slowly. The background is water. Click the sculpture, it spins.",
     "Try the terminal sometime. Type `help` and see what happens.",
     "The gym system is the flagship project. It's live, go look.",
   ],

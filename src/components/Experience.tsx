@@ -10,11 +10,10 @@ import HeroWelcome from "./HeroWelcome";
 import EasterEggs from "./EasterEggs";
 import CatCompanion from "./CatCompanion";
 import DotCursor from "./DotCursor";
-import LiquidPointer from "./LiquidPointer";
+import WaterBackground from "./WaterBackground";
 import { disableKeyBlips, setAmbientWorld, startAmbient, stopAmbient } from "./audio";
 import Sections from "./Sections";
 import { LiveClock, RollingText, ScrambleText } from "./effects";
-import type { NodeTarget } from "./HeroCanvas";
 
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
 
@@ -135,15 +134,12 @@ export default function Experience() {
   const cta3X = useTransform(hp, [0, 0.7], [0, 150]);
   const metaY = useTransform(hp, [0, 0.8], [0, 150]);
   const metaOpacity = useTransform(hp, [0.35, 0.75], [1, 0]);
-  const canvasScale = useTransform(hp, [0, 1], [1.04, 0.82]);
-  const canvasRotate = useTransform(hp, [0, 1], [0, 3]);
-  const canvasX = useTransform(hp, [0, 1], ["0vw", "-4vw"]);
-  const canvasOpacity = useTransform(hp, [0.55, 1], [1, 0.55]);
+  const canvasScale = useTransform(hp, [0, 1], [1, 0.96]);
+  const canvasOpacity = useTransform(hp, [0.55, 1], [1, 0.4]);
   const ghostY = useTransform(hp, [0, 1], [0, 46]);
   const ghostOpacity = useTransform(hp, [0, 0.7], [1, 0]);
   /* dark stage morphs into cream paper as the pin ends */
   const heroBg = useTransform(hp, [0.58, 1], ["#171410", "#f2ead9"]);
-  const stageOpacity = useTransform(hp, [0.45, 0.8], [1, 0]);
   const badgeRotate = useTransform(hp, [0, 1], [0, 220]);
   const cueOpacity = useTransform(hp, [0, 0.18], [1, 0]);
   const scrollVelocity = useVelocity(scrollY);
@@ -234,16 +230,6 @@ export default function Experience() {
   }, []);
   const goAbout = useCallback(() => goTo("about", "01 — about"), [goTo]);
 
-  /* clicking a planet on the 3D machine travels to that world */
-  const onNodeNavigate = useCallback((t: NodeTarget) => {
-    if (t === "github") {
-      window.open("https://github.com/Gurkamxl", "_blank", "noopener,noreferrer");
-      return;
-    }
-    const labels = { about: "01 — about", stack: "02 — the stack", credentials: "03 — credentials" } as const;
-    goTo(t, labels[t]);
-  }, [goTo]);
-
   const toggleMusic = useCallback(() => {
     setMusicOn((on) => {
       if (on) { stopAmbient(); disableKeyBlips(); } else startAmbient();
@@ -274,34 +260,35 @@ export default function Experience() {
     return () => { document.documentElement.style.overflow = ""; };
   }, [termOverlay]);
 
-  // hero name entrance with GSAP
+  /* Hero name concept — kinetic 3D type wall. Letters near the pointer
+     flip toward the viewer (rotateX), lift, swell, turn cream -> amber
+     and gain an extruded rust shadow, so mid-hover the letters under
+     the pointer are unmistakably different from the far ones. The loop
+     owns letter transforms outright (entrance animates the container,
+     never the letters, and nothing else writes letter transforms), and
+     a plain CSS :hover rule on .hero-letter is a second guarantee if
+     this loop ever fails to run. Click a letter for a glyph burst. */
   useEffect(() => {
     if (phase !== "hero" || !nameRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const letters = nameRef.current.querySelectorAll(".hero-letter");
-    gsap.fromTo(letters,
-      { yPercent: 115, rotate: 4 },
-      { yPercent: 0, rotate: 0, duration: 0.95, stagger: 0.035, ease: "power4.out", delay: 0.15 });
-    /* proximity wave, rebuilt: direct rAF lerp (previous version created
-       a fresh 0.45s GSAP tween on every pointermove with overwrite, so
-       each tween was killed before it could progress — letters never
-       visibly moved; line overflow-hidden also clipped the lift).
-       Now targets are computed from pointer distance and current values
-       lerp toward them every frame: lift/tilt/swell/colour/shadow. */
     const name = nameRef.current;
+    const els = Array.from(name.querySelectorAll<HTMLElement>(".hero-letter"));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) {
+      gsap.fromTo(name, { y: 46, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, ease: "power4.out", delay: 0.1, clearProps: "transform,opacity" });
+    }
     const glyphs = "#%&@$!?/<>*+=GS01";
     const mix = (a: number[], b: number[], t: number) =>
       `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
-    const CREAM = [242, 234, 217], RUST = [254, 128, 25], AMBER = [232, 163, 61];
-    const els = Array.from(letters) as HTMLElement[];
+    const CREAM = [242, 234, 217], AMBER = [254, 128, 25];
     const cur = els.map(() => ({ f: 0, dir: 1 }));
-    let px = -9999, py = -9999, lastPointer = 0, raf = 0, waveStart = 0;
+    let px = -9999, py = -9999, lastPointer = performance.now(), raf = 0;
     const onMove = (e: PointerEvent) => { px = e.clientX; py = e.clientY; lastPointer = performance.now(); };
-    const onLeave = () => { px = -9999; py = -9999; };
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (window.scrollY > window.innerHeight * 1.05) return;
-      const idleWave = now - lastPointer > 5000 ? ((now - waveStart) % 4200) / 4200 : -1;
+      const idle = now - lastPointer > 6000;
+      const wave = idle ? ((now % 4600) / 4600) * (els.length + 6) : -99;
       els.forEach((el, i) => {
         let target = 0, dir = 1;
         if (px > -9000) {
@@ -309,29 +296,30 @@ export default function Experience() {
           const dx = px - (r.left + r.width / 2);
           const dy = py - (r.top + r.height / 2);
           const d = Math.hypot(dx, dy);
-          const f = Math.max(0, 1 - d / 300);
+          const f = Math.max(0, 1 - d / 340);
           target = f * f * (3 - 2 * f);
           dir = dx >= 0 ? 1 : -1;
-        } else if (idleWave >= 0) {
-          const phase = idleWave * (els.length + 6) - i;
-          target = Math.max(0, 1 - Math.abs(phase)) * 0.55;
         }
+        if (idle) target = Math.max(target, Math.max(0, 1 - Math.abs(wave - i)) * 0.55);
         const c = cur[i];
-        c.f += (target - c.f) * 0.16;
+        c.f += (target - c.f) * 0.2;
         if (target > 0.02) c.dir = dir;
         const f = c.f;
         if (f < 0.004 && target === 0) {
           el.style.transform = ""; el.style.color = ""; el.style.textShadow = "";
           return;
         }
-        el.style.transform = `translateY(${(-20 * f).toFixed(2)}px) rotate(${(c.dir * 8 * f).toFixed(2)}deg) scale(${(1 + 0.14 * f).toFixed(3)})`;
+        el.style.transform =
+          `translateY(${(-26 * f).toFixed(1)}px) rotateX(${(-42 * f).toFixed(1)}deg) ` +
+          `rotateZ(${(c.dir * 6 * f).toFixed(1)}deg) scale(${(1 + 0.16 * f).toFixed(3)})`;
         if (!el.dataset.dot) {
-          el.style.color = mix(CREAM, f > 0.55 ? AMBER : RUST, Math.min(1, f * 1.6));
-          el.style.textShadow = `0 ${(10 * f).toFixed(1)}px ${(26 * f).toFixed(1)}px rgba(254,128,25,${(0.45 * f).toFixed(3)})`;
+          el.style.color = mix(CREAM, AMBER, Math.min(1, f * 1.35));
+          el.style.textShadow =
+            `0 ${(2 * f).toFixed(1)}px 0 #8a3b12, 0 ${(4.5 * f).toFixed(1)}px 0 #6e2f0e, ` +
+            `0 ${(9 * f).toFixed(1)}px ${(22 * f).toFixed(1)}px rgba(254,128,25,${(0.5 * f).toFixed(2)})`;
         }
       });
     };
-    const startTimer = setTimeout(() => { waveStart = performance.now(); raf = requestAnimationFrame(tick); }, 1250);
     const cleanups: (() => void)[] = [];
     els.forEach((el) => {
       const original = el.textContent ?? "";
@@ -352,34 +340,16 @@ export default function Experience() {
       el.addEventListener("keydown", onKey);
       cleanups.push(() => { el.removeEventListener("click", burst); el.removeEventListener("keydown", onKey); });
     });
-    window.addEventListener("pointermove", onMove, { passive: true });
-    name.addEventListener("pointerleave", onLeave);
+    if (!reduced) {
+      window.addEventListener("pointermove", onMove, { passive: true });
+      raf = requestAnimationFrame(tick);
+    }
     return () => {
-      clearTimeout(startTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
-      name.removeEventListener("pointerleave", onLeave);
       cleanups.forEach((fn) => fn());
     };
   }, [phase, catSay]);
-
-  /* background parallax: layered HUD/contour art drifts against pointer */
-  useEffect(() => {
-    if (phase !== "hero" || !heroRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const hero = heroRef.current;
-    const layers = hero.querySelectorAll<HTMLElement>("[data-depth]");
-    const onMove = (e: PointerEvent) => {
-      const nx = e.clientX / window.innerWidth - 0.5;
-      const ny = e.clientY / window.innerHeight - 0.5;
-      layers.forEach((el) => {
-        const depth = Number(el.dataset.depth ?? 0);
-        gsap.to(el, { x: -nx * depth, y: -ny * depth, duration: 0.9, ease: "power3.out", overwrite: "auto" });
-      });
-    };
-    hero.addEventListener("pointermove", onMove);
-    return () => hero.removeEventListener("pointermove", onMove);
-  }, [phase]);
 
   const musicButton = (
     <motion.button
@@ -454,83 +424,28 @@ export default function Experience() {
             <div className="relative h-[210dvh] sm:h-[225dvh]">
               <motion.section ref={heroRef} aria-label="Introduction" style={{ backgroundColor: heroBg }}
                 className="grain gridlines-dark sticky top-0 flex h-dvh flex-col overflow-hidden text-[#f2ead9]">
-                {/* layered dark-stage background: contours, orbit lines,
-                    glow discs, star field — parallax against the pointer */}
-                <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-                  <div data-depth="14" className="hero-stars absolute -inset-10" />
-                  <div data-depth="26" className="absolute -left-40 top-1/4 h-[34rem] w-[34rem] rounded-full border border-[#f2ead9]/8" />
-                  <div data-depth="26" className="absolute -left-24 top-1/4 h-[24rem] w-[24rem] rounded-full border border-dashed border-[#e8a33d]/14" />
-                  <div data-depth="18" className="absolute left-[38%] -top-48 h-[26rem] w-[26rem] rounded-full border border-[#f2ead9]/7" />
-                  <div data-depth="34" className="hero-glow absolute right-[6%] top-[16%] h-96 w-96 rounded-full" />
-                  <div data-depth="20" className="hero-glow-rust absolute bottom-[16%] left-[34%] h-40 w-40 rounded-full opacity-60" />
-                  <svg data-depth="22" className="absolute inset-0 h-full w-full opacity-60" preserveAspectRatio="none" viewBox="0 0 1440 900">
-                    <path d="M-40 720 C 360 560, 720 860, 1480 620" fill="none" stroke="rgba(232,163,61,.16)" strokeDasharray="3 7" />
-                    <path d="M-40 180 C 420 320, 900 60, 1480 240" fill="none" stroke="rgba(242,234,217,.10)" strokeDasharray="2 8" />
-                    <circle cx="1180" cy="420" r="250" fill="none" stroke="rgba(254,128,25,.12)" />
-                    <circle cx="1180" cy="420" r="330" fill="none" stroke="rgba(242,234,217,.06)" strokeDasharray="4 10" />
-                  </svg>
-                </div>
-                <LiquidPointer />
-                {([["left-3 top-40", "grid origin"], ["left-[54%] top-32", "orbit ring"], ["left-3 bottom-40", "south mark"]] as const).map(([pos, label]) => (
+                {/* water stage: the backdrop itself ripples around the
+                    pointer like a finger in a pond (grid bends, no colour) */}
+                <WaterBackground />
+                {/* big 3D sculpture living in the background, behind copy */}
+                <motion.div aria-hidden className="absolute inset-0 z-[2]"
+                  style={{ scale: canvasScale, opacity: canvasOpacity }}>
+                  <HeroCanvas />
+                </motion.div>
+                {([["left-3 top-40", "grid origin"], ["left-[54%] top-32", "contour ring"], ["left-3 bottom-44", "south mark"]] as const).map(([pos, label]) => (
                   <button key={label} type="button" aria-label={`Background mark — ${label}`}
                     onClick={() => catSay(`That plus is the ${label}. Everything here does something.`)}
                     className={`absolute ${pos} z-[6] hidden font-mono text-sm text-[#e8a33d]/60 transition hover:rotate-90 hover:text-[#e8a33d] lg:block`}>+</button>
                 ))}
 
-                {/* 3D stage: balanced framed panel, machine centred inside,
-                    legend directly under it — no dead space */}
-                <motion.div className="absolute inset-x-0 top-32 z-[3] h-[40dvh] lg:inset-x-auto lg:right-8 lg:top-[9.25rem] lg:h-[min(58dvh,560px)] lg:min-h-[420px] lg:w-[36vw] lg:max-w-[540px]"
-                  style={{ scale: canvasScale, rotate: canvasRotate, x: canvasX, opacity: canvasOpacity }}>
-                  <div className="absolute inset-0 lg:bottom-14">
-                    <HeroCanvas onNavigate={onNodeNavigate} />
-                  </div>
-                  <motion.div style={{ opacity: stageOpacity }}
-                    className="pointer-events-none absolute inset-0 hidden border border-[#f2ead9]/16 bg-[#100e0b]/35 lg:block">
-                    <span className="absolute -left-px -top-px h-5 w-5 border-l-2 border-t-2 border-[#e8a33d]" />
-                    <span className="absolute -right-px -top-px h-5 w-5 border-r-2 border-t-2 border-[#e8a33d]" />
-                    <span className="absolute -bottom-px -left-px h-5 w-5 border-b-2 border-l-2 border-[#e8a33d]" />
-                    <span className="absolute -bottom-px -right-px h-5 w-5 border-b-2 border-r-2 border-[#e8a33d]" />
-                    <span aria-hidden className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#f2ead9]/8" />
-                    <span aria-hidden className="absolute inset-y-0 left-1/2 border-l border-dashed border-[#f2ead9]/8" />
-                  </motion.div>
-                  <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("gs-core-burst"))}
-                    className="absolute left-4 top-3 z-[15] hidden font-mono text-[10px] uppercase tracking-[0.3em] text-[#f2ead9]/55 transition hover:text-[#e8a33d] lg:block">
-                    gs-core · live
-                  </button>
-                  <button type="button" onClick={() => catSay("Drag the machine. It has inertia and feelings.")}
-                    className="absolute right-4 top-3 z-[15] hidden font-mono text-[10px] uppercase tracking-[0.3em] text-[#e8a33d]/85 transition hover:text-[#fe8019] lg:block">
-                    drag ↺
-                  </button>
-                  <span aria-hidden className="absolute bottom-[4.1rem] left-4 z-[15] hidden font-mono text-[9px] tracking-[0.22em] text-[#f2ead9]/35 lg:block">N 30.7° · E 76.7°</span>
-                  <span aria-hidden className="absolute bottom-[4.1rem] right-4 z-[15] hidden font-mono text-[9px] tracking-[0.22em] text-[#f2ead9]/35 lg:block">orbit 04 · stable</span>
-                  {/* planet legend inside the stage, under the machine */}
-                  <motion.div style={{ opacity: cueOpacity }}
-                    className="absolute inset-x-0 bottom-2.5 z-[15] hidden flex-col items-center gap-2 lg:flex">
-                    <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-[#f2ead9]/50">tap a planet to travel</p>
-                    <div className="flex gap-2">
-                      {([
-                        ["about", "About", "bg-rust"],
-                        ["stack", "Stack", "bg-[#b8bb26]"],
-                        ["credentials", "Credentials", "bg-amber"],
-                        ["github", "GitHub", "bg-[#f2ead9]"],
-                      ] as [NodeTarget, string, string][]).map(([id, label, dot]) => (
-                        <button key={id} onClick={() => onNodeNavigate(id)}
-                          className="chip-dark flex items-center gap-2 rounded-full border border-[#f2ead9]/30 bg-[#171410]/80 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#f2ead9]">
-                          <span aria-hidden className={`h-2 w-2 rounded-full ${dot}`} />
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
-                </motion.div>
-
-                {/* ghost word: fully inside the hero, above the marquee */}
+                {/* ghost word: normal letter spacing, centred, fully
+                    above the marquee including the final R */}
                 <motion.div style={{ y: ghostY, opacity: ghostOpacity }}
-                  className="ghost-word-dark absolute inset-x-0 bottom-16 z-[1] flex select-none justify-between px-4 font-black uppercase leading-[0.82] sm:px-8">
+                  className="ghost-word-dark absolute inset-x-0 bottom-24 z-[1] flex select-none items-baseline justify-center gap-[0.07em] whitespace-nowrap font-black uppercase leading-none">
                   {"ENGINEER".split("").map((ch, i) => (
                     <button key={i} type="button" aria-label={`Ghost letter ${ch}`}
                       onClick={() => catSay(`E-N-G-I-N-E-E-R. Letter ${i + 1} of 8. He built the machine that spells it.`)}
-                      className="ghost-letter text-[6.2vw]">{ch}</button>
+                      className="ghost-letter text-[clamp(2rem,5.2vw,5rem)]">{ch}</button>
                   ))}
                 </motion.div>
 
@@ -575,7 +490,7 @@ export default function Experience() {
                 </motion.div>
 
                 {/* hero copy */}
-                <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center px-4 pb-36 pt-2 sm:px-8 sm:pb-32">
+                <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center px-4 pb-40 pt-2 sm:px-8 sm:pb-40">
                   <motion.button type="button" style={{ x: kickerX, opacity: kickerOpacity }}
                     onClick={() => catSay("Software engineer, class of 2026. Cloud computing, full-stack, live products.")}
                     className="hero-badge flex w-fit items-center gap-2.5 rounded-full border border-[#e8a33d]/45 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.3em] text-[#e8a33d] sm:text-xs">
@@ -584,7 +499,7 @@ export default function Experience() {
                   </motion.button>
 
                   <motion.h1 ref={nameRef} style={{ scale: nameScale, y: nameY, opacity: nameOpacity, skewX: nameSkew }}
-                    className="pointer-events-auto mt-5 origin-left font-black uppercase leading-[0.92] tracking-[-0.02em]">
+                    className="hero-name pointer-events-auto mt-5 origin-left font-black uppercase leading-[0.92] tracking-[-0.02em]">
                     <motion.span style={{ x: line1X }} className="-my-[0.12em] block overflow-visible whitespace-nowrap py-[0.12em] text-[clamp(2.35rem,6.1vw,6.4rem)] text-[#f2ead9]">
                       {"Gurkamalpreet".split("").map((ch, i) => (
                         <span key={i} role="button" tabIndex={0} aria-label={`Letter ${ch} — click for a burst`}
@@ -610,7 +525,7 @@ export default function Experience() {
                   <motion.div style={{ y: introY, opacity: introOpacity }} className="mt-7 max-w-xl">
                     <p className="text-base leading-relaxed text-[#f2ead9]/78 sm:text-lg" aria-label="I build full-stack and cloud products end to end, from database to the last pixel of motion. B.E. CSE, Cloud Computing, 2026. Based in India, building for anywhere.">
                       {"I build full-stack and cloud products end to end — from database to the last pixel of motion. B.E. CSE, Cloud Computing, 2026. Based in India, building for anywhere.".split(" ").map((w, i) => (
-                        <span key={i} aria-hidden className="intro-word" style={{ transitionDelay: `${(i % 7) * 18}ms` }}>{w}{" "}</span>
+                        <span key={i} aria-hidden><span className="intro-word" style={{ transitionDelay: `${(i % 7) * 18}ms` }}>{w}</span>{" "}</span>
                       ))}
                     </p>
                     <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -643,7 +558,7 @@ export default function Experience() {
                   </motion.div>
 
                   <motion.div style={{ y: metaY, opacity: metaOpacity }}
-                    className="mt-10 grid w-full max-w-none grid-cols-2 lg:max-w-[46rem] gap-x-6 gap-y-3 border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
+                    className="mt-10 grid w-full grid-cols-2 gap-x-6 lg:max-w-[54rem] gap-y-3 border-t border-[#f2ead9]/18 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#f2ead9]/55 sm:grid-cols-4">
                     {([
                       ["Role", "Software Engineer", () => goAbout()],
                       ["Degree", "B.E. CSE Cloud ’26", () => goTo("credentials", "03 — credentials")],
@@ -661,7 +576,7 @@ export default function Experience() {
                 {/* the one scroll indicator: rotating badge, clickable */}
                 <motion.button type="button" onClick={goAbout} aria-label="Scroll to About"
                   style={{ opacity: cueOpacity }}
-                  className="scroll-badge absolute bottom-28 left-[46%] z-[12] hidden h-20 w-20 xl:block">
+                  className="scroll-badge absolute bottom-32 left-8 z-[12] hidden h-20 w-20 xl:block">
                   <motion.svg aria-hidden viewBox="0 0 100 100" style={{ rotate: badgeRotate }} className="h-full w-full">
                     <defs><path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
                     <text className="fill-[#f2ead9]/60 font-mono text-[10.5px] uppercase" letterSpacing="3.5">

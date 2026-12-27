@@ -123,7 +123,7 @@ export default function HeroWelcome({ onDone }: { onDone: () => void }) {
           <span>Singh<span className="text-[#fe8019]">.</span></span>
         </p>
         <p className="hero-welcome-line mt-5 font-serif text-[clamp(17px,2.6vw,24px)] italic text-[#f2ead9]/65">
-          <span>software engineer — drag the machine, tap a planet</span>
+          <span>software engineer — the background is water, mind the ripples</span>
         </p>
       </div>
     </div>
