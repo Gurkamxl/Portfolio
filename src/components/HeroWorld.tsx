@@ -316,9 +316,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             ) : <p className="h-preview-idle"><span className="h-preview-cmd">$</span>hover the index — or press <b> ? </b> and drive with keys</p>}
           </div>
           <div className="h-bottomrow">
-            <a href={GYM} target="_blank" rel="noreferrer" onPointerEnter={() => previewWork(0)} onPointerLeave={() => previewWork(null)} onFocus={() => previewWork(0)} onBlur={() => previewWork(null)}><sup>01</sup> Flagship — gym management system <em>live demo ↗</em></a>
-            <button onClick={() => go("projects")} onPointerEnter={() => previewWork(1)} onPointerLeave={() => previewWork(null)} onFocus={() => previewWork(1)} onBlur={() => previewWork(null)}><sup>02</sup> Concept projects <em>labelled honestly →</em></button>
-            <button onClick={() => { stopMusic(); onBack(); }} onPointerEnter={() => say("Back inside the terminal? I live there too.")} onPointerLeave={() => setCatSay("")}><sup>03</sup> Terminal world <em>back inside →</em></button>
+            <button onClick={() => { stopMusic(); onBack(); }} onPointerEnter={() => previewWork(0)} onPointerLeave={() => previewWork(null)} onFocus={() => previewWork(0)} onBlur={() => previewWork(null)}><sup>01</sup> Terminal world <em>you typed there ✓</em></button>
+            <button onClick={() => go("about")} onPointerEnter={() => previewWork(1)} onPointerLeave={() => previewWork(null)} onFocus={() => previewWork(1)} onBlur={() => previewWork(null)}><sup>02</sup> The engineer <em>you are here</em></button>
+            <button onClick={() => go("retro")} onPointerEnter={() => previewWork(2)} onPointerLeave={() => previewWork(null)}><sup>03</sup> Retro arcade <em>insert coin ↓</em></button>
           </div>
           <button className="h-scroll" onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}>
             <span>scroll</span><i aria-hidden />
