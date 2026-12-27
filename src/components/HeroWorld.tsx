@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
 const GITHUB = "https://github.com/Gurkamxl";
@@ -29,24 +29,55 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const nameRef = useRef<HTMLHeadingElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; oscs: OscillatorNode[] } | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const reduced = useRef(false);
+  const welcomeTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const catHover = useRef(false);
 
   useEffect(() => { document.body.style.overflow = "auto"; return () => { document.body.style.overflow = ""; }; }, []);
   useEffect(() => {
     reduced.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setReducedMotion(reduced.current);
     const force = new URLSearchParams(location.search).has("welcome");
-    if (!reduced.current && (force || localStorage.getItem("gs-welcome-hero") !== "1")) {
+    let seen = false; try { seen = localStorage.getItem("gs-welcome-hero") === "1"; } catch {}
+    if (!reduced.current && (force || !seen)) {
       setWelcome(true);
-      const t1 = setTimeout(() => setLifting(true), 1500);
-      const t2 = setTimeout(() => { setWelcome(false); localStorage.setItem("gs-welcome-hero", "1"); }, 2650);
-      return () => { clearTimeout(t1); clearTimeout(t2); };
+      welcomeTimers.current = [
+        setTimeout(() => setLifting(true), 1500),
+        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, 2650),
+      ];
+      return () => welcomeTimers.current.forEach(clearTimeout);
     }
   }, []);
-  const skipWelcome = () => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} };
+  const skipWelcome = useCallback(() => { welcomeTimers.current.forEach(clearTimeout); setWelcome(false); setLifting(false);
+    try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, []);
+  useEffect(() => { if (!welcome) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") skipWelcome(); };
+    addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, [welcome, skipWelcome]);
+  /* overlay: Escape closes, focus lands on Close and returns to the opener, page scroll locks */
+  const openOverlay = (name: string) => { openerRef.current = document.activeElement as HTMLElement; setOverlay(name); };
+  const closeOverlay = useCallback(() => { setOverlay(null); openerRef.current?.focus?.(); }, []);
+  useEffect(() => { if (!overlay) return;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") closeOverlay();
+      if (e.key === "Tab") { const els = document.querySelectorAll<HTMLElement>(".h-card a, .h-card button");
+        if (!els.length) return; const first = els[0], last = els[els.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } } };
+    addEventListener("keydown", key);
+    return () => { document.body.style.overflow = "auto"; removeEventListener("keydown", key); }; }, [overlay, closeOverlay]);
 
   useEffect(() => { const f = () => setClock(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date())); f(); const i = setInterval(f, 1000); return () => clearInterval(i); }, []);
-  useEffect(() => { if (reduced.current) return; const i = setInterval(() => setIntro(v => (v + 1) % INTRO.length), 3400); return () => clearInterval(i); }, []);
-  useEffect(() => { if (reduced.current) return; const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 2200); return () => clearInterval(i); }, []);
+  useEffect(() => { if (reducedMotion) return; const i = setInterval(() => setIntro(v => (v + 1) % INTRO.length), 3600); return () => clearInterval(i); }, [reducedMotion]);
+  useEffect(() => { if (reducedMotion) return; const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 2200); return () => clearInterval(i); }, [reducedMotion]);
+  /* cat speaks on its own too, pausing while hovered/focused so a line can be read */
+  useEffect(() => { if (reducedMotion) return;
+    const i = setInterval(() => { if (!catHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
+    return () => clearInterval(i); }, [reducedMotion]);
 
   /* kinetic variable-font name: proximity swell, rAF lerp, mount-safe */
   useEffect(() => {
@@ -115,19 +146,29 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     if (matchMedia("(pointer: coarse)").matches) return;
     let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, raf = 0, hov = false, down = false;
     const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY;
-      hov = !!(e.target as HTMLElement).closest?.("a,button,.h-tile,.h-letter");
+      hov = !!(e.target as HTMLElement).closest?.("a,button,.h-letter");
       if (dotRef.current) { dotRef.current.style.opacity = "1"; dotRef.current.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${down?.7:1})`; } };
     const dn = () => { down = true; }; const up = () => { down = false; };
     const loop = () => { raf = requestAnimationFrame(loop); rx += (x-rx)*.16; ry += (y-ry)*.16;
       if (ringRef.current) { ringRef.current.style.opacity = "1";
         ringRef.current.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%) scale(${down?.75:hov?1.9:1})`; } };
+    const hide = () => { if (dotRef.current) dotRef.current.style.opacity = "0"; if (ringRef.current) ringRef.current.style.opacity = "0"; };
     addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", dn); addEventListener("pointerup", up);
+    document.documentElement.addEventListener("pointerleave", hide); addEventListener("blur", hide);
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerdown", dn); removeEventListener("pointerup", up); };
+    return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerdown", dn); removeEventListener("pointerup", up);
+      document.documentElement.removeEventListener("pointerleave", hide); removeEventListener("blur", hide); };
   }, []);
 
+  const stopMusic = useCallback(() => { const a = audioRef.current; audioRef.current = null; setMusic(false);
+    if (!a) return;
+    try { a.gain.gain.cancelScheduledValues(a.ctx.currentTime);
+      a.gain.gain.setValueAtTime(a.gain.gain.value, a.ctx.currentTime);
+      a.gain.gain.linearRampToValueAtTime(0, a.ctx.currentTime + .35); } catch {}
+    setTimeout(() => { a.oscs.forEach(o => { try { o.stop(); o.disconnect(); } catch {} });
+      try { a.gain.disconnect(); } catch {} void a.ctx.close().catch(() => {}); }, 400); }, []);
   const toggleMusic = () => {
-    if (music) { audioRef.current?.oscs.forEach(o => { try { o.stop(); } catch {} }); audioRef.current = null; setMusic(false); return; }
+    if (music) { stopMusic(); return; }
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
       const gain = ctx.createGain(); gain.gain.value = 0;
@@ -136,12 +177,16 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       audioRef.current = { ctx, gain, oscs }; setMusic(true);
     } catch {}
   };
-  useEffect(() => () => { audioRef.current?.oscs.forEach(o => { try { o.stop(); } catch {} }); }, []);
+  useEffect(() => () => { const a = audioRef.current; audioRef.current = null;
+    a?.oscs.forEach(o => { try { o.stop(); o.disconnect(); } catch {} });
+    if (a) { try { a.gain.disconnect(); } catch {} void a.ctx.close().catch(() => {}); }
+    if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
   const magnet = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .28}px)`; };
   const unmagnet = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.transform = ""; };
-  const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 3000); };
+  const showToast = (t: string) => { setToast(t); if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 3000); };
   const name = (s: string, off: number) => s.split("").map((c, i) => <span key={i} className="h-letter" onClick={() => showToast("“Believe in the me that believes in you.”")}>{c}</span>);
 
   return (
@@ -151,12 +196,14 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       <div ref={dotRef} className="h-cursor-dot" aria-hidden />
       {toast && <div className="h-toast" role="status">{toast}</div>}
       {welcome && (
-        <div className={`h-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" aria-label="skip welcome">
+        <div className={`h-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="skip welcome"
+          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
           {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`h-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%` }} />)}
           <div className="h-welcome-text">
             <p className="h-welcome-kicker">WORLD 02 — THE ENGINEER</p>
             <h2>Welcome<span>.</span></h2>
             <p className="h-welcome-sub">centre stage, as requested</p>
+            <p className="h-welcome-skip">click / Enter to skip</p>
           </div>
         </div>
       )}
@@ -166,7 +213,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <span style={{ transform: `rotate(${spin}deg)` }}>GS<i>.</i></span>
         </button>
         <nav className="h-nav" aria-label="sections">
-          {NAV.map((n, i) => <button key={n} onClick={() => setOverlay(n)}><sup>0{i + 1}</sup><Rolling text={n} /></button>)}
+          {NAV.map((n, i) => <button key={n} onClick={() => openOverlay(n)}><sup>0{i + 1}</sup><Rolling text={n} /></button>)}
         </nav>
         <div className="h-topright">
           <span className="h-clock" title="India time">{clock} IST</span>
@@ -187,7 +234,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <span className="h-vertical">selected work — index</span>
             <div className="h-workrows">
               {WORK.map(([n,t,st],i) => (
-                <button key={n} className="h-workrow" onClick={() => i===0 ? window.open(GYM,"_blank") : setOverlay(i===2?"Retro":"Projects")}>
+                <button key={n} className="h-workrow" onClick={() => i===0 ? window.open(GYM,"_blank") : openOverlay(i===2?"Retro":"Projects")}>
                   <sup>{n}</sup><span className="h-workname">{t}</span><em>{st}</em><i aria-hidden>→</i>
                 </button>))}
             </div>
@@ -205,22 +252,24 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <span className="h-mask"><span className="h-line serif">{name("SINGH", 13)}<em>.</em></span></span>
             </h1>
             <p className="h-role">SOFTWARE ENGINEER</p>
-            <p className="h-intro">I build live products, end to end — full-stack, cloud, interfaces with motion.</p>
+            <p className="h-intro" key={intro} aria-hidden={intro !== 0}>{INTRO[intro]}</p>
+            <span className="h-sr">I build live products, end to end — full-stack, cloud, interfaces with motion.</span>
             <div className="h-ctas">
-              <button className="h-btn primary" onPointerMove={magnet} onPointerLeave={unmagnet} onClick={() => setOverlay("Projects")}><Rolling text="View Work" /><span>→</span></button>
+              <button className="h-btn primary" onPointerMove={magnet} onPointerLeave={unmagnet} onClick={() => openOverlay("Projects")}><Rolling text="View Work" /><span>→</span></button>
               <a className="h-btn" href={GITHUB} target="_blank" rel="noreferrer" onPointerMove={magnet} onPointerLeave={unmagnet}><Rolling text="GitHub" /><span>↗</span></a>
             </div>
           </div>
           <div className="h-bottomrow">
             <a href={GYM} target="_blank" rel="noreferrer"><sup>01</sup> Flagship — gym management system <em>live demo ↗</em></a>
-            <button onClick={() => setOverlay("Projects")}><sup>02</sup> Concept projects <em>labelled honestly →</em></button>
-            <button onClick={onBack}><sup>03</sup> Terminal world <em>back inside →</em></button>
+            <button onClick={() => openOverlay("Projects")}><sup>02</sup> Concept projects <em>labelled honestly →</em></button>
+            <button onClick={() => { stopMusic(); onBack(); }}><sup>03</sup> Terminal world <em>back inside →</em></button>
           </div>
           <button className="h-scroll" onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}>
             <span>scroll</span><i aria-hidden />
           </button>
 
-          <div className="h-catwrap">
+          <div className="h-catwrap" onPointerEnter={() => { catHover.current = true; }} onPointerLeave={() => { catHover.current = false; }}
+            onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}>
             <p className="h-catline" key={catIdx}>{CAT[catIdx]}</p>
             <button className="h-cat" aria-label="cat companion — click for a line"
               onClick={() => { setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); }}>
@@ -246,13 +295,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       </main>
 
       {overlay && (
-        <div className="h-overlay" role="dialog" aria-modal="true" aria-label={`${overlay} coming soon`} onClick={() => setOverlay(null)}>
+        <div className="h-overlay" role="dialog" aria-modal="true" aria-label={`${overlay} coming soon`} onClick={closeOverlay}>
           <div className="h-card" onClick={e => e.stopPropagation()}>
             <p className="h-next-kicker">{overlay.toUpperCase()}</p>
             <h2>Coming in the<br />next batch<span>.</span></h2>
             <p>{overlay === "Projects" ? "Flagship gym system is live now; concept cards arrive with this section, labelled honestly." : "Hero first, 100%. This section is built next, in visitor order."}</p>
             {overlay === "Projects" && <a className="h-btn primary" href={GYM} target="_blank" rel="noreferrer"><Rolling text="Open gym demo" /><span>→</span></a>}
-            <button className="h-btn" onClick={() => setOverlay(null)}><Rolling text="Close" /><span>✕</span></button>
+            <button ref={closeRef} className="h-btn" onClick={closeOverlay}><Rolling text="Close" /><span>✕</span></button>
           </div>
         </div>
       )}

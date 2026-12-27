@@ -56,7 +56,7 @@ const CAT_LINES = [
   "Believe in the me that believes in your click.",
   "Plus Ultra. Now let me code.",
 ];
-const COMMANDS = ["help","whoami","fastfetch","neofetch","top","skills","projects","contact","about","ls","cat","pwd","cd","echo","date","uptime","history","clear","banner","music","enter","open","retro","exit","tour","replay","sudo","rm","matrix","coffee","fortune","cowsay","sl","vim","nano","ping","hack","meow","secret","rules","konami","quote","stack","gym","github","whois"];
+const COMMANDS = ["help","whoami","fastfetch","neofetch","top","skills","projects","contact","about","ls","cat","pwd","cd","echo","date","uptime","history","clear","banner","music","keys","sound","enter","open","retro","exit","tour","replay","sudo","rm","matrix","coffee","fortune","cowsay","sl","vim","nano","ping","hack","meow","secret","rules","konami","quote","stack","gym","github","whois"];
 const FILES: Record<string,string[]> = {
   "about.txt": ["Gurkamalpreet Singh — software engineer, India (remote worldwide).","B.E. CSE, Cloud Computing, 2026. Builds full-stack + cloud products end to end."],
   "skills.txt": ["Next.js · TypeScript · React · Node · Supabase/Postgres · Vercel · Three.js · GSAP"],
@@ -113,7 +113,14 @@ function stopBlips(){ pendingBlipAt=0;
     g.linearRampToValueAtTime(0,t+.3);
     g.linearRampToValueAtTime(BLIP_LEVEL,t+.75); } }catch{} }
 function resetBlipGain(){ try{ if(blipGain&&actx){ const t=actx.currentTime; blipGain.gain.cancelScheduledValues(t); blipGain.gain.setValueAtTime(BLIP_LEVEL,t); } }catch{} }
-function setMusic(on:boolean){ try{ const a=ensureAudio(); void unlockAudio(); musicNodes.forEach(o=>{try{o.stop()}catch{}}); musicNodes=[]; if(!on) return;
+function setMusic(on:boolean){ try{ const a=ensureAudio(); void unlockAudio();
+  const old=musicNodes, oldGain=musicGain; musicNodes=[]; musicGain=null;
+  if(oldGain){ try{ oldGain.gain.cancelScheduledValues(a.currentTime);
+    oldGain.gain.setValueAtTime(oldGain.gain.value,a.currentTime);
+    oldGain.gain.linearRampToValueAtTime(0,a.currentTime+.35); }catch{} }
+  if(old.length) setTimeout(()=>{ old.forEach(o=>{try{o.stop();o.disconnect()}catch{}});
+    try{oldGain?.disconnect()}catch{} },400);
+  if(!on) return;
   musicGain=a.createGain(); musicGain.gain.value=0; musicGain.gain.linearRampToValueAtTime(.045,a.currentTime+1.2); musicGain.connect(a.destination);
   [110,164.81,220,261.63].forEach((f,i)=>{ const o=a.createOscillator(); o.type=i<2?"sine":"triangle"; o.frequency.value=f; o.detune.value=i*3-4; o.connect(musicGain!); o.start(); musicNodes.push(o); });
 }catch{} }
@@ -180,7 +187,7 @@ export default function TerminalWorld(){
   useEffect(()=>{
     const rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches; setReduced(rm);
     const force=new URLSearchParams(location.search).has("welcome");
-    const visited=localStorage.getItem("gs-terminal-visited")==="1";
+    let visited=false; try{ visited=localStorage.getItem("gs-terminal-visited")==="1"; }catch{}
     if(visited&&!force&&!rm){ setPhase("terminal"); return; }
     if(rm){ setPhase("terminal"); return; }
     let p=0; const iv=setInterval(()=>{ p+=Math.random()*16+7; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setPhase("welcome"),220);} setBootPct(Math.floor(p)); },110);
@@ -188,6 +195,9 @@ export default function TerminalWorld(){
   },[]);
   const pendingTour=useRef(false);
   const finishWelcome=useCallback(()=>{ pendingTour.current=true; setPhase("terminal"); },[]);
+  useEffect(()=>{ if(phase!=="boot")return;
+    const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); enter(); } };
+    window.addEventListener("keydown",key); return ()=>window.removeEventListener("keydown",key); },[phase]); // eslint-disable-line
   useEffect(()=>{ if(phase!=="welcome")return; setLifting(false);
     const t1=setTimeout(()=>setLifting(true),1400);
     const t2=setTimeout(finishWelcome,2550);
@@ -232,7 +242,7 @@ export default function TerminalWorld(){
         return f+(target-f)*0.16; });
     },900);
     return ()=>clearInterval(iv); },[reduced,phase,disturbed,typingNow]);
-  useEffect(()=>{ if(phase==="terminal"){ localStorage.setItem("gs-terminal-visited","1"); setTimeout(()=>inputRef.current?.focus(),60);} },[phase]);
+  useEffect(()=>{ if(phase==="terminal"){ try{ localStorage.setItem("gs-terminal-visited","1"); }catch{} setTimeout(()=>inputRef.current?.focus(),60);} },[phase]);
   useEffect(()=>{ setNow(new Date()); const iv=setInterval(()=>setNow(new Date()),1000); return ()=>clearInterval(iv); },[]);
   useEffect(()=>{ const iv=setInterval(()=>{ setTipIdx(i=>{const n=(i+1)%TIPS.length; setSpeech(TIPS[n]); return n;}); },5600); return ()=>clearInterval(iv); },[]);
   /* follow output only when the prompt would fall out of view, and
@@ -264,8 +274,8 @@ export default function TerminalWorld(){
     L(<span><b>Gurkamalpreet Singh</b> <span className="c-gray">— Software Engineer</span></span>),
     L(<><span className="c-gray">Type </span><button className="cmdlink" onClick={()=>runRef.current("help")}>help</button><span className="c-gray"> to explore, or </span><span className="c-green">Enter</span><span className="c-gray"> to go inside. Secrets: </span><span className="c-purple">fortune · rules · quote · ls -la</span></>)]); },[]); // eslint-disable-line
 
-  const enter=useCallback(()=>{ tourToken.current++; stopBlips(); enteredRef.current=true; setPhase("entered"); },[]);
-  const toggleMusic=(on?:boolean)=>{ const v=on??!music; setMusicState(v); setMusic(v); if(!v) stopBlips(); };
+  const enter=useCallback(()=>{ tourToken.current++; stopBlips(); setMusic(false); setMusicState(false); enteredRef.current=true; setPhase("entered"); },[]);
+  const toggleMusic=(on?:boolean)=>{ const v=on??!music; setMusicState(v); setMusic(v); };
   const toggleKeys=()=>{ if(keysOn&&soundReady){ keysEnabled=false; setKeysOn(false); stopBlips(); return; }
     keysEnabled=true; setKeysOn(true);
     void unlockAudio().then(ok=>{ setSoundReady(ok); if(ok){ blip(); setTimeout(blip,110); } }); };
@@ -283,7 +293,7 @@ export default function TerminalWorld(){
         L(<span className="c-yellow">— explore</span>),
         L(<span className="c-gray">  ls · cat &lt;file&gt; · about · stack · gym · github · date · uptime · history · banner · clear</span>),
         L(<span className="c-yellow">— system</span>),
-        L(<span className="c-gray">  top · music on/off · enter · retro · exit</span>),
+        L(<span className="c-gray">  top · music on/off · keys on/off · open github/gym · enter · retro · exit</span>),
         L(<span className="c-yellow">— do not press</span>),
         L(<span className="c-gray">  sudo · rm · matrix · coffee · fortune · quote · cowsay · sl · vim · ping · hack · meow · secret · rules · konami</span>)); break;
       case "whoami": case "whois": out(L(<b>Gurkamalpreet Singh</b>),L(<span className="c-gray">Software Engineer — B.E. CSE, Cloud Computing, 2026 · India, remote worldwide.</span>),L("I build full-stack and cloud products end to end — database to the last pixel of motion.")); break;
@@ -313,6 +323,7 @@ export default function TerminalWorld(){
       case "ls": out(L(<span>{(args.includes("-la")||args.includes("-a"))?"about.txt  skills.txt  projects.txt  contact.txt  .secret":"about.txt  skills.txt  projects.txt  contact.txt"}</span>)); break;
       case "cat": { const f=args[0]; if(!f) out(L(<span className="c-gray">usage: cat &lt;file&gt; — try `ls`</span>));
         else if(FILES[f]) out(...FILES[f].map(t=>L(t)));
+        else if(FILES[`${f}.txt`]) out(...FILES[`${f}.txt`].map(t=>L(t)));
         else if(f==="meow") out(L("  /\\_/\\"),L(" ( o.o )  meow."));
         else out(L(<span className="c-red">cat: {f}: No such file. The cat checked twice.</span>)); break; }
       case "pwd": out(L("/home/guest/portfolio")); break;
@@ -324,7 +335,14 @@ export default function TerminalWorld(){
       case "clear": setLines([]); break;
       case "banner": out(L(<span><b>Gurkamalpreet Singh</b> <span className="c-gray">— Software Engineer · India · remote worldwide</span></span>)); break;
       case "music": if(args[0]==="off"){toggleMusic(false);out(L("music off. Silence, professionally."));} else {toggleMusic(true);out(L("music on — subtle, generated live, no files were harmed."));} break;
-      case "enter": case "open": enter(); break;
+      case "enter": enter(); break;
+      case "open": if(args[0]==="github") window.open(GITHUB,"_blank");
+        else if(args[0]==="gym") window.open(GYM,"_blank");
+        else if(!args[0]) enter();
+        else out(L(<span className="c-gray">open: try `open github`, `open gym`, or plain `enter`.</span>)); break;
+      case "keys": case "sound": if(args[0]==="off"){ if(keysOn) toggleKeys(); out(L("typing sound off.")); }
+        else if(args[0]==="on"){ if(!keysOn) toggleKeys(); else void unlockAudio().then(ok=>setSoundReady(ok)); out(L("typing sound on — every key, professionally.")); }
+        else out(L(<span className="c-gray">keys are {keysOn?"on":"off"} · `keys on` / `keys off`</span>)); break;
       case "retro": out(L(<span className="c-purple">retro world is world three — insert coin later. Terminal first, 100%.</span>)); break;
       case "exit": out(L(<span className="c-gray">There is no exit. There is only `enter`. (Or close the tab, no hard feelings.)</span>)); break;
       case "tour": case "replay": startTour(); break;
@@ -350,7 +368,7 @@ export default function TerminalWorld(){
         out(L(<span className="c-red">{b}: command not found</span>), ...(near?[L(<span className="c-gray">did you mean </span>)]:[]),
         ...(near?[L(<span>  <button className="cmdlink" onClick={()=>runRef.current(near)}>{near}</button> ?</span>)]:[L(<span className="c-gray">try `help` — even heroes read the manual.</span>)])); }
     }
-  },[history]); // eslint-disable-line
+  },[history,keysOn]); // eslint-disable-line
   const runRef=useRef(run); runRef.current=run;
 
   const startTour=useCallback(async()=>{
@@ -363,6 +381,9 @@ export default function TerminalWorld(){
     setSoundReady(!tourSilentRef.current);
     stickRef.current=true; if(scrollRef.current) scrollRef.current.scrollTop=0;
     const cmds=["whoami","fastfetch","skills","projects","contact"];
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      cmds.forEach(c=>runRef.current(c)); setTourStep(6); setReplayHint(true);
+      push(L(<span className="c-green">✓ tour complete.</span>)); return; }
     for(let i=0;i<cmds.length;i++){
       if(tourToken.current!==token) return;
       setTourStep(i+1);
@@ -385,6 +406,7 @@ export default function TerminalWorld(){
   const ghost=useMemo(()=>{ if(!input||input.includes(" "))return ""; const m=COMMANDS.find(c=>c.startsWith(input.toLowerCase())&&c!==input.toLowerCase()); return m?m.slice(input.length):""; },[input]);
 
   const onKey=(e:React.KeyboardEvent)=>{
+    if(e.key.length===1||e.key==="Backspace"||e.key==="Enter") blip();
     if(topMode){ if(["q","Escape"].includes(e.key)||(e.ctrlKey&&e.key==="c")){setTopMode(false); push(L(<span className="c-gray">top closed. Processes continue without supervision.</span>));} return; }
     if(e.key==="Enter"){ const v=input; setInput(""); setHIdx(-1);
       if(tourStep>0&&tourStep<6){ stopTour(); return; }
@@ -402,16 +424,18 @@ export default function TerminalWorld(){
   const catClick=()=>{ const n=catClicks+1; setCatClicks(n); setDisturbed(true); setSpeech(CAT_LINES[Math.min(n-1,CAT_LINES.length-1)]);
     setTimeout(()=>setDisturbed(false),3600); };
   const item=(name:string,fn:()=>void)=>(e:React.SyntheticEvent)=>{ e.stopPropagation(); fn(); };
-  const istParts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(now??new Date(0));
-  const ip=(t:string)=>istParts.find(x=>x.type===t)?.value??"00";
+  const istParts=now?new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(now):[];
+  const ip=(t:string)=>istParts.find(x=>x.type===t)?.value??"--";
   const h24=Number(ip("hour"))%24;
   const clockStr=`${String(clockMode===1?((h24+11)%12)+1:h24).padStart(2,"0")}:${ip("minute")}:${ip("second")}`;
-  const dateStr=(now??new Date(0)).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  const dateStr=now?now.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",year:"numeric"}):"India";
 
   if(phase==="entered") return <HeroWorld onBack={()=>{enteredRef.current=false; setPhase("terminal");}} />;
 
   return (
-    <main className="termworld" onClick={()=>inputRef.current?.focus()}>
+    <main className="termworld" onClick={e=>{ const t=e.target as HTMLElement;
+      if(t.closest("button,a,input,.speech")||window.getSelection()?.toString()) return;
+      inputRef.current?.focus(); }}>
       <div className="cursor-block" style={{left:cursor.x,top:cursor.y,opacity:cursor.seen?1:0,transform:`translate(-50%,-50%) scale(${cursor.down?.8:1})`}}/>
       {toast&&<div className="toast2">{toast}</div>}
       {matrix&&<canvas ref={matrixRef} className="matrixcv" onClick={()=>setMatrix(false)}/>}
@@ -432,7 +456,9 @@ export default function TerminalWorld(){
             {soundReady?"♪ typing sound on":"♪ tap for typing sound"}</button>
         </div></div>}
 
-      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok) blip();});}}>
+      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} role="button" tabIndex={0} aria-label="skip welcome"
+        onKeyDown={e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); finishWelcome(); } }}
+        onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok) blip();}); finishWelcome();}}>
         {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,["--i" as any]:i}}/>)}
         <div className="welcome-frame" aria-hidden/>
         <div className="welcome-top" aria-hidden><span className="welcome-mark">GS<span className="welcome-dot">.</span></span><span>WORLD 01 — TERMINAL</span><span className="hide-m">EST. 2026 · INDIA</span></div>
@@ -472,7 +498,7 @@ export default function TerminalWorld(){
 
         <div className="termbody">
           <section className="termleft">
-            <div className="termout" ref={scrollRef} onScroll={e=>{ const el=e.currentTarget;
+            <div className="termout" role="log" aria-label="terminal output" ref={scrollRef} onScroll={e=>{ const el=e.currentTarget;
               stickRef.current=el.scrollHeight-el.scrollTop-el.clientHeight<140; }}>
               {lines.map(l=><div key={l.id} className={`tline ${l.cls}`}>{l.node}</div>)}
               {topMode&&<div className="topbox">
@@ -599,7 +625,7 @@ export default function TerminalWorld(){
                 <g className="clickable" onClick={item("cat",catClick)}><title>cat — poke it</title>
                   <circle cx="158" cy="128" r="48" fill="transparent" /><ellipse cx="158" cy="228" rx="52" ry="52" fill="transparent" /></g>
               </svg>
-              <div className="speech" onClick={()=>{const n=(tipIdx+1)%TIPS.length;setTipIdx(n);setSpeech(TIPS[n]);}} title="next tip">{speech}</div>
+              <button type="button" className="speech" onClick={()=>{const n=(tipIdx+1)%TIPS.length;setTipIdx(n);setSpeech(TIPS[n]);}} title="next tip">{speech}</button>
             </div>
             <div className="pane-bottom">
               <div className="pane-label">pane 02 · monitor · up {uptime()}</div>
@@ -620,9 +646,10 @@ export default function TerminalWorld(){
           </aside>
         </div>
 
-        <div className="mobilecat" onClick={e=>{e.stopPropagation();catClick();}} title="cat">
-          <span className="mobilecat-face">/\_/\<br/>( o.o )</span>
-        </div>
+        <button type="button" className="mobilecat" aria-label="cat companion — tap for a line"
+          onClick={e=>{e.stopPropagation(); catClick(); showToast(CAT_LINES[Math.min(catClicks,CAT_LINES.length-1)]);}}>
+          <span className="mobilecat-face" aria-hidden>/\_/\<br/>( o.o )</span>
+        </button>
       </div>}
 
     </main>

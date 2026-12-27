@@ -10,7 +10,9 @@ export default function HeroCanvas() {
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); }
+    catch { return; } /* no WebGL: contours + ghost word still carry the hero */
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, .1, 100); camera.position.set(0, 0, 12);
