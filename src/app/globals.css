@@ -914,3 +914,39 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.18em)}
   .h-catwrap{bottom:24px}.h-catsvg{width:82px}
 }
 @media(prefers-reduced-motion:reduce){.h-contours{opacity:.55}}
+
+/* ===== batch 2.1 correction: camera film filter, no graph grid ===== */
+.h-hero{
+  background:
+    radial-gradient(120% 90% at 50% 42%,#241c15 0%,#1a1510 52%,#120e0a 100%);
+  padding:112px 20px 128px;
+}
+/* vignette + soft top light, like a camera frame */
+.h-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.5) 100%),
+    linear-gradient(rgba(242,232,213,.045),transparent 22%,transparent 78%,rgba(0,0,0,.35))}
+/* film grain back, stronger */
+.h-hero::after{opacity:.85;z-index:2;mix-blend-mode:overlay}
+.h-contours{opacity:.38;z-index:0}
+.h-contours path{stroke:rgba(201,143,61,.14);stroke-width:1}
+.h-contours path:nth-child(even){stroke:rgba(242,232,213,.06)}
+.h-canvas{z-index:1;opacity:.8}
+.h-copy{z-index:3}
+.h-leftrail,.h-rightrail{top:50%;transform:translateY(-50%)}
+.h-rightrail{right:clamp(36px,4vw,60px)}
+.h-catwrap{bottom:40px}
+.h-catsvg{width:96px}
+.h-scroll{bottom:34px}
+.h-keyshint{bottom:30px;right:clamp(20px,4vw,52px)}
+.h-preview{bottom:104px}
+@media(max-width:760px){
+  .h-hero{padding:100px 16px 280px}
+  .h-catwrap{bottom:222px}
+  .h-scroll{bottom:20px}
+}
+@media(max-height:780px) and (min-width:761px){
+  .h-hero{padding-top:88px;padding-bottom:116px}
+  .h-catwrap{bottom:28px}.h-catsvg{width:80px}
+  .h-scroll{bottom:24px}
+}
