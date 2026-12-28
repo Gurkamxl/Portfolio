@@ -236,62 +236,114 @@ export default function PaperWorld() {
     e.currentTarget.style.setProperty("--gy", `${gy}px`);
   };
 
+  /* About handoff beats: ABOUT assembles, then the paper sheet rises and
+     the "Hi, I'm Gurkamalpreet." intro reveals inside it — one screen,
+     no plain duplicate title block below it */
+  const sheetP = easeOut(seg(transP, .5, .86));
+  const wordOut = easeOut(seg(transP, .52, .8));
+  const hiP = seg(transP, .64, .97);
+  const introP = easeOut(seg(transP, .76, .99));
 
   return (
     <div className="paperworld" ref={rootRef}>
       {/* section 2 -> 3 handoff: the sentence's dark stage holds while
           ABOUT assembles, paw prints cross, then a paper sheet rises and
           covers the screen — the About section continues on that sheet */}
-      <div className="ab-trans" ref={transRef} aria-hidden>
+      <div className="ab-trans" ref={transRef}>
         <div className="ab-trans-pin">
-          <p className="ab-trans-echo" style={{ opacity: 1 - seg(transP, .02, .3),
-            transform: `translateY(${(-seg(transP, 0, .3) * 54).toFixed(1)}px)` }}>
-            nothing decorative without a <em>job.</em></p>
-          <p className="ab-trans-kicker" style={{ opacity: seg(transP, .08, .3) }}>
-            <span>02</span><i style={{ transform: `scaleX(${seg(transP, .1, .55)})` }} /><span>03</span> world two → three</p>
-          <div className="ab-trans-word">
-            {"ABOUT".split("").map((ch, i) => { const lp = easeOut(seg(transP, .1 + i * .055, .42 + i * .055));
-              return <span key={i} className="ab-trans-mask"><span style={{
-                transform: `translateY(${((1 - lp) * 112).toFixed(1)}%) rotate(${((1 - lp) * -7).toFixed(1)}deg)`,
-                opacity: lp }}>{ch}</span></span>; })}
-            <span className="ab-trans-mask"><em style={{
-              transform: `translateY(${((1 - easeOut(seg(transP, .4, .66))) * 112).toFixed(1)}%) rotate(${((1 - easeOut(seg(transP, .4, .66))) * 6).toFixed(1)}deg)`,
-              opacity: easeOut(seg(transP, .4, .66)) }}>me.</em></span>
+          <span className="ab-trans-ghost" aria-hidden style={{
+            transform: `translate(${(-transP * 70).toFixed(0)}px, ${(-transP * 40).toFixed(0)}px) rotate(${(-4 + transP * 5).toFixed(1)}deg)`,
+            opacity: .5 + seg(transP, 0, .4) * .5 }}>GS</span>
+          <span className="ab-trans-ring" aria-hidden style={{
+            transform: `translate(-50%,-50%) rotate(${(transP * 130).toFixed(0)}deg) scale(${(.82 + seg(transP, 0, .55) * .3).toFixed(2)})`,
+            opacity: seg(transP, .02, .25) * (1 - seg(transP, .55, .78)) }} />
+          <p className="ab-trans-corner atl" aria-hidden style={{ opacity: seg(transP, .02, .2) * (1 - seg(transP, .55, .75)) }}>
+            section<br /><em>03 / 08</em></p>
+          <p className="ab-trans-corner atr" aria-hidden style={{ opacity: seg(transP, .02, .2) * (1 - seg(transP, .55, .75)) }}>
+            software engineer<br /><em>cloud · 2026</em></p>
+          <p className="ab-trans-corner abl" aria-hidden style={{ opacity: seg(transP, .06, .24) * (1 - seg(transP, .55, .75)) }}>
+            who · proof<br /><em>how · now</em></p>
+          <p className="ab-trans-corner abr" aria-hidden style={{ opacity: seg(transP, .06, .24) * (1 - seg(transP, .55, .75)) }}>
+            india → worldwide<br /><em>open to work</em></p>
+          <div className="ab-trans-stage" style={{
+            transform: `translateY(${(-wordOut * 90).toFixed(0)}px) scale(${(1 - wordOut * .08).toFixed(3)})`,
+            opacity: 1 - wordOut * .92 }}>
+            <p className="ab-trans-kicker" style={{ opacity: seg(transP, .02, .18) }}>
+              <span>02</span><i style={{ transform: `scaleX(${seg(transP, .04, .4)})` }} /><span>03</span> section three — about</p>
+            <div className="ab-trans-word" aria-hidden>
+              {"ABOUT".split("").map((ch, i) => { const lp = easeOut(seg(transP, .05 + i * .05, .34 + i * .05));
+                return <span key={i} className="ab-trans-mask"><span style={{
+                  transform: `translateY(${((1 - lp) * 112).toFixed(1)}%) rotate(${((1 - lp) * -7).toFixed(1)}deg)`,
+                  opacity: lp }}>{ch}</span></span>; })}
+              <span className="ab-trans-mask"><em style={{
+                transform: `translateY(${((1 - easeOut(seg(transP, .32, .56))) * 112).toFixed(1)}%) rotate(${((1 - easeOut(seg(transP, .32, .56))) * 6).toFixed(1)}deg)`,
+                opacity: easeOut(seg(transP, .32, .56)) }}>me.</em></span>
+            </div>
+            <p className="ab-trans-sub" style={{ opacity: seg(transP, .36, .56),
+              transform: `translateY(${((1 - easeOut(seg(transP, .36, .56))) * 22).toFixed(0)}px)` }}>
+              four short notes, <em>read by scrolling.</em></p>
           </div>
-          <span className="ab-trans-obj ato1" style={{ opacity: seg(transP, .3, .5) * (1 - seg(transP, .62, .8)),
-            transform: `rotate(${(-14 + seg(transP, .3, .8) * 70).toFixed(0)}deg) scale(${(.4 + seg(transP, .3, .55) * .6).toFixed(2)})` }}>✳</span>
-          <span className="ab-trans-obj ato2" style={{ opacity: seg(transP, .36, .56) * (1 - seg(transP, .62, .8)),
-            transform: `translateY(${((1 - seg(transP, .36, .7)) * 46).toFixed(0)}px) rotate(${(-8 + seg(transP, .36, .8) * 22).toFixed(0)}deg)` }}>&lt;/&gt;</span>
-          <span className="ab-trans-obj ato3" style={{ opacity: seg(transP, .42, .62) * (1 - seg(transP, .62, .8)),
-            transform: `translate(${(seg(transP, .42, .8) * 54).toFixed(0)}px, ${(-seg(transP, .42, .8) * 54).toFixed(0)}px) scale(${(.5 + seg(transP, .42, .66) * .5).toFixed(2)})` }}>↗</span>
-          <div className="ab-trans-paws">
+          <span className="ab-trans-obj ato1" aria-hidden style={{ opacity: seg(transP, .22, .42) * (1 - seg(transP, .54, .72)),
+            transform: `rotate(${(-14 + seg(transP, .22, .72) * 80).toFixed(0)}deg) scale(${(.4 + seg(transP, .22, .48) * .6).toFixed(2)})` }}>✳</span>
+          <span className="ab-trans-obj ato2" aria-hidden style={{ opacity: seg(transP, .28, .48) * (1 - seg(transP, .54, .72)),
+            transform: `translateY(${((1 - seg(transP, .28, .62)) * 46).toFixed(0)}px) rotate(${(-8 + seg(transP, .28, .72) * 22).toFixed(0)}deg)` }}>&lt;/&gt;</span>
+          <span className="ab-trans-obj ato3" aria-hidden style={{ opacity: seg(transP, .34, .54) * (1 - seg(transP, .54, .72)),
+            transform: `translate(${(seg(transP, .34, .72) * 54).toFixed(0)}px, ${(-seg(transP, .34, .72) * 54).toFixed(0)}px) scale(${(.5 + seg(transP, .34, .58) * .5).toFixed(2)})` }}>↗</span>
+          <div className="ab-trans-paws" aria-hidden>
             {[0,1,2,3,4,5].map(i => <span key={i} className={`ab-trans-paw paw${i}`}
-              style={{ opacity: seg(transP, .18 + i * .07, .3 + i * .07) * (1 - seg(transP, .66, .84)),
-                transform: `rotate(${i % 2 ? 18 : -14}deg) scale(${(.6 + seg(transP, .18 + i * .07, .34 + i * .07) * .4).toFixed(2)})` }} />)}
+              style={{ opacity: seg(transP, .12 + i * .06, .24 + i * .06) * (1 - seg(transP, .56, .74)),
+                transform: `rotate(${i % 2 ? 18 : -14}deg) scale(${(.6 + seg(transP, .12 + i * .06, .28 + i * .06) * .4).toFixed(2)})` }} />)}
           </div>
+          {/* the paper sheet IS the intro screen: Hi, I'm Gurkamalpreet.
+              assembles inside it as it covers the stage */}
           <div className="ab-trans-sheet" style={{
-            transform: `translateY(${((1 - easeOut(seg(transP, .58, .97))) * 104).toFixed(1)}%) rotate(${((1 - easeOut(seg(transP, .58, .97))) * -1.6).toFixed(2)}deg)` }}>
-            <p className="ab-trans-sheet-k"><span>03</span> about — notes from the desk</p>
-            <p className="ab-trans-sheet-t">Four short notes.<br /><em>Scroll, and they read themselves.</em></p>
-            <div className="ab-trans-sheet-index">
-              {CHAPTERS.map(c => <span key={c.no}><sup>{c.no}</sup>{c.label}</span>)}
+            transform: `translateY(${((1 - sheetP) * 104).toFixed(1)}%) rotate(${((1 - sheetP) * -1.6).toFixed(2)}deg)` }}>
+            <span className="ab-sheet-ghost" aria-hidden style={{
+              transform: `translateX(${((1 - hiP) * 90).toFixed(0)}px) rotate(${(-3 + hiP * 3).toFixed(1)}deg)` }}>03</span>
+            <span className="ab-sheet-star" aria-hidden style={{
+              transform: `rotate(${(hiP * 220).toFixed(0)}deg) scale(${(.5 + hiP * .5).toFixed(2)})`, opacity: seg(hiP, .1, .4) }}>✳</span>
+            <div className="ab-sheet-top" style={{ opacity: seg(transP, .66, .86),
+              transform: `translateY(${((1 - easeOut(seg(transP, .66, .86))) * -18).toFixed(0)}px)` }}>
+              <p className="ab-trans-sheet-k"><span>03</span> about — notes from the desk</p>
+              <p className="ab-sheet-avail"><i /> open to work · India → worldwide</p>
+            </div>
+            <div className="ab-sheet-main">
+              <h2 className="ab-sheet-title">
+                <span className="ab-sheet-line">
+                  {["Hi,", "I’m"].map((w, i) => { const wp2 = easeOut(seg(hiP, i * .12, .34 + i * .12));
+                    return <Fragment key={w}><span className="ab-sheet-mask"><span style={{
+                      transform: `translateY(${((1 - wp2) * 112).toFixed(1)}%) rotate(${((1 - wp2) * -4).toFixed(1)}deg)`,
+                      opacity: wp2 }}>{w}</span></span>{" "}</Fragment>; })}
+                </span>
+                <span className="ab-sheet-line ab-sheet-name" aria-label="Gurkamalpreet.">
+                  {"Gurkamalpreet.".split("").map((ch, i) => { const lp = easeOut(seg(hiP, .22 + i * .028, .55 + i * .028));
+                    return <span key={i} className="ab-sheet-mask" aria-hidden><em style={{
+                      transform: `translateY(${((1 - lp) * 112).toFixed(1)}%) rotate(${((1 - lp) * (i % 2 ? 6 : -6)).toFixed(1)}deg)`,
+                      opacity: lp }}>{ch}</em></span>; })}
+                </span>
+              </h2>
+              <div className="ab-sheet-intro" style={{ opacity: introP,
+                transform: `translateX(${((1 - introP) * 44).toFixed(0)}px)` }}>
+                <span className="ab-sheet-rule" aria-hidden style={{ transform: `scaleY(${introP.toFixed(3)})` }} />
+                <p>Software engineer, cloud computing graduate, and the person who built everything you have scrolled through so far. Four short notes below — who I am, what I have shipped, how I work, and what is next. The panel on the left keeps the receipts.</p>
+                <p className="ab-sheet-sign" aria-hidden>— G.S. <span>✳</span> est. 2026</p>
+              </div>
+            </div>
+            <div className="ab-sheet-bottom" style={{ opacity: seg(transP, .8, .97),
+              transform: `translateY(${((1 - easeOut(seg(transP, .8, .97))) * 24).toFixed(0)}px)` }}>
+              <div className="ab-trans-sheet-index">
+                {CHAPTERS.map(c => <span key={c.no}><sup>{c.no}</sup>{c.label}</span>)}
+              </div>
+              <p className="ab-sheet-scroll">keep scrolling — the notes read themselves ↓</p>
             </div>
           </div>
-          <p className="ab-trans-meta" style={{ opacity: 1 - seg(transP, .8, .96) }}>
+          <p className="ab-trans-meta" aria-hidden style={{ opacity: (1 - seg(transP, .52, .7)) }}>
             <span>{String(Math.round(transP * 100)).padStart(3, "0")}%</span><span>keep scrolling ↓</span></p>
         </div>
       </div>
       <section className="ab2" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
         data-chapter={activeChapter}
         style={{ ["--ap" as string]: aboutP, ["--stretch" as string]: stretch }}>
-        <div className="ab2-head">
-          <p className="ab2-kicker"><span>03</span> about — notes from the desk</p>
-          <p className="ab2-avail"><i /> open to work · India → worldwide</p>
-        </div>
-        <div className="ab2-titlewrap">
-          <h2 className="ab2-title">Hi, I&rsquo;m <em>Gurkamalpreet.</em></h2>
-          <p className="ab2-intro">Software engineer, cloud computing graduate, and the person who built everything you have scrolled through so far. Four short notes below — who I am, what I have shipped, how I work, and what is next. The panel on the left keeps the receipts.</p>
-        </div>
         <div className="ab2-grid">
           <aside className="ab2-cardwrap">
             <div className="ab2-card">
