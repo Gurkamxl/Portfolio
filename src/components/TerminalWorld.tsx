@@ -82,6 +82,15 @@ function notifyAudio(){ const r=!!actx&&actx.state==="running"; audioListeners.f
 function ensureAudio(){ if(!actx){ actx = new (window.AudioContext||(window as any).webkitAudioContext)();
     blipGain = actx.createGain(); blipGain.gain.value=BLIP_LEVEL; blipGain.connect(actx.destination);
     actx.onstatechange=notifyAudio; } return actx; }
+/* Try to start audio immediately. Browsers that allow it (engaged
+   visitors) get typing sound from the first keystroke of the tour;
+   browsers that block it stay silent until the first real interaction
+   unlocks the context — no tap-for-sound pill anywhere. */
+async function tryAutoAudio():Promise<boolean>{
+  try{ const a=ensureAudio();
+    if(a.state!=="running") await a.resume();
+    notifyAudio(); return a.state==="running";
+  }catch{ notifyAudio(); return false; } }
 async function unlockAudio():Promise<boolean>{ userInteracted=true;
   try{ const a=ensureAudio();
     if(a.state!=="running") await a.resume();
@@ -96,9 +105,10 @@ function playBlip(a:AudioContext){ try{ const t=a.currentTime;
     o.connect(g); g.connect(blipGain!); o.start(t); o.stop(t+.07);
   }catch{} }
 let pendingBlips=0;
-function blip(){ if(!userInteracted||!keysEnabled) return;
+function blip(){ if(!keysEnabled) return;
   try{ const a=ensureAudio();
     if(a.state==="running"){ playBlip(a); return; }
+    if(!userInteracted) return; /* blocked autoplay: stay silent, first interaction unlocks */
     /* still waking up (clicked during boot/welcome/tour): queue the
        keystrokes and replay the recent ones spaced out the moment
        the context runs, instead of dropping them silently */
@@ -131,6 +141,7 @@ function Logo({spin}:{spin:number}){ return <pre aria-hidden className="gslogo" 
 export default function TerminalWorld(){
   const [phase,setPhase]=useState<"boot"|"welcome"|"terminal"|"entered">("boot");
   const [bootPct,setBootPct]=useState(0);
+  const [bootOut,setBootOut]=useState(false);
   const [lines,setLines]=useState<Line[]>([]);
   const [input,setInput]=useState("");
   const [history,setHistory]=useState<string[]>([]);
@@ -191,7 +202,7 @@ export default function TerminalWorld(){
     if(entered&&!force){ enteredRef.current=true; setPhase("entered"); return; }
     if(visited&&!force&&!rm){ setPhase("terminal"); return; }
     if(rm){ setPhase("terminal"); return; }
-    let p=0; const iv=setInterval(()=>{ p+=Math.random()*16+7; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setPhase("welcome"),220);} setBootPct(Math.floor(p)); },110);
+    let p=0; const iv=setInterval(()=>{ p+=Math.random()*16+7; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setBootOut(true),180); setTimeout(()=>setPhase("welcome"),720);} setBootPct(Math.floor(p)); },110);
     return ()=>clearInterval(iv);
   },[]);
   const pendingTour=useRef(false);
@@ -200,15 +211,16 @@ export default function TerminalWorld(){
     const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); enter(); } };
     window.addEventListener("keydown",key); return ()=>window.removeEventListener("keydown",key); },[phase]); // eslint-disable-line
   useEffect(()=>{ if(phase!=="welcome")return; setLifting(false);
-    const t1=setTimeout(()=>setLifting(true),1400);
-    const t2=setTimeout(finishWelcome,2550);
+    const t1=setTimeout(()=>setLifting(true),1650);
+    const t2=setTimeout(finishWelcome,2850);
     const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); finishWelcome(); } };
     window.addEventListener("keydown",key);
     return ()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener("keydown",key);}; },[phase,finishWelcome]);
   useEffect(()=>{ if(phase==="terminal"&&pendingTour.current){ pendingTour.current=false; const t=setTimeout(()=>startTourRef.current(),350); return ()=>clearTimeout(t);} },[phase]);
   /* every real interaction tries to wake the shared context until it
      is actually running; the indicator follows the context state */
-  useEffect(()=>{ const onState=(r:boolean)=>setSoundReady(r);
+  useEffect(()=>{ void tryAutoAudio().then(ok=>setSoundReady(ok));
+    const onState=(r:boolean)=>setSoundReady(r);
     audioListeners.add(onState); onState(!!actx&&actx.state==="running");
     const mark=(e:Event)=>{ const wasRunning=!!actx&&actx.state==="running";
       void unlockAudio().then(ok=>{ setSoundReady(ok);
@@ -452,38 +464,35 @@ export default function TerminalWorld(){
       {matrix&&<canvas ref={matrixRef} className="matrixcv" onClick={()=>setMatrix(false)}/>}
       {crash&&<div className="crash"><p className="c-red">KERNEL PANIC — rm -rf /</p><p className="c-gray">rebooting… the cat is holding the power button</p></div>}
 
-      {phase==="boot"&&<div className="boot">
+      {phase==="boot"&&<div className={`boot ${bootOut?"leaving":""}`}>
         <button className="skip" onClick={e=>{e.stopPropagation();enter();}}>skip boot →</button>
         <div className="boot-inner">
           <div className="boot-logo"><Logo spin={0}/></div>
-          <p className="boot-kicker">world 01 · terminal</p>
-          <h2>Gurkamalpreet Singh</h2>
+          <p className="boot-kicker"><i/>world 01 · terminal<i/></p>
+          <h2>Gurkamalpreet <em>Singh.</em></h2>
+          <p className="boot-role">software engineer — loading the portfolio</p>
           <div className="bootbar" role="progressbar" aria-valuenow={bootPct} aria-valuemin={0} aria-valuemax={100}><div style={{width:bootPct+"%"}}/></div>
-          <p className="boot-status"><span className="c-yellow">{bootPct}%</span><span className="c-gray"> · loading creativity, coffee, cat…</span></p>
-          <p className="c-purple boot-quote">“A wizard is never late.”</p>
-          <pre className="boot-cat" aria-hidden>{"  /\\_/\\\n ( o.o )"}</pre>
-          <button type="button" className="boot-hint boot-sound" aria-pressed={soundReady}
-            onClick={e=>{e.stopPropagation(); keysEnabled=true; setKeysOn(true); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
-            {soundReady?"♪ typing sound on":"♪ tap for typing sound"}</button>
-        </div></div>}
+          <p className="boot-status"><span className="boot-pct">{String(bootPct).padStart(3,"0")}%</span><span>creativity · coffee · cat</span></p>
+          <p className="boot-quote">“A wizard is never late.”</p>
+        </div>
+        <div className="boot-meta" aria-hidden><span>GS.</span><span>EST. 2026 · INDIA → WORLDWIDE</span><span>01 / 03</span></div>
+      </div>}
 
-      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} aria-label="welcome — click for typing sound, Enter or Esc to skip"
-        onClick={e=>{e.stopPropagation(); keysEnabled=true; setKeysOn(true); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
+      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} aria-label="welcome — Enter or Esc to skip"
+        onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>setSoundReady(ok));}}>
         {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,["--i" as any]:i}}/>)}
         <div className="welcome-frame" aria-hidden/>
         <div className="welcome-top" aria-hidden><span className="welcome-mark">GS<span className="welcome-dot">.</span></span><span>WORLD 01 — TERMINAL</span><span className="hide-m">EST. 2026 · INDIA</span></div>
         <div className="welcome-text">
           <p className="welcome-kicker"><i/>THE PORTFOLIO OF<i/></p>
-          <h2>Welcome<span className="welcome-dot">.</span></h2>
+          <h2 aria-label="Welcome.">{"Welcome".split("").map((ch,i)=><span key={i} className="welcome-mask" aria-hidden><span style={{["--li" as any]:i}}>{ch}</span></span>)}<span className="welcome-mask" aria-hidden><span className="welcome-dot" style={{["--li" as any]:7}}>.</span></span></h2>
           <p className="welcome-name">Gurkamalpreet Singh</p>
           <p className="welcome-rule" aria-hidden><i/></p>
           <p className="welcome-ser">software engineer — India, remote worldwide</p>
         </div>
         <div className="welcome-bottom">
           <span className="welcome-quote hide-m">“A wizard is never late.”</span>
-          <button type="button" className={`welcome-sound ${soundReady?"on":""}`} aria-pressed={soundReady}
-            onClick={e=>{e.stopPropagation(); keysEnabled=true; setKeysOn(true); void unlockAudio().then(ok=>{setSoundReady(ok); if(ok){blip(); setTimeout(blip,110);} });}}>
-            {soundReady?"♪ typing sound on":"♪ tap for typing sound"}</button>
+          <span className="welcome-paws" aria-hidden><i/><i/><i/></span>
           <span className="welcome-skip hide-m">Enter / Esc to skip</span>
         </div>
       </div>}
@@ -500,7 +509,7 @@ export default function TerminalWorld(){
             <span className="headquote" key={quoteIdx}>"{QUOTES[quoteIdx][0]}" <span className="c-gray">— {QUOTES[quoteIdx][1]}</span></span>
           </button>
           <div className="headbtns">
-            <button aria-pressed={keysOn&&soundReady} onClick={e=>{e.stopPropagation(); toggleKeys();}} title="typing sound on/off — browsers need one tap/click first">{!keysOn?"keys off":soundReady?"keys on":"keys: tap"}</button>
+            <button aria-pressed={keysOn&&soundReady} onClick={e=>{e.stopPropagation(); toggleKeys();}} title="typing sound on/off">{keysOn?"keys on":"keys off"}</button>
             <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"music on":"music off"}</button>
             <button onClick={e=>{e.stopPropagation();enter();}}>skip →</button>
           </div>

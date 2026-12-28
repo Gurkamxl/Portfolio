@@ -358,7 +358,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         {welcome && (
           <div className={`r-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="skip retro welcome"
             onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
-            {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`r-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%` }} />)}
+            {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`r-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%`, ["--i" as string]: i }} />)}
             <div className="r-welcome-text">
               <p>WORLD 03 — RETRO ARCADE</p>
               <h2>INSERT COIN<span>.</span></h2>

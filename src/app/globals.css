@@ -2765,3 +2765,118 @@ section[id]{scroll-margin-top:18px}
  .ab2-ch-pin{position:static;height:auto;overflow:visible}
  .ab2-ch-main{transform:none!important;opacity:1!important}
  .ab2-word{transform:none!important;filter:none!important}}
+
+/* ===== unified language: ink / paper / rust, Fraunces + serif italic + mono =====
+   boot -> welcome -> terminal -> hero -> sentence -> about all speak it now */
+.boot{background:radial-gradient(900px 560px at 50% 42%,rgba(179,64,30,.16),transparent 68%),#14100c;color:#f2e8d5;
+ transition:opacity .55s ease,transform .55s cubic-bezier(.65,0,.25,1)}
+.boot:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+ background-image:radial-gradient(rgba(242,232,213,.13) 1px,transparent 1.4px);background-size:26px 26px}
+.boot.leaving{opacity:0;transform:translateY(-34px) scale(.985);pointer-events:none}
+.boot-inner{position:relative;animation:boot-in .9s cubic-bezier(.2,.9,.25,1) both}
+@keyframes boot-in{from{opacity:0;transform:translateY(26px)}}
+.boot-logo .gslogo{font-size:10px}
+.boot-logo .c-orange{color:#c2542a}.boot-logo .c-yellow{color:#e8a33d}
+.boot-kicker{display:flex;align-items:center;gap:16px;color:#c9b48f}
+.boot-kicker i{display:block;width:44px;height:1px;background:rgba(232,163,61,.55)}
+.boot h2{font-family:var(--font-display),Georgia,serif;font-weight:560;
+ font-size:clamp(2.6rem,7vw,5.6rem);line-height:1.02;letter-spacing:-.02em;color:#f2e8d5}
+.boot h2 em{font-style:italic;color:#e8a33d}
+.boot-role{margin:0;font-family:var(--font-serif),Georgia,serif;font-style:italic;
+ font-size:clamp(17px,2.2vw,22px);color:#c9b48f}
+.bootbar{height:2px;background:rgba(242,232,213,.18);border-radius:0;overflow:visible;position:relative}
+.bootbar div{background:#b3401e;transition:width .18s ease;position:relative}
+.bootbar div:after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;border-radius:50%;
+ background:#e8a33d;transform:translateY(-50%);box-shadow:0 0 18px rgba(232,163,61,.8)}
+.boot-status{display:flex;gap:18px;align-items:baseline;font-family:var(--font-mono),monospace;
+ font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8d7c62}
+.boot-pct{color:#e8a33d;font-size:15px;font-weight:600;letter-spacing:.08em}
+.boot-quote{font-family:var(--font-serif),Georgia,serif;font-style:italic;font-size:17px;color:#a68f6b}
+.boot-meta{position:absolute;left:clamp(20px,4vw,64px);right:clamp(20px,4vw,64px);bottom:30px;
+ display:flex;justify-content:space-between;font-family:var(--font-mono),monospace;
+ font-size:11px;letter-spacing:.22em;color:rgba(242,232,213,.45)}
+.boot .skip{color:#a68f6b;font-family:var(--font-mono),monospace;letter-spacing:.14em}
+.boot .skip:hover{color:#e8a33d}
+
+/* welcome: paper slats sweep up over the boot, letters rise masked,
+   then the whole sheet lifts into the terminal */
+.slat{background:repeating-linear-gradient(transparent 0 35px,rgba(33,26,19,.05) 35px 36px),#efe5cf;
+ border-bottom:1px solid rgba(33,26,19,.14);
+ animation:slat-in .95s cubic-bezier(.76,0,.24,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+.slat.alt{background:repeating-linear-gradient(transparent 0 35px,rgba(33,26,19,.05) 35px 36px),#e9dcbc}
+@keyframes slat-in{from{transform:translate3d(0,calc((8 - var(--i,0))*100%),0)}}
+.welcome-frame{border-color:rgba(33,26,19,.28);animation:welcome-fade 1s ease .55s backwards}
+.welcome-top{color:#6b5b45;animation:welcome-fade 1s ease .65s backwards}
+.welcome-mark{font-family:var(--font-display),Georgia,serif;font-weight:560;color:#211a13}
+.welcome-dot{color:#b3401e}
+.welcome-kicker{color:#6b5b45;animation:welcome-rise .9s cubic-bezier(.2,.9,.25,1) .5s backwards}
+.welcome-kicker i{background:rgba(179,64,30,.55)}
+.welcome h2{font-family:var(--font-display),Georgia,serif;font-weight:560;color:#211a13}
+.welcome-mask{display:inline-block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em;vertical-align:bottom}
+.welcome-mask>span{display:inline-block;animation:welcome-letter 1s cubic-bezier(.2,.9,.25,1) backwards;
+ animation-delay:calc(.55s + var(--li,0)*65ms)}
+@keyframes welcome-letter{from{transform:translateY(112%) rotate(-5deg);opacity:0}}
+@keyframes welcome-rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes welcome-fade{from{opacity:0}}
+.welcome-name{color:#3a2d1e;animation:welcome-rise .9s cubic-bezier(.2,.9,.25,1) 1.05s backwards}
+.welcome-rule i{background:#b3401e;transform-origin:center;animation:welcome-rule .9s cubic-bezier(.76,0,.24,1) 1.15s backwards}
+@keyframes welcome-rule{from{transform:scaleX(0)}}
+.welcome-ser{color:#6b5b45;animation:welcome-rise .9s cubic-bezier(.2,.9,.25,1) 1.2s backwards}
+.welcome-bottom{animation:welcome-fade 1s ease 1.3s backwards}
+.welcome-quote{color:#6b5b45}
+.welcome-skip{color:#6b5b45;font-family:var(--font-mono),monospace}
+.welcome-paws{display:flex;gap:26px}
+.welcome-paws i{width:26px;height:23px;opacity:.75;
+ background:radial-gradient(ellipse 7px 5.5px at 50% 68%,#b3401e 98%,transparent),
+ radial-gradient(circle 3.6px at 18% 38%,#b3401e 98%,transparent),
+ radial-gradient(circle 4px at 39% 22%,#b3401e 98%,transparent),
+ radial-gradient(circle 4px at 62% 22%,#b3401e 98%,transparent),
+ radial-gradient(circle 3.6px at 83% 38%,#b3401e 98%,transparent)}
+.welcome-paws i:nth-child(1){transform:rotate(-14deg)}
+.welcome-paws i:nth-child(2){transform:rotate(16deg) translateY(-7px)}
+.welcome-paws i:nth-child(3){transform:rotate(-12deg)}
+
+/* hero + retro welcomes: same sheet, dark ink side of the language */
+.h-slat,.r-slat{background:#171310;border-bottom:1px solid rgba(242,232,213,.07);
+ animation:slat-in .95s cubic-bezier(.76,0,.24,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+.h-slat.alt,.r-slat.alt{background:#1e1710}
+.h-welcome-text,.r-welcome-text{animation:welcome-rise 1s cubic-bezier(.2,.9,.25,1) .55s backwards}
+.h-welcome-kicker,.r-welcome-text p:first-child{font-family:var(--font-mono),monospace;
+ letter-spacing:.34em;font-size:11.5px;color:#e8a33d}
+.h-welcome-text h2,.r-welcome-text h2{font-family:var(--font-display),Georgia,serif;font-weight:560;
+ letter-spacing:-.02em;color:#f2e8d5}
+.h-welcome-text h2 span,.r-welcome-text h2 span{color:#b3401e}
+.h-welcome-sub,.r-welcome-sub{font-family:var(--font-serif),Georgia,serif;font-style:italic;color:#c9b48f}
+.h-welcome-skip,.r-welcome-skip{font-family:var(--font-mono),monospace;color:#8d7c62}
+
+/* hero matched to the rest: ink stage, paper type, rust accent,
+   Fraunces serif line, mono labels — approved pieces untouched */
+.heroworld{background:#14100c;color:#f2e8d5}
+.h2-hero{background:radial-gradient(900px 560px at 50% 42%,rgba(179,64,30,.13),transparent 68%),#14100c}
+.h2-name{color:#f2e8d5}
+.h2-line.serif{font-family:var(--font-display),Georgia,serif;font-style:italic;font-weight:560}
+.h2-line.serif em{color:#b3401e}
+.h2-kicker{color:#c9b48f}
+.h2-kicker i{background:linear-gradient(90deg,transparent,#b3401e)}
+.h2-kicker i:last-child{background:linear-gradient(90deg,#b3401e,transparent)}
+.h2-intro{color:#e9dcc2}
+.h2-btn{border-radius:0}
+.h2-btn.solid{background:#efe5cf;color:#211a13;border:2px solid #211a13;
+ box-shadow:7px 8px 0 rgba(179,64,30,.75)}
+.h2-btn.solid:hover{background:#f7efdb;border-color:#211a13}
+.h2-btn.line{border:1.5px solid rgba(242,232,213,.5);color:#f2e8d5}
+.h2-btn.line:hover{border-color:#b3401e;color:#fff}
+.h2-meta{font-family:var(--font-mono),monospace;font-size:12.5px;letter-spacing:.06em;color:#e9dcc2}
+.h2-meta span{color:#8d7c62}
+.h2-side-l button sup,.h2-bottom sup{color:#e8a33d;font-family:var(--font-mono),monospace}
+.h2-side-label{font-family:var(--font-mono),monospace;letter-spacing:.22em;text-transform:uppercase}
+.h2-stackword{font-family:var(--font-display),Georgia,serif;font-style:italic;font-weight:560;color:#f2e8d5}
+.h2-catline{border-left-color:rgba(179,64,30,.8);font-family:var(--font-serif),Georgia,serif;font-style:italic}
+.h2-bottom{border-top:1px solid rgba(242,232,213,.16)}
+.h-logo i{color:#b3401e}
+.h-nav button sup{color:#e8a33d}
+.h-music{border-color:rgba(242,232,213,.28)}
+@media(prefers-reduced-motion:reduce){
+ .slat,.h-slat,.r-slat,.welcome-mask>span,.welcome-kicker,.welcome-name,.welcome-ser,
+ .welcome-frame,.welcome-top,.welcome-bottom,.boot-inner,.h-welcome-text,.r-welcome-text{animation:none!important}
+ .boot{transition:none}}

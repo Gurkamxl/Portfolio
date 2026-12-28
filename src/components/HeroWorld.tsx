@@ -297,7 +297,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       {welcome && (
         <div className={`h-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="skip welcome"
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
-          {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`h-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%` }} />)}
+          {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`h-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%`, ["--i" as string]: i }} />)}
           <div className="h-welcome-text">
             <p className="h-welcome-kicker">WORLD 02 — THE ENGINEER</p>
             <h2>Welcome<span>.</span></h2>
