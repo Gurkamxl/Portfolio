@@ -148,7 +148,7 @@ export default function PaperWorld() {
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
-    const els = root.querySelectorAll(".pw-reveal");
+    const els = root.querySelectorAll(".pw-reveal,.pw-cat-group,.pw-cred,.pw-card");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("in")); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
     els.forEach(e => io.observe(e));
@@ -189,6 +189,23 @@ export default function PaperWorld() {
   const revealedWords = aboutP * ABOUT_REVEAL_TOTAL;
   // activeChapter is set from the chapter nearest viewport centre (above),
   // so rail nav, colour theme and the chapter in view never desync.
+
+  /* scroll-scrubbed progress for stack / credentials / projects */
+  useEffect(() => {
+    const root = rootRef.current; if (!root) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => { raf = 0;
+      root.querySelectorAll<HTMLElement>(".pw-stack,.pw-creds,.pw-projects").forEach(sec => {
+        const r = sec.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .55)));
+        sec.style.setProperty("--sp", p.toFixed(4));
+      });
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update(); addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
 
   const runTerm = () => {
     const cmd = termIn.trim().toLowerCase(); if (!cmd) return;
@@ -352,6 +369,8 @@ export default function PaperWorld() {
       </section>
 
       <section className="pw-stack" id="stack" aria-label="Stack and skills">
+        <span className="pw-ghost" aria-hidden>STACK</span>
+        <span className="pw-float pf1" aria-hidden>✳</span><span className="pw-float pf2" aria-hidden>&lt;/&gt;</span><span className="pw-float pf3" aria-hidden>●</span>
         <p className="pw-kicker pw-reveal">04 · STACK — CLICK A TOOL</p>
         <h2 className="pw-h pw-reveal">Tools with <em>a job each.</em></h2>
         <div className="pw-stack-grid">
@@ -380,6 +399,8 @@ export default function PaperWorld() {
       </section>
 
       <section className="pw-creds" id="credentials" aria-label="Credentials">
+        <span className="pw-ghost" aria-hidden>PAPER</span>
+        <span className="pw-float pf1" aria-hidden>✦</span><span className="pw-float pf2" aria-hidden>↗</span>
         <p className="pw-kicker pw-reveal">05 · CREDENTIALS</p>
         <h2 className="pw-h pw-reveal">On paper, <em>as well.</em></h2>
         <div className="pw-cred-rows pw-reveal">
@@ -387,7 +408,7 @@ export default function PaperWorld() {
             <div key={issuer} className={`pw-cred ${cred === i ? "open" : ""}`}>
               <button aria-expanded={cred === i} onClick={() => setCred(cred === i ? null : i)}>
                 <sup>0{i + 1}</sup><span className="pw-cred-issuer">{issuer}</span>
-                <em>{type}</em><i aria-hidden>{cred === i ? "−" : "+"}</i>
+                <em>{type}</em><span className="pw-seal" aria-hidden>{issuer[0]}✳</span><i aria-hidden>{cred === i ? "−" : "+"}</i>
               </button>
               {cred === i && <p>{desc}</p>}
             </div>
