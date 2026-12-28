@@ -144,6 +144,7 @@ export default function PaperWorld() {
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const [aboutP, setAboutP] = useState(0);
+  const [chapterP, setChapterP] = useState<number[]>([0,0,0,0]);
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
@@ -156,7 +157,7 @@ export default function PaperWorld() {
 
   useEffect(() => {
     const sec = aboutRef.current; if (!sec) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setAboutP(1); return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setAboutP(1); setChapterP([1,1,1,1]); return; }
     let raf = 0; let lastY = scrollY; let decay = 0;
     const update = () => {
       raf = 0;
@@ -169,6 +170,9 @@ export default function PaperWorld() {
         const cr = el.getBoundingClientRect(); const d = Math.abs(cr.top + cr.height / 2 - innerHeight / 2);
         if (d < bestD) { bestD = d; best = i; } });
       setActiveChapter(best);
+      setChapterP(CHAPTERS.map((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return 0;
+        const cr = el.getBoundingClientRect();
+        return Math.min(1, Math.max(0, (innerHeight * .92 - cr.top) / (innerHeight * .95))); }));
       const r = sec.getBoundingClientRect();
       const total = Math.max(1, r.height - innerHeight * .72);
       setAboutP(Math.min(1, Math.max(0, (innerHeight * .72 - r.top) / total)));
@@ -220,6 +224,11 @@ export default function PaperWorld() {
       <section className="ab" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
         data-chapter={activeChapter}
         style={{ ["--ap" as string]: aboutP, ["--stretch" as string]: stretch }}>
+        <div className="ab-floaters" aria-hidden>
+          <span className="ab-fl fl1">✳</span><span className="ab-fl fl2">&lt;/&gt;</span>
+          <span className="ab-fl fl3">●</span><span className="ab-fl fl4">↗</span>
+          <span className="ab-fl fl5">{"{ }"}</span><span className="ab-fl fl6">✦</span>
+        </div>
         <div className="ab-top">
           <p className="pw-kicker">03 · ABOUT ME</p>
           <p className="ab-avail"><i /> available for work · India → worldwide</p>
@@ -249,12 +258,14 @@ export default function PaperWorld() {
             <div className="ab-rail-progress" aria-hidden>
               <span className="ab-rail-fill" style={{ transform: `scaleX(${aboutP})` }} />
               <span className="ab-rail-paws" style={{ width: `${aboutP * 100}%` }} />
-              <svg className="ab-rail-cat" style={{ left: `clamp(16px, ${aboutP * 100}%, calc(100% - 16px))` }} viewBox="0 0 120 104" fill="none">
+              <span className="ab-rail-pct">{String(Math.round(aboutP * 100)).padStart(2, "0")}%</span>
+              <span className="ab-rail-catwrap" style={{ left: `clamp(17px, ${aboutP * 100}%, calc(100% - 17px))` }}>
+              <svg className="ab-rail-cat" viewBox="0 0 120 104" fill="none">
                 <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" />
                 <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="6" />
                 <circle cx="46" cy="52" r="5" fill="currentColor" /><circle cx="74" cy="52" r="5" fill="currentColor" />
                 <path d="M56 66 q4 4 8 0" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-              </svg>
+              </svg></span>
             </div>
             <div className="ab-rail-links">
               <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a>
@@ -281,19 +292,32 @@ export default function PaperWorld() {
               const active = activeChapter === ci;
               return (
                 <article key={c.no} id={`ab-ch-${ci}`} onPointerMove={spot}
-                  className={`ab-chapter ${active ? "active" : ""} ${ci % 2 ? "shift" : ""}`}>
+                  style={{ ["--cp" as string]: chapterP[ci] }}
+                  className={`ab-chapter ab-ch${ci} ${active ? "active" : ""} ${ci % 2 ? "shift" : ""}`}>
                   <span className="ab-spot" aria-hidden />
                   <span className="ab-egg" aria-hidden>{EGGS[ci]}</span>
                   <span className="ab-ghost" aria-hidden>{c.no}</span>
-                  <p className="ab-ch-no"><sup>{c.no}</sup> {c.label} <i aria-hidden>✳</i></p>
-                  <h3>{c.title.split("*").map((part, i) => i % 2 ? <em key={i}>{part}</em> : part)}</h3>
+                  <span className="ab-bigword" aria-hidden>{c.label}</span>
+                  <div className="ab-stage" aria-hidden>
+                    {ci === 0 && <><span className="ab-ring r1" /><span className="ab-ring r2" /><span className="ab-ring-core">GS</span><span className="ab-stage-obj o1">✳</span><span className="ab-stage-obj o2">●</span></>}
+                    {ci === 1 && <div className="ab-console"><p><i /><i /><i /> gym console · live</p>
+                      {[["members", .86], ["payments", .68], ["bookings", .92]].map(([n, v]) => (
+                        <span key={n as string} className="ab-bar"><em>{n}</em><b style={{ ["--v" as string]: v }} /></span>))}
+                      <span className="ab-console-live">● in production</span></div>}
+                    {ci === 2 && <><span className="ab-path" /><span className="ab-stage-obj o1">&lt;/&gt;</span><span className="ab-stage-obj o2">✳</span><span className="ab-stage-obj o3">↗</span></>}
+                    {ci === 3 && <><span className="ab-sun" /><span className="ab-horizon" /><span className="ab-stage-obj o1">↗</span><span className="ab-stage-obj o2">✦</span></>}
+                  </div>
+                  <p className="ab-ch-no"><span className="ab-ch-badge">{c.no}</span> {c.label} <i aria-hidden>✳</i></p>
+                  <h3>{c.title.split("*").map((part, i) => i % 2
+                    ? <em key={i}>{part}</em>
+                    : part.split(" ").filter(Boolean).map((w, wi) => <span key={`${i}-${wi}`} className="ab-hw" style={{ ["--wi" as string]: wi }}>{w} </span>))}</h3>
                   <p className="ab-body">
                     {c.body.split(" ").map((w, wi) => {
                       const gi = before + wi;
-                      const on = revealedWords > gi;
+                      const local = Math.min(1, Math.max(0, revealedWords - gi));
                       const key = w.includes("*");
-                      return <Fragment key={wi}><span className={`pw-word ${on ? "on" : ""} ${key ? "key" : ""}`}
-                        style={{ transitionDelay: `${(wi % 9) * 18}ms` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
+                      return <Fragment key={wi}><span className={`pw-word ${local > .5 ? "on" : ""} ${key ? "key" : ""}`}
+                        style={{ opacity: .16 + local * .84, transform: `translateY(${(1 - local) * 14}px) rotate(${(1 - local) * 2.4}deg)`, filter: `blur(${(1 - local) * 2.2}px)` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
                     })}
                   </p>
                   <p className="ab-tag">{c.tag}</p>
