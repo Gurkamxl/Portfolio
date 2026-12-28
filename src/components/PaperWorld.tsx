@@ -51,6 +51,13 @@ const EGGS = [
   "you found the hidden line. cat approves.",
 ];
 
+const DESK: { note: string; lines: string[] }[] = [
+  { note: "the short version, in code", lines: ["const me = {", "  degree: \"B.E. CSE, cloud — 2026\",", "  based: \"India (IST)\",", "  works: \"remote, worldwide\",", "  ships: true,", "};"] },
+  { note: "not a mockup — a running product", lines: ["$ gym-console --status", "members    ok", "payments   ok", "bookings   ok", "owner + receptionist roles", "public gym website  live"] },
+  { note: "my rules for motion, taped to the wall", lines: ["[x] guides the eye", "[x] explains the system", "[x] rewards curiosity", "[ ] decoration for its own sake", "", "if it does none of the above,", "delete it."] },
+  { note: "what is on the desk right now", lines: ["now:", "  - this portfolio", "  - concepts -> live products", "  - first clients / first team", "", "status: open to work"] },
+];
+
 const CAT_LINES = [
   "Paper world. Mind the ink, it is still wet.",
   "Click a skill. He wrote the explanations himself.",
@@ -113,7 +120,7 @@ const CHAPTERS: { no: string; label: string; title: string; body: string; tag: s
     body: "I am Gurkamalpreet Singh, a software engineer from India. B.E. in Computer Science, specialised in *Cloud Computing* — class of 2026. I build products end to end, database to interface, and I would rather ship one real thing than describe ten imaginary ones.",
     tag: "India · remote, worldwide" },
   { no: "02", label: "proof", title: "The proof is *already live.*",
-    body: "A gym management system independent gyms can run members, payments, classes and bookings on — owner console, receptionist roles, public gym website, the whole machine. Not a screenshot. Not a mockup. A product built to be *sold and used.*",
+    body: "A gym management system that independent gyms can run members, payments, classes and bookings on — owner console, receptionist roles, public gym website, the whole machine. Not a screenshot. Not a mockup. A product built to be *sold and used.*",
     tag: "flagship · in production" },
   { no: "03", label: "how", title: "Motion that *earns its place.*",
     body: "Every animation here has a job: guide the eye, explain the system, reward curiosity. Terminal first, then kinetic type, then paper, then retro — you typed your way in. That was not a gimmick. That was the *introduction.*",
@@ -231,62 +238,33 @@ export default function PaperWorld() {
     e.currentTarget.style.setProperty("--gy", `${gy}px`);
   };
 
-  const tilt = (e: React.PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - .5) * -7}deg`);
-    e.currentTarget.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - .5) * 9}deg`);
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-  const untilt = (e: React.PointerEvent<HTMLElement>) => {
-    e.currentTarget.style.setProperty("--rx", "0deg");
-    e.currentTarget.style.setProperty("--ry", "0deg");
-  };
 
   return (
     <div className="paperworld" ref={rootRef}>
       <section className="ab2" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
         data-chapter={activeChapter}
         style={{ ["--ap" as string]: aboutP, ["--stretch" as string]: stretch }}>
-        <div className="ab2-bg" aria-hidden>
-          <span className="ab2-bgword" style={{ transform: `translateX(${6 - aboutP * 22}%)` }}>ENGINEER — ENGINEER — ENGINEER</span>
-          <span className="ab2-fl f1">✳</span><span className="ab2-fl f2">&lt;/&gt;</span>
-          <span className="ab2-fl f3">●</span><span className="ab2-fl f4">↗</span>
-          <span className="ab2-fl f5">{"{ }"}</span><span className="ab2-fl f6">✦</span>
-        </div>
         <div className="ab2-head">
-          <p className="ab2-kicker"><span>03</span> ABOUT ME — THE PERSON BEHIND THE PRODUCTS</p>
-          <p className="ab2-avail"><i /> available for work · India → worldwide</p>
+          <p className="ab2-kicker"><span>03</span> about — notes from the desk</p>
+          <p className="ab2-avail"><i /> open to work · India → worldwide</p>
         </div>
-        <h2 className="ab2-title">
-          <span className="ab2-tline"><span>Not a bio.</span></span>
-          <span className="ab2-tline"><span><em>A manifesto</em> in</span></span>
-          <span className="ab2-tline"><span>four chapters.</span></span>
-        </h2>
-        <div className="ab2-strip" aria-hidden>
-          <div className="ab2-strip-in">
-            {[0,1].map(k => <span key={k}>who ✳ proof ✳ how ✳ now ✳ database → interface ✳ motion with a job ✳ ship it ✳&nbsp;</span>)}
-          </div>
+        <div className="ab2-titlewrap">
+          <h2 className="ab2-title">Hi, I&rsquo;m <em>Gurkamalpreet.</em></h2>
+          <p className="ab2-intro">Software engineer, cloud computing graduate, and the person who built everything you have scrolled through so far. Four short notes below — who I am, what I have shipped, how I work, and what is next. The panel on the left keeps the receipts.</p>
         </div>
         <div className="ab2-grid">
           <aside className="ab2-cardwrap">
-            <div className="ab2-card" onPointerMove={tilt} onPointerLeave={untilt}>
-              <span className="ab2-card-shine" aria-hidden />
+            <div className="ab2-card">
               <div className="ab2-card-top">
                 <span className="ab2-card-badge">GS<i>.</i></span>
                 <span className="ab2-card-status"><i /> open to work</span>
               </div>
               <p className="ab2-card-name">Gurkamalpreet<br /><em>Singh.</em></p>
               <p className="ab2-card-role">Software Engineer<br />B.E. CSE · Cloud Computing · 2026</p>
-              <div className="ab2-orbit" aria-label="Core skills orbiting the GS monogram">
-                <span className="ab2-orbit-ring2" aria-hidden />
-                <span className="ab2-orbit-core">GS</span>
-                <span className="ab2-orbit-ring">
-                  {ORBIT.map((sk, i) => <i key={sk} style={{ ["--a" as string]: `${i * 60}deg` }}>
-                    <button type="button" style={{ ["--a" as string]: `${i * 60}deg` }} aria-label={`${sk} — see it in the stack`}
-                      onClick={() => { const found = STACK.flatMap(g => g.items).find(([n]) => n.startsWith(sk) || sk.startsWith(n.split(" ")[0]));
-                        if (found) setSkill(found); document.getElementById("stack")?.scrollIntoView({ behavior: "smooth" }); }}>{sk}</button></i>)}
-                </span>
+              <div className="ab2-desk" key={activeChapter}>
+                <p className="ab2-desk-no" aria-hidden>{CHAPTERS[activeChapter].no}</p>
+                <p className="ab2-desk-note">{DESK[activeChapter].note}</p>
+                <pre className="ab2-desk-code">{DESK[activeChapter].lines.map((l, i) => <span key={i} style={{ ["--li" as string]: i }}>{l || " "}</span>)}</pre>
               </div>
               <nav className="ab2-nav" aria-label="About chapters">
                 {CHAPTERS.map((c, i) => (
@@ -352,15 +330,6 @@ export default function PaperWorld() {
                       <p className="ab2-tag">{c.tag}</p>
                       <p className="ab2-egg">{EGGS[ci]}</p>
                     </div>
-                  </div>
-                  <div className="ab2-stage" aria-hidden>
-                    {ci === 0 && <><span className="ab2-ring r1" /><span className="ab2-ring r2" /><span className="ab2-ring-core">GS</span><span className="ab2-obj o1">✳</span><span className="ab2-obj o2">●</span><span className="ab2-obj o3">&lt;/&gt;</span></>}
-                    {ci === 1 && <div className="ab2-console"><p><i /><i /><i /> gym console · live</p>
-                      {[["members", .86], ["payments", .68], ["bookings", .92]].map(([n, v]) => (
-                        <span key={n as string} className="ab2-bar"><em>{n}</em><b style={{ ["--v" as string]: v }} /></span>))}
-                      <span className="ab2-console-live">● in production — open the demo</span></div>}
-                    {ci === 2 && <><span className="ab2-path" /><span className="ab2-obj o1">&lt;/&gt;</span><span className="ab2-obj o2">✳</span><span className="ab2-obj o3">↗</span></>}
-                    {ci === 3 && <><span className="ab2-sun" /><span className="ab2-horizon" /><span className="ab2-obj o1">↗</span><span className="ab2-obj o2">✦</span></>}
                   </div>
                 </article>
               );
