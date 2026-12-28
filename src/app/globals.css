@@ -3432,3 +3432,32 @@ section[id]{scroll-margin-top:18px}
  .h2-intro{font-size:.85rem;padding:8px 16px}
 }
 @media(prefers-reduced-motion:reduce){.h2-meta-l::before{animation:none}}
+
+/* ===== test round: hero spacing, sentence balance, About flip/progress ===== */
+/* tagline keeps its own lane under the name; stack panel never wraps oddly */
+.h2-intro{margin-top:28px;min-height:44px;max-width:min(640px,92vw);display:flex;align-items:center;
+ justify-content:center;gap:.45em;text-align:center;line-height:1.35;white-space:normal}
+.h2-side-r{width:218px;max-width:218px}
+.h2-stackword{min-width:0;width:100%;white-space:nowrap}
+.h2-stacklist{max-width:196px;text-wrap:balance}
+.h2-bottom{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:1440px) and (min-width:1281px){
+ .h2-side-r{width:192px;max-width:192px}
+ .h2-intro{max-width:min(560px,56vw)}}
+@media(max-width:760px){.h2-intro{min-height:40px;max-width:92vw}}
+/* section 2: clauses get the scroll, blank colour hold stays short */
+.h-sentence{height:520dvh}
+@media(max-width:760px){.h-sentence{height:480dvh}}
+/* fact backs: exact cell, high contrast, no hover displacement */
+.ab2-fact-back{inset:0;z-index:2;padding-bottom:48px;background:#211a13!important;color:#f7efdb!important}
+.ab2-fact-back em{color:#ffb14e!important}
+.ab2-fact-back:after{content:"flip back ↩";position:absolute;left:26px;bottom:20px;
+ font-family:var(--font-mono),monospace;font-size:10.5px;color:#cdbb98}
+.ab2-fact.flipped .ab2-fact-back,.ab2-fact.flipped:hover .ab2-fact-back{transform:none}
+.ab2-fact.flipped:hover .ab2-fact-back{background:#211a13!important;color:#f7efdb!important}
+/* left progress: cat and % stay inside the panel */
+.ab2-progress{height:42px;margin:8px 48px 0 0;flex:none}
+.ab2-prog-track,.ab2-prog-fill{bottom:19px}
+.ab2-prog-paws{bottom:24px}
+.ab2-prog-cat{bottom:4px}
+.ab2-prog-pct{right:-48px;top:2px;width:42px;text-align:right}

@@ -118,8 +118,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, [welcome, skipWelcome]);
 
   useEffect(() => { const f = () => setClock(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date())); f(); const i = setInterval(f, 1000); return () => clearInterval(i); }, []);
-  useEffect(() => { if (reducedMotion) return; const i = setInterval(() => setIntro(v => (v + 1) % INTRO.length), 3600); return () => clearInterval(i); }, [reducedMotion]);
-  useEffect(() => { if (reducedMotion) return; const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 2200); return () => clearInterval(i); }, [reducedMotion]);
+  useEffect(() => { if (reducedMotion) return; const i = setInterval(() => setIntro(v => (v + 1) % INTRO.length), 3000); return () => clearInterval(i); }, [reducedMotion]);
+  useEffect(() => { if (reducedMotion) return; const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 1500); return () => clearInterval(i); }, [reducedMotion]);
   /* cat speaks on its own too, pausing while hovered/focused so a line can be read */
   useEffect(() => { if (reducedMotion) return;
     const i = setInterval(() => { if (!catHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
@@ -397,9 +397,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             </button>
           </div>
           <div className="h2-bottom">
-            <a href={GYM} target="_blank" rel="noreferrer"><sup>01</sup><span>Flagship — gym management system</span><em>live demo ↗</em></a>
-            <button onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}><sup>02</sup><span>The sentence</span><em>keep scrolling ↓</em></button>
-            <button onClick={() => { stopMusic(); onBack(); }}><sup>W1→W3</sup><span>Terminal → Engineer → Retro</span><em>three worlds · eight sections</em></button>
+            <button onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}><sup>#02</sup><span>The sentence</span><em>keep scrolling ↓</em></button>
+            <button onClick={() => navGo("About")}><sup>#03</sup><span>About</span><em>notes from the desk ↓</em></button>
+            <button onClick={() => go("projects")}><sup>#06</sup><span>Projects</span><em>flagship + concepts ↓</em></button>
           </div>
         </section>
 
@@ -414,11 +414,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                  -> clause diagonal-stagger flatten -> keyword huge centre ->
                  shrink into accumulating line, previous clause ghost behind ->
                  wedge colour flips between clauses -> final lockup hold. */
-              const shrink = ease(seg(p, .06, .17));
-              const burst = ease(seg(p, .17, .30));
-              const noText = seg(p, .29, .315) * (1 - seg(p, .345, .37));
-              const clauseStart = .36, clauseLen = .108;
-              const finalT = ease(seg(p, .905, .955));
+              const shrink = ease(seg(p, .05, .14));
+              const burst = ease(seg(p, .14, .25));
+              const noText = seg(p, .24, .26) * (1 - seg(p, .285, .305));
+              const clauseStart = .30, clauseLen = .125;
+              const finalT = ease(seg(p, .925, .965));
               const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - clauseStart) / clauseLen)));
               const onLight = p >= clauseStart && finalT < .5 && (active === 0 || active === 2 || active === 4);
               const chrome = onLight ? "rgba(36,20,8,.72)" : "rgba(242,232,213,.55)";
@@ -444,11 +444,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 {PHRASES.map((ph, i) => (
                   <div key={i} className="hs-cover" aria-hidden style={{ background: ph.cover,
                     clipPath: i === 0
-                      ? wedge(ease(seg(p, .2, .315)), 30, 20)
+                      ? wedge(ease(seg(p, .16, .26)), 30, 20)
                       : wedge(ease(seg(clauseT(i), 0, .3)), i % 2 ? 82 : 18, i % 2 ? 78 : 22) }} />
                 ))}
                 <div className="hs-cover" aria-hidden style={{ background: "#14100c",
-                  clipPath: wedge(ease(seg(p, .9, .945)), 50, 50) }} />
+                  clipPath: wedge(ease(seg(p, .915, .95)), 50, 50) }} />
 
                 <p className="hs-kicker" style={{ color: chrome, opacity: 1 - noText }}>WORLD 02 · THE SENTENCE</p>
 
