@@ -129,12 +129,9 @@ const CHAPTERS: { no: string; label: string; title: string; body: string; tag: s
     body: "Right now: sharpening this portfolio, turning concept builds into live ones, and looking for the first teams and clients who want products with this much care in them. Honest labels, real users, *nothing decorative without a job.*",
     tag: "available for work" },
 ];
-const CHAPTER_STARTS = CHAPTERS.reduce<number[]>((starts, c, i) => {
-  starts.push(i === 0 ? 0 : starts[i - 1] + CHAPTERS[i - 1].body.split(" ").length);
-  return starts;
-}, []);
-const ABOUT_WORDS = CHAPTERS.reduce((n, c) => n + c.body.split(" ").length, 0);
-const ABOUT_REVEAL_TOTAL = ABOUT_WORDS + 14;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const seg = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
+const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
 export default function PaperWorld() {
   const [skill, setSkill] = useState<[string, string]>(STACK[0].items[0]);
@@ -150,6 +147,8 @@ export default function PaperWorld() {
   const [activeChapter, setActiveChapter] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
+  const transRef = useRef<HTMLDivElement>(null);
+  const [transP, setTransP] = useState(0);
   const [aboutP, setAboutP] = useState(0);
   const [chapterP, setChapterP] = useState<number[]>([0,0,0,0]);
 
@@ -164,7 +163,7 @@ export default function PaperWorld() {
 
   useEffect(() => {
     const sec = aboutRef.current; if (!sec) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setAboutP(1); setChapterP([1,1,1,1]); return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setTransP(1); setAboutP(1); setChapterP([1,1,1,1]); return; }
     let raf = 0; let lastY = scrollY; let decay = 0;
     const update = () => {
       raf = 0;
@@ -172,17 +171,22 @@ export default function PaperWorld() {
       if (Math.abs(v) > .04) { setStretch(v); cancelAnimationFrame(decay);
         const fade = () => setStretch(cur => { const n = cur * .82; if (Math.abs(n) > .02) decay = requestAnimationFrame(fade); return Math.abs(n) > .02 ? n : 0; });
         decay = requestAnimationFrame(fade); }
-      let best = 0; let bestD = Infinity;
-      CHAPTERS.forEach((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return;
-        const cr = el.getBoundingClientRect(); const d = Math.abs(cr.top + cr.height / 2 - innerHeight / 2);
-        if (d < bestD) { bestD = d; best = i; } });
-      setActiveChapter(best);
-      setChapterP(CHAPTERS.map((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return 0;
+      /* section 2 -> 3: pinned handoff, scrubbed end to end */
+      const tr = transRef.current;
+      if (tr) { const r = tr.getBoundingClientRect();
+        setTransP(clamp01(-r.top / Math.max(1, r.height - innerHeight))); }
+      /* each chapter is a tall track with a sticky card inside: the card
+         scrolls in, stops (pins), and its own progress then reveals the
+         words one by one before the card releases into the next one */
+      const ps = CHAPTERS.map((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return 0;
         const cr = el.getBoundingClientRect();
-        return Math.min(1, Math.max(0, (innerHeight * .92 - cr.top) / (innerHeight * .95))); }));
-      const r = sec.getBoundingClientRect();
-      const total = Math.max(1, r.height - innerHeight * .72);
-      setAboutP(Math.min(1, Math.max(0, (innerHeight * .72 - r.top) / total)));
+        return clamp01(-cr.top / Math.max(1, cr.height - innerHeight)); });
+      setChapterP(ps);
+      setAboutP(ps.reduce((a, b) => a + b, 0) / CHAPTERS.length);
+      let best = 0;
+      CHAPTERS.forEach((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return;
+        if (el.getBoundingClientRect().top <= innerHeight * .55) best = i; });
+      setActiveChapter(best);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -190,12 +194,6 @@ export default function PaperWorld() {
     addEventListener("resize", onScroll);
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(decay); };
   }, []);
-
-  // Counter and active chapter follow the word reveal itself, not section
-  // quarters: a chapter becomes current when its first word lights up.
-  const revealedWords = aboutP * ABOUT_REVEAL_TOTAL;
-  // activeChapter is set from the chapter nearest viewport centre (above),
-  // so rail nav, colour theme and the chapter in view never desync.
 
   /* scroll-scrubbed progress for stack / credentials / projects */
   useEffect(() => {
@@ -241,6 +239,48 @@ export default function PaperWorld() {
 
   return (
     <div className="paperworld" ref={rootRef}>
+      {/* section 2 -> 3 handoff: the sentence's dark stage holds while
+          ABOUT assembles, paw prints cross, then a paper sheet rises and
+          covers the screen — the About section continues on that sheet */}
+      <div className="ab-trans" ref={transRef} aria-hidden>
+        <div className="ab-trans-pin">
+          <p className="ab-trans-echo" style={{ opacity: 1 - seg(transP, .02, .3),
+            transform: `translateY(${(-seg(transP, 0, .3) * 54).toFixed(1)}px)` }}>
+            nothing decorative without a <em>job.</em></p>
+          <p className="ab-trans-kicker" style={{ opacity: seg(transP, .08, .3) }}>
+            <span>02</span><i style={{ transform: `scaleX(${seg(transP, .1, .55)})` }} /><span>03</span> world two → three</p>
+          <div className="ab-trans-word">
+            {"ABOUT".split("").map((ch, i) => { const lp = easeOut(seg(transP, .1 + i * .055, .42 + i * .055));
+              return <span key={i} className="ab-trans-mask"><span style={{
+                transform: `translateY(${((1 - lp) * 112).toFixed(1)}%) rotate(${((1 - lp) * -7).toFixed(1)}deg)`,
+                opacity: lp }}>{ch}</span></span>; })}
+            <span className="ab-trans-mask"><em style={{
+              transform: `translateY(${((1 - easeOut(seg(transP, .4, .66))) * 112).toFixed(1)}%) rotate(${((1 - easeOut(seg(transP, .4, .66))) * 6).toFixed(1)}deg)`,
+              opacity: easeOut(seg(transP, .4, .66)) }}>me.</em></span>
+          </div>
+          <span className="ab-trans-obj ato1" style={{ opacity: seg(transP, .3, .5) * (1 - seg(transP, .62, .8)),
+            transform: `rotate(${(-14 + seg(transP, .3, .8) * 70).toFixed(0)}deg) scale(${(.4 + seg(transP, .3, .55) * .6).toFixed(2)})` }}>✳</span>
+          <span className="ab-trans-obj ato2" style={{ opacity: seg(transP, .36, .56) * (1 - seg(transP, .62, .8)),
+            transform: `translateY(${((1 - seg(transP, .36, .7)) * 46).toFixed(0)}px) rotate(${(-8 + seg(transP, .36, .8) * 22).toFixed(0)}deg)` }}>&lt;/&gt;</span>
+          <span className="ab-trans-obj ato3" style={{ opacity: seg(transP, .42, .62) * (1 - seg(transP, .62, .8)),
+            transform: `translate(${(seg(transP, .42, .8) * 54).toFixed(0)}px, ${(-seg(transP, .42, .8) * 54).toFixed(0)}px) scale(${(.5 + seg(transP, .42, .66) * .5).toFixed(2)})` }}>↗</span>
+          <div className="ab-trans-paws">
+            {[0,1,2,3,4,5].map(i => <span key={i} className={`ab-trans-paw paw${i}`}
+              style={{ opacity: seg(transP, .18 + i * .07, .3 + i * .07) * (1 - seg(transP, .66, .84)),
+                transform: `rotate(${i % 2 ? 18 : -14}deg) scale(${(.6 + seg(transP, .18 + i * .07, .34 + i * .07) * .4).toFixed(2)})` }} />)}
+          </div>
+          <div className="ab-trans-sheet" style={{
+            transform: `translateY(${((1 - easeOut(seg(transP, .58, .97))) * 104).toFixed(1)}%) rotate(${((1 - easeOut(seg(transP, .58, .97))) * -1.6).toFixed(2)}deg)` }}>
+            <p className="ab-trans-sheet-k"><span>03</span> about — notes from the desk</p>
+            <p className="ab-trans-sheet-t">Four short notes.<br /><em>Scroll, and they read themselves.</em></p>
+            <div className="ab-trans-sheet-index">
+              {CHAPTERS.map(c => <span key={c.no}><sup>{c.no}</sup>{c.label}</span>)}
+            </div>
+          </div>
+          <p className="ab-trans-meta" style={{ opacity: 1 - seg(transP, .8, .96) }}>
+            <span>{String(Math.round(transP * 100)).padStart(3, "0")}%</span><span>keep scrolling ↓</span></p>
+        </div>
+      </div>
       <section className="ab2" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
         data-chapter={activeChapter}
         style={{ ["--ap" as string]: aboutP, ["--stretch" as string]: stretch }}>
@@ -269,7 +309,7 @@ export default function PaperWorld() {
               <nav className="ab2-nav" aria-label="About chapters">
                 {CHAPTERS.map((c, i) => (
                   <button key={c.no} className={activeChapter === i ? "on" : ""}
-                    onClick={() => document.getElementById(`ab-ch-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+                    onClick={() => document.getElementById(`ab-ch-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
                     <sup>{c.no}</sup><span>{c.label}</span><i aria-hidden>→</i>
                   </button>
                 ))}
@@ -304,31 +344,47 @@ export default function PaperWorld() {
           </aside>
           <div className="ab2-chapters">
             {CHAPTERS.map((c, ci) => {
-              const before = CHAPTER_STARTS[ci];
+              const cp = chapterP[ci];
+              const hp = easeOut(seg(cp, 0, .16));            // heading lands first
+              const wp = seg(cp, .1, .88);                    // then words, one by one
+              const fp = easeOut(seg(cp, .86, .985));         // tag + meter finish it
+              const exit = easeOut(seg(cp, .93, 1));          // card lifts away into the next
+              const words = c.body.split(" ");
+              const revealed = Math.min(words.length, Math.floor(wp * words.length + .0001));
               const active = activeChapter === ci;
               return (
                 <article key={c.no} id={`ab-ch-${ci}`} onPointerMove={spot}
-                  style={{ ["--cp" as string]: chapterP[ci] }}
+                  style={{ ["--cp" as string]: cp, ["--hp" as string]: hp, ["--fp" as string]: fp }}
                   className={`ab2-ch ab2-ch${ci} ${active ? "active" : ""}`}>
-                  <span className="ab2-spot" aria-hidden />
-                  <span className="ab2-bigword" aria-hidden>{c.label}</span>
-                  <div className="ab2-ch-main">
-                    <p className="ab2-ch-no"><span className="ab2-badge">{c.no}</span><span className="ab2-ch-label">{c.label}</span><i aria-hidden>✳</i><span className="ab2-ch-rule" aria-hidden /></p>
-                    <h3>{c.title.split("*").map((part, i) => i % 2
-                      ? <Fragment key={i}><em>{part}</em>{" "}</Fragment>
-                      : part.split(" ").filter(Boolean).map((w, wi) => <Fragment key={`${i}-${wi}`}><span className="ab2-hw" style={{ ["--wi" as string]: wi }}>{w}</span>{" "}</Fragment>))}</h3>
-                    <p className="ab2-body">
-                      {c.body.split(" ").map((w, wi) => {
-                        const gi = before + wi;
-                        const local = Math.min(1, Math.max(0, revealedWords - gi));
-                        const key = w.includes("*");
-                        return <Fragment key={wi}><span className={`ab2-word ${key ? "key" : ""}`}
-                          style={{ opacity: .18 + local * .82, transform: `translateY(${(1 - local) * 16}px) rotate(${(1 - local) * 2.6}deg)`, filter: `blur(${(1 - local) * 2.4}px)` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
-                      })}
-                    </p>
-                    <div className="ab2-ch-foot">
-                      <p className="ab2-tag">{c.tag}</p>
-                      <p className="ab2-egg">{EGGS[ci]}</p>
+                  <div className="ab2-ch-pin">
+                    <span className="ab2-spot" aria-hidden />
+                    <span className="ab2-bigword" aria-hidden>{c.label}</span>
+                    <div className="ab2-ch-main" style={{
+                      transform: `translateY(${(-exit * 52).toFixed(1)}px) scale(${(1 - exit * .035).toFixed(3)}) rotate(${(exit * (ci % 2 ? 1.1 : -1.1)).toFixed(2)}deg)`,
+                      opacity: 1 - exit * .3 }}>
+                      <p className="ab2-ch-no"><span className="ab2-badge">{c.no}</span><span className="ab2-ch-label">{c.label}</span><i aria-hidden>✳</i><span className="ab2-ch-rule" aria-hidden /></p>
+                      <h3>{c.title.split("*").map((part, i) => i % 2
+                        ? <Fragment key={i}><em>{part}</em>{" "}</Fragment>
+                        : part.split(" ").filter(Boolean).map((w, wi) => <Fragment key={`${i}-${wi}`}><span className="ab2-hw" style={{ ["--wi" as string]: wi }}>{w}</span>{" "}</Fragment>))}</h3>
+                      <p className="ab2-body">
+                        {words.map((w, wi) => {
+                          const local = clamp01(wp * words.length - wi);
+                          const key = w.includes("*");
+                          const now = local > 0 && local < 1;
+                          return <Fragment key={wi}><span className={`ab2-word ${key ? "key" : ""} ${now ? "now" : ""}`}
+                            style={{ opacity: .13 + local * .87,
+                              transform: `translateY(${((1 - local) * 18).toFixed(1)}px) rotate(${((1 - local) * 3).toFixed(2)}deg) scale(${(1 + Math.sin(local * Math.PI) * .13).toFixed(3)})`,
+                              filter: `blur(${((1 - local) * 2.6).toFixed(2)}px)` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
+                        })}
+                      </p>
+                      <div className="ab2-ch-foot">
+                        <p className="ab2-tag">{c.tag}</p>
+                        <p className="ab2-egg">{EGGS[ci]}</p>
+                      </div>
+                      <div className="ab2-reveal-meter" aria-hidden>
+                        <span className="ab2-rm-line"><i style={{ transform: `scaleX(${wp})` }} /></span>
+                        <span className="ab2-rm-count">{revealed} / {words.length} words{wp >= 1 ? (ci < 3 ? " — next card ↓" : " — done ↓") : " — keep scrolling"}</span>
+                      </div>
                     </div>
                   </div>
                 </article>
