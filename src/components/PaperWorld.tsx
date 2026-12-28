@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 const GYM = "https://gym-v2-five.vercel.app";
 const GITHUB = "https://github.com/Gurkamxl";
@@ -115,7 +115,12 @@ const CHAPTERS: { no: string; label: string; title: string; body: string; tag: s
     body: "Right now: sharpening this portfolio, turning concept builds into live ones, and looking for the first teams and clients who want products with this much care in them. Honest labels, real users, *nothing decorative without a job.*",
     tag: "available for work" },
 ];
+const CHAPTER_STARTS = CHAPTERS.reduce<number[]>((starts, c, i) => {
+  starts.push(i === 0 ? 0 : starts[i - 1] + CHAPTERS[i - 1].body.split(" ").length);
+  return starts;
+}, []);
 const ABOUT_WORDS = CHAPTERS.reduce((n, c) => n + c.body.split(" ").length, 0);
+const ABOUT_REVEAL_TOTAL = ABOUT_WORDS + 14;
 
 export default function PaperWorld() {
   const [skill, setSkill] = useState<[string, string]>(STACK[0].items[0]);
@@ -153,6 +158,12 @@ export default function PaperWorld() {
     addEventListener("resize", onScroll);
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
+
+  // Counter and active chapter follow the word reveal itself, not section
+  // quarters: a chapter becomes current when its first word lights up.
+  const revealedWords = aboutP * ABOUT_REVEAL_TOTAL;
+  const activeChapter = CHAPTER_STARTS.reduce(
+    (active, start, i) => (i === 0 || revealedWords > start ? i : active), 0);
 
   return (
     <div className="paperworld" ref={rootRef}>
@@ -194,7 +205,7 @@ export default function PaperWorld() {
                 <span style={{ transform: `scaleX(${aboutP})` }} />
               </div>
               <p className="pw-id-chapter" aria-hidden>
-                chapter {CHAPTERS[Math.min(3, Math.floor(aboutP * 4))].no} / 04 — {CHAPTERS[Math.min(3, Math.floor(aboutP * 4))].label}
+                chapter {CHAPTERS[activeChapter].no} / 04 — {CHAPTERS[activeChapter].label}
               </p>
             </div>
             <div className="pw-cat pw-cat-card">
@@ -215,8 +226,8 @@ export default function PaperWorld() {
           <div className="pw-chapters">
             <p className="pw-kicker">03 · ABOUT — KEEP SCROLLING, IT REVEALS</p>
             {CHAPTERS.map((c, ci) => {
-              const before = CHAPTERS.slice(0, ci).reduce((n, x) => n + x.body.split(" ").length, 0);
-              const active = Math.min(3, Math.floor(aboutP * 4)) === ci;
+              const before = CHAPTER_STARTS[ci];
+              const active = activeChapter === ci;
               return (
                 <article key={c.no} className={`pw-chapter ${active ? "active" : ""}`}>
                   <p className="pw-chapter-no"><sup>{c.no}</sup> {c.label} <i aria-hidden>✳</i></p>
@@ -224,10 +235,12 @@ export default function PaperWorld() {
                   <p className="pw-chapter-body">
                     {c.body.split(" ").map((w, wi) => {
                       const gi = before + wi;
-                      const on = aboutP * (ABOUT_WORDS + 14) > gi;
+                      const on = revealedWords > gi;
                       const key = w.startsWith("*") || w.endsWith("*") || w.includes("*");
-                      return <span key={wi} className={`pw-word ${on ? "on" : ""} ${key ? "key" : ""}`}
-                        style={{ transitionDelay: `${(wi % 9) * 18}ms` }}>{w.replaceAll("*", "")} </span>;
+                      // Space sits outside the inline-block span: a trailing
+                      // space inside it collapses and words run together.
+                      return <Fragment key={wi}><span className={`pw-word ${on ? "on" : ""} ${key ? "key" : ""}`}
+                        style={{ transitionDelay: `${(wi % 9) * 18}ms` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
                     })}
                   </p>
                   <p className="pw-chapter-tag">{c.tag}</p>
