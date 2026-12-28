@@ -368,7 +368,9 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           </div>
         )}
         {toast && <div className="r-toast" role="status">{toast}</div>}
-        <p className="r-kicker">06 · WORLD 03 — RETRO ARCADE</p>
+        <span className="r-ghost" aria-hidden>RETRO</span>
+        <span className="r-float rf1" aria-hidden>✦</span><span className="r-float rf2" aria-hidden>♥</span><span className="r-float rf3" aria-hidden>●</span><span className="r-float rf4" aria-hidden>▲</span>
+        <p className="r-kicker">07 · WORLD 03 — RETRO ARCADE</p>
         <h2 className="r-h">Insert coin.<br /><em>Stay a while.</em></h2>
         <p className="r-intro">Four small cabinets, built clean and playable — keyboard or touch. High scores live on your device. The cat went pixel for this world; it insisted.</p>
 
@@ -456,7 +458,9 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       </section>
 
       <section className="contactworld" id="contact" aria-label="Contact Gurkamalpreet Singh">
-        <p className="r-kicker">07 · CONTACT — LAST WORLD, FOR NOW</p>
+        <span className="c-ghost" aria-hidden>HELLO</span>
+        <span className="r-float rf1" aria-hidden>✳</span><span className="r-float rf2" aria-hidden>↗</span><span className="r-float rf3" aria-hidden>●</span>
+        <p className="r-kicker">08 · CONTACT — LAST WORLD, FOR NOW</p>
         <h2 className="c-h">Let&apos;s build<br /><em>something real.</em></h2>
         <p className="c-intro">I am Gurkamalpreet Singh — software engineer, B.E. CSE Cloud Computing 2026, based in India and working remote worldwide. One flagship product already live; the next one could be yours.</p>
         <div className="c-rows">
