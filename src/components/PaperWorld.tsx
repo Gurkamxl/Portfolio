@@ -100,6 +100,23 @@ const PROJECTS: Project[] = [
     stack: "React · Node" },
 ];
 
+
+const CHAPTERS: { no: string; label: string; title: string; body: string; tag: string }[] = [
+  { no: "01", label: "who", title: "Engineer first, *decorator never.*",
+    body: "I am Gurkamalpreet Singh, a software engineer from India. B.E. in Computer Science, specialised in *Cloud Computing* — class of 2026. I build products end to end, database to interface, and I would rather ship one real thing than describe ten imaginary ones.",
+    tag: "India · remote, worldwide" },
+  { no: "02", label: "proof", title: "The proof is *already live.*",
+    body: "A gym management system independent gyms can run members, payments, classes and bookings on — owner console, receptionist roles, public gym website, the whole machine. Not a screenshot. Not a mockup. A product built to be *sold and used.*",
+    tag: "flagship · in production" },
+  { no: "03", label: "how", title: "Motion that *earns its place.*",
+    body: "Every animation here has a job: guide the eye, explain the system, reward curiosity. Terminal first, then kinetic type, then paper, then retro — you typed your way in. That was not a gimmick. That was the *introduction.*",
+    tag: "database → interface" },
+  { no: "04", label: "now", title: "Building in public, *shipping often.*",
+    body: "Right now: sharpening this portfolio, turning concept builds into live ones, and looking for the first teams and clients who want products with this much care in them. Honest labels, real users, *nothing decorative without a job.*",
+    tag: "available for work" },
+];
+const ABOUT_WORDS = CHAPTERS.reduce((n, c) => n + c.body.split(" ").length, 0);
+
 export default function PaperWorld() {
   const [skill, setSkill] = useState<[string, string]>(STACK[0].items[0]);
   const [cred, setCred] = useState<number | null>(null);
@@ -107,6 +124,9 @@ export default function PaperWorld() {
   const [catIdx, setCatIdx] = useState(0);
   const [spin, setSpin] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const aboutRef = useRef<HTMLElement>(null);
+  const [aboutP, setAboutP] = useState(0);
+  const [tilt, setTilt] = useState<[number, number]>([0, 0]);
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
@@ -117,49 +137,110 @@ export default function PaperWorld() {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    const sec = aboutRef.current; if (!sec) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setAboutP(1); return; }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = sec.getBoundingClientRect();
+      const total = Math.max(1, r.height - innerHeight * .72);
+      setAboutP(Math.min(1, Math.max(0, (innerHeight * .72 - r.top) / total)));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+
   return (
     <div className="paperworld" ref={rootRef}>
-      <section className="pw-about" id="about" aria-label="About Gurkamalpreet Singh">
-        <p className="pw-kicker pw-reveal">02 · ABOUT — THE PAPER WORLD</p>
-        <h2 className="pw-h pw-reveal">Engineer first,<br /><em>decorator never.</em></h2>
-        <div className="pw-about-grid">
-          <button className="pw-mono pw-reveal" aria-label="GS monogram — click to spin"
-            onClick={() => setSpin(s => s + 360)}>
-            <span className="pw-mono-in" style={{ transform: `rotate(${spin}deg)` }}>
-              <b>G</b><i>S</i>
-            </span>
-            <span className="pw-mono-ring" aria-hidden />
-            <span className="pw-mono-cap">Fig. 01 — Gurkamalpreet Singh, software engineer, India</span>
-          </button>
-          <div className="pw-story pw-reveal">
-            <p>I am <strong>Gurkamalpreet Singh</strong>, a software engineer from India with a B.E. in Computer Science, specialised in Cloud Computing (2026). I build products end to end — database to interface — and I would rather ship one real thing than describe ten imaginary ones.</p>
-            <p>The proof is already live: a <a href={GYM} target="_blank" rel="noreferrer">gym management system</a> that independent gyms can run their members, payments and bookings on. Everything after it follows the same rule — real users, honest labels, motion that earns its place.</p>
-            <p>This portfolio is built the same way. You typed in a terminal to get here. That was not a gimmick; it was the introduction.</p>
-            <div className="pw-facts">
-              {FACTS.map(([k, v]) => (
-                <p key={k}><span>{k}</span>{v}</p>
-              ))}
+      <div className="pw-handoff" aria-hidden>
+        <span className="pw-handoff-word" style={{ transform: `translateX(${18 - aboutP * 46}%)` }}>ABOUT — ABOUT — ABOUT</span>
+        <span className="pw-handoff-paws">🐾&nbsp;&nbsp;🐾&nbsp;&nbsp;🐾</span>
+        <span className="pw-handoff-note">world 02 → 03 · follow the cat</span>
+      </div>
+      <section className="pw-about" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
+        style={{ ["--ap" as string]: aboutP }}>
+        <span className="pw-about-ghost" aria-hidden style={{ transform: `translateY(${(0.5 - aboutP) * 180}px)` }}>GS</span>
+        <span className="pw-float pf1" aria-hidden>✳</span>
+        <span className="pw-float pf2" aria-hidden>{"</>"}</span>
+        <span className="pw-float pf3" aria-hidden>●</span>
+        <span className="pw-float pf4" aria-hidden>↗</span>
+        <div className="pw-about-layout">
+          <aside className="pw-idcard-wrap">
+            <div className="pw-idcard"
+              onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect();
+                setTilt([((e.clientX - r.left) / r.width - .5) * 10, ((e.clientY - r.top) / r.height - .5) * -8]); }}
+              onPointerLeave={() => setTilt([0, 0])}
+              style={{ transform: `perspective(1100px) rotateY(${tilt[0]}deg) rotateX(${tilt[1]}deg)` }}>
+              <div className="pw-id-top"><span><i className="pw-dot" /> available for work</span><span>EST. 2026</span></div>
+              <button className="pw-id-mono" aria-label="GS monogram — click to spin" onClick={() => setSpin(v => v + 360)}>
+                <span className="pw-id-ring" aria-hidden />
+                <span className="pw-id-gs" style={{ transform: `rotate(${spin}deg)` }}><b>G</b><i>S</i></span>
+                <span className="pw-id-spark" aria-hidden>✳</span>
+              </button>
+              <h2 className="pw-id-name">Gurkamalpreet<br /><em>Singh.</em></h2>
+              <p className="pw-id-role">Software Engineer · Cloud Computing<br />B.E. CSE, 2026 · India</p>
+              <div className="pw-id-facts">
+                {FACTS.map(([k, v]) => <p key={k}><span>{k}</span>{v}</p>)}
+              </div>
+              <div className="pw-id-links">
+                <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a>
+                <a href={GITHUB} target="_blank" rel="noreferrer">github ↗</a>
+              </div>
+              <div className="pw-id-progress" aria-hidden>
+                <span style={{ transform: `scaleX(${aboutP})` }} />
+              </div>
+              <p className="pw-id-chapter" aria-hidden>
+                chapter {CHAPTERS[Math.min(3, Math.floor(aboutP * 4))].no} / 04 — {CHAPTERS[Math.min(3, Math.floor(aboutP * 4))].label}
+              </p>
             </div>
+            <div className="pw-cat pw-cat-card">
+              <button aria-label="cat companion — click for a line" onClick={() => setCatIdx(v => (v + 1) % CAT_LINES.length)}>
+                <svg viewBox="0 0 120 104" fill="none" aria-hidden>
+                  <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+                  <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="3" />
+                  <circle cx="46" cy="52" r="3.4" fill="currentColor" />
+                  <circle cx="74" cy="52" r="3.4" fill="currentColor" />
+                  <path d="M56 64 q4 4 8 0 M60 60 v4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                  <path d="M14 58 h22 M16 68 l20-4 M106 58 H84 M104 68 l-20-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                  <path className="pw-tail" d="M96 84 q20-4 14-24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+              </button>
+              <p key={catIdx}>{CAT_LINES[catIdx]}</p>
+            </div>
+          </aside>
+          <div className="pw-chapters">
+            <p className="pw-kicker">03 · ABOUT — KEEP SCROLLING, IT REVEALS</p>
+            {CHAPTERS.map((c, ci) => {
+              const before = CHAPTERS.slice(0, ci).reduce((n, x) => n + x.body.split(" ").length, 0);
+              const active = Math.min(3, Math.floor(aboutP * 4)) === ci;
+              return (
+                <article key={c.no} className={`pw-chapter ${active ? "active" : ""}`}>
+                  <p className="pw-chapter-no"><sup>{c.no}</sup> {c.label} <i aria-hidden>✳</i></p>
+                  <h3>{c.title.split("*").map((part, i) => i % 2 ? <em key={i}>{part}</em> : part)}</h3>
+                  <p className="pw-chapter-body">
+                    {c.body.split(" ").map((w, wi) => {
+                      const gi = before + wi;
+                      const on = aboutP * (ABOUT_WORDS + 14) > gi;
+                      const key = w.startsWith("*") || w.endsWith("*") || w.includes("*");
+                      return <span key={wi} className={`pw-word ${on ? "on" : ""} ${key ? "key" : ""}`}
+                        style={{ transitionDelay: `${(wi % 9) * 18}ms` }}>{w.replaceAll("*", "")} </span>;
+                    })}
+                  </p>
+                  <p className="pw-chapter-tag">{c.tag}</p>
+                </article>
+              );
+            })}
+            <p className="pw-about-end">That is the short version. <em>The stack is next ↓</em></p>
           </div>
-        </div>
-        <div className="pw-cat pw-reveal">
-          <button aria-label="cat companion — click for a line" onClick={() => setCatIdx(v => (v + 1) % CAT_LINES.length)}>
-            <svg viewBox="0 0 120 104" fill="none" aria-hidden>
-              <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-              <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="3" />
-              <circle cx="46" cy="52" r="3.4" fill="currentColor" />
-              <circle cx="74" cy="52" r="3.4" fill="currentColor" />
-              <path d="M56 64 q4 4 8 0 M60 60 v4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-              <path d="M14 58 h22 M16 68 l20-4 M106 58 H84 M104 68 l-20-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              <path className="pw-tail" d="M96 84 q20-4 14-24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </button>
-          <p key={catIdx}>{CAT_LINES[catIdx]}</p>
         </div>
       </section>
 
       <section className="pw-stack" id="stack" aria-label="Stack and skills">
-        <p className="pw-kicker pw-reveal">03 · STACK — CLICK A TOOL</p>
+        <p className="pw-kicker pw-reveal">04 · STACK — CLICK A TOOL</p>
         <h2 className="pw-h pw-reveal">Tools with <em>a job each.</em></h2>
         <div className="pw-stack-grid">
           <div className="pw-cats pw-reveal">
@@ -187,7 +268,7 @@ export default function PaperWorld() {
       </section>
 
       <section className="pw-creds" id="credentials" aria-label="Credentials">
-        <p className="pw-kicker pw-reveal">04 · CREDENTIALS</p>
+        <p className="pw-kicker pw-reveal">05 · CREDENTIALS</p>
         <h2 className="pw-h pw-reveal">On paper, <em>as well.</em></h2>
         <div className="pw-cred-rows pw-reveal">
           {CREDS.map(([issuer, type, desc], i) => (
@@ -204,7 +285,7 @@ export default function PaperWorld() {
       </section>
 
       <section className="pw-projects" id="projects" aria-label="Projects">
-        <p className="pw-kicker pw-reveal">05 · PROJECTS — CLICK A CARD TO FLIP IT</p>
+        <p className="pw-kicker pw-reveal">06 · PROJECTS — CLICK A CARD TO FLIP IT</p>
         <h2 className="pw-h pw-reveal">One live flagship.<br /><em>Concepts, labelled honestly.</em></h2>
         <p className="pw-proj-intro pw-reveal">No fake clients, no invented metrics. The gym system is real and running; the rest are concept builds in progress, marked as such until they ship.</p>
         <div className="pw-cards">
