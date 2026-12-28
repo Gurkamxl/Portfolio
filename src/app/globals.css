@@ -2593,3 +2593,75 @@ section[id]{scroll-margin-top:18px}
 @media(prefers-reduced-motion:reduce){
  .h-persistnav{transition:none}
 }
+
+/* ===== hero cleanup: same pieces, quieter secondary layers ===== */
+/* background: softer grid, thirds, grain, vignette, scan */
+.h2-hero::before{background:radial-gradient(90% 78% at 50% 44%,transparent 55%,rgba(0,0,0,.5) 100%)}
+.h2-hero::after{opacity:.42}
+.h2-grid{background-image:linear-gradient(rgba(242,232,213,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(242,232,213,.018) 1px,transparent 1px),linear-gradient(rgba(242,232,213,.034) 1px,transparent 1px),linear-gradient(90deg,rgba(242,232,213,.034) 1px,transparent 1px)}
+.h2-grid::before{opacity:.3}
+.h2-grid .vf{animation:h2-vf-quiet 4.5s ease-in-out infinite}
+@keyframes h2-vf-quiet{0%,100%{opacity:.38}50%{opacity:.62}}
+.h2-grid .vf-focus{border-color:rgba(242,232,213,.13)}
+.h2-grid .vf-focus::before,.h2-grid .vf-focus::after{background:rgba(242,232,213,.22)}
+.h2-grid .vf-scan{opacity:.5}
+/* floaters stay, smaller, dimmer, pushed to the edges, gentler bob */
+.h2-floater{filter:drop-shadow(4px 6px 0 rgba(0,0,0,.18)) drop-shadow(0 14px 24px rgba(0,0,0,.24))}
+.h2-floater svg{animation-duration:8s}
+@keyframes h2-floater-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.h2-floater.f1{left:17%;top:16%;width:42px;opacity:.5}
+.h2-floater.f2{right:16%;top:15%;width:66px;opacity:.55}
+.h2-floater.f3{left:20%;bottom:19%;width:46px;opacity:.42}
+.h2-floater.f4{right:20%;bottom:18%;width:38px;opacity:.45}
+.h2-floater.f5{right:9%;top:57%;width:54px;opacity:.36}
+.h2-floater.f6{left:8%;top:59%;width:68px;opacity:.4}
+.h2-floater.f7{left:40%;top:12%;width:24px;opacity:.4}
+.h2-floater.f8{right:39%;bottom:12%;width:28px;opacity:.36}
+/* stop idle bobbing/swaying on text — motion stays on name, GS, floaters, cat */
+.h2-meta{animation:h2-side-in 1s cubic-bezier(.2,.9,.25,1) .35s both;translate:var(--scx,0px) var(--scy,0px);
+ font-size:13px;color:#cdbb98}
+.h2-meta-r{animation-name:h2-side-in-r}
+.h2-meta span{animation:none;color:#8d7c62;font-size:14px}
+.h2-kicker{animation:none}
+.h2-kicker i{width:38px;animation:h2-line-grow 1.4s cubic-bezier(.76,0,.24,1) .3s both}
+.h2-intro{animation:h-intro .6s ease both;margin-top:20px}
+.h2-intro::after{display:none}
+.h2-ctas{margin-top:30px}
+.h2-ctas .h2-btn{animation:none;padding:14px 27px}
+.h2-btn.solid{box-shadow:0 12px 32px rgba(0,0,0,.34)}
+.h2-preview{animation:none;margin-top:24px;min-height:46px;font-size:15.5px;color:#bfae8f}
+.h2-preview .idle{color:#6d5d47;font-size:14.5px}
+.h2-name{text-shadow:0 4px 34px rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.55)}
+/* side index + stack: no rules, smaller, dimmer until hover */
+.h2-side-l button{border-top:0;padding:10px 2px;font-size:14.5px;color:#bfae8f}
+.h2-side-l button:last-child{border-bottom:0}
+.h2-side-l em{animation:none;color:#77664e;font-size:12.5px}
+.h2-side-label{animation:none;color:#6d5d47}
+.h2-stackword{font-size:clamp(1.9rem,2.6vw,2.4rem);color:#cdbb98;min-width:160px;
+ animation:h2-stack-swap .38s cubic-bezier(.2,.9,.25,1) both}
+.h2-stacklist{animation:none;margin-top:12px;font-size:11px;line-height:1.75;color:#8d7c62}
+/* cat smaller, line quieter */
+.h2-cat{animation:none}
+.h2-catsvg{width:104px}
+.h2-catline{animation:h-in .5s ease both;max-width:212px;border-left:1px solid rgba(194,84,42,.65);
+ font-size:15px;color:#cdbb98;margin-bottom:34px}
+/* bottom strip + clock quieter */
+.h2-bottom{animation:none;border-top-color:rgba(242,232,213,.13);padding:18px 0 22px}
+.h2-bottom a,.h2-bottom button{font-size:14px;color:#bfae8f}
+.h2-bottom em{animation:none;color:#77664e}
+.h-clock{animation:none;opacity:.72}
+@media(max-width:1280px){
+ .h2-floater.f1{left:9%}.h2-floater.f2{right:8%}.h2-floater.f3{left:10%}.h2-floater.f4{right:9%}
+}
+@media(max-width:760px){
+ .h2-floater.f1{width:32px;top:15%}.h2-floater.f2{width:48px;top:14%}
+ .h2-floater.f3{width:36px;bottom:27%}.h2-floater.f4{width:30px;bottom:25%}
+ .h2-catsvg{width:76px}
+ .h2-catline{max-width:170px;font-size:13.5px;margin-bottom:20px}
+ .h2-bottom{gap:11px;padding:14px 0 18px}
+}
+@media(max-height:780px) and (min-width:761px){
+ .h2-catsvg{width:88px}
+ .h2-preview{min-height:40px;margin-top:18px}
+ .h2-ctas{margin-top:24px}
+}
