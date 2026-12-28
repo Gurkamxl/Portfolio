@@ -20,8 +20,8 @@ export default function HeroCanvas() {
 
     // GS monogram sculpture: G = open brass arc + crossbar,
     // S = cream tube swept along an S curve, interlocked centre.
-    const brass = new THREE.MeshStandardMaterial({ color: 0xc98f3d, roughness: .32, metalness: .85, transparent: true, opacity: .62 });
-    const cream = new THREE.MeshStandardMaterial({ color: 0xe9dcc2, roughness: .45, metalness: .25, transparent: true, opacity: .56 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xc98f3d, roughness: .32, metalness: .85, transparent: true, opacity: .8 });
+    const cream = new THREE.MeshStandardMaterial({ color: 0xe9dcc2, roughness: .45, metalness: .25, transparent: true, opacity: .74 });
     const gArc = new THREE.Mesh(new THREE.TorusGeometry(1.55, .17, 20, 90, Math.PI * 1.55), brass);
     gArc.rotation.z = Math.PI * .72;
     const gBar = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, 1.15, 16), brass);
@@ -50,7 +50,7 @@ export default function HeroCanvas() {
     const resize = () => { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
       const mobile = w < 760;
-      group.scale.setScalar(mobile ? .78 : 1.12);
+      group.scale.setScalar(mobile ? .82 : 1.18);
       group.position.x = 0; // big, centred behind the name
       group.position.y = mobile ? .55 : .42; };
     resize(); addEventListener("resize", resize);
@@ -60,17 +60,17 @@ export default function HeroCanvas() {
       if (!visible || document.hidden) { raf = window.setTimeout(draw, 300) as unknown as number; return; }
       raf = requestAnimationFrame(draw);
       const t = clock.getElapsedTime(), sp = Math.min(1, scrollY / Math.max(1, innerHeight * .85));
-      px += (tx - px) * .065; py += (ty - py) * .065;
-      group.rotation.y = (reduced ? -.18 : -.18 + Math.sin(t * .34) * .16) + px * 1.05 + sp * .3 + boost * .35;
-      const sc = (innerWidth < 760 ? .78 : 1.12) * (1 + pulse * .12 + Math.sin(t * .6) * .015); group.scale.setScalar(sc);
+      px += (tx - px) * .14; py += (ty - py) * .14;
+      group.rotation.y = (reduced ? -.18 : -.18 + Math.sin(t * .34) * .16) + px * 1.5 + sp * .3 + boost * .35;
+      const sc = (innerWidth < 760 ? .82 : 1.18) * (1 + pulse * .12 + Math.sin(t * .6) * .015); group.scale.setScalar(sc);
       boost *= .96; pulse *= .94;
-      group.rotation.x = .12 + py * .62 + sp * .08;
-      group.rotation.z = -.14 + Math.sin(t * .22) * .03 - px * .16 - sp * .22;
+      group.rotation.x = .12 + py * .95 + sp * .08;
+      group.rotation.z = -.14 + Math.sin(t * .22) * .03 - px * .3 - sp * .22;
       const baseY = innerWidth < 760 ? .55 : .42;
-      group.position.y = baseY + Math.sin(t * .5) * .045 - py * .42 - sp * .6;
-      group.position.x = px * .62 + sp * .4;
-      brass.opacity = .62 - sp * .5; cream.opacity = .56 - sp * .46;
-      key.intensity = 2.4 + Math.sin(t * .8) * .55;
+      group.position.y = baseY + Math.sin(t * .5) * .045 - py * .7 - sp * .6;
+      group.position.x = px * 1.05 + sp * .4;
+      brass.opacity = .8 - sp * .62; cream.opacity = .74 - sp * .58;
+      key.intensity = 2.4 + Math.sin(t * .8) * .55; key.position.set(6 + px * 7, 5 - py * 6, 7);
       renderer.render(scene, camera);
       if (reduced) cancelAnimationFrame(raf);
     };

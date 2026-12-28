@@ -1866,3 +1866,22 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 .h-music-float.escaping:not(.travelled){transform:translate(-40px,9px) rotate(-2deg);
  background:rgba(24,18,13,.45);border-color:rgba(242,232,213,.22)}
 @media(max-width:760px){.h-music-float.escaping:not(.travelled){transform:translate(-6px,4px) rotate(-2deg)}}
+
+/* ===== fix pass: bar ghost, music return, native cursor ===== */
+/* entrance animation must not hold transform/opacity forever (it overrode .gone) */
+.h-top{animation:h2-top-in .9s cubic-bezier(.2,.9,.25,1) backwards;
+ transition:top .5s cubic-bezier(.76,0,.24,1),left .5s cubic-bezier(.76,0,.24,1),right .5s cubic-bezier(.76,0,.24,1),padding .5s cubic-bezier(.76,0,.24,1),background .5s,border-color .5s,border-radius .5s,box-shadow .5s,transform .65s cubic-bezier(.76,0,.24,1),opacity .45s ease,visibility 0s linear 0s}
+/* fully gone after the hero: same capsule geometry, slid out, then visibility off — no ghost */
+.h-top.gone{transform:translateY(calc(-100% - 32px));opacity:0;visibility:hidden;pointer-events:none;
+ transition:top .5s cubic-bezier(.76,0,.24,1),left .5s cubic-bezier(.76,0,.24,1),right .5s cubic-bezier(.76,0,.24,1),padding .5s cubic-bezier(.76,0,.24,1),background .5s,border-color .5s,border-radius .5s,box-shadow .5s,transform .65s cubic-bezier(.76,0,.24,1),opacity .45s ease,visibility 0s linear .7s}
+/* clock keeps clear of the returning music pill at every width */
+.h-top .h-topright{padding-right:clamp(138px,10vw,152px)}
+/* music rides inside the capsule's right end (not over the clock), then travels */
+.h-music-float{transition:transform .85s cubic-bezier(.76,0,.24,1),top .85s cubic-bezier(.76,0,.24,1),right .85s cubic-bezier(.76,0,.24,1),background .5s,border-color .5s,color .3s,box-shadow .5s}
+.h-music-float.escaping:not(.travelled){top:29px;right:calc(clamp(14px,4.7vw,90px) + clamp(20px,2.6vw,36px));
+ transform:rotate(-2deg);background:rgba(24,18,13,.45);border-color:rgba(242,232,213,.22)}
+@media(max-width:760px){
+ .h-top .h-topright{padding-right:104px}
+ .h-music-float.escaping:not(.travelled){top:17px;right:26px;transform:rotate(-2deg)}}
+/* custom dot is the pointer: native cursor never shows alongside it */
+@media(pointer:fine){html,body,body *,body *::before,body *::after{cursor:none!important}}

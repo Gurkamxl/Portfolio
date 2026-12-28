@@ -306,7 +306,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         </div>
       )}
 
-      <header className={`h-top ${scrolled && !pastHero ? "capsule" : ""} ${pastHero ? "gone" : ""}`} aria-hidden={pastHero}>
+      <header className={`h-top ${scrolled || pastHero ? "capsule" : ""} ${pastHero ? "gone" : ""}`} aria-hidden={pastHero} inert={pastHero}>
         <button className="h-logo" title="GS — click to spin" onClick={() => setSpin(s => s + 360)}>
           <span style={{ transform: `rotate(${spin}deg)` }}>GS<i>.</i></span>
         </button>
@@ -336,7 +336,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <span className="h2-floater f2"><CodeObj c="#c2542a" /></span>
             <span className="h2-floater f3"><PawObj c="#f2e8d5" /></span>
             <span className="h2-floater f4"><CursorObj c="#f2e8d5" /></span>
-            <span className="h2-floater f5"><GsObj c="#e8a33d" /></span>
+            <span className="h2-floater f5"><DbObj c="#e8a33d" /></span>
             <span className="h2-floater f6"><TermObj /></span>
             <span className="h2-floater f7"><SparkObj c="#f2e8d5" /></span>
             <span className="h2-floater f8"><PawObj c="#c2542a" /></span>
