@@ -37,11 +37,18 @@ const CREDS: [string, string, string][] = [
   ["HackerRank", "Certification", "Problem-solving under test conditions, verified by HackerRank."],
 ];
 
-const FACTS: [string, string][] = [
-  ["Degree", "B.E. Computer Science — Cloud Computing, 2026"],
-  ["Based", "India · working remote, worldwide"],
-  ["Flagship", "Gym management system — live, in production"],
-  ["Currently", "Building in public, shipping small and often"],
+const FACTS: [string, string, string][] = [
+  ["Degree", "B.E. Computer Science — Cloud Computing, 2026", "Cloud first: deploy it, scale it, keep it up."],
+  ["Based", "India · working remote, worldwide", "IST clock, worldwide hours. Async by default."],
+  ["Flagship", "Gym management system — live, in production", "Real members, real payments, real console."],
+  ["Currently", "Building in public, shipping small and often", "Small ships, often. That is the whole strategy."],
+];
+const ORBIT = ["React", "Next.js", "TypeScript", "Supabase", "Three.js", "Cloud"];
+const EGGS = [
+  "psst — first rule of shipping: ship it.",
+  "the demo is live. go poke it.",
+  "motion with a job, or motion goes home.",
+  "you found the hidden line. cat approves.",
 ];
 
 const CAT_LINES = [
@@ -127,6 +134,10 @@ export default function PaperWorld() {
   const [cred, setCred] = useState<number | null>(null);
   const [flipped, setFlipped] = useState<number | null>(null);
   const [catIdx, setCatIdx] = useState(0);
+  const [factFlip, setFactFlip] = useState<number | null>(null);
+  const [stretch, setStretch] = useState(0);
+  const [term, setTerm] = useState<string[]>(["guest@about:~$ type help"]);
+  const [termIn, setTermIn] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const [aboutP, setAboutP] = useState(0);
@@ -143,9 +154,13 @@ export default function PaperWorld() {
   useEffect(() => {
     const sec = aboutRef.current; if (!sec) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setAboutP(1); return; }
-    let raf = 0;
+    let raf = 0; let lastY = scrollY; let decay = 0;
     const update = () => {
       raf = 0;
+      const v = Math.max(-1, Math.min(1, (scrollY - lastY) / 90)); lastY = scrollY;
+      if (Math.abs(v) > .04) { setStretch(v); cancelAnimationFrame(decay);
+        const fade = () => setStretch(cur => { const n = cur * .82; if (Math.abs(n) > .02) decay = requestAnimationFrame(fade); return Math.abs(n) > .02 ? n : 0; });
+        decay = requestAnimationFrame(fade); }
       const r = sec.getBoundingClientRect();
       const total = Math.max(1, r.height - innerHeight * .72);
       setAboutP(Math.min(1, Math.max(0, (innerHeight * .72 - r.top) / total)));
@@ -154,7 +169,7 @@ export default function PaperWorld() {
     update();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
-    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(decay); };
   }, []);
 
   // Counter and active chapter follow the word reveal itself, not section
@@ -162,6 +177,29 @@ export default function PaperWorld() {
   const revealedWords = aboutP * ABOUT_REVEAL_TOTAL;
   const activeChapter = CHAPTER_STARTS.reduce(
     (active, start, i) => (i === 0 || revealedWords > start ? i : active), 0);
+
+  const runTerm = () => {
+    const cmd = termIn.trim().toLowerCase(); if (!cmd) return;
+    const out: Record<string, string> = {
+      help: "whoami · skills · flagship · contact · cat · clear",
+      whoami: "Gurkamalpreet Singh — software engineer, cloud computing.",
+      skills: ORBIT.join(" · "),
+      flagship: "Gym management system — live at the demo link in the rail.",
+      contact: "GitHub: github.com/Gurkamxl",
+      cat: "meow. (translation: hire him.)",
+    };
+    setTerm(t => cmd === "clear" ? [] : [...t.slice(-4), `guest@about:~$ ${cmd}`, out[cmd] ?? `unknown command: ${cmd} — try help`]);
+    setTermIn("");
+  };
+  const spot = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+    const gx = Math.max(-26, Math.min(26, (e.clientX - r.left - r.width * .82) * .12));
+    const gy = Math.max(-20, Math.min(20, (e.clientY - r.top - r.height * .22) * .12));
+    e.currentTarget.style.setProperty("--gx", `${gx}px`);
+    e.currentTarget.style.setProperty("--gy", `${gy}px`);
+  };
 
   return (
     <div className="paperworld" ref={rootRef}>
@@ -171,7 +209,8 @@ export default function PaperWorld() {
         <span className="ab-handoff-note">world 02 → 03 · the person behind the products</span>
       </div>
       <section className="ab" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
-        style={{ ["--ap" as string]: aboutP }}>
+        data-chapter={activeChapter}
+        style={{ ["--ap" as string]: aboutP, ["--stretch" as string]: stretch }}>
         <div className="ab-top">
           <p className="pw-kicker">03 · ABOUT ME</p>
           <p className="ab-avail"><i /> available for work · India → worldwide</p>
@@ -181,6 +220,12 @@ export default function PaperWorld() {
           <aside className="ab-rail">
             <p className="ab-rail-name">Gurkamalpreet <em>Singh.</em></p>
             <p className="ab-rail-role">Software Engineer<br />Cloud Computing · B.E. CSE 2026</p>
+            <div className="ab-orbit" aria-label="Core skills orbiting the GS monogram">
+              <span className="ab-orbit-core">GS</span>
+              <span className="ab-orbit-ring" aria-hidden>
+                {ORBIT.map((sk, i) => <i key={sk} style={{ ["--a" as string]: `${i * 60}deg` }}><b>{sk}</b></i>)}
+              </span>
+            </div>
             <nav className="ab-rail-nav" aria-label="About chapters">
               {CHAPTERS.map((c, i) => (
                 <button key={c.no} className={activeChapter === i ? "on" : ""}
@@ -189,7 +234,16 @@ export default function PaperWorld() {
                 </button>
               ))}
             </nav>
-            <div className="ab-rail-progress" aria-hidden><span style={{ transform: `scaleY(${aboutP})` }} /></div>
+            <div className="ab-rail-progress" aria-hidden>
+              <span className="ab-rail-fill" style={{ transform: `scaleX(${aboutP})` }} />
+              <span className="ab-rail-paws" style={{ width: `${aboutP * 100}%` }} />
+              <svg className="ab-rail-cat" style={{ left: `${aboutP * 100}%` }} viewBox="0 0 120 104" fill="none">
+                <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" />
+                <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="6" />
+                <circle cx="46" cy="52" r="5" fill="currentColor" /><circle cx="74" cy="52" r="5" fill="currentColor" />
+                <path d="M56 66 q4 4 8 0" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+              </svg>
+            </div>
             <div className="ab-rail-links">
               <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a>
               <a href={GITHUB} target="_blank" rel="noreferrer">github ↗</a>
@@ -214,7 +268,10 @@ export default function PaperWorld() {
               const before = CHAPTER_STARTS[ci];
               const active = activeChapter === ci;
               return (
-                <article key={c.no} id={`ab-ch-${ci}`} className={`ab-chapter ${active ? "active" : ""} ${ci % 2 ? "shift" : ""}`}>
+                <article key={c.no} id={`ab-ch-${ci}`} onPointerMove={spot}
+                  className={`ab-chapter ${active ? "active" : ""} ${ci % 2 ? "shift" : ""}`}>
+                  <span className="ab-spot" aria-hidden />
+                  <span className="ab-egg" aria-hidden>{EGGS[ci]}</span>
                   <span className="ab-ghost" aria-hidden>{c.no}</span>
                   <p className="ab-ch-no"><sup>{c.no}</sup> {c.label} <i aria-hidden>✳</i></p>
                   <h3>{c.title.split("*").map((part, i) => i % 2 ? <em key={i}>{part}</em> : part)}</h3>
@@ -233,8 +290,25 @@ export default function PaperWorld() {
             })}
           </div>
         </div>
-        <div className="ab-facts" aria-label="Quick facts">
-          {FACTS.map(([k, v]) => <p key={k}><span>{k}</span>{v}</p>)}
+        <div className="ab-facts" aria-label="Quick facts — click to flip">
+          {FACTS.map(([k, v, back], i) => (
+            <button key={k} className={`ab-fact ${factFlip === i ? "flipped" : ""}`}
+              aria-expanded={factFlip === i} onClick={() => setFactFlip(factFlip === i ? null : i)}>
+              <span className="ab-fact-in">
+                <span className="ab-fact-face"><em>{k}</em>{v}<i aria-hidden>flip ↻</i></span>
+                <span className="ab-fact-face ab-fact-back"><em>{k} — behind it</em>{back}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="ab-term" aria-label="Mini terminal">
+          <p className="ab-term-head"><i /><i /><i /> about — mini terminal</p>
+          <div className="ab-term-out">{term.map((l, i) => <p key={i}>{l}</p>)}</div>
+          <label className="ab-term-row"><span>guest@about:~$</span>
+            <input value={termIn} onChange={e => setTermIn(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") runTerm(); }}
+              placeholder="help" aria-label="Type a command, try help" />
+          </label>
         </div>
         <p className="ab-end">That is the short version. <em>The stack is next ↓</em></p>
       </section>
