@@ -127,11 +127,9 @@ export default function PaperWorld() {
   const [cred, setCred] = useState<number | null>(null);
   const [flipped, setFlipped] = useState<number | null>(null);
   const [catIdx, setCatIdx] = useState(0);
-  const [spin, setSpin] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const [aboutP, setAboutP] = useState(0);
-  const [tilt, setTilt] = useState<[number, number]>([0, 0]);
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
@@ -167,48 +165,36 @@ export default function PaperWorld() {
 
   return (
     <div className="paperworld" ref={rootRef}>
-      <div className="pw-handoff" aria-hidden>
-        <span className="pw-handoff-word" style={{ transform: `translateX(${18 - aboutP * 46}%)` }}>ABOUT — ABOUT — ABOUT</span>
-        <span className="pw-handoff-paws">🐾&nbsp;&nbsp;🐾&nbsp;&nbsp;🐾</span>
-        <span className="pw-handoff-note">world 02 → 03 · follow the cat</span>
+      <div className="ab-handoff" aria-hidden>
+        <span className="ab-handoff-word" style={{ transform: `translateX(${14 - aboutP * 34}%)` }}>ABOUT ME — ABOUT ME</span>
+        <span className="ab-handoff-badge">03<i>✳</i></span>
+        <span className="ab-handoff-note">world 02 → 03 · the person behind the products</span>
       </div>
-      <section className="pw-about" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
+      <section className="ab" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
         style={{ ["--ap" as string]: aboutP }}>
-        <span className="pw-about-ghost" aria-hidden style={{ transform: `translateY(${(0.5 - aboutP) * 180}px)` }}>GS</span>
-        <span className="pw-float pf1" aria-hidden>✳</span>
-        <span className="pw-float pf2" aria-hidden>{"</>"}</span>
-        <span className="pw-float pf3" aria-hidden>●</span>
-        <span className="pw-float pf4" aria-hidden>↗</span>
-        <div className="pw-about-layout">
-          <aside className="pw-idcard-wrap">
-            <div className="pw-idcard"
-              onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect();
-                setTilt([((e.clientX - r.left) / r.width - .5) * 10, ((e.clientY - r.top) / r.height - .5) * -8]); }}
-              onPointerLeave={() => setTilt([0, 0])}
-              style={{ transform: `perspective(1100px) rotateY(${tilt[0]}deg) rotateX(${tilt[1]}deg)` }}>
-              <div className="pw-id-top"><span><i className="pw-dot" /> available for work</span><span>EST. 2026</span></div>
-              <button className="pw-id-mono" aria-label="GS monogram — click to spin" onClick={() => setSpin(v => v + 360)}>
-                <span className="pw-id-ring" aria-hidden />
-                <span className="pw-id-gs" style={{ transform: `rotate(${spin}deg)` }}><b>G</b><i>S</i></span>
-                <span className="pw-id-spark" aria-hidden>✳</span>
-              </button>
-              <h2 className="pw-id-name">Gurkamalpreet<br /><em>Singh.</em></h2>
-              <p className="pw-id-role">Software Engineer · Cloud Computing<br />B.E. CSE, 2026 · India</p>
-              <div className="pw-id-facts">
-                {FACTS.map(([k, v]) => <p key={k}><span>{k}</span>{v}</p>)}
-              </div>
-              <div className="pw-id-links">
-                <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a>
-                <a href={GITHUB} target="_blank" rel="noreferrer">github ↗</a>
-              </div>
-              <div className="pw-id-progress" aria-hidden>
-                <span style={{ transform: `scaleX(${aboutP})` }} />
-              </div>
-              <p className="pw-id-chapter" aria-hidden>
-                chapter {CHAPTERS[activeChapter].no} / 04 — {CHAPTERS[activeChapter].label}
-              </p>
+        <div className="ab-top">
+          <p className="pw-kicker">03 · ABOUT ME</p>
+          <p className="ab-avail"><i /> available for work · India → worldwide</p>
+        </div>
+        <h2 className="ab-title">Not a bio.<br /><em>A manifesto</em> in four chapters.</h2>
+        <div className="ab-grid">
+          <aside className="ab-rail">
+            <p className="ab-rail-name">Gurkamalpreet <em>Singh.</em></p>
+            <p className="ab-rail-role">Software Engineer<br />Cloud Computing · B.E. CSE 2026</p>
+            <nav className="ab-rail-nav" aria-label="About chapters">
+              {CHAPTERS.map((c, i) => (
+                <button key={c.no} className={activeChapter === i ? "on" : ""}
+                  onClick={() => document.getElementById(`ab-ch-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+                  <sup>{c.no}</sup>{c.label}<i aria-hidden>→</i>
+                </button>
+              ))}
+            </nav>
+            <div className="ab-rail-progress" aria-hidden><span style={{ transform: `scaleY(${aboutP})` }} /></div>
+            <div className="ab-rail-links">
+              <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a>
+              <a href={GITHUB} target="_blank" rel="noreferrer">github ↗</a>
             </div>
-            <div className="pw-cat pw-cat-card">
+            <div className="pw-cat ab-cat">
               <button aria-label="cat companion — click for a line" onClick={() => setCatIdx(v => (v + 1) % CAT_LINES.length)}>
                 <svg viewBox="0 0 120 104" fill="none" aria-hidden>
                   <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
@@ -223,33 +209,34 @@ export default function PaperWorld() {
               <p key={catIdx}>{CAT_LINES[catIdx]}</p>
             </div>
           </aside>
-          <div className="pw-chapters">
-            <p className="pw-kicker">03 · ABOUT — KEEP SCROLLING, IT REVEALS</p>
+          <div className="ab-chapters">
             {CHAPTERS.map((c, ci) => {
               const before = CHAPTER_STARTS[ci];
               const active = activeChapter === ci;
               return (
-                <article key={c.no} className={`pw-chapter ${active ? "active" : ""}`}>
-                  <p className="pw-chapter-no"><sup>{c.no}</sup> {c.label} <i aria-hidden>✳</i></p>
+                <article key={c.no} id={`ab-ch-${ci}`} className={`ab-chapter ${active ? "active" : ""} ${ci % 2 ? "shift" : ""}`}>
+                  <span className="ab-ghost" aria-hidden>{c.no}</span>
+                  <p className="ab-ch-no"><sup>{c.no}</sup> {c.label} <i aria-hidden>✳</i></p>
                   <h3>{c.title.split("*").map((part, i) => i % 2 ? <em key={i}>{part}</em> : part)}</h3>
-                  <p className="pw-chapter-body">
+                  <p className="ab-body">
                     {c.body.split(" ").map((w, wi) => {
                       const gi = before + wi;
                       const on = revealedWords > gi;
-                      const key = w.startsWith("*") || w.endsWith("*") || w.includes("*");
-                      // Space sits outside the inline-block span: a trailing
-                      // space inside it collapses and words run together.
+                      const key = w.includes("*");
                       return <Fragment key={wi}><span className={`pw-word ${on ? "on" : ""} ${key ? "key" : ""}`}
                         style={{ transitionDelay: `${(wi % 9) * 18}ms` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
                     })}
                   </p>
-                  <p className="pw-chapter-tag">{c.tag}</p>
+                  <p className="ab-tag">{c.tag}</p>
                 </article>
               );
             })}
-            <p className="pw-about-end">That is the short version. <em>The stack is next ↓</em></p>
           </div>
         </div>
+        <div className="ab-facts" aria-label="Quick facts">
+          {FACTS.map(([k, v]) => <p key={k}><span>{k}</span>{v}</p>)}
+        </div>
+        <p className="ab-end">That is the short version. <em>The stack is next ↓</em></p>
       </section>
 
       <section className="pw-stack" id="stack" aria-label="Stack and skills">
