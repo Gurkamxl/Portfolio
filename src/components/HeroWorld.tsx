@@ -9,7 +9,7 @@ const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
 const CAT = ["Welcome to world two. Mind the name — it moves.", "Hover the letters. They like attention.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Projects", "Retro", "Contact"] as const;
-const NAV_NO: Record<string,string> = { About:"§03", Projects:"§06", Retro:"§07", Contact:"§08" };
+const NAV_NO: Record<string,string> = { About:"#03", Projects:"#06", Retro:"#07", Contact:"#08" };
 const STACK = ["TypeScript", "React", "Next.js", "Cloud", "Three.js", "Node"];
 const WORK = [
   { n:"01", t:"Gym system", st:"live", ghost:"GYM", cmd:"open gym-system --live", desc:"a real product, running for real gyms — members, payments, bookings, the lot.", cat:"That's the flagship. It is live, go poke it." },
@@ -301,10 +301,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
           {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`h-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%`, ["--i" as string]: i }} />)}
           <div className="h-welcome-text">
-            <div className="h-welcome-corners" aria-hidden><span>● REC</span><span>AF · GS</span><span>WORLD 02 / 03</span><span>§01–§08</span></div><p className="h-welcome-kicker">WORLD 02 / 03 — THE ENGINEER</p>
+            <div className="h-welcome-corners" aria-hidden><span>● REC</span><span>AF · GS</span><span>WORLD 02 / 03</span><span>#01–#08</span></div><p className="h-welcome-kicker">WORLD 02 / 03 — THE ENGINEER</p>
             <h2>Welcome<span>.</span></h2>
-            <p className="h-welcome-sub">the engineer, in person — sections §01 to §08</p>
-            <p className="h-welcome-skip">click / Enter to skip</p>
+            <p className="h-welcome-sub">the engineer, in person — sections #01 to #08</p>
+            <p className="h-welcome-skip">click or press Enter to skip</p>
           </div>
         </div>
       )}

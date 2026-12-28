@@ -494,7 +494,7 @@ export default function TerminalWorld(){
         <div className="welcome-bottom">
           <span className="welcome-quote hide-m">“A wizard is never late.”</span>
           <span className="welcome-paws" aria-hidden><i/><i/><i/></span>
-          <span className="welcome-skip hide-m">Enter / Esc to skip</span>
+          <span className="welcome-skip">press Enter or Esc to skip</span>
         </div>
       </div>}
 

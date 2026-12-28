@@ -3141,3 +3141,100 @@ section[id]{scroll-margin-top:18px}
  .ab2-fact{opacity:1;transform:none;transition:none}
  .ab2-live-k span,.ato-a{animation:none!important}
  .ab-sheet-note,.ab-sheet-orbit,.ab-sheet-quote{transform:none!important;opacity:1!important}}
+
+/* ===== welcomes redo: one scene per world, shared skip pill =====
+   01 terminal window (Gruvbox) · 02 camera viewfinder (ink/Fraunces)
+   03 CRT cabinet (pixel). Loading screen untouched. */
+/* shared skip hint: same pill, same words pattern, every world */
+.welcome-skip,.h-welcome-skip,.r-welcome-skip{
+  display:inline-block;font-family:var(--font-mono),monospace!important;font-size:10.5px!important;
+  letter-spacing:.26em!important;text-transform:uppercase;font-style:normal!important;
+  padding:9px 18px 9px calc(18px + .26em);border-radius:999px;border:1px solid currentColor;
+  background:rgba(0,0,0,.32);backdrop-filter:blur(6px);white-space:nowrap}
+.welcome-skip{color:#d5c4a1}.h-welcome-skip{color:#e9dcc2;margin:34px auto 0}
+.r-welcome-skip{color:#fabd2f!important;margin-top:38px!important}
+/* staggered entrances for hero/retro welcome children */
+.h-welcome-kicker,.h-welcome-text h2,.h-welcome-sub,.h-welcome-skip,
+.r-welcome-pixels,.r-welcome-text p:nth-child(2),.r-welcome-text h2,.r-welcome-sub,.r-welcome-skip{
+  animation:welcome-rise .9s cubic-bezier(.2,.9,.25,1) backwards}
+.h-welcome-kicker{animation-delay:.45s}.h-welcome-text h2{animation-delay:.58s}
+.h-welcome-sub{animation-delay:.78s}.h-welcome-skip{animation-delay:.95s}
+.r-welcome-pixels{animation-delay:.4s}.r-welcome-text p:nth-child(2){animation-delay:.5s}
+.r-welcome-text h2{animation-delay:.62s}.r-welcome-sub{animation-delay:.82s}
+.r-welcome-skip{animation-delay:.98s}
+
+/* --- 01 terminal: the welcome is a shell window on the Gruvbox stage --- */
+.welcome::before{background-image:radial-gradient(rgba(235,219,178,.07) 1px,transparent 1.4px),
+  radial-gradient(720px 460px at 50% 42%,rgba(254,128,25,.13),transparent 68%);
+  background-size:26px 26px,auto}
+.welcome-frame{inset:22px;border:1px solid rgba(184,187,38,.26)}
+.welcome-top{top:40px;left:48px;right:48px;letter-spacing:.26em;font-size:10.5px}
+.welcome-mark{font-size:19px;letter-spacing:-.02em}
+.welcome .welcome-dot{color:#fe8019;text-shadow:0 0 14px rgba(254,128,25,.75)}
+.welcome-text{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(900px,93vw);padding:clamp(30px,5.5vh,54px) clamp(22px,5vw,64px);
+  background:linear-gradient(180deg,rgba(40,40,40,.88),rgba(29,32,33,.92));
+  border:1px solid #504945;box-shadow:12px 14px 0 rgba(121,116,14,.5),0 34px 90px rgba(0,0,0,.55);
+  backdrop-filter:blur(4px)}
+.welcome.lifting .welcome-text{opacity:0;transform:translate(-50%,calc(-50% - 36px))}
+.welcome-text:before{content:"● ● ●   guest@portfolio: ~/welcome";position:absolute;top:0;left:0;right:0;
+  padding:11px 18px;border-bottom:1px dashed #504945;text-align:left;
+  font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.14em;color:#928374}
+.welcome-prompt{margin:26px 0 20px;color:#a89984}
+.welcome-kicker{color:#928374;margin-bottom:14px}
+.welcome-kicker i{background:rgba(184,187,38,.65)}
+.welcome h2{font-size:clamp(58px,10.5vw,132px);color:#fbf1c7;
+  text-shadow:6px 6px 0 rgba(254,128,25,.32),0 18px 50px rgba(0,0,0,.5)}
+.welcome-name{color:#b8bb26;margin-top:24px}
+.welcome-rule i{background:#fe8019;width:72px;height:3px}
+.welcome-ser{color:#d5c4a1;letter-spacing:.05em}
+.welcome-bottom{bottom:40px;left:48px;right:48px}
+.welcome-quote{color:#928374}
+
+/* --- 02 engineer: camera viewfinder over the ink stage --- */
+.h-welcome-text{background:
+  linear-gradient(90deg,transparent calc(33.333% - 1px),rgba(242,232,213,.09) 33.333%,transparent calc(33.333% + 1px)),
+  linear-gradient(90deg,transparent calc(66.666% - 1px),rgba(242,232,213,.09) 66.666%,transparent calc(66.666% + 1px)),
+  linear-gradient(180deg,transparent calc(33.333% - 1px),rgba(242,232,213,.09) 33.333%,transparent calc(33.333% + 1px)),
+  linear-gradient(180deg,transparent calc(66.666% - 1px),rgba(242,232,213,.09) 66.666%,transparent calc(66.666% + 1px)),
+  radial-gradient(820px 520px at 50% 44%,rgba(179,64,30,.16),transparent 68%)}
+.h-welcome-text:before{font-size:min(40vw,30rem);-webkit-text-stroke:1px rgba(232,163,61,.13)}
+.h-welcome-corners{inset:34px clamp(24px,4.5vw,64px);font-size:10.5px;letter-spacing:.24em;color:#c9b48f}
+.h-welcome-corners span:first-child{color:#fb4934;animation:term-blink 1.4s steps(1) infinite}
+.h-welcome-kicker{color:#e8a33d;letter-spacing:.4em;margin-bottom:20px}
+.h-welcome-text h2{font-family:var(--font-display),Georgia,serif;font-weight:560;
+  font-size:clamp(4rem,11vw,8.6rem);letter-spacing:-.025em;color:#f7efdb;
+  padding:.06em .3em .12em;position:relative}
+.h-welcome-text h2:before,.h-welcome-text h2:after{content:"";position:absolute;width:34px;height:34px;pointer-events:none}
+.h-welcome-text h2:before{top:0;left:0;border-top:2.5px solid #e8a33d;border-left:2.5px solid #e8a33d}
+.h-welcome-text h2:after{bottom:0;right:0;border-bottom:2.5px solid #e8a33d;border-right:2.5px solid #e8a33d}
+.h-welcome-text h2 span{color:#e8a33d;text-shadow:0 0 22px rgba(232,163,61,.65)}
+.h-welcome-sub{color:#e9dcc2;font-size:clamp(1.1rem,2.4vw,1.45rem);margin-top:22px}
+
+/* --- 03 retro: CRT cabinet glass --- */
+.r-welcome-text{background:radial-gradient(760px 500px at 50% 46%,rgba(69,39,160,.34),transparent 70%)}
+.r-welcome-text:before{inset:22px;border:3px solid rgba(250,189,47,.5);
+  box-shadow:inset 0 0 110px rgba(69,39,160,.6),inset 0 0 24px rgba(0,0,0,.7),0 0 46px rgba(69,39,160,.4)}
+.r-welcome-text:after{content:"";position:absolute;inset:22px;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.26) 3px 4px),
+  radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.5) 100%)}
+.r-welcome-pixels{color:#b8bb26!important;font-size:15px!important;margin-bottom:26px!important}
+.r-welcome-text p:nth-child(2){color:#fabd2f;letter-spacing:.34em;font-size:11px}
+.r-welcome-text h2{font-size:clamp(3.2rem,9.5vw,7.6rem);color:#fbf1c7;margin-top:22px;
+  text-shadow:5px 5px 0 #4527a0,10px 10px 0 rgba(184,187,38,.38),0 0 44px rgba(250,189,47,.28)}
+.r-welcome-text h2 span{color:#b8bb26;text-shadow:5px 5px 0 #4527a0,0 0 26px rgba(184,187,38,.8)}
+.r-welcome-sub{color:#d9cdf2!important;letter-spacing:.18em!important}
+
+/* About sheet: asterisk sits in the empty middle, never over the intro */
+.ab-sheet-star{left:45%;right:auto;top:14%;font-size:clamp(26px,3.2vw,44px);opacity:.9;z-index:0}
+.ab-sheet-intro{z-index:2}
+@media(max-width:980px){.ab-sheet-star{left:auto;right:6%;top:9%}}
+@media(max-width:640px){
+  .welcome-frame{inset:12px}.welcome-top{left:26px;right:26px;top:26px}
+  .welcome-bottom{left:20px;right:20px;bottom:26px;justify-content:center}
+  .welcome-text{padding:52px 18px 34px}.welcome-prompt{margin-top:8px}
+  .h-welcome-corners{inset:24px 22px}.r-welcome-text:before,.r-welcome-text:after{inset:12px}}
+@media(prefers-reduced-motion:reduce){
+  .h-welcome-kicker,.h-welcome-text h2,.h-welcome-sub,.h-welcome-skip,
+  .r-welcome-pixels,.r-welcome-text p:nth-child(2),.r-welcome-text h2,.r-welcome-sub,.r-welcome-skip,
+  .h-welcome-corners span:first-child{animation:none!important}}
