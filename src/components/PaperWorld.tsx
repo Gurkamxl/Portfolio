@@ -134,10 +134,13 @@ export default function PaperWorld() {
   const [cred, setCred] = useState<number | null>(null);
   const [flipped, setFlipped] = useState<number | null>(null);
   const [catIdx, setCatIdx] = useState(0);
-  const [factFlip, setFactFlip] = useState<number | null>(null);
+  const [factFlip, setFactFlip] = useState<number[]>([]);
   const [stretch, setStretch] = useState(0);
   const [term, setTerm] = useState<string[]>(["guest@about:~$ type help"]);
   const [termIn, setTermIn] = useState("");
+  const [termHist, setTermHist] = useState<string[]>([]);
+  const [histIdx, setHistIdx] = useState(-1);
+  const [activeChapter, setActiveChapter] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const [aboutP, setAboutP] = useState(0);
@@ -161,6 +164,11 @@ export default function PaperWorld() {
       if (Math.abs(v) > .04) { setStretch(v); cancelAnimationFrame(decay);
         const fade = () => setStretch(cur => { const n = cur * .82; if (Math.abs(n) > .02) decay = requestAnimationFrame(fade); return Math.abs(n) > .02 ? n : 0; });
         decay = requestAnimationFrame(fade); }
+      let best = 0; let bestD = Infinity;
+      CHAPTERS.forEach((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return;
+        const cr = el.getBoundingClientRect(); const d = Math.abs(cr.top + cr.height / 2 - innerHeight / 2);
+        if (d < bestD) { bestD = d; best = i; } });
+      setActiveChapter(best);
       const r = sec.getBoundingClientRect();
       const total = Math.max(1, r.height - innerHeight * .72);
       setAboutP(Math.min(1, Math.max(0, (innerHeight * .72 - r.top) / total)));
@@ -175,8 +183,8 @@ export default function PaperWorld() {
   // Counter and active chapter follow the word reveal itself, not section
   // quarters: a chapter becomes current when its first word lights up.
   const revealedWords = aboutP * ABOUT_REVEAL_TOTAL;
-  const activeChapter = CHAPTER_STARTS.reduce(
-    (active, start, i) => (i === 0 || revealedWords > start ? i : active), 0);
+  // activeChapter is set from the chapter nearest viewport centre (above),
+  // so rail nav, colour theme and the chapter in view never desync.
 
   const runTerm = () => {
     const cmd = termIn.trim().toLowerCase(); if (!cmd) return;
@@ -188,7 +196,8 @@ export default function PaperWorld() {
       contact: "GitHub: github.com/Gurkamxl",
       cat: "meow. (translation: hire him.)",
     };
-    setTerm(t => cmd === "clear" ? [] : [...t.slice(-4), `guest@about:~$ ${cmd}`, out[cmd] ?? `unknown command: ${cmd} — try help`]);
+    setTermHist(h => [cmd, ...h].slice(0, 30)); setHistIdx(-1);
+    setTerm(t => cmd === "clear" ? [] : [...t.slice(-14), `guest@about:~$ ${cmd}`, out[cmd] ?? `unknown command: ${cmd} — try help`]);
     setTermIn("");
   };
   const spot = (e: React.PointerEvent<HTMLElement>) => {
@@ -222,8 +231,11 @@ export default function PaperWorld() {
             <p className="ab-rail-role">Software Engineer<br />Cloud Computing · B.E. CSE 2026</p>
             <div className="ab-orbit" aria-label="Core skills orbiting the GS monogram">
               <span className="ab-orbit-core">GS</span>
-              <span className="ab-orbit-ring" aria-hidden>
-                {ORBIT.map((sk, i) => <i key={sk} style={{ ["--a" as string]: `${i * 60}deg` }}><b>{sk}</b></i>)}
+              <span className="ab-orbit-ring">
+                {ORBIT.map((sk, i) => <i key={sk} style={{ ["--a" as string]: `${i * 60}deg` }}>
+                  <button type="button" style={{ ["--a" as string]: `${i * 60}deg` }} aria-label={`${sk} — see it in the stack`}
+                    onClick={() => { const found = STACK.flatMap(g => g.items).find(([n]) => n.startsWith(sk) || sk.startsWith(n.split(" ")[0]));
+                      if (found) setSkill(found); document.getElementById("stack")?.scrollIntoView({ behavior: "smooth" }); }}>{sk}</button></i>)}
               </span>
             </div>
             <nav className="ab-rail-nav" aria-label="About chapters">
@@ -237,7 +249,7 @@ export default function PaperWorld() {
             <div className="ab-rail-progress" aria-hidden>
               <span className="ab-rail-fill" style={{ transform: `scaleX(${aboutP})` }} />
               <span className="ab-rail-paws" style={{ width: `${aboutP * 100}%` }} />
-              <svg className="ab-rail-cat" style={{ left: `${aboutP * 100}%` }} viewBox="0 0 120 104" fill="none">
+              <svg className="ab-rail-cat" style={{ left: `clamp(16px, ${aboutP * 100}%, calc(100% - 16px))` }} viewBox="0 0 120 104" fill="none">
                 <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" />
                 <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="6" />
                 <circle cx="46" cy="52" r="5" fill="currentColor" /><circle cx="74" cy="52" r="5" fill="currentColor" />
@@ -260,7 +272,7 @@ export default function PaperWorld() {
                   <path className="pw-tail" d="M96 84 q20-4 14-24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                 </svg>
               </button>
-              <p key={catIdx}>{CAT_LINES[catIdx]}</p>
+              <p key={catIdx} className="ab-cat-bubble">{CAT_LINES[catIdx]}</p>
             </div>
           </aside>
           <div className="ab-chapters">
@@ -292,8 +304,8 @@ export default function PaperWorld() {
         </div>
         <div className="ab-facts" aria-label="Quick facts — click to flip">
           {FACTS.map(([k, v, back], i) => (
-            <button key={k} className={`ab-fact ${factFlip === i ? "flipped" : ""}`}
-              aria-expanded={factFlip === i} onClick={() => setFactFlip(factFlip === i ? null : i)}>
+            <button key={k} className={`ab-fact ${factFlip.includes(i) ? "flipped" : ""}`}
+              aria-expanded={factFlip.includes(i)} onClick={() => setFactFlip(f => f.includes(i) ? f.filter(x => x !== i) : [...f, i])}>
               <span className="ab-fact-in">
                 <span className="ab-fact-face"><em>{k}</em>{v}<i aria-hidden>flip ↻</i></span>
                 <span className="ab-fact-face ab-fact-back"><em>{k} — behind it</em>{back}</span>
@@ -306,7 +318,9 @@ export default function PaperWorld() {
           <div className="ab-term-out">{term.map((l, i) => <p key={i}>{l}</p>)}</div>
           <label className="ab-term-row"><span>guest@about:~$</span>
             <input value={termIn} onChange={e => setTermIn(e.target.value)}
-              onKeyDown={e => { if (e.key === "Enter") runTerm(); }}
+              onKeyDown={e => { if (e.key === "Enter") runTerm();
+                else if (e.key === "ArrowUp") { e.preventDefault(); const n = Math.min(histIdx + 1, termHist.length - 1); if (n >= 0) { setHistIdx(n); setTermIn(termHist[n]); } }
+                else if (e.key === "ArrowDown") { e.preventDefault(); const n = histIdx - 1; setHistIdx(n); setTermIn(n >= 0 ? termHist[n] : ""); } }}
               placeholder="help" aria-label="Type a command, try help" />
           </label>
         </div>
