@@ -81,12 +81,12 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     const io = new IntersectionObserver(es => {
       if (!es[0].isIntersecting) return; io.disconnect();
       setWelcome(true);
-      timers.push(setTimeout(() => setLifting(true), 2100));
-      timers.push(setTimeout(() => { setWelcome(false); setLifting(false); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} }, 3350));
+      timers.push(setTimeout(() => setLifting(true), 2300));
+      timers.push(setTimeout(() => { setWelcome(false); setLifting(false); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} }, 3100));
     }, { threshold: 0.25 });
     io.observe(el); return () => { io.disconnect(); timers.forEach(clearTimeout); };
   }, []);
-  const skipWelcome = () => { setWelcome(false); setLifting(false); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} };
+  const skipWelcome = () => { setLifting(true); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} setTimeout(() => { setWelcome(false); setLifting(false); }, 520); };
 
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 3200); };
   const bumpHi = useCallback((id: GameId, v: number) => {

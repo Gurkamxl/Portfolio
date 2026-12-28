@@ -211,9 +211,9 @@ export default function TerminalWorld(){
     const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); enter(); } };
     window.addEventListener("keydown",key); return ()=>window.removeEventListener("keydown",key); },[phase]); // eslint-disable-line
   useEffect(()=>{ if(phase!=="welcome")return; setLifting(false);
-    const t1=setTimeout(()=>setLifting(true),2450);
-    const t2=setTimeout(finishWelcome,3700);
-    const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); finishWelcome(); } };
+    const t1=setTimeout(()=>setLifting(true),2300);
+    const t2=setTimeout(finishWelcome,3100);
+    const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); setLifting(true); setTimeout(finishWelcome,520); } };
     window.addEventListener("keydown",key);
     return ()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener("keydown",key);}; },[phase,finishWelcome]);
   useEffect(()=>{ if(phase==="terminal"&&pendingTour.current){ pendingTour.current=false; const t=setTimeout(()=>startTourRef.current(),350); return ()=>clearTimeout(t);} },[phase]);
