@@ -9,6 +9,7 @@ const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
 const CAT = ["Welcome to world two. Mind the name — it moves.", "Hover the letters. They like attention.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Projects", "Retro", "Contact"] as const;
+const NAV_NO: Record<string,string> = { About:"03", Projects:"06", Retro:"07", Contact:"08" };
 const STACK = ["TypeScript", "React", "Next.js", "Cloud", "Three.js", "Node"];
 const WORK = [
   { n:"01", t:"Gym system", st:"live", ghost:"GYM", cmd:"open gym-system --live", desc:"a real product, running for real gyms — members, payments, bookings, the lot.", cat:"That's the flagship. It is live, go poke it." },
@@ -311,7 +312,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <span style={{ transform: `rotate(${spin}deg)` }}>GS<i>.</i></span>
         </button>
         <nav className="h-nav" aria-label="sections">
-          {NAV.map((n, i) => <button key={n} onClick={e => { navGo(n); e.currentTarget.blur(); }}><sup>0{i + 1}</sup><Rolling text={n} /></button>)}
+          {NAV.map((n) => <button key={n} onClick={e => { navGo(n); e.currentTarget.blur(); }}><sup>{NAV_NO[n]}</sup><Rolling text={n} /></button>)}
         </nav>
         <div className="h-topright">
           <span className="h-clock" title="India time">{clock} IST</span>
@@ -453,8 +454,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   <span style={{ opacity: settled(0) * .9 }}>I build{" "}</span>
                   {PHRASES.map((ph, i) => (
                     <span key={i} style={{ opacity: settled(i) * (i === active ? .95 : .5) }}>
-                      {ph.t.toLowerCase().split(" ").map((w, wi) => (
-                        <b key={wi} style={w === ph.key.toLowerCase() ? { color: onLight ? (i === 0 ? "#f7ead2" : "#c2542a") : "#e8a33d" } : undefined}>{w}</b>
+                      {ph.t.toLowerCase().split(" ").map((w, wi, arr) => (
+                        <span key={wi}><b style={w === ph.key.toLowerCase() ? { color: onLight ? (i === 0 ? "#f7ead2" : "#c2542a") : "#e8a33d" } : undefined}>{w}</b>{wi < arr.length - 1 ? " " : ""}</span>
                       ))}{" "}
                     </span>
                   ))}
@@ -562,6 +563,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <RetroWorld onBack={() => { stopMusic(); onBack(); }} />
       </main>
 
+      <nav className={`h-persistnav ${pastHero ? "show" : ""}`} aria-label="sections" aria-hidden={!pastHero} inert={!pastHero}>
+        {NAV.map((n) => <button key={n} onClick={e => { navGo(n); e.currentTarget.blur(); }}><sup>{NAV_NO[n]}</sup>{n}</button>)}
+      </nav>
       <div className="h-progress" aria-hidden>
         <span>02</span><i><b style={{ transform: `scaleY(${progress / 100})` }} /></i>
       </div>

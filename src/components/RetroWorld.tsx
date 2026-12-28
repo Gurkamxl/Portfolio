@@ -375,16 +375,21 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         <p className="r-intro">Four small cabinets, built clean and playable — keyboard or touch. High scores live on your device. The cat went pixel for this world; it insisted.</p>
 
         <div className="r-cabinets" role="tablist" aria-label="choose a game">
-          {GAMES.map(g => (
-            <button key={g.id} role="tab" aria-selected={game === g.id}
-              className={`r-cab ${game === g.id ? "on" : ""}`} onClick={() => pickGame(g.id)}>
+          {GAMES.map((g, gi) => (
+            <button key={g.id} role="tab" id={`r-tab-${g.id}`} aria-selected={game === g.id}
+              aria-controls="r-panel" tabIndex={game === g.id ? 0 : -1}
+              className={`r-cab ${game === g.id ? "on" : ""}`} onClick={() => pickGame(g.id)}
+              onKeyDown={e => { if (!["ArrowRight","ArrowLeft","Home","End"].includes(e.key)) return; e.preventDefault();
+                const n = e.key === "Home" ? 0 : e.key === "End" ? GAMES.length - 1
+                  : (gi + (e.key === "ArrowRight" ? 1 : -1) + GAMES.length) % GAMES.length;
+                pickGame(GAMES[n].id); requestAnimationFrame(() => document.getElementById(`r-tab-${GAMES[n].id}`)?.focus()); }}>
               <sup>{g.n}</sup><span>{g.title}</span><em>hi {hi[g.id]}</em>
             </button>
           ))}
         </div>
 
         <div className="r-stage">
-          <div className="r-screen">
+          <div className="r-screen" role="tabpanel" id="r-panel" aria-labelledby={`r-tab-${game}`}>
             <div className="r-hud">
               <span>{GAMES.find(g => g.id === game)?.title}</span>
               <span>score <b>{score}</b></span>
@@ -469,6 +474,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           <button onClick={onBack}><sup>03</sup><span>Back to the terminal</span><em>type `contact` there too →</em></button>
           <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>04</sup><span>Back to the name</span><em>world two, the engineer ↑</em></button>
         </div>
+        <p className="c-note">No public email here — GitHub is the fastest route in, and the cat reads everything first.</p>
         <p className="c-quote">“Believe in the me that believes in you.” <span>— and then check the GitHub. Proof beats quotes.</span></p>
         <footer className="c-footer">
           <button className="c-logo" title="GS — click" onClick={() => showToast("GS. Gurkamalpreet Singh. That is the whole brand.")}>GS<i>.</i></button>

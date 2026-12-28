@@ -187,7 +187,8 @@ export default function TerminalWorld(){
   useEffect(()=>{
     const rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches; setReduced(rm);
     const force=new URLSearchParams(location.search).has("welcome");
-    let visited=false; try{ visited=localStorage.getItem("gs-terminal-visited")==="1"; }catch{}
+    let visited=false, entered=false; try{ visited=localStorage.getItem("gs-terminal-visited")==="1"; entered=localStorage.getItem("gs-entered")==="1"; }catch{}
+    if(entered&&!force){ enteredRef.current=true; setPhase("entered"); return; }
     if(visited&&!force&&!rm){ setPhase("terminal"); return; }
     if(rm){ setPhase("terminal"); return; }
     let p=0; const iv=setInterval(()=>{ p+=Math.random()*16+7; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setPhase("welcome"),220);} setBootPct(Math.floor(p)); },110);
@@ -280,7 +281,8 @@ export default function TerminalWorld(){
     L(<span><b>Gurkamalpreet Singh</b> <span className="c-gray">— Software Engineer</span></span>),
     L(<><span className="c-gray">Type </span><button className="cmdlink" onClick={()=>runRef.current("help")}>help</button><span className="c-gray"> to explore, or </span><span className="c-green">Enter</span><span className="c-gray"> to go inside. Secrets: </span><span className="c-purple">fortune · rules · quote · ls -la</span></>)]); },[]); // eslint-disable-line
 
-  const enter=useCallback(()=>{ tourToken.current++; stopBlips(); setMusic(false); setMusicState(false); enteredRef.current=true; setPhase("entered"); },[]);
+  const enter=useCallback(()=>{ tourToken.current++; stopBlips(); setMusic(false); setMusicState(false); enteredRef.current=true;
+    try{ localStorage.setItem("gs-entered","1"); localStorage.setItem("gs-terminal-visited","1"); }catch{} setPhase("entered"); },[]);
   const toggleMusic=(on?:boolean)=>{ const v=on??!music; setMusicState(v); setMusic(v); };
   const toggleKeys=()=>{ if(keysOn&&soundReady){ keysEnabled=false; setKeysOn(false); stopBlips(); return; }
     keysEnabled=true; setKeysOn(true);
@@ -439,7 +441,7 @@ export default function TerminalWorld(){
   const clockStr=`${String(clockMode===1?((h24+11)%12)+1:h24).padStart(2,"0")}:${ip("minute")}:${ip("second")}`;
   const dateStr=now?now.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",year:"numeric"}):"India";
 
-  if(phase==="entered") return <HeroWorld onBack={()=>{enteredRef.current=false; setPhase("terminal");}} />;
+  if(phase==="entered") return <HeroWorld onBack={()=>{enteredRef.current=false; try{localStorage.removeItem("gs-entered");}catch{} setPhase("terminal");}} />;
 
   return (
     <main className="termworld" onClick={e=>{ const t=e.target as HTMLElement;

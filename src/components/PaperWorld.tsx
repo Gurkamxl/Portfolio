@@ -150,7 +150,7 @@ export default function PaperWorld() {
     const root = rootRef.current; if (!root) return;
     const els = root.querySelectorAll(".pw-reveal,.pw-cat-group,.pw-cred,.pw-card");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("in")); return; }
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .04, rootMargin: "0px 0px 18% 0px" });
     els.forEach(e => io.observe(e));
     return () => io.disconnect();
   }, []);
@@ -337,8 +337,8 @@ export default function PaperWorld() {
                   <div className="ab2-ch-main">
                     <p className="ab2-ch-no"><span className="ab2-badge">{c.no}</span><span className="ab2-ch-label">{c.label}</span><i aria-hidden>✳</i><span className="ab2-ch-rule" aria-hidden /></p>
                     <h3>{c.title.split("*").map((part, i) => i % 2
-                      ? <em key={i}>{part}</em>
-                      : part.split(" ").filter(Boolean).map((w, wi) => <span key={`${i}-${wi}`} className="ab2-hw" style={{ ["--wi" as string]: wi }}>{w} </span>))}</h3>
+                      ? <Fragment key={i}><em>{part}</em>{" "}</Fragment>
+                      : part.split(" ").filter(Boolean).map((w, wi) => <Fragment key={`${i}-${wi}`}><span className="ab2-hw" style={{ ["--wi" as string]: wi }}>{w}</span>{" "}</Fragment>))}</h3>
                     <p className="ab2-body">
                       {c.body.split(" ").map((w, wi) => {
                         const gi = before + wi;
@@ -401,9 +401,9 @@ export default function PaperWorld() {
         <h2 className="pw-h pw-reveal">Tools with <em>a job each.</em></h2>
         <div className="pw-stack-grid">
           <div className="pw-cats pw-reveal">
-            {STACK.map(g => (
+            {STACK.map((g, gi) => (
               <div key={g.cat} className="pw-cat-group">
-                <p className="pw-cat-name">{g.cat} <em>— {g.note}</em></p>
+                <p className="pw-cat-name"><sup>04.{gi + 1}</sup> {g.cat} <em>— {g.note}</em></p>
                 <div className="pw-skills">
                   {g.items.map(([name, desc]) => (
                     <button key={name} className={skill[0] === name ? "on" : ""}
@@ -452,16 +452,15 @@ export default function PaperWorld() {
         <div className="pw-cards">
           {PROJECTS.map((p, i) => (
             <div key={p.name} style={{ ["--i" as string]: i % 3 }} className={`pw-card ${flipped === i ? "flipped" : ""} ${p.live ? "live" : ""}`}>
-              <div className="pw-card-in" role="button" tabIndex={0} aria-expanded={flipped === i}
-                aria-label={`${p.name} — ${p.status}. Activate to flip for details.`}
-                onClick={() => setFlipped(flipped === i ? null : i)}
-                onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped(flipped === i ? null : i); } }}>
+              <div className="pw-card-in" onClick={() => setFlipped(flipped === i ? null : i)}>
                 <span className="pw-face pw-front" aria-hidden={flipped === i}>
                   <span className="pw-card-top"><sup>{String(i + 1).padStart(2, "0")}</sup><em>{p.status}</em></span>
                   <span className="pw-card-ghost" aria-hidden>{p.name.split(" ")[0]}</span>
                   <span className="pw-card-name">{p.name}</span>
                   <span className="pw-card-line">{p.line}</span>
-                  <span className="pw-card-flip">flip for details ↻</span>
+                  <button type="button" className="pw-card-flip" aria-expanded={flipped === i}
+                    aria-label={`${p.name} — flip for details`}
+                    onClick={e => { e.stopPropagation(); setFlipped(flipped === i ? null : i); }}>flip for details ↻</button>
                 </span>
                 <span className="pw-face pw-back" aria-hidden={flipped !== i}>
                   <span className="pw-card-desc">{p.back}</span>
@@ -470,6 +469,9 @@ export default function PaperWorld() {
                   {p.href
                     ? <a href={p.href} target="_blank" rel="noreferrer" tabIndex={flipped === i ? 0 : -1} onClick={e => e.stopPropagation()}>{p.name === "This Portfolio" ? "GitHub ↗" : "Open live demo ↗"}</a>
                     : <span className="pw-card-status">Concept — not live yet, and it says so.</span>}
+                  <button type="button" className="pw-card-flip pw-card-unflip" aria-expanded={flipped === i}
+                    aria-label={`${p.name} — flip back`}
+                    onClick={e => { e.stopPropagation(); setFlipped(null); }}>flip back ↩</button>
                 </span>
               </div>
             </div>
