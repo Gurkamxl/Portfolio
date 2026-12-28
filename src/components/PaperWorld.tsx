@@ -231,141 +231,167 @@ export default function PaperWorld() {
     e.currentTarget.style.setProperty("--gy", `${gy}px`);
   };
 
+  const tilt = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - .5) * -7}deg`);
+    e.currentTarget.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - .5) * 9}deg`);
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+  const untilt = (e: React.PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.setProperty("--rx", "0deg");
+    e.currentTarget.style.setProperty("--ry", "0deg");
+  };
+
   return (
     <div className="paperworld" ref={rootRef}>
-      <div className="ab-handoff" aria-hidden>
-        <span className="ab-handoff-word" style={{ transform: `translateX(${14 - aboutP * 34}%)` }}>ABOUT ME — ABOUT ME</span>
-        <span className="ab-handoff-badge">03<i>✳</i></span>
-        <span className="ab-handoff-note">world 02 → 03 · the person behind the products</span>
-      </div>
-      <section className="ab" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
+      <section className="ab2" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
         data-chapter={activeChapter}
         style={{ ["--ap" as string]: aboutP, ["--stretch" as string]: stretch }}>
-        <div className="ab-floaters" aria-hidden>
-          <span className="ab-fl fl1">✳</span><span className="ab-fl fl2">&lt;/&gt;</span>
-          <span className="ab-fl fl3">●</span><span className="ab-fl fl4">↗</span>
-          <span className="ab-fl fl5">{"{ }"}</span><span className="ab-fl fl6">✦</span>
+        <div className="ab2-bg" aria-hidden>
+          <span className="ab2-bgword" style={{ transform: `translateX(${6 - aboutP * 22}%)` }}>ENGINEER — ENGINEER — ENGINEER</span>
+          <span className="ab2-fl f1">✳</span><span className="ab2-fl f2">&lt;/&gt;</span>
+          <span className="ab2-fl f3">●</span><span className="ab2-fl f4">↗</span>
+          <span className="ab2-fl f5">{"{ }"}</span><span className="ab2-fl f6">✦</span>
         </div>
-        <div className="ab-top">
-          <p className="pw-kicker">03 · ABOUT ME</p>
-          <p className="ab-avail"><i /> available for work · India → worldwide</p>
+        <div className="ab2-head">
+          <p className="ab2-kicker"><span>03</span> ABOUT ME — THE PERSON BEHIND THE PRODUCTS</p>
+          <p className="ab2-avail"><i /> available for work · India → worldwide</p>
         </div>
-        <h2 className="ab-title">Not a bio.<br /><em>A manifesto</em> in four chapters.</h2>
-        <div className="ab-grid">
-          <aside className="ab-rail">
-            <p className="ab-rail-name">Gurkamalpreet <em>Singh.</em></p>
-            <p className="ab-rail-role">Software Engineer<br />Cloud Computing · B.E. CSE 2026</p>
-            <div className="ab-orbit" aria-label="Core skills orbiting the GS monogram">
-              <span className="ab-orbit-core">GS</span>
-              <span className="ab-orbit-ring">
-                {ORBIT.map((sk, i) => <i key={sk} style={{ ["--a" as string]: `${i * 60}deg` }}>
-                  <button type="button" style={{ ["--a" as string]: `${i * 60}deg` }} aria-label={`${sk} — see it in the stack`}
-                    onClick={() => { const found = STACK.flatMap(g => g.items).find(([n]) => n.startsWith(sk) || sk.startsWith(n.split(" ")[0]));
-                      if (found) setSkill(found); document.getElementById("stack")?.scrollIntoView({ behavior: "smooth" }); }}>{sk}</button></i>)}
-              </span>
-            </div>
-            <nav className="ab-rail-nav" aria-label="About chapters">
-              {CHAPTERS.map((c, i) => (
-                <button key={c.no} className={activeChapter === i ? "on" : ""}
-                  onClick={() => document.getElementById(`ab-ch-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}>
-                  <sup>{c.no}</sup>{c.label}<i aria-hidden>→</i>
+        <h2 className="ab2-title">
+          <span className="ab2-tline"><span>Not a bio.</span></span>
+          <span className="ab2-tline"><span><em>A manifesto</em> in</span></span>
+          <span className="ab2-tline"><span>four chapters.</span></span>
+        </h2>
+        <div className="ab2-strip" aria-hidden>
+          <div className="ab2-strip-in">
+            {[0,1].map(k => <span key={k}>who ✳ proof ✳ how ✳ now ✳ database → interface ✳ motion with a job ✳ ship it ✳&nbsp;</span>)}
+          </div>
+        </div>
+        <div className="ab2-grid">
+          <aside className="ab2-cardwrap">
+            <div className="ab2-card" onPointerMove={tilt} onPointerLeave={untilt}>
+              <span className="ab2-card-shine" aria-hidden />
+              <div className="ab2-card-top">
+                <span className="ab2-card-badge">GS<i>.</i></span>
+                <span className="ab2-card-status"><i /> open to work</span>
+              </div>
+              <p className="ab2-card-name">Gurkamalpreet<br /><em>Singh.</em></p>
+              <p className="ab2-card-role">Software Engineer<br />B.E. CSE · Cloud Computing · 2026</p>
+              <div className="ab2-orbit" aria-label="Core skills orbiting the GS monogram">
+                <span className="ab2-orbit-ring2" aria-hidden />
+                <span className="ab2-orbit-core">GS</span>
+                <span className="ab2-orbit-ring">
+                  {ORBIT.map((sk, i) => <i key={sk} style={{ ["--a" as string]: `${i * 60}deg` }}>
+                    <button type="button" style={{ ["--a" as string]: `${i * 60}deg` }} aria-label={`${sk} — see it in the stack`}
+                      onClick={() => { const found = STACK.flatMap(g => g.items).find(([n]) => n.startsWith(sk) || sk.startsWith(n.split(" ")[0]));
+                        if (found) setSkill(found); document.getElementById("stack")?.scrollIntoView({ behavior: "smooth" }); }}>{sk}</button></i>)}
+                </span>
+              </div>
+              <nav className="ab2-nav" aria-label="About chapters">
+                {CHAPTERS.map((c, i) => (
+                  <button key={c.no} className={activeChapter === i ? "on" : ""}
+                    onClick={() => document.getElementById(`ab-ch-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+                    <sup>{c.no}</sup><span>{c.label}</span><i aria-hidden>→</i>
+                  </button>
+                ))}
+              </nav>
+              <div className="ab2-progress" aria-hidden>
+                <span className="ab2-prog-track" />
+                <span className="ab2-prog-fill" style={{ transform: `scaleX(${aboutP})` }} />
+                <span className="ab2-prog-paws" style={{ width: `${aboutP * 100}%` }} />
+                <span className="ab2-prog-cat" style={{ left: `clamp(18px, ${aboutP * 100}%, calc(100% - 18px))` }}>
+                  <svg viewBox="0 0 120 104" fill="none"><path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="7" strokeLinejoin="round" /><ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="7" /><circle cx="46" cy="52" r="5.5" fill="currentColor" /><circle cx="74" cy="52" r="5.5" fill="currentColor" /><path d="M56 66 q4 4 8 0" stroke="currentColor" strokeWidth="6" strokeLinecap="round" /></svg>
+                </span>
+                <span className="ab2-prog-pct">{String(Math.round(aboutP * 100)).padStart(2, "0")}%</span>
+              </div>
+              <div className="ab2-links">
+                <a className="solid" href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a>
+                <a href={GITHUB} target="_blank" rel="noreferrer">github ↗</a>
+              </div>
+              <div className="ab2-cat">
+                <button aria-label="cat companion — click for a line" onClick={() => setCatIdx(v => (v + 1) % CAT_LINES.length)}>
+                  <svg viewBox="0 0 120 104" fill="none" aria-hidden>
+                    <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="3.4" strokeLinejoin="round" />
+                    <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="3.4" />
+                    <circle cx="46" cy="52" r="3.6" fill="currentColor" /><circle cx="74" cy="52" r="3.6" fill="currentColor" />
+                    <path d="M56 64 q4 4 8 0 M60 60 v4" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+                    <path d="M14 58 h22 M16 68 l20-4 M106 58 H84 M104 68 l-20-4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                    <path className="pw-tail" d="M96 84 q20-4 14-24" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" />
+                  </svg>
                 </button>
-              ))}
-            </nav>
-            <div className="ab-rail-progress" aria-hidden>
-              <span className="ab-rail-fill" style={{ transform: `scaleX(${aboutP})` }} />
-              <span className="ab-rail-paws" style={{ width: `${aboutP * 100}%` }} />
-              <span className="ab-rail-pct">{String(Math.round(aboutP * 100)).padStart(2, "0")}%</span>
-              <span className="ab-rail-catwrap" style={{ left: `clamp(17px, ${aboutP * 100}%, calc(100% - 17px))` }}>
-              <svg className="ab-rail-cat" viewBox="0 0 120 104" fill="none">
-                <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" />
-                <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="6" />
-                <circle cx="46" cy="52" r="5" fill="currentColor" /><circle cx="74" cy="52" r="5" fill="currentColor" />
-                <path d="M56 66 q4 4 8 0" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-              </svg></span>
-            </div>
-            <div className="ab-rail-links">
-              <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a>
-              <a href={GITHUB} target="_blank" rel="noreferrer">github ↗</a>
-            </div>
-            <div className="pw-cat ab-cat">
-              <button aria-label="cat companion — click for a line" onClick={() => setCatIdx(v => (v + 1) % CAT_LINES.length)}>
-                <svg viewBox="0 0 120 104" fill="none" aria-hidden>
-                  <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-                  <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="3" />
-                  <circle cx="46" cy="52" r="3.4" fill="currentColor" />
-                  <circle cx="74" cy="52" r="3.4" fill="currentColor" />
-                  <path d="M56 64 q4 4 8 0 M60 60 v4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-                  <path d="M14 58 h22 M16 68 l20-4 M106 58 H84 M104 68 l-20-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                  <path className="pw-tail" d="M96 84 q20-4 14-24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-              </button>
-              <p key={catIdx} className="ab-cat-bubble">{CAT_LINES[catIdx]}</p>
+                <p key={catIdx} className="ab2-cat-bubble">{CAT_LINES[catIdx]}</p>
+              </div>
             </div>
           </aside>
-          <div className="ab-chapters">
+          <div className="ab2-chapters">
             {CHAPTERS.map((c, ci) => {
               const before = CHAPTER_STARTS[ci];
               const active = activeChapter === ci;
               return (
                 <article key={c.no} id={`ab-ch-${ci}`} onPointerMove={spot}
                   style={{ ["--cp" as string]: chapterP[ci] }}
-                  className={`ab-chapter ab-ch${ci} ${active ? "active" : ""} ${ci % 2 ? "shift" : ""}`}>
-                  <span className="ab-spot" aria-hidden />
-                  <span className="ab-egg" aria-hidden>{EGGS[ci]}</span>
-                  <span className="ab-ghost" aria-hidden>{c.no}</span>
-                  <span className="ab-bigword" aria-hidden>{c.label}</span>
-                  <div className="ab-stage" aria-hidden>
-                    {ci === 0 && <><span className="ab-ring r1" /><span className="ab-ring r2" /><span className="ab-ring-core">GS</span><span className="ab-stage-obj o1">✳</span><span className="ab-stage-obj o2">●</span></>}
-                    {ci === 1 && <div className="ab-console"><p><i /><i /><i /> gym console · live</p>
-                      {[["members", .86], ["payments", .68], ["bookings", .92]].map(([n, v]) => (
-                        <span key={n as string} className="ab-bar"><em>{n}</em><b style={{ ["--v" as string]: v }} /></span>))}
-                      <span className="ab-console-live">● in production</span></div>}
-                    {ci === 2 && <><span className="ab-path" /><span className="ab-stage-obj o1">&lt;/&gt;</span><span className="ab-stage-obj o2">✳</span><span className="ab-stage-obj o3">↗</span></>}
-                    {ci === 3 && <><span className="ab-sun" /><span className="ab-horizon" /><span className="ab-stage-obj o1">↗</span><span className="ab-stage-obj o2">✦</span></>}
+                  className={`ab2-ch ab2-ch${ci} ${active ? "active" : ""}`}>
+                  <span className="ab2-spot" aria-hidden />
+                  <span className="ab2-bigword" aria-hidden>{c.label}</span>
+                  <div className="ab2-ch-main">
+                    <p className="ab2-ch-no"><span className="ab2-badge">{c.no}</span><span className="ab2-ch-label">{c.label}</span><i aria-hidden>✳</i><span className="ab2-ch-rule" aria-hidden /></p>
+                    <h3>{c.title.split("*").map((part, i) => i % 2
+                      ? <em key={i}>{part}</em>
+                      : part.split(" ").filter(Boolean).map((w, wi) => <span key={`${i}-${wi}`} className="ab2-hw" style={{ ["--wi" as string]: wi }}>{w} </span>))}</h3>
+                    <p className="ab2-body">
+                      {c.body.split(" ").map((w, wi) => {
+                        const gi = before + wi;
+                        const local = Math.min(1, Math.max(0, revealedWords - gi));
+                        const key = w.includes("*");
+                        return <Fragment key={wi}><span className={`ab2-word ${key ? "key" : ""}`}
+                          style={{ opacity: .18 + local * .82, transform: `translateY(${(1 - local) * 16}px) rotate(${(1 - local) * 2.6}deg)`, filter: `blur(${(1 - local) * 2.4}px)` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
+                      })}
+                    </p>
+                    <div className="ab2-ch-foot">
+                      <p className="ab2-tag">{c.tag}</p>
+                      <p className="ab2-egg">{EGGS[ci]}</p>
+                    </div>
                   </div>
-                  <p className="ab-ch-no"><span className="ab-ch-badge">{c.no}</span> {c.label} <i aria-hidden>✳</i></p>
-                  <h3>{c.title.split("*").map((part, i) => i % 2
-                    ? <em key={i}>{part}</em>
-                    : part.split(" ").filter(Boolean).map((w, wi) => <span key={`${i}-${wi}`} className="ab-hw" style={{ ["--wi" as string]: wi }}>{w} </span>))}</h3>
-                  <p className="ab-body">
-                    {c.body.split(" ").map((w, wi) => {
-                      const gi = before + wi;
-                      const local = Math.min(1, Math.max(0, revealedWords - gi));
-                      const key = w.includes("*");
-                      return <Fragment key={wi}><span className={`pw-word ${local > .5 ? "on" : ""} ${key ? "key" : ""}`}
-                        style={{ opacity: .16 + local * .84, transform: `translateY(${(1 - local) * 14}px) rotate(${(1 - local) * 2.4}deg)`, filter: `blur(${(1 - local) * 2.2}px)` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
-                    })}
-                  </p>
-                  <p className="ab-tag">{c.tag}</p>
+                  <div className="ab2-stage" aria-hidden>
+                    {ci === 0 && <><span className="ab2-ring r1" /><span className="ab2-ring r2" /><span className="ab2-ring-core">GS</span><span className="ab2-obj o1">✳</span><span className="ab2-obj o2">●</span><span className="ab2-obj o3">&lt;/&gt;</span></>}
+                    {ci === 1 && <div className="ab2-console"><p><i /><i /><i /> gym console · live</p>
+                      {[["members", .86], ["payments", .68], ["bookings", .92]].map(([n, v]) => (
+                        <span key={n as string} className="ab2-bar"><em>{n}</em><b style={{ ["--v" as string]: v }} /></span>))}
+                      <span className="ab2-console-live">● in production — open the demo</span></div>}
+                    {ci === 2 && <><span className="ab2-path" /><span className="ab2-obj o1">&lt;/&gt;</span><span className="ab2-obj o2">✳</span><span className="ab2-obj o3">↗</span></>}
+                    {ci === 3 && <><span className="ab2-sun" /><span className="ab2-horizon" /><span className="ab2-obj o1">↗</span><span className="ab2-obj o2">✦</span></>}
+                  </div>
                 </article>
               );
             })}
           </div>
         </div>
-        <div className="ab-facts" aria-label="Quick facts — click to flip">
+        <div className="ab2-facts" aria-label="Quick facts — click to flip">
           {FACTS.map(([k, v, back], i) => (
-            <button key={k} className={`ab-fact ${factFlip.includes(i) ? "flipped" : ""}`}
+            <button key={k} className={`ab2-fact ${factFlip.includes(i) ? "flipped" : ""}`}
               aria-expanded={factFlip.includes(i)} onClick={() => setFactFlip(f => f.includes(i) ? f.filter(x => x !== i) : [...f, i])}>
-              <span className="ab-fact-in">
-                <span className="ab-fact-face"><em>{k}</em>{v}<i aria-hidden>flip ↻</i></span>
-                <span className="ab-fact-face ab-fact-back"><em>{k} — behind it</em>{back}</span>
+              <span className="ab2-fact-in">
+                <span className="ab2-fact-face"><em>{k}</em>{v}<i aria-hidden>flip ↻</i></span>
+                <span className="ab2-fact-face ab2-fact-back"><em>{k} — behind it</em>{back}</span>
               </span>
             </button>
           ))}
         </div>
-        <div className="ab-term" aria-label="Mini terminal">
-          <p className="ab-term-head"><i /><i /><i /> about — mini terminal</p>
-          <div className="ab-term-out">{term.map((l, i) => <p key={i}>{l}</p>)}</div>
-          <label className="ab-term-row"><span>guest@about:~$</span>
-            <input value={termIn} onChange={e => setTermIn(e.target.value)}
-              onKeyDown={e => { if (e.key === "Enter") runTerm();
-                else if (e.key === "ArrowUp") { e.preventDefault(); const n = Math.min(histIdx + 1, termHist.length - 1); if (n >= 0) { setHistIdx(n); setTermIn(termHist[n]); } }
-                else if (e.key === "ArrowDown") { e.preventDefault(); const n = histIdx - 1; setHistIdx(n); setTermIn(n >= 0 ? termHist[n] : ""); } }}
-              placeholder="help" aria-label="Type a command, try help" />
-          </label>
+        <div className="ab2-termwrap">
+          <div className="ab2-term" aria-label="Mini terminal">
+            <p className="ab2-term-head"><i /><i /><i /> about — mini terminal <span>try: whoami · flagship · cat</span></p>
+            <div className="ab2-term-out">{term.map((l, i) => <p key={i}>{l}</p>)}</div>
+            <label className="ab2-term-row"><span>guest@about:~$</span>
+              <input value={termIn} onChange={e => setTermIn(e.target.value)}
+                onKeyDown={e => { if (e.key === "Enter") runTerm();
+                  else if (e.key === "ArrowUp") { e.preventDefault(); const n = Math.min(histIdx + 1, termHist.length - 1); if (n >= 0) { setHistIdx(n); setTermIn(termHist[n]); } }
+                  else if (e.key === "ArrowDown") { e.preventDefault(); const n = histIdx - 1; setHistIdx(n); setTermIn(n >= 0 ? termHist[n] : ""); } }}
+                placeholder="help" aria-label="Type a command, try help" />
+            </label>
+          </div>
+          <p className="ab2-end">That is the short version.<br /><em>The stack is next ↓</em></p>
         </div>
-        <p className="ab-end">That is the short version. <em>The stack is next ↓</em></p>
       </section>
 
       <section className="pw-stack" id="stack" aria-label="Stack and skills">
