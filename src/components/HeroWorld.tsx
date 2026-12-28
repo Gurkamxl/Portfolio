@@ -104,14 +104,15 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     if (!reduced.current && (force || !seen)) {
       setWelcome(true);
       welcomeTimers.current = [
-        setTimeout(() => setLifting(true), 2200),
-        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, 3450),
+        setTimeout(() => setLifting(true), 2300),
+        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, 3100),
       ];
       return () => welcomeTimers.current.forEach(clearTimeout);
     }
   }, []);
-  const skipWelcome = useCallback(() => { welcomeTimers.current.forEach(clearTimeout); setWelcome(false); setLifting(false);
-    try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, []);
+  const skipWelcome = useCallback(() => { welcomeTimers.current.forEach(clearTimeout); setLifting(true);
+    try { localStorage.setItem("gs-welcome-hero", "1"); } catch {}
+    welcomeTimers.current = [setTimeout(() => { setWelcome(false); setLifting(false); }, 520)]; }, []);
   useEffect(() => { if (!welcome) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") skipWelcome(); };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, [welcome, skipWelcome]);
@@ -142,10 +143,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .3);
         const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * .16;
         L.dataset.k = String(next);
-        L.style.fontVariationSettings = `"wght" ${Math.round(560 + next * 340)}, "opsz" ${Math.round(72 + next * 72)}, "SOFT" ${Math.round(next * 55)}, "WONK" ${next > .45 ? 1 : 0}`;
-        L.style.transform = `translateY(${(-16 * next).toFixed(1)}px) rotate(${(-3.2 * next).toFixed(2)}deg) skewX(${(-5 * next).toFixed(1)}deg) scale(${(1 + next * .1).toFixed(3)},${(1 + next * .16).toFixed(3)})`;
-        L.style.color = next > .03 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 78}%, #ffb14e ${next * 78}%)` : "";
-        L.style.textShadow = next > .03 ? `${(5 * next).toFixed(1)}px ${(6 * next).toFixed(1)}px 0 rgba(194,84,42,${(.42 * next).toFixed(2)}), 0 0 ${(34 * next).toFixed(0)}px rgba(232,163,61,${(.38 * next).toFixed(2)})` : "";
+        L.style.fontVariationSettings = `"wght" ${Math.round(700 + next * 200)}, "wdth" ${Math.round(100 + next * 28)}`;
+        L.style.transform = `translateY(${(-14 * next).toFixed(1)}px) rotate(${(-2.4 * next).toFixed(2)}deg) skewX(${(-4 * next).toFixed(1)}deg) scale(${(1 + next * .08).toFixed(3)},${(1 + next * .13).toFixed(3)})`;
+        L.style.color = next > .03 ? `color-mix(in srgb, #e9eef6 ${100 - next * 82}%, #ffb14e ${next * 82}%)` : "";
+        L.style.textShadow = next > .03 ? `0 0 ${(36 * next).toFixed(0)}px rgba(232,163,61,${(.45 * next).toFixed(2)})` : "";
       });
     };
     raf = requestAnimationFrame(tick);
@@ -565,9 +566,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <RetroWorld onBack={() => { stopMusic(); onBack(); }} />
       </main>
 
-      <nav className={`h-persistnav ${pastHero ? "show" : ""}`} aria-label="sections" aria-hidden={!pastHero} inert={!pastHero}>
-        {NAV.map((n) => <button key={n} onClick={e => { navGo(n); e.currentTarget.blur(); }}><sup>{NAV_NO[n]}</sup>{n}</button>)}
-      </nav>
       <div className="h-progress" aria-hidden>
         <span>02</span><i><b style={{ transform: `scaleY(${progress / 100})` }} /></i>
       </div>
