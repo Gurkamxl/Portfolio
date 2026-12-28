@@ -258,7 +258,7 @@ export default function PaperWorld() {
             transform: `translate(-50%,-50%) rotate(${(transP * 130).toFixed(0)}deg) scale(${(.82 + seg(transP, 0, .55) * .3).toFixed(2)})`,
             opacity: seg(transP, .02, .25) * (1 - seg(transP, .55, .78)) }} />
           <p className="ab-trans-corner atl" aria-hidden style={{ opacity: seg(transP, .02, .2) * (1 - seg(transP, .55, .75)) }}>
-            section<br /><em>03 / 08</em></p>
+            section<br /><em>§03 / §08</em></p>
           <p className="ab-trans-corner atr" aria-hidden style={{ opacity: seg(transP, .02, .2) * (1 - seg(transP, .55, .75)) }}>
             software engineer<br /><em>cloud · 2026</em></p>
           <p className="ab-trans-corner abl" aria-hidden style={{ opacity: seg(transP, .06, .24) * (1 - seg(transP, .55, .75)) }}>
@@ -269,7 +269,7 @@ export default function PaperWorld() {
             transform: `translateY(${(-wordOut * 90).toFixed(0)}px) scale(${(1 - wordOut * .08).toFixed(3)})`,
             opacity: 1 - wordOut * .92 }}>
             <p className="ab-trans-kicker" style={{ opacity: seg(transP, .02, .18) }}>
-              <span>02</span><i style={{ transform: `scaleX(${seg(transP, .04, .4)})` }} /><span>03</span> section three — about</p>
+              <span>§02</span><i style={{ transform: `scaleX(${seg(transP, .04, .4)})` }} /><span>§03</span> section three — about</p>
             <div className="ab-trans-word" aria-hidden>
               {"ABOUT".split("").map((ch, i) => { const lp = easeOut(seg(transP, .05 + i * .05, .34 + i * .05));
                 return <span key={i} className="ab-trans-mask"><span style={{
@@ -304,7 +304,7 @@ export default function PaperWorld() {
               transform: `rotate(${(hiP * 220).toFixed(0)}deg) scale(${(.5 + hiP * .5).toFixed(2)})`, opacity: seg(hiP, .1, .4) }}>✳</span>
             <div className="ab-sheet-top" style={{ opacity: seg(transP, .66, .86),
               transform: `translateY(${((1 - easeOut(seg(transP, .66, .86))) * -18).toFixed(0)}px)` }}>
-              <p className="ab-trans-sheet-k"><span>03</span> about — notes from the desk</p>
+              <p className="ab-trans-sheet-k"><span>§03</span> about — notes from the desk</p>
               <p className="ab-sheet-avail"><i /> open to work · India → worldwide</p>
             </div>
             <div className="ab-sheet-main">
@@ -361,7 +361,9 @@ export default function PaperWorld() {
               <nav className="ab2-nav" aria-label="About chapters">
                 {CHAPTERS.map((c, i) => (
                   <button key={c.no} className={activeChapter === i ? "on" : ""}
-                    onClick={() => document.getElementById(`ab-ch-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                    onClick={() => { const el=document.getElementById(`ab-ch-${i}`); if(!el) return;
+                      const top=el.getBoundingClientRect().top+scrollY;
+                      scrollTo({top:top+Math.max(0,el.offsetHeight-innerHeight)*.9,behavior:"smooth"}); }}>
                     <sup>{c.no}</sup><span>{c.label}</span><i aria-hidden>→</i>
                   </button>
                 ))}
@@ -474,7 +476,7 @@ export default function PaperWorld() {
       <section className="pw-stack" id="stack" aria-label="Stack and skills">
         <span className="pw-ghost" aria-hidden>STACK</span>
         <span className="pw-float pf1" aria-hidden>✳</span><span className="pw-float pf2" aria-hidden>&lt;/&gt;</span><span className="pw-float pf3" aria-hidden>●</span>
-        <p className="pw-kicker pw-reveal">04 · STACK — CLICK A TOOL</p>
+        <p className="pw-kicker pw-reveal">SECTION §04 · STACK — CLICK A TOOL</p>
         <h2 className="pw-h pw-reveal">Tools with <em>a job each.</em></h2>
         <div className="pw-stack-grid">
           <div className="pw-cats pw-reveal">
@@ -504,7 +506,7 @@ export default function PaperWorld() {
       <section className="pw-creds" id="credentials" aria-label="Credentials">
         <span className="pw-ghost" aria-hidden>PAPER</span>
         <span className="pw-float pf1" aria-hidden>✦</span><span className="pw-float pf2" aria-hidden>↗</span>
-        <p className="pw-kicker pw-reveal">05 · CREDENTIALS</p>
+        <p className="pw-kicker pw-reveal">SECTION §05 · CREDENTIALS</p>
         <h2 className="pw-h pw-reveal">On paper, <em>as well.</em></h2>
         <div className="pw-cred-rows pw-reveal">
           {CREDS.map(([issuer, type, desc], i) => (
@@ -523,7 +525,7 @@ export default function PaperWorld() {
       <section className="pw-projects" id="projects" aria-label="Projects">
         <span className="pw-ghost" aria-hidden>WORK</span>
         <span className="pw-float pf1" aria-hidden>↗</span><span className="pw-float pf2" aria-hidden>✳</span><span className="pw-float pf3" aria-hidden>●</span>
-        <p className="pw-kicker pw-reveal">06 · PROJECTS — CLICK A CARD TO FLIP IT</p>
+        <p className="pw-kicker pw-reveal">SECTION §06 · PROJECTS — CLICK A CARD TO FLIP IT</p>
         <h2 className="pw-h pw-reveal">One live flagship.<br /><em>Concepts, labelled honestly.</em></h2>
         <p className="pw-proj-intro pw-reveal">No fake clients, no invented metrics. The gym system is real and running; the rest are concept builds in progress, marked as such until they ship.</p>
         <div className="pw-cards">

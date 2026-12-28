@@ -202,7 +202,7 @@ export default function TerminalWorld(){
     if(entered&&!force){ enteredRef.current=true; setPhase("entered"); return; }
     if(visited&&!force&&!rm){ setPhase("terminal"); return; }
     if(rm){ setPhase("terminal"); return; }
-    let p=0; const iv=setInterval(()=>{ p+=Math.random()*16+7; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setBootOut(true),180); setTimeout(()=>setPhase("welcome"),720);} setBootPct(Math.floor(p)); },110);
+    let p=0; const iv=setInterval(()=>{ p+=Math.random()*3.2+1.6; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setBootOut(true),420); setTimeout(()=>setPhase("welcome"),980);} setBootPct(Math.floor(p)); },105);
     return ()=>clearInterval(iv);
   },[]);
   const pendingTour=useRef(false);
@@ -211,8 +211,8 @@ export default function TerminalWorld(){
     const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); enter(); } };
     window.addEventListener("keydown",key); return ()=>window.removeEventListener("keydown",key); },[phase]); // eslint-disable-line
   useEffect(()=>{ if(phase!=="welcome")return; setLifting(false);
-    const t1=setTimeout(()=>setLifting(true),1650);
-    const t2=setTimeout(finishWelcome,2850);
+    const t1=setTimeout(()=>setLifting(true),2450);
+    const t2=setTimeout(finishWelcome,3700);
     const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); finishWelcome(); } };
     window.addEventListener("keydown",key);
     return ()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener("keydown",key);}; },[phase,finishWelcome]);
@@ -473,18 +473,19 @@ export default function TerminalWorld(){
           <p className="boot-role">software engineer — loading the portfolio</p>
           <div className="bootbar" role="progressbar" aria-valuenow={bootPct} aria-valuemin={0} aria-valuemax={100}><div style={{width:bootPct+"%"}}/></div>
           <p className="boot-status"><span className="boot-pct">{String(bootPct).padStart(3,"0")}%</span><span>creativity · coffee · cat</span></p>
+          <div className="boot-log" aria-hidden>{[["mounting /home/guest",8],["loading gruvbox palette",28],["waking the cat",52],["compiling motion + 3d",76],["opening guest shell",94]].map(([t,at])=><p key={t as string} className={bootPct>=(at as number)?"on":""}><span>[ {bootPct>=(at as number)?"OK":"··"} ]</span>{t}</p>)}</div>
           <p className="boot-quote">“A wizard is never late.”</p>
         </div>
-        <div className="boot-meta" aria-hidden><span>GS.</span><span>EST. 2026 · INDIA → WORLDWIDE</span><span>01 / 03</span></div>
+        <div className="boot-meta" aria-hidden><span>GS.</span><span>EST. 2026 · INDIA → WORLDWIDE</span><span>WORLD 01 / 03</span></div>
       </div>}
 
       {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} aria-label="welcome — Enter or Esc to skip"
         onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>setSoundReady(ok));}}>
         {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,["--i" as any]:i}}/>)}
         <div className="welcome-frame" aria-hidden/>
-        <div className="welcome-top" aria-hidden><span className="welcome-mark">GS<span className="welcome-dot">.</span></span><span>WORLD 01 — TERMINAL</span><span className="hide-m">EST. 2026 · INDIA</span></div>
+        <div className="welcome-top" aria-hidden><span className="welcome-mark">GS<span className="welcome-dot">.</span></span><span>WORLD 01 / 03 — TERMINAL</span><span className="hide-m">EST. 2026 · INDIA</span></div>
         <div className="welcome-text">
-          <p className="welcome-kicker"><i/>THE PORTFOLIO OF<i/></p>
+          <p className="welcome-prompt" aria-hidden><span>guest@portfolio</span>:~$ ./welcome<span className="welcome-cursor"/></p><p className="welcome-kicker"><i/>THE PORTFOLIO OF<i/></p>
           <h2 aria-label="Welcome.">{"Welcome".split("").map((ch,i)=><span key={i} className="welcome-mask" aria-hidden><span style={{["--li" as any]:i}}>{ch}</span></span>)}<span className="welcome-mask" aria-hidden><span className="welcome-dot" style={{["--li" as any]:7}}>.</span></span></h2>
           <p className="welcome-name">Gurkamalpreet Singh</p>
           <p className="welcome-rule" aria-hidden><i/></p>

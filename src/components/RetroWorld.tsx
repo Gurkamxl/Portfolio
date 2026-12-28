@@ -81,8 +81,8 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     const io = new IntersectionObserver(es => {
       if (!es[0].isIntersecting) return; io.disconnect();
       setWelcome(true);
-      timers.push(setTimeout(() => setLifting(true), 1400));
-      timers.push(setTimeout(() => { setWelcome(false); setLifting(false); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} }, 2550));
+      timers.push(setTimeout(() => setLifting(true), 2100));
+      timers.push(setTimeout(() => { setWelcome(false); setLifting(false); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} }, 3350));
     }, { threshold: 0.25 });
     io.observe(el); return () => { io.disconnect(); timers.forEach(clearTimeout); };
   }, []);
@@ -360,7 +360,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
             {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`r-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%`, ["--i" as string]: i }} />)}
             <div className="r-welcome-text">
-              <p>WORLD 03 — RETRO ARCADE</p>
+              <p className="r-welcome-pixels" aria-hidden>▚ ▞ ▚ ▞ ▚</p><p>WORLD 03 / 03 — RETRO ARCADE · SECTION §07</p>
               <h2>INSERT COIN<span>.</span></h2>
               <p className="r-welcome-sub">four cabinets · free credits · one pixel cat</p>
               <p className="r-welcome-skip">click / Enter to skip</p>
@@ -370,7 +370,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         {toast && <div className="r-toast" role="status">{toast}</div>}
         <span className="r-ghost" aria-hidden>RETRO</span>
         <span className="r-float rf1" aria-hidden>✦</span><span className="r-float rf2" aria-hidden>♥</span><span className="r-float rf3" aria-hidden>●</span><span className="r-float rf4" aria-hidden>▲</span>
-        <p className="r-kicker">07 · WORLD 03 — RETRO ARCADE</p>
+        <p className="r-kicker">SECTION §07 · WORLD 03 / 03 — RETRO ARCADE</p>
         <h2 className="r-h">Insert coin.<br /><em>Stay a while.</em></h2>
         <p className="r-intro">Four small cabinets, built clean and playable — keyboard or touch. High scores live on your device. The cat went pixel for this world; it insisted.</p>
 
@@ -465,14 +465,14 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       <section className="contactworld" id="contact" aria-label="Contact Gurkamalpreet Singh">
         <span className="c-ghost" aria-hidden>HELLO</span>
         <span className="r-float rf1" aria-hidden>✳</span><span className="r-float rf2" aria-hidden>↗</span><span className="r-float rf3" aria-hidden>●</span>
-        <p className="r-kicker">08 · CONTACT — LAST WORLD, FOR NOW</p>
+        <p className="r-kicker">SECTION §08 · CONTACT</p>
         <h2 className="c-h">Let&apos;s build<br /><em>something real.</em></h2>
         <p className="c-intro">I am Gurkamalpreet Singh — software engineer, B.E. CSE Cloud Computing 2026, based in India and working remote worldwide. One flagship product already live; the next one could be yours.</p>
         <div className="c-rows">
           <a href={GITHUB} target="_blank" rel="noreferrer"><sup>01</sup><span>GitHub</span><em>github.com/Gurkamxl ↗</em></a>
           <a href={GYM} target="_blank" rel="noreferrer"><sup>02</sup><span>Gym system — live demo</span><em>the flagship, running ↗</em></a>
           <button onClick={onBack}><sup>03</sup><span>Back to the terminal</span><em>type `contact` there too →</em></button>
-          <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>04</sup><span>Back to the name</span><em>world two, the engineer ↑</em></button>
+          <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>04</sup><span>Back to the name</span><em>world 02 / 03, the engineer ↑</em></button>
         </div>
         <p className="c-note">No public email here — GitHub is the fastest route in, and the cat reads everything first.</p>
         <p className="c-quote">“Believe in the me that believes in you.” <span>— and then check the GitHub. Proof beats quotes.</span></p>

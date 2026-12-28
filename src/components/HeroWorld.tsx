@@ -9,7 +9,7 @@ const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
 const CAT = ["Welcome to world two. Mind the name — it moves.", "Hover the letters. They like attention.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Projects", "Retro", "Contact"] as const;
-const NAV_NO: Record<string,string> = { About:"03", Projects:"06", Retro:"07", Contact:"08" };
+const NAV_NO: Record<string,string> = { About:"§03", Projects:"§06", Retro:"§07", Contact:"§08" };
 const STACK = ["TypeScript", "React", "Next.js", "Cloud", "Three.js", "Node"];
 const WORK = [
   { n:"01", t:"Gym system", st:"live", ghost:"GYM", cmd:"open gym-system --live", desc:"a real product, running for real gyms — members, payments, bookings, the lot.", cat:"That's the flagship. It is live, go poke it." },
@@ -104,8 +104,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     if (!reduced.current && (force || !seen)) {
       setWelcome(true);
       welcomeTimers.current = [
-        setTimeout(() => setLifting(true), 1500),
-        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, 2650),
+        setTimeout(() => setLifting(true), 2200),
+        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, 3450),
       ];
       return () => welcomeTimers.current.forEach(clearTimeout);
     }
@@ -284,7 +284,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     catSayTimer.current = setTimeout(() => setCatSay(""), 4200); };
   const previewWork = (i: number | null) => { setPreview(i); if (i !== null) { say(WORK[i].cat); achieve("index", "read the index"); } };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" });
-  const navGo = (n: string) => { if (n === "About") go("about"); else if (n === "Projects") go("projects"); else if (n === "Retro") go("retro"); else if (n === "Contact") go("contact"); };
+  const navGo = (n: string) => { if (n === "About") { const tr=document.querySelector(".ab-trans") as HTMLElement|null;
+      if (tr) { const top=tr.getBoundingClientRect().top+scrollY; const y=top+Math.max(0,tr.offsetHeight-innerHeight)*.985;
+        scrollTo({top:y,behavior:reduced.current?"auto":"smooth"}); } else go("about"); } else if (n === "Projects") go("projects"); else if (n === "Retro") go("retro"); else if (n === "Contact") go("contact"); };
   const name = (s: string, off: number) => s.split("").map((c, i) => <span key={i} aria-hidden className="h-letter" onClick={() => {
     dispatchEvent(new Event("gs-pulse")); achieve("name", "poked the name");
     showToast("“Believe in the me that believes in you.”"); }}>{c}</span>);
@@ -299,9 +301,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
           {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`h-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%`, ["--i" as string]: i }} />)}
           <div className="h-welcome-text">
-            <p className="h-welcome-kicker">WORLD 02 — THE ENGINEER</p>
+            <div className="h-welcome-corners" aria-hidden><span>● REC</span><span>AF · GS</span><span>WORLD 02 / 03</span><span>§01–§08</span></div><p className="h-welcome-kicker">WORLD 02 / 03 — THE ENGINEER</p>
             <h2>Welcome<span>.</span></h2>
-            <p className="h-welcome-sub">the engineer, in person</p>
+            <p className="h-welcome-sub">the engineer, in person — sections §01 to §08</p>
             <p className="h-welcome-skip">click / Enter to skip</p>
           </div>
         </div>
@@ -396,7 +398,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <div className="h2-bottom">
             <a href={GYM} target="_blank" rel="noreferrer"><sup>01</sup><span>Flagship — gym management system</span><em>live demo ↗</em></a>
             <button onClick={() => document.getElementById("h-next")?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" })}><sup>02</sup><span>The sentence</span><em>keep scrolling ↓</em></button>
-            <button onClick={() => { stopMusic(); onBack(); }}><sup>03</sup><span>Terminal → Engineer → Retro</span><em>worlds 01 · 02 · 03</em></button>
+            <button onClick={() => { stopMusic(); onBack(); }}><sup>W1→W3</sup><span>Terminal → Engineer → Retro</span><em>three worlds · eight sections</em></button>
           </div>
         </section>
 

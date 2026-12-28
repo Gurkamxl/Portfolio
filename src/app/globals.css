@@ -2947,3 +2947,89 @@ section[id]{scroll-margin-top:18px}
  .ab-trans-ghost,.ab-trans-ring,.ab-sheet-ghost,.ab-sheet-star{display:none}
  .ab-trans-stage,.ab-sheet-top,.ab-sheet-intro,.ab-sheet-bottom{transform:none!important;opacity:1!important}
  .ab-sheet-mask>span,.ab-sheet-mask>em{transform:none!important;opacity:1!important}}
+
+/* ===== loading + welcomes matched to their worlds; numbering clarified =====
+   World 01 terminal (Gruvbox/mono) · World 02 engineer (ink/camera/Fraunces)
+   World 03 retro (CRT/pixel). Sections are §01–§08 inside the worlds. */
+.boot{background:radial-gradient(760px 480px at 50% 38%,rgba(254,128,25,.12),transparent 68%),#1d2021;color:#ebdbb2;font-family:var(--font-mono),monospace}
+.boot:before{opacity:.65;background-image:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.22) 3px 4px),radial-gradient(rgba(235,219,178,.09) 1px,transparent 1.4px);background-size:auto,24px 24px}
+.boot-inner{gap:13px;width:min(680px,92vw)}
+.boot-logo .c-orange{color:#fe8019}.boot-logo .c-yellow{color:#fabd2f}
+.boot-kicker{color:#a89984}.boot-kicker i{background:rgba(184,187,38,.6)}
+.boot h2{font-family:var(--font-mono),monospace;font-weight:700;font-size:clamp(1.7rem,4.6vw,3.4rem);letter-spacing:-.045em;color:#ebdbb2}
+.boot h2 em{font-style:normal;color:#fabd2f}
+.boot-role{font-family:var(--font-mono),monospace;font-style:normal;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#a89984}
+.bootbar{height:14px;background:#282828;border:1px solid #504945;overflow:hidden}
+.bootbar div{background:repeating-linear-gradient(90deg,#b8bb26 0 14px,#98971a 14px 18px);transition:width .16s linear}
+.bootbar div:after{display:none}
+.boot-status{color:#a89984}.boot-pct{color:#fabd2f}
+.boot-log{width:min(520px,88vw);text-align:left;font-size:12.5px;line-height:1.85;color:#665c54}
+.boot-log p{margin:0;opacity:.28;transform:translateX(-6px);transition:opacity .35s,transform .35s,color .35s}
+.boot-log p span{display:inline-block;width:62px;color:#665c54}
+.boot-log p.on{opacity:1;transform:none;color:#d5c4a1}
+.boot-log p.on span{color:#b8bb26}
+.boot-quote{font-family:var(--font-mono),monospace;font-style:normal;font-size:13px;color:#928374}
+.boot-meta,.boot .skip{color:#928374}.boot .skip:hover{color:#fabd2f}
+
+/* terminal welcome: dark Gruvbox shell, not paper */
+.slat{background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.24) 3px 4px),#282828;border-bottom:1px solid rgba(235,219,178,.1)}
+.slat.alt{background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.24) 3px 4px),#1d2021}
+.welcome.lifting .slat{transform:translate3d(-101%,0,0);transition-delay:calc(var(--i,0)*45ms)}
+.welcome.lifting .slat.alt{transform:translate3d(101%,0,0)}
+.welcome-frame{border:1px solid rgba(184,187,38,.32)}
+.welcome-top,.welcome-bottom{color:#a89984;font-family:var(--font-mono),monospace}
+.welcome-mark{font-family:var(--font-mono),monospace;color:#ebdbb2}.welcome-dot{color:#fe8019}
+.welcome-text{color:#ebdbb2}
+.welcome-prompt{margin:0 0 24px;font-family:var(--font-mono),monospace;font-size:clamp(12px,1.6vw,16px);color:#a89984;animation:welcome-rise .8s ease .35s backwards}
+.welcome-prompt span:first-child{color:#b8bb26}
+.welcome-cursor{display:inline-block;width:.62em;height:1.05em;margin-left:7px;vertical-align:-.16em;background:#fabd2f;animation:term-blink 1s steps(1) infinite}
+@keyframes term-blink{50%{opacity:0}}
+.welcome-kicker{color:#928374}.welcome-kicker i{background:rgba(254,128,25,.65)}
+.welcome h2{font-family:var(--font-mono),monospace;font-weight:700;letter-spacing:-.065em;color:#ebdbb2;text-shadow:5px 5px 0 rgba(254,128,25,.28)}
+.welcome-name{color:#d5c4a1}.welcome-rule i{background:#b8bb26}
+.welcome-ser{font-family:var(--font-mono),monospace;font-style:normal;font-size:clamp(13px,1.8vw,17px);letter-spacing:.08em;color:#a89984}
+.welcome-quote{font-family:var(--font-mono),monospace;font-style:normal;color:#928374}
+.welcome-skip{color:#928374}
+.welcome-paws i{background:radial-gradient(ellipse 7px 5.5px at 50% 68%,#fe8019 98%,transparent),radial-gradient(circle 3.6px at 18% 38%,#fe8019 98%,transparent),radial-gradient(circle 4px at 39% 22%,#fe8019 98%,transparent),radial-gradient(circle 4px at 62% 22%,#fe8019 98%,transparent),radial-gradient(circle 3.6px at 83% 38%,#fe8019 98%,transparent)}
+
+/* engineer welcome: camera stage, vertical shutter columns */
+.h-welcome{overflow:hidden;background:#14100c}
+.h-slat{left:auto;top:0!important;width:12.6%;height:100%;background:linear-gradient(180deg,#1b140e,#14100c);border:0;border-right:1px solid rgba(242,232,213,.08);animation:h-slat-in 1s cubic-bezier(.76,0,.24,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+.h-slat:nth-child(1){left:0}.h-slat:nth-child(2){left:12.5%}.h-slat:nth-child(3){left:25%}.h-slat:nth-child(4){left:37.5%}.h-slat:nth-child(5){left:50%}.h-slat:nth-child(6){left:62.5%}.h-slat:nth-child(7){left:75%}.h-slat:nth-child(8){left:87.5%}
+.h-slat.alt{background:linear-gradient(180deg,#211912,#171310)}
+@keyframes h-slat-in{from{transform:translateY(-101%)}}
+.h-welcome.lifting .h-slat{transform:translateY(101%);transition-delay:calc(var(--i,0)*45ms)}
+.h-welcome-text:before{content:"GS";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display),Georgia,serif;font-style:italic;font-size:min(46vw,34rem);color:transparent;-webkit-text-stroke:1px rgba(232,163,61,.15);pointer-events:none}
+.h-welcome-text>*{position:relative}
+.h-welcome-corners{position:absolute;inset:28px clamp(20px,4vw,56px);display:grid;grid-template-columns:1fr 1fr;align-content:space-between;font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.2em;color:#c9b48f;text-align:left;pointer-events:none}
+.h-welcome-corners span:nth-child(even){text-align:right}
+.h-welcome-corners span:first-child{color:#e8a33d}
+.h-welcome-text h2{text-shadow:0 8px 44px rgba(0,0,0,.75)}
+
+/* retro welcome: CRT cabinet, stepped pixel shutter */
+.r-welcome{background:#100c1c}
+.r-slat{background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.34) 3px 4px),#17112a;border-bottom:2px solid rgba(250,189,47,.16);animation:r-slat-in .9s steps(9,end) backwards;animation-delay:calc(var(--i,0)*60ms)}
+.r-slat.alt{background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.34) 3px 4px),#1e1738}
+@keyframes r-slat-in{from{transform:translateY(calc((8 - var(--i,0))*100%))}}
+.r-welcome.lifting .r-slat{transform:translateY(-101vh);transition-timing-function:steps(10,end);transition-delay:calc(var(--i,0)*40ms)}
+.r-welcome-text:before{content:"";position:absolute;inset:18px;border:3px solid rgba(250,189,47,.42);box-shadow:inset 0 0 90px rgba(69,39,160,.55),0 0 42px rgba(69,39,160,.35);pointer-events:none}
+.r-welcome-text>*{position:relative}
+.r-welcome-pixels{color:#8ec07c!important;letter-spacing:.5em!important;margin-bottom:24px!important;animation:term-blink 1.1s steps(1) infinite}
+.r-welcome-text h2{font-family:var(--font-mono),monospace;font-weight:800;letter-spacing:-.045em;color:#f2e8d5;text-shadow:5px 5px 0 #4527a0,10px 10px 0 rgba(184,187,38,.35)}
+.r-welcome-text h2 span{color:#fabd2f}
+.r-welcome-sub{font-family:var(--font-mono),monospace!important;font-style:normal!important;font-size:13px!important;letter-spacing:.14em!important;color:#c9bce0!important}
+.r-welcome-skip{color:#8f81ad!important}
+
+/* hero tagline: always readable over the 3D logo, scatters late */
+.h2-intro{position:relative;z-index:6;opacity:calc(1 - max(0,var(--sp,0) - .14)*1.5);translate:calc(max(0,var(--sp,0) - .14)*120px) calc(max(0,var(--sp,0) - .14)*-160px);rotate:calc(max(0,var(--sp,0) - .14)*3deg);color:#f7ead2;background:rgba(20,16,12,.58);border:1px solid rgba(242,232,213,.16);padding:9px 18px;backdrop-filter:blur(7px);text-shadow:0 2px 16px rgba(0,0,0,.9)}
+
+/* About intro sheet: name fits, nothing clipped on short screens */
+.ab-sheet-main{grid-template-columns:minmax(0,1.8fr) minmax(260px,.72fr);min-height:0}
+.ab-sheet-title{font-size:clamp(3rem,6.9vw,7.2rem);line-height:.98}
+.ab-sheet-line{white-space:nowrap}
+.ab-sheet-name{font-size:.94em}
+.ab-sheet-mask{overflow:visible;padding-bottom:.16em;margin-bottom:-.16em}
+.ab-trans-sheet{height:104%;bottom:-2%}
+@media(max-width:980px){.ab-sheet-title{font-size:clamp(2.7rem,11.5vw,4.8rem)}.ab-sheet-line{white-space:normal}}
+@media(max-height:760px){.ab-sheet-title{font-size:clamp(2.8rem,6vw,5.6rem)}.ab-sheet-intro p{line-height:1.55}.ab-sheet-main{padding:10px 0}}
+@media(prefers-reduced-motion:reduce){.welcome-cursor,.r-welcome-pixels{animation:none!important}.boot-log p{opacity:1;transform:none}}
