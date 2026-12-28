@@ -297,12 +297,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       <div ref={dotRef} className="h-cursor-dot" aria-hidden />
       {toast && <div className="h-toast" role="status">{toast}</div>}
       {welcome && (
-        <div className={`h-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="skip welcome"
+        <div className={`h-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="Welcome to world two, the engineer. Activate or press Enter to skip."
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
           {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`h-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%`, ["--i" as string]: i }} />)}
           <div className="h-welcome-text">
             <div className="h-welcome-corners" aria-hidden><span>● REC</span><span>AF · GS</span><span>WORLD 02 / 03</span><span>#01–#08</span></div><p className="h-welcome-kicker">WORLD 02 / 03 — THE ENGINEER</p>
-            <h2>Welcome<span>.</span></h2>
+            <h2 aria-label="Welcome.">Welcome<span aria-hidden>.</span></h2>
             <p className="h-welcome-sub">the engineer, in person — sections #01 to #08</p>
             <p className="h-welcome-skip">click or press Enter to skip</p>
           </div>

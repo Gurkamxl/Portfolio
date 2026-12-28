@@ -304,7 +304,7 @@ export default function PaperWorld() {
               transform: `rotate(${(hiP * 220).toFixed(0)}deg) scale(${(.5 + hiP * .5).toFixed(2)})`, opacity: seg(hiP, .1, .4) }}>✳</span>
             <div className="ab-sheet-top" style={{ opacity: seg(transP, .66, .86),
               transform: `translateY(${((1 - easeOut(seg(transP, .66, .86))) * -18).toFixed(0)}px)` }}>
-              <p className="ab-trans-sheet-k"><span>#03</span> about — notes from the desk</p>
+              <p className="ab-trans-sheet-k"><span>#03</span> about — notes from the desk</p><p className="ab-sheet-top-mid" aria-hidden>four notes · who — proof — how — now</p>
               <p className="ab-sheet-avail"><i /> open to work · India → worldwide</p>
             </div>
             <div className="ab-sheet-main">
@@ -330,7 +330,7 @@ export default function PaperWorld() {
               </div>
             </div>
 
-            <div className="ab-sheet-desk" aria-hidden>
+            <div className="ab-sheet-desk">
               <div className="ab-sheet-note" style={{ opacity: seg(introP,.15,.55),
                 transform: `translateY(${((1-easeOut(seg(introP,.15,.55)))*46).toFixed(0)}px) rotate(${(-3+introP*1.4).toFixed(2)}deg)` }}>
                 <p className="ab-sheet-note-k">on the desk today</p>
@@ -342,7 +342,7 @@ export default function PaperWorld() {
               <div className="ab-sheet-orbit" style={{ opacity: seg(introP,.3,.7),
                 transform: `translateY(${((1-easeOut(seg(introP,.3,.7)))*56).toFixed(0)}px)` }}>
                 <span className="ab-sheet-orbit-ring" style={{ transform: `rotate(${(introP*160).toFixed(0)}deg)` }}>
-                  {ORBIT.map((o,i)=><i key={o} className={`aso${i}`} style={{ transform: `translate(-50%,-50%) rotate(${(-introP*160).toFixed(0)}deg)` }}>{o}</i>)}
+                  {ORBIT.map((o,i)=><button type="button" key={o} className={`aso${i}`} aria-label={`${o} — jump to the stack section`} onClick={()=>document.getElementById("stack")?.scrollIntoView({behavior:"smooth"})} style={{ transform: `translate(-50%,-50%) rotate(${(-introP*160).toFixed(0)}deg)` }}>{o}</button>)}
                 </span>
                 <b>GS<i>.</i></b>
               </div>
@@ -355,7 +355,7 @@ export default function PaperWorld() {
             <div className="ab-sheet-bottom" style={{ opacity: seg(transP, .8, .97),
               transform: `translateY(${((1 - easeOut(seg(transP, .8, .97))) * 24).toFixed(0)}px)` }}>
               <div className="ab-trans-sheet-index">
-                {CHAPTERS.map(c => <span key={c.no}><sup>{c.no}</sup>{c.label}</span>)}
+                {CHAPTERS.map(c => <span key={c.no}><sup>{c.no}</sup>{" "}{c.label}</span>)}
               </div>
               <p className="ab-sheet-scroll">keep scrolling — the notes read themselves ↓</p>
             </div>
@@ -393,11 +393,11 @@ export default function PaperWorld() {
               </div>
               <nav className="ab2-nav" aria-label="About chapters">
                 {CHAPTERS.map((c, i) => (
-                  <button key={c.no} className={activeChapter === i ? "on" : ""}
+                  <button key={c.no} aria-label={`Chapter ${c.no} — ${c.label}`} aria-current={activeChapter === i || undefined} className={activeChapter === i ? "on" : ""}
                     onClick={() => { const el=document.getElementById(`ab-ch-${i}`); if(!el) return;
                       const top=el.getBoundingClientRect().top+scrollY;
                       scrollTo({top:top+Math.max(0,el.offsetHeight-innerHeight)*.9,behavior:"smooth"}); }}>
-                    <sup>{c.no}</sup><span>{c.label}</span><i aria-hidden>→</i>
+                    <sup aria-hidden>{c.no}</sup>{" "}<span>{c.label}</span><i aria-hidden>→</i>
                   </button>
                 ))}
               </nav>
@@ -449,16 +449,16 @@ export default function PaperWorld() {
                     <div className="ab2-ch-main" style={{
                       transform: `translateY(${(-exit * 52).toFixed(1)}px) scale(${(1 - exit * .035).toFixed(3)}) rotate(${(exit * (ci % 2 ? 1.1 : -1.1)).toFixed(2)}deg)`,
                       opacity: 1 - exit * .3 }}>
-                      <p className="ab2-ch-no"><span className="ab2-badge">{c.no}</span><span className="ab2-ch-label">{c.label}</span><i aria-hidden>✳</i><span className="ab2-ch-rule" aria-hidden /></p>
-                      <h3>{c.title.split("*").map((part, i) => i % 2
+                      <p className="ab2-ch-no"><span className="ab2-badge">{c.no}</span>{" "}<span className="ab2-ch-label">{c.label}</span><i aria-hidden>✳</i><span className="ab2-ch-rule" aria-hidden /></p>
+                      <h3 aria-label={c.title.replaceAll("*","")}>{c.title.split("*").map((part, i) => i % 2
                         ? <Fragment key={i}><em>{part}</em>{" "}</Fragment>
                         : part.split(" ").filter(Boolean).map((w, wi) => <Fragment key={`${i}-${wi}`}><span className="ab2-hw" style={{ ["--wi" as string]: wi }}>{w}</span>{" "}</Fragment>))}</h3>
-                      <p className="ab2-body">
+                      <p className="ab2-body" aria-label={c.body.replaceAll("*","")}>
                         {words.map((w, wi) => {
                           const local = clamp01(wp * words.length - wi);
                           const key = w.includes("*");
                           const now = local > 0 && local < 1;
-                          return <Fragment key={wi}><span className={`ab2-word ${key ? "key" : ""} ${now ? "now" : ""}`}
+                          return <Fragment key={wi}><span aria-hidden className={`ab2-word ${key ? "key" : ""} ${now ? "now" : ""}`}
                             style={{ opacity: .13 + local * .87,
                               transform: `translateY(${((1 - local) * 18).toFixed(1)}px) rotate(${((1 - local) * 3).toFixed(2)}deg) scale(${(1 + Math.sin(local * Math.PI) * .13).toFixed(3)})`,
                               filter: `blur(${((1 - local) * 2.6).toFixed(2)}px)` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
@@ -482,8 +482,9 @@ export default function PaperWorld() {
         <div className="ab2-facts" aria-label="Quick facts — click to flip">
           {FACTS.map(([k, v, back], i) => (
             <button key={k} style={{ ["--fi" as string]: i }} className={`ab2-fact ${factFlip.includes(i) ? "flipped" : ""}`}
+              aria-label={factFlip.includes(i) ? `${k}: ${back} Activate to flip back.` : `${k}: ${v}. Activate to flip for more.`}
               aria-expanded={factFlip.includes(i)} onClick={() => setFactFlip(f => f.includes(i) ? f.filter(x => x !== i) : [...f, i])}>
-              <span className="ab2-fact-in">
+              <span className="ab2-fact-in" aria-hidden>
                 <span className="ab2-fact-face"><span className="ab2-fact-no" aria-hidden>0{i+1}</span><em>{k}</em>{v}<i aria-hidden>flip ↻</i></span>
                 <span className="ab2-fact-face ab2-fact-back"><em>{k} — behind it</em>{back}</span>
               </span>

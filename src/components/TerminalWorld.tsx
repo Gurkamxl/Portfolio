@@ -479,14 +479,14 @@ export default function TerminalWorld(){
         <div className="boot-meta" aria-hidden><span>GS.</span><span>EST. 2026 · INDIA → WORLDWIDE</span><span>WORLD 01 / 03</span></div>
       </div>}
 
-      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} aria-label="welcome — Enter or Esc to skip"
+      {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} role="button" tabIndex={0} aria-label="Welcome. Press Enter or Escape to skip. Click to enable typing sound."
         onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>setSoundReady(ok));}}>
         {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,["--i" as any]:i}}/>)}
         <div className="welcome-frame" aria-hidden/>
         <div className="welcome-top" aria-hidden><span className="welcome-mark">GS<span className="welcome-dot">.</span></span><span>WORLD 01 / 03 — TERMINAL</span><span className="hide-m">EST. 2026 · INDIA</span></div>
         <div className="welcome-text">
           <p className="welcome-prompt" aria-hidden><span>guest@portfolio</span>:~$ ./welcome<span className="welcome-cursor"/></p><p className="welcome-kicker"><i/>THE PORTFOLIO OF<i/></p>
-          <h2 aria-label="Welcome.">{"Welcome".split("").map((ch,i)=><span key={i} className="welcome-mask" aria-hidden><span style={{["--li" as any]:i}}>{ch}</span></span>)}<span className="welcome-mask" aria-hidden><span className="welcome-dot" style={{["--li" as any]:7}}>.</span></span></h2>
+          <h2 aria-label="Welcome.">{"Welcome".split("").map((ch,i)=><span key={i} className="welcome-mask" aria-hidden><span style={{["--li" as any]:i}}>{ch}</span></span>)}<span className="welcome-mask welcome-dot-mask" aria-hidden><span className="welcome-dot" style={{["--li" as any]:7}}>.</span></span></h2>
           <p className="welcome-name">Gurkamalpreet Singh</p>
           <p className="welcome-rule" aria-hidden><i/></p>
           <p className="welcome-ser">software engineer — India, remote worldwide</p>

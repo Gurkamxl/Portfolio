@@ -3238,3 +3238,43 @@ section[id]{scroll-margin-top:18px}
   .h-welcome-kicker,.h-welcome-text h2,.h-welcome-sub,.h-welcome-skip,
   .r-welcome-pixels,.r-welcome-text p:nth-child(2),.r-welcome-text h2,.r-welcome-sub,.r-welcome-skip,
   .h-welcome-corners span:first-child{animation:none!important}}
+
+/* ===== section 3 test fixes ===== */
+/* fact flip: hover lift must not cancel the back face rotation (blank back) */
+.ab2-fact:hover .ab2-fact-face{transform:none}
+.ab2-fact:not(.flipped):hover .ab2-fact-face:not(.ab2-fact-back){transform:translateY(-7px)}
+.ab2-fact.flipped .ab2-fact-back{transform:rotateY(180deg)}
+.ab2-fact.flipped:hover .ab2-fact-back{transform:rotateY(180deg) translateY(-7px);background:#241b12;color:#f4ecd8}
+.ab2-fact.flipped:hover .ab2-fact-back em{color:#e8a33d}
+/* pinned desk panel: fit the viewport, never clip the bottom */
+.ab2-card{overflow-y:auto;scrollbar-width:thin}
+.ab2-card>*{flex:none}
+.ab2-card .ab2-nav{flex:1 1 auto;justify-content:flex-end}
+.ab2-card-status i,.ab-sheet-avail i{display:block;flex:none}
+@media(max-height:1020px){
+ .ab2-card{padding:20px clamp(22px,2.4vw,40px) 16px}
+ .ab2-card-name{font-size:clamp(26px,2.2vw,34px);margin-top:12px}
+ .ab2-card-role{margin-top:6px;line-height:1.45}
+ .ab2-desk{margin-top:16px;padding:14px 18px 12px}
+ .ab2-desk-note{font-size:16.5px;margin-bottom:8px}
+ .ab2-desk-code{font-size:12px;line-height:1.55}
+ .ab2-live{margin-top:14px;padding-top:10px}
+ .ab2-live-row{margin-bottom:7px}
+ .ab2-live-foot{display:none}
+ .ab2-nav{padding-top:12px}.ab2-nav button{padding:7px 4px;font-size:15.5px}
+ .ab2-progress{height:36px}.ab2-cat{margin-top:10px}.ab2-cat svg{width:40px}
+ .ab2-cat-bubble{font-size:14.5px}}
+@media(max-height:800px){
+ .ab2-live{display:none}
+ .ab2-card-name{font-size:25px}.ab2-desk-no{font-size:44px}
+ .ab2-nav button{padding:5px 4px}.ab2-progress{height:30px}}
+/* orbit chips are real buttons now */
+.ab-sheet-orbit-ring button{position:absolute;font:inherit;font-family:var(--font-mono),monospace;font-size:11px;
+ background:#f7efdb;border:1.5px solid #211a13;padding:5px 10px;box-shadow:3px 4px 0 rgba(33,26,19,.8);
+ cursor:pointer;color:#211a13;white-space:nowrap;transition:background .25s,color .25s}
+.ab-sheet-orbit-ring button:hover,.ab-sheet-orbit-ring button:focus-visible{background:#b3401e;color:#f7efdb;outline:none}
+.ab-sheet-top-mid{margin:0;font-family:var(--font-serif),Georgia,serif;font-style:italic;font-size:17px;color:#6b5b45}
+@media(max-width:980px){.ab-sheet-top-mid{display:none}}
+/* welcome dot never clipped by its mask; welcome is focusable */
+.welcome-dot-mask{overflow:visible;padding-right:.08em}
+.welcome:focus-visible{outline:2.5px solid #fe8019;outline-offset:-10px}

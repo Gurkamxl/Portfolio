@@ -356,7 +356,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     <>
       <section className="retroworld" id="retro" ref={rootRef} aria-label="Retro arcade world">
         {welcome && (
-          <div className={`r-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="skip retro welcome"
+          <div className={`r-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="Welcome to world three, the retro arcade. Activate or press Enter to skip."
             onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
             {[0,1,2,3,4,5,6,7].map(i => <div key={i} className={`r-slat ${i % 2 ? "alt" : ""}`} style={{ top: `${i * 12.5}%`, ["--i" as string]: i }} />)}
             <div className="r-welcome-text">
