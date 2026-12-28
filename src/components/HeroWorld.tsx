@@ -73,6 +73,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [sentenceP, setSentenceP] = useState(0);
   const [entryP, setEntryP] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const bridgeRef = useRef<HTMLDivElement>(null);
   const [bridgeP, setBridgeP] = useState(0);
   const [catSay, setCatSay] = useState("");
@@ -156,6 +157,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const y = scrollY, el = heroRef.current; if (!el) return;
       setScrolled(y > innerHeight * .2);
+      setPastHero(y > innerHeight * .72);
       el.style.setProperty("--sy", String(Math.min(y, innerHeight)));
       /* one wheel tick must visibly misplace everything: full scatter by 62% of a screen */
       el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight))));
@@ -304,7 +306,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         </div>
       )}
 
-      <header className={`h-top ${scrolled ? "capsule" : ""}`}>
+      <header className={`h-top ${scrolled && !pastHero ? "capsule" : ""} ${pastHero ? "gone" : ""}`} aria-hidden={pastHero}>
         <button className="h-logo" title="GS — click to spin" onClick={() => setSpin(s => s + 360)}>
           <span style={{ transform: `rotate(${spin}deg)` }}>GS<i>.</i></span>
         </button>
@@ -313,9 +315,14 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         </nav>
         <div className="h-topright">
           <span className="h-clock" title="India time">{clock} IST</span>
-          <button className="h-music" aria-pressed={music} onClick={toggleMusic}>{music ? "♪ music on" : "♪ music off"}</button>
         </div>
       </header>
+      {/* music escapes the top bar: rides down to a floating pill for the rest of the page */}
+      <button className={`h-music h-music-float ${scrolled && !pastHero ? "escaping" : ""} ${pastHero ? "travelled" : ""}`} aria-pressed={music}
+        aria-label={music ? "music on — turn off" : "music off — turn on"} onClick={toggleMusic}>
+        <span className="h-music-note" aria-hidden>♪</span>{music ? "music on" : "music off"}
+        <span className="h-music-bars" aria-hidden><i /><i /><i /></span>
+      </button>
 
       <main>
         <section className="h2-hero" ref={heroRef}>
@@ -324,9 +331,16 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <i className="vf-focus" /><i className="vf-scan" />
           </div>
           <HeroCanvas />
-          <span className="h2-obj h2-obj-code" aria-hidden>&lt;/&gt;</span>
-          <span className="h2-obj h2-obj-paw" aria-hidden>✳</span>
-          <span className="h2-obj h2-obj-term" aria-hidden>&gt;_</span>
+          <div className="h2-floaters" aria-hidden>
+            <span className="h2-floater f1"><SparkObj c="#e8a33d" /></span>
+            <span className="h2-floater f2"><CodeObj c="#c2542a" /></span>
+            <span className="h2-floater f3"><PawObj c="#f2e8d5" /></span>
+            <span className="h2-floater f4"><CursorObj c="#f2e8d5" /></span>
+            <span className="h2-floater f5"><GsObj c="#e8a33d" /></span>
+            <span className="h2-floater f6"><TermObj /></span>
+            <span className="h2-floater f7"><SparkObj c="#f2e8d5" /></span>
+            <span className="h2-floater f8"><PawObj c="#c2542a" /></span>
+          </div>
           <p className="h2-meta h2-meta-l">Available for work<br /><span>India — remote worldwide</span></p>
           <p className="h2-meta h2-meta-r">B.E. CSE · Cloud Computing<br /><span>Class of 2026</span></p>
           <nav className="h2-side h2-side-l" aria-label="work index">

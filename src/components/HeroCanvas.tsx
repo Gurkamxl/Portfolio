@@ -39,7 +39,9 @@ export default function HeroCanvas() {
     const fill = new THREE.DirectionalLight(0x8a97a8, .7); fill.position.set(-7, -2, 5); scene.add(fill);
 
     let px = 0, py = 0, tx = 0, ty = 0, visible = true, raf = 0, boost = 0, pulse = 0, lastX = 0;
-    const move = (e: PointerEvent) => { tx = (e.clientX / innerWidth - .5) * .5; ty = (e.clientY / innerHeight - .5) * .34;
+    /* cursor drives the sculpture: full -1..1 across the hero, only while hero is on screen */
+    const move = (e: PointerEvent) => { if (scrollY > innerHeight * .9) { tx = 0; ty = 0; return; }
+      tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2;
       boost = Math.min(2.2, boost + Math.abs(e.clientX - lastX) / 900); lastX = e.clientX; };
     addEventListener("pointermove", move, { passive: true });
     const onPulse = () => { pulse = 1; };
@@ -58,15 +60,15 @@ export default function HeroCanvas() {
       if (!visible || document.hidden) { raf = window.setTimeout(draw, 300) as unknown as number; return; }
       raf = requestAnimationFrame(draw);
       const t = clock.getElapsedTime(), sp = Math.min(1, scrollY / Math.max(1, innerHeight * .85));
-      px += (tx - px) * .04; py += (ty - py) * .04;
-      group.rotation.y = (reduced ? -.18 : -.18 + Math.sin(t * .34) * .3) + px * .8 + sp * .3 + boost * .35;
+      px += (tx - px) * .065; py += (ty - py) * .065;
+      group.rotation.y = (reduced ? -.18 : -.18 + Math.sin(t * .34) * .16) + px * 1.05 + sp * .3 + boost * .35;
       const sc = (innerWidth < 760 ? .78 : 1.12) * (1 + pulse * .12 + Math.sin(t * .6) * .015); group.scale.setScalar(sc);
       boost *= .96; pulse *= .94;
-      group.rotation.x = .12 + py * .55 + sp * .08;
-      group.rotation.z = -.14 + Math.sin(t * .22) * .03 - sp * .22;
+      group.rotation.x = .12 + py * .62 + sp * .08;
+      group.rotation.z = -.14 + Math.sin(t * .22) * .03 - px * .16 - sp * .22;
       const baseY = innerWidth < 760 ? .55 : .42;
-      group.position.y = baseY + Math.sin(t * .5) * .045 - sp * .6;
-      group.position.x = px * -.16 + sp * .4;
+      group.position.y = baseY + Math.sin(t * .5) * .045 - py * .42 - sp * .6;
+      group.position.x = px * .62 + sp * .4;
       brass.opacity = .62 - sp * .5; cream.opacity = .56 - sp * .46;
       key.intensity = 2.4 + Math.sin(t * .8) * .55;
       renderer.render(scene, camera);
