@@ -444,12 +444,14 @@ export default function PaperWorld() {
       </section>
 
       <section className="pw-projects" id="projects" aria-label="Projects">
+        <span className="pw-ghost" aria-hidden>WORK</span>
+        <span className="pw-float pf1" aria-hidden>↗</span><span className="pw-float pf2" aria-hidden>✳</span><span className="pw-float pf3" aria-hidden>●</span>
         <p className="pw-kicker pw-reveal">06 · PROJECTS — CLICK A CARD TO FLIP IT</p>
         <h2 className="pw-h pw-reveal">One live flagship.<br /><em>Concepts, labelled honestly.</em></h2>
         <p className="pw-proj-intro pw-reveal">No fake clients, no invented metrics. The gym system is real and running; the rest are concept builds in progress, marked as such until they ship.</p>
         <div className="pw-cards">
           {PROJECTS.map((p, i) => (
-            <div key={p.name} className={`pw-card ${flipped === i ? "flipped" : ""} ${p.live ? "live" : ""}`}>
+            <div key={p.name} style={{ ["--i" as string]: i % 3 }} className={`pw-card ${flipped === i ? "flipped" : ""} ${p.live ? "live" : ""}`}>
               <div className="pw-card-in" role="button" tabIndex={0} aria-expanded={flipped === i}
                 aria-label={`${p.name} — ${p.status}. Activate to flip for details.`}
                 onClick={() => setFlipped(flipped === i ? null : i)}

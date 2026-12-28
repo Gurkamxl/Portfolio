@@ -2516,3 +2516,20 @@ button:hover .roll-c,a:hover .roll-c{transform:translateY(-1.32em)}
 .r-cab{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .3s,color .3s}
 .r-cab:hover{transform:translateY(-5px) rotate(-1deg)}
 @media(prefers-reduced-motion:reduce){.pw-card{opacity:1;transform:none;transition:none}}
+
+/* Projects: staggered scrub entrance, tilt hover, live shine */
+.pw-card{opacity:0;transform:translateY(64px) rotate(calc((var(--i) - 1) * 1.6deg));transition:opacity .85s ease,transform .85s cubic-bezier(.2,.9,.25,1);transition-delay:calc(var(--i) * .12s)}
+.pw-card.in{opacity:1;transform:none}
+.pw-card:hover{z-index:3}
+.pw-card:not(.flipped):hover .pw-card-in{transform:rotateY(-7deg) rotateX(3deg) translateY(-8px)}
+.pw-card.flipped:hover .pw-card-in{transform:rotateY(187deg) translateY(-6px)}
+.pw-face{box-shadow:0 18px 40px rgba(36,27,18,.10)}
+.pw-card.live .pw-front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(232,163,61,.22) 48%,transparent 62%);transform:translateX(-120%);animation:pw-shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes pw-shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.pw-card-ghost{transform:translateX(calc(var(--sp) * -26px))}
+.pw-card-name{transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.pw-card:hover .pw-card-name{transform:translateY(-4px)}
+.pw-feats i{transition:transform .3s,background .3s,color .3s}
+.pw-feats i:hover{transform:translateY(-3px) rotate(-2deg);background:#a03d1c;color:#f8f1de}
+.pw-proj-intro{transform:translateX(calc((1 - var(--sp)) * 26px))}
+@media(prefers-reduced-motion:reduce){.pw-card{opacity:1;transform:none;transition:none}.pw-card.live .pw-front::after{animation:none}}
