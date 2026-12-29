@@ -255,7 +255,7 @@ export default function PaperWorld() {
   useEffect(() => {
     if (flipped === null) return;
     const b = (projS - PROJ_INTRO) / PROJ_BEAT;
-    const settled = projS < PROJ_INTRO ? -1 : Math.min(PROJECTS.length - 1, Math.floor(b - .28));
+    const settled = projS < PROJ_INTRO ? -1 : Math.min(PROJECTS.length - 1, Math.floor(b - .08));
     const outro = projS > PROJ_INTRO + PROJECTS.length * PROJ_BEAT + .08;
     if (flipped !== settled || outro) setFlipped(null);
   }, [projS, flipped]);
@@ -849,11 +849,13 @@ export default function PaperWorld() {
         {(() => {
           const s = projS;
           const ip = clamp01(s / PROJ_INTRO);
-          /* detail / counter / index switch at readable dominance:
-             incoming card is ~90% entered, outgoing is filing away */
+          /* detail / counter / index switch locked to the dominant
+             card: at t=.08 the incoming card is fully opaque and
+             centred while the outgoing one is half-faded and filing
+             down — switching later made the chrome lag the card */
           const beatPos = (s - PROJ_INTRO) / PROJ_BEAT;
           const active = s < PROJ_INTRO ? -1
-            : Math.min(PROJECTS.length - 1, Math.floor(beatPos - .28));
+            : Math.min(PROJECTS.length - 1, Math.floor(beatPos - .08));
           const op = clamp01((s - (PROJ_INTRO + PROJECTS.length * PROJ_BEAT)) / PROJ_OUTRO);
           const cur = PROJECTS[Math.max(0, active)];
           const jump = (i: number) => { const el = projRef.current; if (!el) return;
@@ -874,7 +876,7 @@ export default function PaperWorld() {
             <span className="pj-glow pj-glow-b" aria-hidden style={{ background: `radial-gradient(circle, ${PROJ_META[Math.max(0, active)].a}33, transparent 65%)` }} />
 
             {/* top bar */}
-            <div className="pj-top" style={{ opacity: seg(ip, .72, .94) * (1 - seg(op, .15, .55)), pointerEvents: "none" }}>
+            <div className="pj-top" style={{ opacity: seg(ip, .72, .94) * (1 - seg(op, .62, .92)), pointerEvents: "none" }}>
               <p className="pj-kicker"><span>#05</span> projects — the build stage</p>
               <p className="pj-top-mid" aria-hidden>one live flagship · concepts labelled honestly · no fake metrics</p>
               <p className="pj-count" aria-label={active < 0 ? "Intro" : `Project ${active + 1} of ${PROJECTS.length}`}>
@@ -882,7 +884,7 @@ export default function PaperWorld() {
             </div>
 
             {/* recruiter index — jump straight to any project */}
-            <nav className="pj-index" aria-label="Project index" style={{ opacity: seg(ip, .78, .96) * (1 - seg(op, .15, .55)), pointerEvents: ip > .92 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .78, .96))) * -46).toFixed(0)}px)` }}>
+            <nav className="pj-index" aria-label="Project index" style={{ opacity: seg(ip, .78, .96) * (1 - seg(op, .5, .85)), pointerEvents: ip > .92 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .78, .96))) * -46).toFixed(0)}px)` }}>
               <p className="pj-index-k">index — jump in</p>
               {PROJECTS.map((p, i) => (
                 <button key={p.name} type="button" className={active === i ? "on" : ""}
@@ -925,7 +927,7 @@ export default function PaperWorld() {
                     visibility: opacity <= .01 ? "hidden" : "visible",
                     zIndex: canFlip ? 7 : exit > 0 ? 2 : 4,
                     pointerEvents: canFlip ? "auto" : "none",
-                    transform: `translate(-50%,-50%) translate(${x.toFixed(2)}vw, ${y.toFixed(2)}vh) translateZ(${(-540 * (1 - enter) - 300 * exit).toFixed(0)}px) rotateX(${(vpitch * (1 - enter) - 16 * exit).toFixed(1)}deg) rotateY(${(vyaw * (1 - enter)).toFixed(1)}deg) rotateZ(${(vz * (1 - enter) + (i % 2 ? -5 : 5) * exit).toFixed(1)}deg) scale(${scale.toFixed(3)})` }}>
+                    transform: `translate(-50%,-50%) translate(${x.toFixed(2)}vw, ${y.toFixed(2)}dvh) translateZ(${(-540 * (1 - enter) - 300 * exit).toFixed(0)}px) rotateX(${(vpitch * (1 - enter) - 16 * exit).toFixed(1)}deg) rotateY(${(vyaw * (1 - enter)).toFixed(1)}deg) rotateZ(${(vz * (1 - enter) + (i % 2 ? -5 : 5) * exit).toFixed(1)}deg) scale(${scale.toFixed(3)})` }}>
                   <span className="pj-plate pj-plate-2" aria-hidden />
                   <span className="pj-plate pj-plate-1" aria-hidden />
                   <div className="pj-float">
@@ -979,7 +981,7 @@ export default function PaperWorld() {
 
             {/* now-showing detail panel */}
             <aside className="pj-detail" aria-live="polite"
-              style={{ opacity: seg(ip, .8, .97) * (1 - seg(op, .15, .55)), pointerEvents: ip > .92 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .8, .97))) * 52).toFixed(0)}px)` }}>
+              style={{ opacity: seg(ip, .8, .97) * (1 - seg(op, .5, .85)), pointerEvents: ip > .92 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .8, .97))) * 52).toFixed(0)}px)` }}>
               <div key={Math.max(0, active)} className="pj-detail-in">
                 <p className="pj-detail-k">{active < 0 ? "first build incoming — 01" : `now showing — ${String(active + 1).padStart(2, "0")}`}</p>
                 <h3>{cur.name}</h3>
@@ -1001,7 +1003,14 @@ export default function PaperWorld() {
             </aside>
 
             {/* shelf of finished projects + progress */}
-            <div className="pj-shelf" style={{ opacity: seg(ip, .82, .98) * (1 - seg(op, .22, .52)), pointerEvents: ip > .94 && op < .12 ? "auto" : "none" }}>
+            <div className="pj-shelf" style={{ opacity: seg(ip, .82, .98) * (1 - seg(op, .68, .96)), pointerEvents: ip > .94 && op < .12 ? "auto" : "none" }}>
+              <div className="pj-flight" aria-hidden>
+                <span className="pj-flight-k">flight log</span>
+                <b>{active < 0 ? "flagship incoming" : ["deep-centre zoom","top-left spiral","bottom-right flip","left barrel roll","right drop","top unfold","bottom rise + rotate","bottom-left diagonal","bottom-right diagonal","top-right spiral","spin-in flip"][active]}</b>
+                <span>{cur.stack}</span>
+                <span>{cur.feats.length} core features</span>
+                <span className={cur.live ? "live" : ""}>{cur.status}</span>
+              </div>
               <div className="pj-spines" aria-label="Projects already shown">
                 {PROJECTS.map((p, i) => (
                   <button key={p.name} type="button" onClick={() => jump(i)}
@@ -1027,7 +1036,7 @@ export default function PaperWorld() {
             </div>
 
             {/* cat projector operator */}
-            <div className="pj-projector" aria-hidden style={{ opacity: seg(ip, .58, .82) * (1 - seg(op, .2, .6)) }}>
+            <div className="pj-projector" aria-hidden style={{ opacity: seg(ip, .58, .82) * (1 - seg(op, .68, .96)) }}>
               <span className="pj-beam" style={{ opacity: active >= 0 ? .55 * (1 - seg(op, .05, .4)) : 0 }} />
               <svg viewBox="0 0 150 120" fill="none">
                 <path d="M38 44 L31 16 L57 30 M94 44 L101 16 L75 30" fill="#f7efdb" stroke="#171310" strokeWidth="6" strokeLinejoin="round"/>
@@ -1092,12 +1101,35 @@ export default function PaperWorld() {
             </div>
 
             {/* outro: last build shelves, stage hands over to Retro */}
-            <div className="pj-outro" aria-hidden style={{ opacity: seg(op, .3, .68), visibility: op <= .02 ? "hidden" : "visible",
-              transform: `translateY(${((1 - easeOut(seg(op, .3, .7))) * 46).toFixed(0)}px)` }}>
-              <p className="pj-outro-k"><span>#05 → #06</span> stage cleared</p>
+            <div className="pj-outro" aria-hidden style={{ opacity: seg(op, .16, .46), visibility: op <= .02 ? "hidden" : "visible",
+              transform: `translateY(${((1 - easeOut(seg(op, .16, .55))) * 46).toFixed(0)}px)` }}>
+              <p className="pj-outro-k"><span>#05 → #06</span> stage cleared — every build shelved</p>
               <p className="pj-outro-title">Eleven builds, <em>shelved.</em></p>
-              <p className="pj-outro-sub">next world — the retro arcade ↓</p>
-              <p className="pj-outro-pixels">▚ ▞ ▚ ▞ ▚</p>
+              <div className="pj-outro-stats">
+                <span><b>02</b> live products</span>
+                <span><b>09</b> labelled concepts</span>
+                <span><b>11</b> different entries</span>
+                <span><b>01</b> cat on projector duty</span>
+              </div>
+              <div className="pj-outro-shelf">
+                {PROJECTS.map((p, i) => (
+                  <span key={p.name} className="pj-outro-spine" style={{ ["--pa" as string]: PROJ_META[i].a }}>
+                    <sup>{String(i + 1).padStart(2, "0")}</sup>
+                    <b>{PROJ_META[i].g}</b>
+                    <em>{PROJ_META[i].short}</em>
+                  </span>
+                ))}
+              </div>
+              <div className="pj-outro-next">
+                <span className="pj-outro-next-k">next world — preview</span>
+                <div className="pj-outro-cabs">
+                  {["Memory", "Maze", "Brick", "Snake"].map(g => (
+                    <span key={g} className="pj-outro-cab"><i>▚▞</i><b>{g}</b><em>free credit</em></span>
+                  ))}
+                </div>
+                <p className="pj-outro-sub">the retro arcade ↓ insert coin, stay a while</p>
+              </div>
+              <p className="pj-outro-pixels">▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚</p>
             </div>
           </div>);
         })()}

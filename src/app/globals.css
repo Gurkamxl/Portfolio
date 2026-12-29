@@ -5401,3 +5401,90 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
  .pj-projector{display:none}}
 @media(prefers-reduced-motion:reduce){
  .paperworld .pw-projects{height:auto}}
+
+/* ===== Projects pause-sync / exact-fit / filled outro =====
+   Pin maths in dvh end to end (intro .8 + 11*.44 + outro .6 + 1
+   viewport = 724dvh) so the stage is exactly one viewport tall on
+   every browser chrome; composition fills top bar -> card -> flight
+   log -> shelf with no dead strip at 1920x959. */
+.paperworld .pw-projects{height:724dvh}
+.pj-pin{height:100dvh;max-height:100dvh;min-height:0}
+.pj-top{padding-top:18px}
+.pj-card{height:min(580px,calc(100dvh - 332px));top:calc(50% - 64px)}
+.pj-mock{height:188px}
+.pj-ring{top:calc(50% - 64px)}
+.pj-glow-a,.pj-glow-b{top:calc(50% - 64px)}
+.pj-index{top:calc(50% - 64px)}
+.pj-detail{top:calc(50% - 64px)}
+.pj-flight{display:flex;align-items:center;gap:18px;max-width:97vw;
+ border:1.5px solid rgba(242,232,213,.26);background:rgba(23,19,16,.78);
+ padding:8px 18px;backdrop-filter:blur(6px);
+ font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.1em;
+ text-transform:uppercase;color:#a68f6b;white-space:nowrap}
+.pj-flight-k{color:#8ec07c;letter-spacing:.26em}
+.pj-flight b{color:#f2e8d5;font-size:12.5px}
+.pj-flight .live{color:#8ec07c}
+/* outro fills the whole stage: title, stats, full shelf, retro
+   preview cabinets, pixels — shelf/cat/index stay until late */
+.pj-outro{justify-content:flex-start;padding:84px 24px 24px;gap:0}
+.pj-outro-title{font-size:clamp(2.6rem,6vw,5.2rem)}
+.pj-outro-stats{display:flex;gap:34px;margin-top:22px;padding:14px 26px;
+ border:1.5px solid rgba(242,232,213,.28);background:rgba(23,19,16,.66);
+ font-family:var(--font-mono),monospace;font-size:10.5px;letter-spacing:.14em;
+ text-transform:uppercase;color:#a68f6b}
+.pj-outro-stats b{display:block;font-size:24px;color:#f2e8d5;letter-spacing:0;margin-bottom:3px}
+.pj-outro-shelf{display:flex;gap:7px;margin-top:20px;max-width:97vw}
+.pj-outro-spine{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+ min-width:104px;padding:9px 11px 8px;text-align:left;
+ background:rgba(36,27,18,.82);border:1.5px solid rgba(242,232,213,.22);
+ border-top:3px solid var(--pa);color:#e9dcc2;font-size:11.5px;font-weight:700}
+.pj-outro-spine sup{font-family:var(--font-mono),monospace;font-size:9.5px;color:#8a7355}
+.pj-outro-spine b{font-size:19px;font-weight:900;line-height:1.1;color:var(--pa)}
+.pj-outro-spine em{font-style:normal;white-space:nowrap}
+.pj-outro-next{margin-top:22px;display:flex;flex-direction:column;align-items:center}
+.pj-outro-next-k{font-family:var(--font-mono),monospace;font-size:10px;
+ letter-spacing:.3em;text-transform:uppercase;color:#fabd2f}
+.pj-outro-cabs{display:flex;gap:12px;margin-top:12px}
+.pj-outro-cab{display:flex;flex-direction:column;align-items:center;gap:3px;
+ width:132px;padding:14px 10px 11px;background:#1a1428;
+ border:2px solid rgba(250,189,47,.5);box-shadow:6px 7px 0 rgba(69,39,160,.55);
+ color:#f2e8d5}
+.pj-outro-cab i{font-style:normal;color:#8ec07c;letter-spacing:.3em;font-size:15px}
+.pj-outro-cab b{font-family:var(--font-mono),monospace;font-size:14px;letter-spacing:.08em}
+.pj-outro-cab em{font-family:var(--font-mono),monospace;font-style:normal;
+ font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#8f81ad}
+.pj-outro-sub{margin-top:16px}
+.pj-outro-pixels{margin-top:16px}
+/* Retro transition: pixel bar fills the top of the section and of
+   the welcome sheet, so no empty strip leads into world three */
+.retroworld{padding-top:clamp(88px,8vw,112px)}
+.retroworld::after{content:"▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞  WORLD 03 — RETRO ARCADE  ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚";
+ position:absolute;top:0;left:0;right:0;height:54px;z-index:3;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#100c1c,#1a1428);
+ border-bottom:2px solid rgba(250,189,47,.45);
+ font-family:var(--font-mono),monospace;font-size:12px;letter-spacing:.34em;
+ color:#fabd2f;white-space:nowrap;overflow:hidden;pointer-events:none}
+.r-welcome::before{content:"▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞  WORLD 03 — RETRO ARCADE  ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚";
+ position:absolute;top:0;left:0;right:0;height:54px;z-index:5;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#100c1c,#1a1428);
+ border-bottom:2px solid rgba(250,189,47,.45);
+ font-family:var(--font-mono),monospace;font-size:12px;letter-spacing:.34em;
+ color:#fabd2f;white-space:nowrap;overflow:hidden;pointer-events:none}
+.r-ghost{top:64px}
+@media(max-height:840px) and (min-width:901px){
+ .pj-card{height:min(500px,calc(100dvh - 302px));top:calc(50% - 56px)}
+ .pj-mock{height:126px}
+ .pj-ring,.pj-glow-a,.pj-glow-b,.pj-index,.pj-detail{top:calc(50% - 56px)}
+ .pj-outro{padding-top:70px}
+ .pj-outro-cab{width:112px;padding:10px 8px 8px}
+ .pj-outro-stats{gap:24px;padding:10px 20px}}
+@media(max-width:1400px) and (min-width:901px){
+ .pj-outro-spine{min-width:88px;padding:8px 9px 7px}
+ .pj-flight{gap:12px;font-size:10px}}
+@media(max-width:900px){.pj-flight,.pj-outro{display:none}
+ .paperworld .pw-projects{height:auto}
+ .pj-card{height:540px}}
+@media(prefers-reduced-motion:reduce){.pj-flight,.pj-outro{display:none}
+ .paperworld .pw-projects{height:auto}}
