@@ -115,7 +115,7 @@ export default function HeroCanvas({ active }: { active: number | null }) {
       group.rotation.y = -.42 + Math.sin(t * .35) * .14 + px * .55 + sp * .35;
       group.rotation.x = .12 + py * .3;
       group.position.y = Math.sin(t * .8) * .05 - sp * .5;
-      group.scale.setScalar((innerWidth < 640 ? .78 : .96) * (1 + pulse * .06));
+      group.scale.setScalar((innerWidth < 640 ? .92 : 1.22) * (1 + pulse * .06));
       slabs.forEach((g, i) => {
         const lift = activeRef.current === i ? .22 : 0;
         g.position.y = -1.14 + i * .76 + Math.sin(t * 1.15 + i * .9) * .045 + lift;

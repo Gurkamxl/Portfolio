@@ -359,7 +359,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <section className="nh-hero" ref={heroRef} aria-label="Introduction">
           <div className="nh-margin" aria-hidden><span>01</span><i /></div>
           <div className="nh-star" aria-hidden>✳</div>
-          <div className="nh-split-label" aria-hidden>paper / ink — one product, two themes</div>
           <div className="nh-grid">
             <div className="nh-left">
               <p className="nh-status"><span className="nh-dot" aria-hidden />Available for work
@@ -395,11 +394,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               </div>
               <div className="nh-3d" aria-hidden>
                 <HeroCanvas active={preview} />
-                <span className="nh-3d-tag">the stack, live</span>
-                <ul className="nh-3d-labels">
-                  {["motion","interface","api","database"].map((n,i) => (
-                    <li key={n} className={preview === 3 - i ? "on" : ""}><i />{n}</li>))}
-                </ul>
               </div>
               <div className="nh-pipe" aria-hidden>
                 {["database","api","interface","motion"].map((n,i) => (
