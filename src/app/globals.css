@@ -4083,7 +4083,7 @@ section[id]{scroll-margin-top:18px}
  letter-spacing:.2em;text-transform:uppercase;color:#a68f6d}
 .rc-stack b{display:block;font-family:var(--font-serif),Georgia,serif;font-style:italic;font-weight:400;
  font-size:29px;line-height:1.25;color:#e8a33d;animation:h-in .4s ease both;white-space:nowrap}
-.rc-stack span{display:block;font-family:var(--font-mono),monospace;font-size:10.5px;
+.rc-stack>span{display:block;font-family:var(--font-mono),monospace;font-size:10.5px;
  line-height:1.6;color:#8a7355}
 /* top bar + music + toast back in the warm family on the dark field */
 .h-top:not(.capsule){mix-blend-mode:normal;color:#f2e8d5}
@@ -4171,3 +4171,22 @@ section[id]{scroll-margin-top:18px}
 .h-nav button::after{opacity:0}
 .h-nav button:hover::after,.h-nav button:focus-visible::after{opacity:1}
 @media(max-width:1180px){.rc-strip{grid-template-columns:1fr auto}}
+
+/* hero polish: working list truly one line, nav underline only on
+   hover/focus, nothing stray at rest */
+.rc-strip{grid-template-columns:minmax(0,1.25fr) auto minmax(338px,.85fr)}
+.rc-stack{min-width:0;overflow:hidden}
+.rc-stack>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;
+ font-size:9.8px;letter-spacing:-.015em;line-height:1.5}
+.rc-stack>span>span{display:inline!important;white-space:nowrap}
+.rc-stack>span em{display:inline}
+@media(max-width:1420px){
+ .rc-strip{grid-template-columns:minmax(0,1.15fr) auto minmax(302px,.8fr)}
+ .rc-stack>span{font-size:8.9px}}
+@media(max-width:1180px){.rc-strip{grid-template-columns:minmax(0,1fr) auto}.rc-stack{display:none}}
+.h-nav button::after{content:"";opacity:0;visibility:hidden;transform:scaleX(0);
+ transform-origin:left;transition:transform .35s cubic-bezier(.76,0,.24,1),opacity .2s,visibility .2s}
+.h-nav button:hover::after,.h-nav button:focus-visible::after{opacity:1;visibility:visible;
+ transform:scaleX(1)}
+.h-nav button:not(:hover):not(:focus-visible)::after{opacity:0!important;visibility:hidden!important;
+ transform:scaleX(0)!important}

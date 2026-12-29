@@ -228,27 +228,28 @@ export default function HeroCanvas({ wave }: { wave: number }) {
        curling up on the right with a small lit tip. A few flush
        copper rings sit in the surface — no beads, no bands. */
     const tailGroup = new THREE.Group();
-    tailGroup.position.set(.7, .34, -.28); body.add(tailGroup);
+    tailGroup.position.set(.76, .36, .22); body.add(tailGroup);
     const tailCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(.52, -.16, .3),
-      new THREE.Vector3(.94, -.02, .66),
-      new THREE.Vector3(.96, .44, .86),
-      new THREE.Vector3(.72, .82, .82),
-      new THREE.Vector3(.44, 1.0, .68),
+      new THREE.Vector3(.5, -.2, .34),
+      new THREE.Vector3(.92, -.08, .62),
+      new THREE.Vector3(1.0, .38, .78),
+      new THREE.Vector3(.82, .82, .82),
+      new THREE.Vector3(.56, 1.08, .76),
     ]);
-    tailGroup.add(taperedTube(tailCurve, .165, .052, graphiteSoft));
+    const tailMat = std(0x5a4d3d, .42, .55);
+    tailGroup.add(taperedTube(tailCurve, .165, .052, tailMat));
     const tailRoot = mesh(new THREE.SphereGeometry(.19, 20, 16), copper, 0, 0, 0);
     tailRoot.scale.set(1, .92, 1); tailGroup.add(tailRoot);
     [.3, .55, .78].forEach(u => {
       const pt = tailCurve.getPointAt(u), tan = tailCurve.getTangentAt(u);
       const r = .165 + (.052 - .165) * (u * u * (3 - 2 * u));
-      const ring = mesh(new THREE.TorusGeometry(r + .001, .009, 8, 28), copper, pt.x, pt.y, pt.z);
+      const ring = mesh(new THREE.TorusGeometry(r + .001, .015, 8, 28), copper, pt.x, pt.y, pt.z);
       ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan);
       tailGroup.add(ring);
     });
     const tailTipP = tailCurve.getPointAt(1);
-    const tailTip = mesh(new THREE.SphereGeometry(.062, 16, 12), amberGlow, tailTipP.x, tailTipP.y, tailTipP.z);
+    const tailTip = mesh(new THREE.SphereGeometry(.078, 16, 12), amberGlow, tailTipP.x, tailTipP.y, tailTipP.z);
     tailGroup.add(tailTip);
 
     /* head: smaller rounded-rect shell, visor face, no muzzle */
@@ -428,8 +429,9 @@ export default function HeroCanvas({ wave }: { wave: number }) {
       coreLight.position.set(0, -.7, 1.6);
       coreLight.intensity = 2.4 + Math.sin(t * 2.6) * .8 + pulse * 5;
       /* tail: smooth tube swaying from its root socket */
-      tailGroup.rotation.z = Math.sin(t * 1.7) * .07;
-      tailGroup.rotation.x = Math.sin(t * 1.25 + .6) * .045;
+      tailGroup.rotation.z = Math.sin(t * 1.7) * .035;
+      tailGroup.rotation.x = Math.sin(t * 1.25 + .6) * .02;
+      tailGroup.rotation.y = -.06 + Math.sin(t * 1.1) * .02;
       tailTip.scale.setScalar(1 + Math.sin(t * 3) * .18 + pulse * .5);
       /* wave: right paw raised high, held and swinging ~2.6s */
       const sinceWave = performance.now() / 1000 - waveAt.current;
