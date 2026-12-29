@@ -162,7 +162,7 @@ export default function PaperWorld() {
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
-    const els = root.querySelectorAll(".pw-reveal,.pw-cat-group,.pw-cred,.pw-card,.ab2-fact,.ab2-termwrap");
+    const els = root.querySelectorAll(".pw-reveal,.pw-cat-group,.pw-cred,.pw-card,.ab2-fact,.ab2-termwrap,.ab2-endzone");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("in")); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .04, rootMargin: "0px 0px 18% 0px" });
     els.forEach(e => io.observe(e));
@@ -209,7 +209,7 @@ export default function PaperWorld() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     const update = () => { raf = 0;
-      root.querySelectorAll<HTMLElement>(".pw-stack,.pw-creds,.pw-projects").forEach(sec => {
+      root.querySelectorAll<HTMLElement>(".pw-stack,.pw-creds,.pw-projects,.ab2-endzone").forEach(sec => {
         const r = sec.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .55)));
         sec.style.setProperty("--sp", p.toFixed(4));
@@ -242,6 +242,29 @@ export default function PaperWorld() {
     const gy = Math.max(-20, Math.min(20, (e.clientY - r.top - r.height * .22) * .12));
     e.currentTarget.style.setProperty("--gx", `${gx}px`);
     e.currentTarget.style.setProperty("--gy", `${gy}px`);
+  };
+  const tilt = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / Math.max(1, r.width) - .5;
+    const y = (e.clientY - r.top) / Math.max(1, r.height) - .5;
+    e.currentTarget.style.setProperty("--rx", `${(-y * 7).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+  const untilt = (e: React.PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.setProperty("--rx", "0deg");
+    e.currentTarget.style.setProperty("--ry", "0deg");
+  };
+  const magnet = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--magx", `${((e.clientX - r.left - r.width / 2) * .18).toFixed(1)}px`);
+    e.currentTarget.style.setProperty("--magy", `${((e.clientY - r.top - r.height / 2) * .28).toFixed(1)}px`);
+  };
+  const unmagnet = (e: React.PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.setProperty("--magx", "0px");
+    e.currentTarget.style.setProperty("--magy", "0px");
+    e.currentTarget.blur();
   };
 
   /* About handoff beats: ABOUT assembles, then the paper sheet rises and
@@ -489,41 +512,87 @@ export default function PaperWorld() {
             })}
           </div>
         </div>
-        <div className="ab2-facts" aria-label="Quick facts — click to flip">
-          {FACTS.map(([k, v, back], i) => (
-            <button key={k} style={{ ["--fi" as string]: i }} className={`ab2-fact ${factFlip.includes(i) ? "flipped" : ""}`}
-              aria-label={factFlip.includes(i) ? `${k}: ${back} Activate to flip back.` : `${k}: ${v}. Activate to flip for more.`}
-              aria-expanded={factFlip.includes(i)} onClick={() => setFactFlip(f => f.includes(i) ? f.filter(x => x !== i) : [...f, i])}>
-              <span className="ab2-fact-in" aria-hidden>
-                <span className="ab2-fact-face"><span className="ab2-fact-no" aria-hidden>0{i+1}</span><em>{k}</em>{v}<i aria-hidden>flip ↻</i></span>
-                <span className="ab2-fact-face ab2-fact-back"><em>{k} — behind it</em>{back}</span>
-              </span>
+        <div className="ab2-endzone">
+          <span className="ab2-end-ghost" aria-hidden>desk</span>
+          <span className="ab2-end-ring" aria-hidden />
+          <span className="ab2-end-doodle d1" aria-hidden>✳</span>
+          <span className="ab2-end-doodle d2" aria-hidden>&lt;/&gt;</span>
+          <span className="ab2-end-doodle d3" aria-hidden>↗</span>
+          <span className="ab2-end-doodle d4" aria-hidden>{ }</span>
+          <div className="ab2-facts" aria-label="Quick facts — click to flip">
+            {FACTS.map(([k, v, back], i) => (
+              <button key={k} style={{ ["--fi" as string]: i }} className={`ab2-fact ${factFlip.includes(i) ? "flipped" : ""}`}
+                onPointerMove={tilt} onPointerLeave={untilt}
+                aria-label={factFlip.includes(i) ? `${k}: ${back} Activate to flip back.` : `${k}: ${v}. Activate to flip for more.`}
+                aria-expanded={factFlip.includes(i)} onClick={() => setFactFlip(f => f.includes(i) ? f.filter(x => x !== i) : [...f, i])}>
+                <span className="ab2-fact-in" aria-hidden>
+                  <span className="ab2-fact-face">
+                    <span className="ab2-fact-shine" aria-hidden />
+                    <span className="ab2-fact-stamp" aria-hidden>{["✳","◎","↗","●"][i]}</span>
+                    <span className="ab2-fact-no" aria-hidden>0{i+1}</span>
+                    <em>{k}</em><span className="ab2-fact-val">{v}</span>
+                    <i aria-hidden><span>flip</span><b>↻</b></i>
+                  </span>
+                  <span className="ab2-fact-face ab2-fact-back">
+                    <span className="ab2-fact-shine" aria-hidden />
+                    <span className="ab2-fact-no" aria-hidden>0{i+1}</span>
+                    <em>{k} — behind it</em><span className="ab2-fact-val">{back}</span>
+                    <i aria-hidden><span>back</span><b>↩</b></i>
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="ab2-termwrap pw-reveal">
+            <span className="ab2-desk-arrow" aria-hidden>⤵</span>
+            <button type="button" className="ab2-sticky s1" onClick={() => runTerm("cat")}>
+              <span>desk note</span>ask the cat first.
             </button>
-          ))}
-        </div>
-        <div className="ab2-termwrap pw-reveal">
-<div className="ab2-end">
-            <p className="ab2-end-k">#03 → #04 · about, done</p>
-            <p>Questions?<br /><em>Ask the desk.</em></p>
-            <p className="ab2-end-note">A small terminal, because world one was a terminal. Type <b>help</b>, or tap a command — it answers with the short version of everything above.</p>
-            <a className="ab2-end-link" href="#stack">then see the tools ↓</a>
-          </div>
-          <div className="ab2-term" aria-label="Mini terminal">
-            <p className="ab2-term-head"><i /><i /><i /> about — mini terminal <span>try: whoami · flagship · cat</span></p>
-            <div className="ab2-term-out">{term.map((l, i) => <p key={i}>{l}</p>)}</div>
-            <label className="ab2-term-row"><span>guest@about:~$</span>
-              <input value={termIn} onChange={e => setTermIn(e.target.value)}
-                onKeyDown={e => { if (e.key === "Enter") runTerm();
-                  else if (e.key === "ArrowUp") { e.preventDefault(); const n = Math.min(histIdx + 1, termHist.length - 1); if (n >= 0) { setHistIdx(n); setTermIn(termHist[n]); } }
-                  else if (e.key === "ArrowDown") { e.preventDefault(); const n = histIdx - 1; setHistIdx(n); setTermIn(n >= 0 ? termHist[n] : ""); } }}
-                placeholder="help" aria-label="Type a command, try help" />
-            </label>
-            <div className="ab2-term-chips">
-              {["help","whoami","flagship","cat"].map(c=>(
-                <button key={c} type="button" onClick={()=>runTerm(c)}>$ {c}</button>))}
+            <button type="button" className="ab2-sticky s2" onClick={() => runTerm("flagship")}>
+              <span>proof</span>the flagship is live ↗
+            </button>
+            <div className="ab2-end">
+              <p className="ab2-end-k"><span>#03</span><i aria-hidden /><span>#04</span> about, done</p>
+              <p className="ab2-end-title" aria-label="Questions? Ask the desk.">
+                <span aria-hidden>{"Questions?".split("").map((ch, i) => <span key={i} className="ab2-end-ch" style={{ ["--ci" as string]: i }}>{ch}</span>)}</span>
+                <em aria-hidden>{"Ask the desk.".split(" ").map((w, i) => <span key={i} className="ab2-end-word" style={{ ["--wi" as string]: i }}>{w}{i < 2 ? "\u00a0" : ""}</span>)}</em>
+              </p>
+              <p className="ab2-end-note">A small terminal, because world one was a terminal. Type <button type="button" onClick={() => runTerm("help")}>help</button>, or tap a command — it answers with the short version of everything above.</p>
+              <div className="ab2-end-meta" aria-hidden>
+                <span>04 facts</span><span>06 commands</span><span>01 cat on duty</span>
+              </div>
+              <a className="ab2-end-link" href="#stack" onPointerMove={magnet} onPointerLeave={unmagnet}>
+                <span>then see the tools</span><b aria-hidden>↓</b>
+              </a>
             </div>
+            <div className="ab2-term" aria-label="Mini terminal" onPointerMove={tilt} onPointerLeave={untilt}>
+              <span className="ab2-term-scan" aria-hidden />
+              <p className="ab2-term-head"><i /><i /><i /> about — mini terminal <span>try: whoami · flagship · cat</span></p>
+              <div className="ab2-term-out" aria-live="polite">{term.map((l, i) => <p key={`${i}-${l}`} className={l.startsWith("guest@") ? "cmd" : "out"}>{l}</p>)}</div>
+              <label className="ab2-term-row"><span>guest@about:~$</span>
+                <input value={termIn} onChange={e => setTermIn(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") runTerm();
+                    else if (e.key === "ArrowUp") { e.preventDefault(); const n = Math.min(histIdx + 1, termHist.length - 1); if (n >= 0) { setHistIdx(n); setTermIn(termHist[n]); } }
+                    else if (e.key === "ArrowDown") { e.preventDefault(); const n = histIdx - 1; setHistIdx(n); setTermIn(n >= 0 ? termHist[n] : ""); } }}
+                  placeholder="help" aria-label="Type a command, try help" />
+                <b className="ab2-term-caret" aria-hidden />
+              </label>
+              <div className="ab2-term-chips">
+                {["help","whoami","flagship","cat"].map(c=>(
+                  <button key={c} type="button" onClick={()=>runTerm(c)}>$ {c}</button>))}
+              </div>
+            </div>
+            <div className="ab2-term-paws" aria-hidden>{[0,1,2,3,4,5,6,7].map(i => <i key={i} style={{ ["--pi" as string]: i }} />)}</div>
           </div>
-          </div>
+          <a className="ab2-next-strip" href="#stack" aria-label="Continue to section 04, the stack">
+            <span className="ab2-next-track" aria-hidden>
+              {[0,1].map(copy => <span key={copy} className="ab2-next-copy">
+                {["next — #04 stack","tools with a job each","click a tool","no percentages","cat approved"].map(t => <span key={t}>{t}<b>✳</b></span>)}
+              </span>)}
+            </span>
+            <span className="ab2-next-arrow" aria-hidden>↓</span>
+          </a>
+        </div>
       </section>
 
       <section className="pw-stack" id="stack" aria-label="Stack and skills">
