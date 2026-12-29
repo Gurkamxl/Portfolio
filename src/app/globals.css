@@ -4574,3 +4574,54 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
 @media(prefers-reduced-motion:reduce){
  .ab2-endzone .ab2-facts:not(.in) .ab2-fact{opacity:1!important;translate:none;rotate:none}
  .ab2-endzone .ab2-fact .ab2-fact-face{animation:none!important;opacity:1!important}}
+
+/* ===== About-end scroll entrance (scrubbed by --ep) =====
+   --ep is position-derived in PaperWorld: 0 as the zone reaches the
+   fold, 1 once its top is in the upper viewport. Everything below is
+   a pure function of --ep, so it plays while arriving, reverses on
+   scroll-up, and can never leave a card hidden once on screen.
+   Reveal state lives on the static zone, never on flip buttons. */
+.ab2-endzone{--ep:1;
+ --e1:clamp(0,calc(var(--ep)*2.6),1);
+ --e2:clamp(0,calc((var(--ep) - .22)*2.4),1);
+ --e3:clamp(0,calc((var(--ep) - .38)*2.2),1);
+ --e4:clamp(0,calc((var(--ep) - .58)*2.6),1);
+ --e5:clamp(0,calc((var(--ep) - .78)*4.2),1)}
+.ab2-endzone:after{transform:scaleX(var(--ep))}
+.ab2-end-ghost,.ab2-end-ring,.ab2-end-doodle,.ab2-desk-arrow{opacity:calc(.15 + var(--e2)*.85)}
+.ab2-endzone .ab2-facts{transform:translateY(calc((1 - var(--e1))*38px));
+ clip-path:inset(calc((1 - var(--e1))*26%) 0 0 0)}
+.ab2-endzone .ab2-facts.in .ab2-fact,.ab2-endzone .ab2-facts:not(.in) .ab2-fact{
+ --fp:clamp(0,calc((var(--ep) - var(--fi,0)*.055)*3.4),1);
+ opacity:calc(.1 + var(--fp)*.9)!important;animation:none!important;
+ transform:translateY(calc((1 - var(--fp))*76px)) rotate(calc((1 - var(--fp))*(var(--fi,0) - 1.5)*2.2deg))}
+.ab2-endzone .ab2-termwrap{transform:translateY(calc((1 - var(--e2))*30px))}
+.ab2-endzone .ab2-end-k{opacity:calc(.1 + var(--e2)*.9);translate:calc((1 - var(--e2))*-36px) 0}
+.ab2-endzone .ab2-end-k i{transform:scaleX(var(--e2));transition:none}
+.ab2-endzone .ab2-end-ch{--hp:clamp(0,calc((var(--ep) - .24 - var(--ci)*.018)*3.2),1);
+ animation:none!important;opacity:calc(.08 + var(--hp)*.92);
+ translate:0 calc((1 - var(--hp))*48px);rotate:calc((1 - var(--hp))*-6deg)}
+.ab2-endzone .ab2-end-word{--hp:clamp(0,calc((var(--ep) - .38 - var(--wi)*.05)*3),1);
+ animation:none!important;opacity:calc(.08 + var(--hp)*.92);
+ translate:calc((1 - var(--hp))*-42px) calc((1 - var(--hp))*20px);rotate:calc((1 - var(--hp))*2.5deg)}
+.ab2-endzone .ab2-end-title em:after{transform:scaleX(var(--e3));transition:none}
+.ab2-endzone .ab2-end-note{opacity:calc(.08 + var(--e3)*.92);
+ translate:0 calc((1 - var(--e3))*28px);transition:none}
+.ab2-end-meta span{opacity:calc(.08 + var(--e4)*.92);translate:0 calc((1 - var(--e4))*22px)}
+.ab2-endzone .ab2-end-link{opacity:calc(.08 + var(--e4)*.92);translate:0 calc((1 - var(--e4))*26px)}
+.ab2-endzone .ab2-term{opacity:calc(.12 + var(--e3)*.88);
+ translate:calc((1 - var(--e3))*72px) calc((1 - var(--e3))*58px);
+ scale:calc(.96 + var(--e3)*.04)}
+.ab2-sticky{opacity:calc(.08 + var(--e4)*.92);scale:calc(.55 + var(--e4)*.45)}
+.ab2-endzone .ab2-term-paws i{--pp:clamp(0,calc((var(--ep) - .68 - var(--pi)*.025)*5),1);
+ translate:0 calc((1 - var(--pp))*20px)}
+.ab2-next-strip{opacity:calc(.1 + var(--e5)*.9);
+ transform:translateY(calc((1 - var(--e5))*58px));
+ clip-path:inset(0 calc((1 - var(--e5))*16%) 0 calc((1 - var(--e5))*16%))}
+@media(prefers-reduced-motion:reduce){
+ .ab2-endzone{--ep:1!important}
+ .ab2-endzone .ab2-facts,.ab2-endzone .ab2-termwrap,.ab2-next-strip{transform:none;clip-path:none}
+ .ab2-endzone .ab2-facts .ab2-fact{transform:none;opacity:1!important}
+ .ab2-endzone .ab2-end-ch,.ab2-endzone .ab2-end-word,.ab2-endzone .ab2-end-note,
+ .ab2-end-meta span,.ab2-endzone .ab2-end-link,.ab2-endzone .ab2-term,.ab2-sticky{
+  opacity:1;translate:none;rotate:none;scale:none}}

@@ -207,7 +207,8 @@ export default function PaperWorld() {
   /* scroll-scrubbed progress for stack / credentials / projects */
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const endzone = root.querySelector<HTMLElement>(".ab2-endzone");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { endzone?.style.setProperty("--ep", "1"); return; }
     let raf = 0;
     const update = () => { raf = 0;
       root.querySelectorAll<HTMLElement>(".pw-stack,.pw-creds,.pw-projects,.ab2-endzone").forEach(sec => {
@@ -215,6 +216,16 @@ export default function PaperWorld() {
         const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .55)));
         sec.style.setProperty("--sp", p.toFixed(4));
       });
+      /* About-end entrance: scrubbed only while the zone itself is
+         arriving (top from just below the fold to the upper viewport),
+         so the cascade is seen, reverses on scroll-up, and is fully
+         settled once the desk is on screen. Position-derived, so a
+         jump/anchor landing mid-zone shows the matching state. */
+      if (endzone) {
+        const r = endzone.getBoundingClientRect();
+        const ep = clamp01((innerHeight * .98 - r.top) / Math.max(1, innerHeight * .84));
+        endzone.style.setProperty("--ep", ep.toFixed(4));
+      }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update(); addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
