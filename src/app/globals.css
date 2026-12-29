@@ -5527,3 +5527,32 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
 @media(prefers-reduced-motion:reduce){
  .pj-pin{position:static;inset:auto;height:auto;visibility:visible!important;
   clip-path:none!important}}
+
+/* ===== Projects composition anchoring + outro/retro overlap =====
+   Children anchored in dvh from the pin box (not % of a possibly
+   taller pin), header at the very top, shelf at the very bottom,
+   card fully inside at settled pauses on any viewport height. */
+.pj-pin{top:0;left:0;width:100vw;height:100dvh}
+.pj-top{top:0;padding-top:16px}
+.pj-card{top:calc(50dvh - 64px);height:min(580px,calc(100dvh - 330px))}
+.pj-index,.pj-detail,.pj-ring,.pj-glow-a,.pj-glow-b{top:calc(50dvh - 64px)}
+.pj-shelf{bottom:12px}
+.pj-outro{padding:56px 24px 26px}
+@media(max-height:840px) and (min-width:901px){
+ .pj-card{top:calc(50dvh - 56px);height:min(500px,calc(100dvh - 302px))}
+ .pj-index,.pj-detail,.pj-ring,.pj-glow-a,.pj-glow-b{top:calc(50dvh - 56px)}}
+/* Retro welcome sheet spans the full section width (the generic
+   .retroworld>* max-width centred it at 1320px, leaving the heading
+   peeking out both sides of a dark panel) */
+.retroworld>.r-welcome{max-width:none;margin:0;left:0;right:0;width:100%}
+.r-welcome-text{padding:70px 24px 24px}
+@media(max-width:900px){.pj-pin{width:auto;height:auto}
+ .pj-card{top:auto;height:540px}}
+@media(prefers-reduced-motion:reduce){.pj-pin{width:auto;height:auto}
+ .pj-card{top:auto;height:540px}}
+.pj-outro{justify-content:flex-start;padding-top:68px}
+.pj-outro-stats{margin-top:34px}
+.pj-outro-shelf{margin-top:32px}
+.pj-outro-next{margin-top:38px}
+.pj-outro-cab{padding:24px 10px 18px;width:148px}
+.pj-outro-sub{margin-top:26px}
