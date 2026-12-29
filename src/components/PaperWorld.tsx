@@ -554,7 +554,7 @@ export default function PaperWorld() {
             <div className="ab2-end">
               <p className="ab2-end-k"><span>#03</span><i aria-hidden /><span>#04</span> about, done</p>
               <p className="ab2-end-title" aria-label="Questions? Ask the desk.">
-                <span aria-hidden>{"Questions?".split("").map((ch, i) => <span key={i} className="ab2-end-ch" style={{ ["--ci" as string]: i }}>{ch}</span>)}</span>
+                <span aria-hidden>{"Questions?".split("").map((ch, i) => <span key={i} className="ab2-end-ch" style={{ ["--ci" as string]: i }}>{ch}</span>)}</span>{" "}
                 <em aria-hidden>{"Ask the desk.".split(" ").map((w, i) => <span key={i} className="ab2-end-word" style={{ ["--wi" as string]: i }}>{w}{i < 2 ? "\u00a0" : ""}</span>)}</em>
               </p>
               <p className="ab2-end-note">A small terminal, because world one was a terminal. Type <button type="button" onClick={() => runTerm("help")}>help</button>, or tap a command — it answers with the short version of everything above.</p>
@@ -585,10 +585,12 @@ export default function PaperWorld() {
             <div className="ab2-term-paws" aria-hidden>{[0,1,2,3,4,5,6,7].map(i => <i key={i} style={{ ["--pi" as string]: i }} />)}</div>
           </div>
           <a className="ab2-next-strip" href="#stack" aria-label="Continue to section 04, the stack">
-            <span className="ab2-next-track" aria-hidden>
-              {[0,1].map(copy => <span key={copy} className="ab2-next-copy">
-                {["next — #04 stack","tools with a job each","click a tool","no percentages","cat approved"].map(t => <span key={t}>{t}<b>✳</b></span>)}
-              </span>)}
+            <span className="ab2-next-viewport" aria-hidden>
+              <span className="ab2-next-track">
+                {[0,1].map(copy => <span key={copy} className="ab2-next-copy">
+                  {["next — #04 stack","tools with a job each","click a tool","no percentages","cat approved"].map(t => <span key={t}>{t}<b>✳</b></span>)}
+                </span>)}
+              </span>
             </span>
             <span className="ab2-next-arrow" aria-hidden>↓</span>
           </a>
