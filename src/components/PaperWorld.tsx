@@ -4,32 +4,61 @@ import { Fragment, useEffect, useRef, useState } from "react";
 const GYM = "https://gym-v2-five.vercel.app";
 const GITHUB = "https://github.com/Gurkamxl";
 
-const STACK: { cat: string; note: string; items: [string, string][] }[] = [
-  { cat: "Languages", note: "the words I think in", items: [
-    ["TypeScript", "Typed JavaScript — catches mistakes before users do. Most of what I ship is written in it."],
-    ["JavaScript", "The language of the browser. Motion, interaction, everything you can poke on this page."],
-    ["Python", "For scripts, automation and quick tools that save hours."],
-    ["SQL", "Asking databases precise questions — members, payments, bookings, reports."],
+type Tool = { name: string; logo: string; color: string; job: string; detail: string; used: string };
+type ToolGroup = { cat: string; note: string; accent: string; tools: Tool[] };
+const STACK: ToolGroup[] = [
+  { cat: "Frontend", note: "what people actually touch", accent: "#b3401e", tools: [
+    { name: "HTML5", logo: "html5", color: "#e34f26", job: "Structure", detail: "Semantic pages screen readers and search engines can actually read.", used: "every page here" },
+    { name: "CSS3", logo: "css3", color: "#1572b6", job: "Layout & motion", detail: "Grid, custom properties and scroll-scrubbed motion — most of this site.", used: "this portfolio" },
+    { name: "JavaScript", logo: "js", color: "#d9a400", job: "Interaction", detail: "The language of the browser. Everything you can poke on this page.", used: "terminal + games" },
+    { name: "TypeScript", logo: "ts", color: "#3178c6", job: "Typed code", detail: "Catches mistakes before users do. Most of what I ship is written in it.", used: "gym system" },
+    { name: "React", logo: "react", color: "#0e7c9c", job: "Interface pieces", detail: "Interfaces built from small reusable pieces, each with one job.", used: "gym console" },
+    { name: "Next.js", logo: "next", color: "#211a13", job: "Full-stack framework", detail: "Routing, server rendering and deployment handled — this site runs on it.", used: "portfolio + gym" },
+    { name: "Tailwind CSS", logo: "tailwind", color: "#0e7490", job: "Fast styling", detail: "Styling at the speed of thought, without a pile of one-off CSS files.", used: "product UI" },
   ]},
-  { cat: "Frontend", note: "what people actually touch", items: [
-    ["React", "Interfaces built from small reusable pieces, each with one job."],
-    ["Next.js", "React with routing, server rendering and deployment handled — this site runs on it."],
-    ["Tailwind CSS", "Styling at the speed of thought, without a pile of one-off CSS files."],
-    ["Three.js", "Real 3D in the browser — the GS sculpture behind my name, for one."],
-    ["GSAP / Framer Motion", "Motion with intent: entrances, scroll stories, things that respond to your hand."],
+  { cat: "Backend", note: "the machinery behind the screen", accent: "#5b4a8a", tools: [
+    { name: "Node.js", logo: "node", color: "#3c873a", job: "Server & APIs", detail: "JavaScript on the server — APIs, auth, the machinery behind the interface.", used: "gym APIs" },
   ]},
-  { cat: "Backend & Cloud", note: "where products live", items: [
-    ["Node.js", "JavaScript on the server — APIs, auth, the machinery behind the interface."],
-    ["Supabase / Postgres", "Database, auth and storage in one place. The gym system runs on it."],
-    ["Cloud Computing", "My degree specialisation — deploying, scaling and keeping things up."],
-    ["Vercel", "Where my projects go live. Push code, get a URL, watch it deploy."],
+  { cat: "Data", note: "where the truth lives", accent: "#1d6f5f", tools: [
+    { name: "PostgreSQL", logo: "postgres", color: "#336791", job: "Relational database", detail: "Members, payments, bookings — precise questions, exact answers.", used: "gym records" },
+    { name: "Supabase", logo: "supabase", color: "#1a9e6b", job: "Database + auth", detail: "Database, auth and storage in one place. The gym system runs on it.", used: "gym system" },
   ]},
-  { cat: "Tools & Workflow", note: "how the work gets done", items: [
-    ["Git & GitHub", "Every change tracked, every project public where it should be."],
-    ["REST APIs", "Clean contracts between frontend and backend — no mystery data."],
-    ["Figma", "Sketching the interface before building it, so the build has a target."],
+  { cat: "Cloud", note: "where products live", accent: "#a03d1c", tools: [
+    { name: "Cloud", logo: "cloud", color: "#4a7fa5", job: "Deploy & scale", detail: "My degree specialisation — deploying, scaling and keeping things up.", used: "B.E. specialisation" },
+    { name: "Vercel", logo: "vercel", color: "#211a13", job: "Hosting", detail: "Where my projects go live. Push code, get a URL, watch it deploy.", used: "live sites" },
+  ]},
+  { cat: "Motion & Tools", note: "how it moves, how it ships", accent: "#8a5a12", tools: [
+    { name: "Three.js", logo: "three", color: "#211a13", job: "3D in browser", detail: "Real 3D in the browser — the robo cat in the hero, for one.", used: "hero cat" },
+    { name: "GSAP", logo: "gsap", color: "#5a9e06", job: "Animation", detail: "Motion with intent: entrances, scroll stories, things that answer your hand.", used: "scroll scenes" },
+    { name: "Git", logo: "git", color: "#f05033", job: "Version control", detail: "Every change tracked, every mistake reversible.", used: "daily" },
+    { name: "GitHub", logo: "github", color: "#211a13", job: "Code home", detail: "Every project public where it should be — proof, not promises.", used: "github.com/Gurkamxl" },
   ]},
 ];
+const ALL_TOOLS = STACK.flatMap(g => g.tools);
+
+/* Recognisable logo marks, drawn locally as inline SVG (no hotlinks). */
+function ToolLogo({ logo, color }: { logo: string; color: string }) {
+  const t = { fontFamily: "var(--font-archivo),sans-serif", fontWeight: 900 } as const;
+  switch (logo) {
+    case "html5": return <svg viewBox="0 0 48 48" aria-hidden><path d="M8 4h32l-3 36-13 4-13-4z" fill={color}/><path d="M24 8v32l10.5-3L37 8z" fill="#000" opacity=".14"/><text x="24" y="33" textAnchor="middle" fontSize="21" fill="#fff" style={t}>5</text></svg>;
+    case "css3": return <svg viewBox="0 0 48 48" aria-hidden><path d="M8 4h32l-3 36-13 4-13-4z" fill={color}/><path d="M24 8v32l10.5-3L37 8z" fill="#000" opacity=".14"/><text x="24" y="33" textAnchor="middle" fontSize="21" fill="#fff" style={t}>3</text></svg>;
+    case "js": return <svg viewBox="0 0 48 48" aria-hidden><rect x="5" y="5" width="38" height="38" rx="4" fill="#f7df1e"/><text x="35" y="38" textAnchor="end" fontSize="17" fill="#211a13" style={t}>JS</text></svg>;
+    case "ts": return <svg viewBox="0 0 48 48" aria-hidden><rect x="5" y="5" width="38" height="38" rx="4" fill={color}/><text x="35" y="38" textAnchor="end" fontSize="17" fill="#fff" style={t}>TS</text></svg>;
+    case "react": return <svg viewBox="0 0 48 48" aria-hidden fill="none" stroke="#149eca" strokeWidth="2.4"><circle cx="24" cy="24" r="3.4" fill="#149eca" stroke="none"/><ellipse cx="24" cy="24" rx="19" ry="7.6"/><ellipse cx="24" cy="24" rx="19" ry="7.6" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="7.6" transform="rotate(120 24 24)"/></svg>;
+    case "next": return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="20" fill="#211a13"/><path d="M17 33V15l15 18V15" stroke="#f7efdb" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    case "tailwind": return <svg viewBox="0 0 48 48" aria-hidden fill="#38bdf8"><path d="M14.5 14.5c1.9-3.9 5-5.9 9.5-5.9 7 0 8 5.3 11.5 6.1 2.3.6 4.5-.1 6.5-2-1.9 3.9-5 5.9-9.5 5.9-7 0-8-5.3-11.5-6.1-2.3-.6-4.5.1-6.5 2z"/><path d="M5.5 27.5c1.9-3.9 5-5.9 9.5-5.9 7 0 8 5.3 11.5 6.1 2.3.6 4.5-.1 6.5-2-1.9 3.9-5 5.9-9.5 5.9-7 0-8-5.3-11.5-6.1-2.3-.6-4.5.1-6.5 2z"/></svg>;
+    case "node": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 4l17 10v20L24 44 7 34V14z" fill={color}/><text x="24" y="30" textAnchor="middle" fontSize="13" fill="#fff" style={t}>JS</text></svg>;
+    case "postgres": return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="20" fill={color}/><path d="M31 12c5 1 8 5 8 10 0 3-1 5-2 7l3 6h-5l-2-4c-1 2-3 3-6 3-6 0-11-5-11-11 0-7 6-12 15-11z" fill="#f7efdb"/><circle cx="29" cy="21" r="2" fill={color}/><path d="M20 30c-3 1-5 4-5 7" stroke="#f7efdb" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>;
+    case "supabase": return <svg viewBox="0 0 48 48" aria-hidden><path d="M27 4L10 27h11l-3 17L38 19H26z" fill="#3ecf8e"/><path d="M27 4L10 27h11l6-23z" fill="#1a9e6b"/></svg>;
+    case "cloud": return <svg viewBox="0 0 48 48" aria-hidden><path d="M15 38a9 9 0 1 1 1.6-17.8A12 12 0 0 1 39 25a7.5 7.5 0 0 1-2 13z" fill="none" stroke={color} strokeWidth="3.4" strokeLinejoin="round"/><path d="M24 33V22m0 0l-4 4m4-4l4 4" stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    case "vercel": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 9l19 30H5z" fill="#211a13"/></svg>;
+    case "three": return <svg viewBox="0 0 48 48" aria-hidden fill="none" stroke="#211a13" strokeWidth="2.6" strokeLinejoin="round"><path d="M24 5l17 10v18L24 43 7 33V15z"/><path d="M24 5v19m0 0L7 15m17 9l17-9M24 24v19"/></svg>;
+    case "gsap": return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="19" fill="#88ce02"/><path d="M24 12v24M14 17l20 14M34 17L14 31" stroke="#211a13" strokeWidth="3.6" strokeLinecap="round"/></svg>;
+    case "git": return <svg viewBox="0 0 48 48" aria-hidden><rect x="11" y="11" width="26" height="26" rx="5" transform="rotate(45 24 24)" fill={color}/><circle cx="18" cy="30" r="3.2" fill="#fff"/><circle cx="18" cy="18" r="3.2" fill="#fff"/><circle cx="31" cy="24" r="3.2" fill="#fff"/><path d="M18 27v-6m0 3c5 0 6-1 10 0" stroke="#fff" strokeWidth="2.6" fill="none"/></svg>;
+    case "github": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 4a20 20 0 0 0-6.3 39c1 .2 1.4-.4 1.4-1v-5.2c-5.6 1.2-6.8-2.7-6.8-2.7-.9-2.3-2.2-3-2.2-3-1.8-1.2.1-1.2.1-1.2 2 .1 3.1 2.1 3.1 2.1 1.8 3.1 4.7 2.2 5.9 1.7.2-1.3.7-2.2 1.3-2.7-4.4-.5-9-2.2-9-9.8 0-2.2.8-3.9 2-5.3-.2-.5-.9-2.5.2-5.2 0 0 1.6-.5 5.4 2a18.6 18.6 0 0 1 9.8 0c3.8-2.5 5.4-2 5.4-2 1.1 2.7.4 4.7.2 5.2 1.3 1.4 2 3.1 2 5.3 0 7.6-4.6 9.3-9 9.8.7.6 1.3 1.8 1.3 3.6v5.3c0 .6.4 1.2 1.4 1A20 20 0 0 0 24 4z" fill="#211a13"/></svg>;
+    default: return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="18" fill={color}/></svg>;
+  }
+}
 
 const CREDS: [string, string, string][] = [
   ["Oracle", "Certification", "Cloud and database fundamentals, certified by Oracle."],
@@ -64,7 +93,7 @@ const FOCUS = [
   "Motion with a job. Clean surfaces, honest labels, no decoration debt.",
   "Looking for a first team where shipping real product is the whole job.",
 ];
-const FOCUS_CHIPS = ["TypeScript", "React", "Next.js", "Node.js", "Supabase / Postgres", "Cloud Computing"];
+const FOCUS_CHIPS = ["TypeScript", "React", "Next.js", "Node.js", "Supabase", "Cloud"];
 
 const CAT_LINES = [
   "Paper world. Mind the ink, it is still wet.",
@@ -142,7 +171,8 @@ const seg = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
 export default function PaperWorld() {
-  const [skill, setSkill] = useState<[string, string]>(STACK[0].items[0]);
+  const [skill, setSkill] = useState<Tool>(ALL_TOOLS.find(t => t.name === "React") ?? ALL_TOOLS[0]);
+  const [catTool, setCatTool] = useState(0);
   const [cred, setCred] = useState<number | null>(null);
   const [flipped, setFlipped] = useState<number | null>(null);
   const [catIdx, setCatIdx] = useState(0);
@@ -208,7 +238,7 @@ export default function PaperWorld() {
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
     const endzone = root.querySelector<HTMLElement>(".ab2-endzone");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { endzone?.style.setProperty("--ep", "1"); return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { endzone?.style.setProperty("--ep", "1"); root.querySelector<HTMLElement>(".pw-stack")?.style.setProperty("--wp", "1"); return; }
     let raf = 0;
     const update = () => { raf = 0;
       root.querySelectorAll<HTMLElement>(".pw-stack,.pw-creds,.pw-projects,.ab2-endzone").forEach(sec => {
@@ -221,6 +251,12 @@ export default function PaperWorld() {
          so the cascade is seen, reverses on scroll-up, and is fully
          settled once the desk is on screen. Position-derived, so a
          jump/anchor landing mid-zone shows the matching state. */
+      const stackSec = root.querySelector<HTMLElement>(".pw-stack");
+      if (stackSec) {
+        const r = stackSec.getBoundingClientRect();
+        const wp = innerWidth < 900 ? 1 : clamp01(-r.top / Math.max(1, r.height - innerHeight));
+        stackSec.style.setProperty("--wp", wp.toFixed(4));
+      }
       if (endzone) {
         const r = endzone.getBoundingClientRect();
         const ep = clamp01((innerHeight * .98 - r.top) / Math.max(1, innerHeight * .84));
@@ -429,10 +465,10 @@ export default function PaperWorld() {
                 <div className="ab2-focus-chips" aria-label="Core stack — tap a tool to see it in the stack section">
                   {FOCUS_CHIPS.map(name => (
                     <button key={name} type="button" onClick={() => {
-                      const item = STACK.flatMap(g => g.items).find(([n]) => n === name);
+                      const item = ALL_TOOLS.find(t => t.name === name);
                       if (item) setSkill(item);
                       document.getElementById("stack")?.scrollIntoView({ behavior: "smooth" });
-                    }}>{name.replace(" / Postgres", "").replace(" Computing", "")}</button>
+                    }}>{name}</button>
                   ))}
                 </div>
                 <p className="ab2-focus-foot">Software engineer roles — frontend, full-stack, cloud. Remote from India, worldwide hours. <em>Small ships, often.</em></p>
@@ -612,32 +648,85 @@ export default function PaperWorld() {
       </section>
 
       <section className="pw-stack" id="stack" aria-label="Stack and skills">
-        <span className="pw-ghost" aria-hidden>STACK</span>
-        <span className="pw-float pf1" aria-hidden>✳</span><span className="pw-float pf2" aria-hidden>&lt;/&gt;</span><span className="pw-float pf3" aria-hidden>●</span>
-        <p className="pw-kicker pw-reveal">SECTION #04 · STACK — CLICK A TOOL</p>
-        <h2 className="pw-h pw-reveal">Tools with <em>a job each.</em></h2>
-        <div className="pw-stack-grid">
-          <div className="pw-cats pw-reveal">
-            {STACK.map((g, gi) => (
-              <div key={g.cat} className="pw-cat-group">
-                <p className="pw-cat-name"><sup>04.{gi + 1}</sup> {g.cat} <em>— {g.note}</em></p>
-                <div className="pw-skills">
-                  {g.items.map(([name, desc]) => (
-                    <button key={name} className={skill[0] === name ? "on" : ""}
-                      onClick={() => setSkill([name, desc])}
-                      onPointerEnter={() => setSkill([name, desc])}
-                      onFocus={() => setSkill([name, desc])}>{name}</button>
-                  ))}
-                </div>
+        <div className="pw-stack-pin">
+          <span className="pw-ghost" aria-hidden>STACK</span>
+          <span className="pw-float pf1" aria-hidden>✳</span><span className="pw-float pf2" aria-hidden>&lt;/&gt;</span><span className="pw-float pf3" aria-hidden>●</span>
+          <span className="pw-bench-sym bs1" aria-hidden>{"{ }"}</span>
+          <span className="pw-bench-sym bs2" aria-hidden>git push</span>
+          <span className="pw-bench-sym bs3" aria-hidden>200 OK</span>
+          <div className="pw-bench">
+            <div className="pw-bench-side">
+              <p className="pw-kicker">SECTION #04 · STACK — THE WORKBENCH</p>
+              <h2 className="pw-h">Tools with <em>a job each.</em></h2>
+              <p className="pw-bench-sub">Keep scrolling — the drawers open one by one. Click any tool to inspect it.</p>
+              <div className="pw-bench-progress" aria-hidden>
+                <span className="pw-bench-track"><i /></span>
+                <span className="pw-bench-ticks" aria-hidden>{STACK.map((g,i)=><i key={g.cat} style={{["--di" as string]:i}} />)}</span><span className="pw-bench-count">scroll — drawers open</span>
               </div>
-            ))}
+              <aside className="pw-inspect" aria-live="polite">
+                <div className="pw-inspect-top">
+                  <span key={skill.name} className="pw-inspect-logo"><ToolLogo logo={skill.logo} color={skill.color} /></span>
+                  <div>
+                    <p className="pw-skill-cmd">$ man {skill.name.toLowerCase().replace(/[^a-z]+/g, "-")}</p>
+                    <h3 key={skill.name + "h"}>{skill.name}</h3>
+                  </div>
+                  <span className="pw-inspect-stamp" aria-hidden>inspected ✓</span>
+                </div>
+                <p key={skill.name + "d"} className="pw-skill-desc">{skill.detail}</p>
+                <p className="pw-inspect-meta"><span>job — {skill.job}</span><span>seen in — {skill.used}</span></p>
+                <p className="pw-skill-foot">No percentages. Either I can build with it, or it is not on this page.</p>
+              </aside>
+              <div className="pw-bench-cat">
+                <button type="button" aria-label="Workbench cat — click for an inspection note"
+                  onClick={() => setCatTool(v => (v + 1) % 4)}>
+                  <svg viewBox="0 0 120 104" fill="none" aria-hidden>
+                    <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="7" strokeLinejoin="round" />
+                    <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="7" />
+                    <circle cx="46" cy="52" r="5.5" fill="currentColor" /><circle cx="74" cy="52" r="5.5" fill="currentColor" />
+                    <path d="M56 66 q4 4 8 0" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+                  </svg>
+                </button>
+                <p key={catTool}>{["Inspector cat. Every tool here has a job — I checked the drawers.",
+                  "Logos out where recruiters can see them. Sensible.",
+                  "No skill bars. The cat does not do percentages.",
+                  "Click a tool. He wrote the explanations himself."][catTool]}</p>
+              </div>
+            </div>
+            <div className="pw-drawers">
+              {STACK.map((g, gi) => (
+                <div key={g.cat} className="pw-drawer" style={{ ["--di" as string]: gi, ["--da" as string]: g.accent }}>
+                  <div className="pw-drawer-head">
+                    <sup>04.{gi + 1}</sup>
+                    <span className="pw-drawer-cat">{g.cat}</span>
+                    <em>— {g.note}</em>
+                    <span className="pw-drawer-handle" aria-hidden><i /></span>
+                    <span className="pw-drawer-state" aria-hidden><b className="pw-state-closed">closed</b><b className="pw-state-open">open ✓</b></span>
+                  </div>
+                  <div className="pw-drawer-body">
+                    <div className="pw-tools">
+                      {g.tools.map((tool, ti) => (
+                        <button key={tool.name} type="button"
+                          className={`pw-tool ${skill.name === tool.name ? "on" : ""}`}
+                          style={{ ["--ti" as string]: ti, ["--tc" as string]: tool.color }}
+                          aria-pressed={skill.name === tool.name}
+                          aria-label={`${tool.name} — ${tool.job}. Click to inspect`}
+                          onClick={() => setSkill(tool)}
+                          onFocus={() => setSkill(tool)}>
+                          <span className="pw-tool-logo"><ToolLogo logo={tool.logo} color={tool.color} /></span>
+                          <span className="pw-tool-name">{tool.name}</span>
+                          <span className="pw-tool-job">{tool.job}</span>
+                        </button>
+                      ))}
+                      {g.cat === "Backend" && (
+                        <span className="pw-drawer-note" aria-hidden>routes → auth → data<br /><em>one runtime, whole machinery</em></span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <p className="pw-bench-foot">Frontend to cloud, one pair of hands — <em>that is the whole stack story.</em> <span aria-hidden>↓ credentials next</span></p>
+            </div>
           </div>
-          <aside className="pw-skill-note pw-reveal">
-            <p className="pw-skill-cmd">$ man {skill[0].toLowerCase().replace(/[^a-z]+/g, "-")}</p>
-            <h3 key={skill[0]}>{skill[0]}</h3>
-            <p key={skill[0] + "d"} className="pw-skill-desc">{skill[1]}</p>
-            <p className="pw-skill-foot">No percentages. Either I can build with it, or it is not on this page.</p>
-          </aside>
         </div>
       </section>
 
