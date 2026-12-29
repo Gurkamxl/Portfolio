@@ -2,120 +2,149 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-/* Conceptual 3D, no logo: a product orbit. One glowing core (the
-   product) with three tilted rings around it — database, interface,
-   motion — nodes travelling each ring, lines tying them to the core.
-   Cursor tilts the whole system; scroll scatters it away. */
-export default function HeroCanvas() {
+/* Conceptual 3D for the shipping log: the product stack itself.
+   Four slabs — database, api, interface, motion — each split
+   light-top / dark-side like the hero zones. A packet cube travels
+   through the stack; cursor tilts it; hovering a log row lifts the
+   matching slab. No logo, no orbit rings. */
+const SLABS = [
+  { accent: 0x2b4bff },
+  { accent: 0xc8f169 },
+  { accent: 0xf6f1e7 },
+  { accent: 0x2b4bff },
+];
+
+export default function HeroCanvas({ active }: { active: number | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const activeRef = useRef<number | null>(active);
+  activeRef.current = active;
+
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); }
     catch { return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.25 : 1.5));
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, 1, .1, 100); camera.position.set(0, 0, 13);
+    const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
+    camera.position.set(0, 2.6, 9.2); camera.lookAt(0, 0, 0);
     const group = new THREE.Group(); scene.add(group);
 
-    const mats: THREE.Material[] = [];
-    const mat = (color: number, opacity: number, wire = false) => {
-      const m = new THREE.MeshStandardMaterial({ color, roughness: .38, metalness: .55, transparent: true, opacity, wireframe: wire });
-      mats.push(m); return m;
+    const disposables: { dispose: () => void }[] = [];
+    const std = (color: number, roughness = .42, metalness = .18) => {
+      const m = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+      disposables.push(m); return m;
     };
-    /* core: solid amber heart inside a cream wireframe shell */
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.62, 1), mat(0xe8a33d, .92));
-    const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.02, 1), mat(0xf2e8d5, .5, true));
-    group.add(core, shell);
+    const ink = std(0x1b1f28, .5, .25);
+    const paper = std(0xf6f1e7, .62, .05);
+    const darkBase = std(0x0d0f14, .55, .2);
 
-    /* three rings, each with travelling nodes */
-    const RINGS = [
-      { r: 2.05, color: 0xc2542a, tilt: [1.15, 0, .35], nodes: 3, speed: .55 },
-      { r: 2.75, color: 0xf2e8d5, tilt: [1.45, .4, -.5], nodes: 4, speed: -.38 },
-      { r: 3.45, color: 0x8ec07c, tilt: [.95, -.5, .9], nodes: 3, speed: .26 },
-    ];
-    const ringGroups: { g: THREE.Group; nodes: THREE.Mesh[]; r: number; speed: number; phase: number }[] = [];
-    const linePts: number[] = [];
-    RINGS.forEach((ring, ri) => {
+    const slabs: THREE.Group[] = [];
+    SLABS.forEach((s, i) => {
       const g = new THREE.Group();
-      g.rotation.set(ring.tilt[0], ring.tilt[1], ring.tilt[2]);
-      const torus = new THREE.Mesh(new THREE.TorusGeometry(ring.r, .022, 10, 140), mat(ring.color, .75));
-      g.add(torus);
-      const nodes: THREE.Mesh[] = [];
-      for (let i = 0; i < ring.nodes; i++) {
-        const node = i % 2
-          ? new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .3), mat(ring.color, .95))
-          : new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 16), mat(ring.color, .95));
-        nodes.push(node); g.add(node);
-      }
-      group.add(g);
-      ringGroups.push({ g, nodes, r: ring.r, speed: ring.speed, phase: ri * 2.1 });
-      linePts.push(0, 0, 0, ring.r, 0, 0, 0, 0, 0, -ring.r * .7, ring.r * .7, 0);
+      const geo = new THREE.BoxGeometry(3.55 - i * .16, .4, 2.25 - i * .1);
+      disposables.push(geo);
+      /* light top, dark sides: the dark/light duality in one object */
+      const slab = new THREE.Mesh(geo, [ink, ink, paper, darkBase, ink, ink]);
+      g.add(slab);
+      const edgeGeo = new THREE.EdgesGeometry(geo);
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0xf6f1e7, transparent: true, opacity: .38 });
+      disposables.push(edgeGeo, edgeMat);
+      g.add(new THREE.LineSegments(edgeGeo, edgeMat));
+      const stripGeo = new THREE.BoxGeometry(3.55 - i * .16, .09, .05);
+      disposables.push(stripGeo);
+      const strip = new THREE.Mesh(stripGeo, std(s.accent, .3, .1));
+      strip.position.set(0, -.08, (2.25 - i * .1) / 2 + .01);
+      g.add(strip);
+      /* corner posts tying the stack together */
+      [-1.62, 1.62].forEach(x => {
+        const postGeo = new THREE.BoxGeometry(.07, .62, .07);
+        disposables.push(postGeo);
+        const post = new THREE.Mesh(postGeo, std(0x8a8f9a, .35, .6));
+        post.position.set(x * (1 - i * .045), .28, .92 - i * .05);
+        g.add(post);
+      });
+      g.position.y = -1.08 + i * .72;
+      g.rotation.y = (i % 2 ? -1 : 1) * .07;
+      group.add(g); slabs.push(g);
     });
-    const lineGeo = new THREE.BufferGeometry();
-    lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePts, 3));
-    const lineMat = new THREE.LineBasicMaterial({ color: 0xe8a33d, transparent: true, opacity: .28 });
-    mats.push(lineMat);
-    group.add(new THREE.LineSegments(lineGeo, lineMat));
 
-    scene.add(new THREE.AmbientLight(0xf2e8d5, .6));
-    const key = new THREE.DirectionalLight(0xf5d9a8, 2.4); key.position.set(6, 5, 7); scene.add(key);
-    const fill = new THREE.DirectionalLight(0xc2542a, .8); fill.position.set(-7, -3, 5); scene.add(fill);
+    /* packet: one glowing cube travelling up through the stack */
+    const packetGeo = new THREE.BoxGeometry(.3, .3, .3);
+    disposables.push(packetGeo);
+    const packet = new THREE.Mesh(packetGeo, std(0xc8f169, .25, .1));
+    group.add(packet);
+    const packetLight = new THREE.PointLight(0xc8f169, 6, 5);
+    group.add(packetLight);
 
-    let px = 0, py = 0, tx = 0, ty = 0, visible = true, raf = 0, pulse = 0;
-    const move = (e: PointerEvent) => { if (scrollY > innerHeight * .9) { tx = 0; ty = 0; return; }
-      tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2; };
+    /* faint dot grid behind, like the terminal blueprint */
+    const dotPts: number[] = [];
+    for (let x = -4; x <= 4; x += .8) for (let y = -2.2; y <= 2.2; y += .8) dotPts.push(x, y, -2.4);
+    const dotGeo = new THREE.BufferGeometry();
+    dotGeo.setAttribute("position", new THREE.Float32BufferAttribute(dotPts, 3));
+    const dotMat = new THREE.PointsMaterial({ color: 0xf6f1e7, size: .035, transparent: true, opacity: .35 });
+    disposables.push(dotGeo, dotMat);
+    group.add(new THREE.Points(dotGeo, dotMat));
+
+    scene.add(new THREE.AmbientLight(0xf6f1e7, .85));
+    const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(5, 7, 6); scene.add(key);
+    const cobalt = new THREE.PointLight(0x2b4bff, 14, 14); cobalt.position.set(-6, 2, 4); scene.add(cobalt);
+
+    let px = 0, py = 0, tx = 0, ty = 0, visible = true, raf = 0, pulse = 0, timer = 0;
+    const move = (e: PointerEvent) => {
+      if (scrollY > innerHeight * .95) { tx = 0; ty = 0; return; }
+      tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2;
+    };
     addEventListener("pointermove", move, { passive: true });
     const onPulse = () => { pulse = 1; };
     addEventListener("gs-pulse", onPulse);
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(cv);
-    const resize = () => { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
-      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-    resize(); addEventListener("resize", resize);
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+    io.observe(cv);
+    const resize = () => {
+      const w = cv.clientWidth || 320, h = cv.clientHeight || 160;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize); ro.observe(cv);
 
     const clock = new THREE.Clock();
-    const draw = () => {
-      if (!visible || document.hidden) { raf = window.setTimeout(draw, 300) as unknown as number; return; }
-      raf = requestAnimationFrame(draw);
-      const t = reduced ? 2.4 : clock.getElapsedTime();
-      const sp = Math.min(1, scrollY / Math.max(1, innerHeight * .85));
+    const render = (t: number) => {
       px += (tx - px) * .07; py += (ty - py) * .07;
-      const base = innerWidth < 760 ? .72 : 1.02;
-      group.scale.setScalar(base * (1 + pulse * .1 + Math.sin(t * .7) * .012) * (1 - sp * .25));
-      group.rotation.y = -.25 + Math.sin(t * .18) * .22 + px * 1.05 + sp * .5;
-      group.rotation.x = .18 + py * .7 + sp * .15;
-      group.rotation.z = -.06 - px * .18 - sp * .2;
-      group.position.y = (innerWidth < 760 ? .5 : .38) + Math.sin(t * .55) * .06 - py * .55 - sp * .8;
-      group.position.x = px * .85 + sp * .5;
-      core.rotation.y = t * .5; core.rotation.x = t * .32;
-      shell.rotation.y = -t * .28; shell.rotation.z = t * .18;
-      ringGroups.forEach(({ g, nodes, r, speed, phase }) => {
-        g.rotation.z += speed * .0035;
-        nodes.forEach((node, i) => {
-          const a = phase + t * speed + (i / nodes.length) * Math.PI * 2;
-          node.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
-          node.rotation.x = t * .8 + i; node.rotation.y = t * .6;
-        });
+      const sp = Math.min(1, scrollY / Math.max(1, innerHeight));
+      group.rotation.y = -.42 + Math.sin(t * .35) * .14 + px * .55 + sp * .35;
+      group.rotation.x = .12 + py * .3;
+      group.position.y = Math.sin(t * .8) * .05 - sp * .5;
+      group.scale.setScalar((innerWidth < 640 ? .82 : 1) * (1 + pulse * .06));
+      slabs.forEach((g, i) => {
+        const lift = activeRef.current === i ? .22 : 0;
+        g.position.y = -1.08 + i * .72 + Math.sin(t * 1.15 + i * .9) * .045 + lift;
+        g.position.x = Math.sin(t * .6 + i * 1.3) * .07 + (activeRef.current === i ? .18 : 0);
+        g.rotation.y = (i % 2 ? -1 : 1) * .07 + Math.sin(t * .45 + i) * .05 + px * .12;
       });
-      const fade = 1 - sp * .85;
-      mats.forEach(m => { const mm = m as THREE.MeshStandardMaterial;
-        mm.opacity = Math.min(mm.opacity, .95) * 1; });
-      group.traverse(o => { const mesh = o as THREE.Mesh;
-        const mm = mesh.material as THREE.MeshStandardMaterial | undefined;
-        if (mm && "opacity" in mm) mm.opacity = Math.max(0, (mm.userData.base ?? (mm.userData.base = mm.opacity)) * fade); });
+      const pt = (t % 3.2) / 3.2;
+      packet.position.set(Math.sin(pt * Math.PI * 2) * 1.15, -1.55 + pt * 3.3, 1.05);
+      packet.rotation.set(t * 2.2, t * 1.7, 0);
+      packet.scale.setScalar(.75 + Math.sin(pt * Math.PI) * .55 + pulse * .4);
+      packetLight.position.copy(packet.position);
+      cobalt.position.set(-6 + px * 4, 2 - py * 3, 4);
       pulse *= .94;
-      key.position.set(6 + px * 7, 5 - py * 6, 7);
       renderer.render(scene, camera);
-      if (reduced) cancelAnimationFrame(raf);
     };
-    draw();
-    return () => { cancelAnimationFrame(raf); clearTimeout(raf); io.disconnect();
-      removeEventListener("pointermove", move); removeEventListener("gs-pulse", onPulse); removeEventListener("resize", resize);
-      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose?.();
-        const mm = m.material as THREE.Material | THREE.Material[] | undefined;
-        if (Array.isArray(mm)) mm.forEach(x => x.dispose()); else mm?.dispose?.(); });
-      renderer.dispose(); };
+    const draw = () => {
+      if (!visible || document.hidden) { timer = window.setTimeout(draw, 300); return; }
+      raf = requestAnimationFrame(draw);
+      render(clock.getElapsedTime());
+    };
+    if (reduced) render(1.6); else draw();
+
+    return () => {
+      cancelAnimationFrame(raf); clearTimeout(timer); io.disconnect(); ro.disconnect();
+      removeEventListener("pointermove", move); removeEventListener("gs-pulse", onPulse);
+      disposables.forEach(d => d.dispose());
+      renderer.dispose();
+    };
   }, []);
-  return <canvas ref={ref} className="h2-canvas" aria-hidden />;
+
+  return <canvas ref={ref} className="nh-3d-canvas" aria-hidden />;
 }

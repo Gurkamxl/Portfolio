@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
 const PaperWorld = dynamic(() => import("./PaperWorld"), { ssr: false });
 const RetroWorld = dynamic(() => import("./RetroWorld"), { ssr: false });
 const GITHUB = "https://github.com/Gurkamxl";
@@ -74,6 +75,14 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [entryP, setEntryP] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
+  /* music pill travel phase: on return it fades out at the bottom and
+     reappears in the bar, instead of sliding up over the panel/cat */
+  const [musicPhase, setMusicPhase] = useState<"hero" | "escaping" | "travelled" | "returning" | "landing">("hero");
+  const [landingPos, setLandingPos] = useState<"hero" | "escaping">("hero");
+  const musicPhaseRef = useRef(musicPhase);
+  const musicTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const setPhase = useCallback((p: typeof musicPhase) => { musicPhaseRef.current = p; setMusicPhase(p); }, []);
+  useEffect(() => () => { if (musicTimer.current) clearTimeout(musicTimer.current); }, []);
   const bridgeRef = useRef<HTMLDivElement>(null);
   const [bridgeP, setBridgeP] = useState(0);
   const [catSay, setCatSay] = useState("");
@@ -159,6 +168,21 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       const y = scrollY, el = heroRef.current; if (!el) return;
       setScrolled(y > innerHeight * .2);
       setPastHero(y > innerHeight * .72);
+      const desired = y > innerHeight * .72 ? "travelled" : y > innerHeight * .2 ? "escaping" : "hero";
+      const phase = musicPhaseRef.current;
+      if (reduced.current) { if (phase !== desired) setPhase(desired); }
+      else if (desired === "travelled") {
+        if (phase !== "travelled") { if (musicTimer.current) clearTimeout(musicTimer.current); setPhase("travelled"); }
+      } else if (phase === "travelled") {
+        setPhase("returning");
+        if (musicTimer.current) clearTimeout(musicTimer.current);
+        musicTimer.current = setTimeout(() => {
+          const pos = scrollY > innerHeight * .2 ? "escaping" : "hero";
+          setLandingPos(pos); setPhase("landing");
+          musicTimer.current = setTimeout(() => setPhase(
+            scrollY > innerHeight * .72 ? "travelled" : scrollY > innerHeight * .2 ? "escaping" : "hero"), 70);
+        }, 360);
+      } else if (phase !== "returning" && phase !== "landing" && phase !== desired) setPhase(desired);
       el.style.setProperty("--sy", String(Math.min(y, innerHeight)));
       /* one wheel tick must visibly misplace everything: full scatter by 62% of a screen */
       el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight))));
@@ -321,7 +345,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         </div>
       </header>
       {/* music escapes the top bar: rides down to a floating pill for the rest of the page */}
-      <button className={`h-music h-music-float ${scrolled && !pastHero ? "escaping" : ""} ${pastHero ? "travelled" : ""}`} aria-pressed={music}
+      <button className={`h-music h-music-float ${musicPhase === "escaping" || (musicPhase === "landing" && landingPos === "escaping") ? "escaping" : ""} ${musicPhase === "travelled" || musicPhase === "returning" ? "travelled" : ""} ${musicPhase === "returning" ? "returning" : ""} ${musicPhase === "landing" ? "landing" : ""}`} aria-pressed={music}
         aria-label={music ? "music on — turn off" : "music off — turn on"} onClick={toggleMusic}>
         <span className="h-music-note" aria-hidden>♪</span>{music ? "music on" : "music off"}
         <span className="h-music-bars" aria-hidden><i /><i /><i /></span>
@@ -331,6 +355,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <section className="nh-hero" ref={heroRef} aria-label="Introduction">
           <div className="nh-margin" aria-hidden><span>01</span><i /></div>
           <div className="nh-star" aria-hidden>✳</div>
+          <div className="nh-split-label" aria-hidden>paper / ink — one product, two themes</div>
           <div className="nh-grid">
             <div className="nh-left">
               <p className="nh-status"><span className="nh-dot" aria-hidden />Available for work
@@ -338,17 +363,19 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <p className="nh-hello">Hello, I&rsquo;m</p>
               <h1 className="nh-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
                 <span className="nh-line">{name("GURKAMALPREET", 0)}</span>
-                <span className="nh-line nh-outline">{name("SINGH", 13)}<em>.</em></span>
+                <span className="nh-line nh-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
               </h1>
               <p className="nh-role">Software engineer <span>—</span> <b key={intro}>{INTRO[intro]}</b></p>
               <p className="nh-bio">B.E. CSE in Cloud Computing, class of 2026. I take products from
                 database to interface and put them live — then keep them running.</p>
               <div className="nh-ctas">
                 <button className="nh-btn nh-primary" onPointerMove={magnet} onPointerLeave={unmagnet}
-                  onClick={() => go("projects")}>See the work <span aria-hidden>↓</span></button>
+                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; go("projects"); }}>See the work <span aria-hidden>↓</span></button>
                 <a className="nh-btn nh-ghost" href={GITHUB} target="_blank" rel="noreferrer"
-                  onPointerMove={magnet} onPointerLeave={unmagnet}>GitHub <span aria-hidden>↗</span></a>
-                <a className="nh-textlink" href={GYM} target="_blank" rel="noreferrer">flagship, live ↗</a>
+                  onPointerMove={magnet} onPointerLeave={unmagnet}
+                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>GitHub <span aria-hidden>↗</span></a>
+                <a className="nh-textlink" href={GYM} target="_blank" rel="noreferrer"
+                  onClick={e => e.currentTarget.blur()}>flagship, live ↗</a>
               </div>
               <dl className="nh-proof">
                 <div><dt>01</dt><dd>flagship product, live</dd></div>
@@ -361,6 +388,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <aside className="nh-log" aria-label="Shipping log">
               <div className="nh-log-head">
                 <span>SHIPPING LOG</span><span className="nh-live"><i aria-hidden />live</span>
+              </div>
+              <div className="nh-3d" aria-hidden>
+                <HeroCanvas active={preview} />
+                <span className="nh-3d-tag">the stack, live</span>
               </div>
               <div className="nh-pipe" aria-hidden>
                 {["database","api","interface","motion"].map((n,i) => (

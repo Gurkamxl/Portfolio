@@ -3711,3 +3711,142 @@ section[id]{scroll-margin-top:18px}
 .h-music-float{background:rgba(244,242,236,.85);border-color:rgba(17,19,24,.35);color:#111318}
 .h-music-float:hover{border-color:#2b4bff;color:#2b4bff}
 .h-music-float.travelled{background:rgba(17,19,24,.88);border-color:rgba(244,242,236,.35);color:#f4f2ec}
+
+/* ===== hero test fixes + same-family styling =====
+   Shared portfolio language, hero palette only (no Gruvbox here):
+   warm paper like About, ruled grid like the terminal blueprint,
+   mono labels/numbering, serif-italic asides, hard offset shadows,
+   ink shipping-log panel echoing the terminal exit, huge type and
+   scatter handing into the sentence section. */
+/* top bar: no grey strip on return — plain state is fully transparent,
+   capsule colour fades fast while geometry settles */
+.h-top{background:transparent;border-color:transparent;box-shadow:none;
+ transition:top .5s cubic-bezier(.76,0,.24,1),left .5s cubic-bezier(.76,0,.24,1),right .5s cubic-bezier(.76,0,.24,1),padding .5s cubic-bezier(.76,0,.24,1),background .18s ease,border-color .18s ease,border-radius .5s,box-shadow .18s ease,transform .65s cubic-bezier(.76,0,.24,1),opacity .45s ease,visibility 0s linear 0s}
+.h-top.capsule{background:rgba(17,19,24,.92);border:1px solid rgba(244,242,236,.2);box-shadow:8px 8px 0 rgba(43,75,255,.55)}
+.h-top.gone{transition:top .5s cubic-bezier(.76,0,.24,1),left .5s cubic-bezier(.76,0,.24,1),right .5s cubic-bezier(.76,0,.24,1),padding .5s cubic-bezier(.76,0,.24,1),background .18s ease,border-color .18s ease,border-radius .5s,box-shadow .18s ease,transform .65s cubic-bezier(.76,0,.24,1),opacity .45s ease,visibility 0s linear .7s}
+.h-clock{color:#3f4654;font-weight:650}
+.h-top.capsule .h-clock{color:#c3c9d4}
+/* music pill: legible in every phase; escaping sits in the dark capsule
+   so it takes capsule colours, not ink-on-dark */
+.h-music-float{box-sizing:border-box;max-width:calc(100vw - 28px);transform-origin:right center;
+ background:rgba(246,241,231,.94);border:1px solid rgba(17,19,24,.45);color:#111318;
+ box-shadow:4px 4px 0 rgba(17,19,24,.85);backdrop-filter:blur(8px);
+ transition:transform .85s cubic-bezier(.76,0,.24,1),top .85s cubic-bezier(.76,0,.24,1),right .85s cubic-bezier(.76,0,.24,1),opacity .3s ease,background .3s,border-color .3s,color .25s,box-shadow .3s,scale .25s}
+.h-music-float:hover{scale:1.03;border-color:#2b4bff;color:#2b4bff}
+.h-music-float.escaping:not(.travelled){background:rgba(17,19,24,.92);border-color:rgba(244,242,236,.4);
+ color:#f6f1e7;box-shadow:4px 4px 0 rgba(43,75,255,.7)}
+.h-music-float.escaping:not(.travelled):hover{border-color:#c8f169;color:#fff}
+.h-music-float.travelled{right:22px;transform:translateY(calc(100dvh - 92px));
+ background:rgba(17,19,24,.92);border-color:rgba(244,242,236,.4);color:#f6f1e7;
+ box-shadow:5px 5px 0 rgba(43,75,255,.65)}
+.h-music-float.travelled:hover{transform:translateY(calc(100dvh - 96px));border-color:#c8f169;color:#fff}
+.h-music-float.returning{opacity:0;scale:.88;pointer-events:none}
+.h-music-float.landing{opacity:0;pointer-events:none;
+ transition:opacity .35s ease,background .3s,border-color .3s,color .25s,box-shadow .3s,scale .25s}
+.h-music-bars i{background:#5b6472}
+.h-music-float[aria-pressed="true"] .h-music-bars i{background:#2b4bff}
+.h-music-float.escaping[aria-pressed="true"] .h-music-bars i,
+.h-music-float.travelled[aria-pressed="true"] .h-music-bars i{background:#c8f169}
+@media(max-width:760px){.h-music-float.travelled{right:14px;transform:translateY(calc(100dvh - 78px))}
+ .h-music-float.travelled:hover{transform:translateY(calc(100dvh - 82px))}}
+@media(prefers-reduced-motion:reduce){.h-music-float,.h-top{transition:none}}
+/* hero stage: warm paper + ruled grid, same family as About/terminal */
+.nh-hero{background:#f6f1e7}
+.nh-hero::before{background:
+ linear-gradient(rgba(17,19,24,.045) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(17,19,24,.045) 1px,transparent 1px),
+ linear-gradient(90deg,transparent calc(58% - 1px),rgba(43,75,255,.16) 58%,transparent calc(58% + 1px)),
+ radial-gradient(720px 520px at 82% 30%,rgba(43,75,255,.10),transparent 68%);
+ background-size:72px 72px,72px 72px,100% 100%,100% 100%}
+.nh-margin{color:#4b5261}
+/* name/panel: clear gap settled and mid-scatter, name above panel,
+   blue square rides with the letters on the baseline */
+.nh-grid{grid-template-columns:minmax(0,1.22fr) minmax(340px,.78fr);gap:clamp(44px,5.5vw,92px)}
+.nh-left{position:relative;z-index:2;min-width:0}
+.nh-log{z-index:1}
+.nh-line{font-size:clamp(2.55rem,5.35vw,5.85rem);letter-spacing:-.03em}
+.nh-outline em.h-letter{color:#2b4bff;-webkit-text-stroke:0;vertical-align:baseline;line-height:1}
+@media(max-width:1080px){.nh-line{font-size:clamp(2.4rem,8.8vw,4.6rem)}}
+@media(max-width:640px){.nh-line{font-size:clamp(1.9rem,9.8vw,3.2rem)}}
+/* small text readable on warm paper / ink panel */
+.nh-status em{color:#4b5261}
+.nh-proof dd{color:#4b5261}
+.nh-keys{color:#454c5a}
+.nh-node{color:#c3c9d4}
+.nh-rows em{color:#c3c9d4}
+.nh-preview{color:#e0e3ea}
+.nh-stack small{color:#c3c9d4}
+.nh-stack span{color:#b7bdc9}
+.nh-catwrap p{color:#e6e8ee;font-size:15px}
+/* stack cycler: fixed-height foot, no wrap overlap or layout shift */
+.nh-log-foot{min-height:122px;align-items:flex-end}
+.nh-stack{flex:0 1 54%;height:106px;display:flex;flex-direction:column;justify-content:flex-start;max-width:54%}
+.nh-stack b{height:38px;line-height:38px;white-space:nowrap;overflow:hidden}
+.nh-stack span{margin-top:auto;min-height:33px;max-height:33px;overflow:hidden}
+.nh-catwrap{flex:0 1 42%;min-height:106px}
+/* buttons/links: clear hover, focus reverts instead of sticking blue */
+.nh-primary:focus:not(:focus-visible){background:#2b4bff;box-shadow:6px 6px 0 #111318}
+.nh-primary:focus-visible{background:#1d38cc;box-shadow:3px 3px 0 #111318}
+.nh-ghost:hover,.nh-ghost:focus-visible{background:#111318;color:#f6f1e7;border-color:#111318;box-shadow:4px 4px 0 #2b4bff}
+.nh-textlink{padding:6px 8px;margin:-6px -8px;border-radius:2px;font-weight:650;
+ text-decoration:underline;text-decoration-color:#2b4bff;text-decoration-thickness:2px;text-underline-offset:5px}
+.nh-textlink:hover,.nh-textlink:focus-visible{background:#c8f169;color:#111318;text-decoration-color:#111318}
+/* achievement toast: hero palette, clear of stats/scroll cue/panel foot */
+.h-toast{bottom:20px;z-index:70;background:#111318;color:#f6f1e7;border:1px solid #2b4bff;
+ border-radius:4px;box-shadow:6px 6px 0 #c8f169;max-width:min(520px,calc(100vw - 240px))}
+@media(max-width:760px){.h-toast{bottom:16px;max-width:calc(100vw - 32px);font-size:12px;padding:9px 14px}}
+
+/* ===== dark theme + light theme, one hero =====
+   Light editorial zone (paper, ink type) meets dark stage zone
+   (ink, porcelain type) at a ruled boundary; the shipping log sits
+   in the dark zone, so scrolling into the dark sentence is natural.
+   Rich but balanced: split zones + 3D stack + motion everywhere. */
+.nh-hero{background:linear-gradient(90deg,#f6f1e7 0 57%,#111318 57% 100%)}
+.nh-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;pointer-events:none;
+ background:linear-gradient(90deg,#2b4bff 0 57%,#c8f169 57% 100%)}
+.nh-split-label{position:absolute;left:57%;top:50%;translate:-50% -50%;rotate:180deg;writing-mode:vertical-rl;
+ font-family:var(--font-mono),monospace;font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;
+ color:#f6f1e7;mix-blend-mode:difference;pointer-events:none;white-space:nowrap}
+.nh-star{-webkit-text-stroke-color:rgba(200,241,105,.4);right:1vw;top:7vh}
+.nh-log{background:#171a21;border-color:rgba(246,241,231,.3)}
+/* top bar reads on both zones: difference blend plain, capsule solid */
+.h-top:not(.capsule){mix-blend-mode:difference;color:#fff}
+.h-top:not(.capsule) .h-logo,.h-top:not(.capsule) .h-nav button,
+.h-top:not(.capsule) .h-nav button sup,.h-top:not(.capsule) .h-logo i,
+.h-top:not(.capsule) .h-clock{color:#fff}
+.h-top .h-logo,.h-top .h-nav button,.h-top .h-clock{transition:color .18s ease}
+.h-top.capsule{mix-blend-mode:normal}
+.h-top.capsule .h-logo{color:#f6f1e7}.h-top.capsule .h-logo i{color:#c8f169}
+.h-top.capsule .h-nav button{color:#e6e8ee}.h-top.capsule .h-nav button:hover{color:#fff}
+.h-top.capsule .h-nav button sup{color:#c8f169}
+/* 3D stack inside the log: fixed lane, no layout shift */
+.nh-3d{position:relative;height:152px;margin-top:14px;border:1px dashed rgba(246,241,231,.28);
+ background:radial-gradient(420px 180px at 50% 60%,rgba(43,75,255,.22),transparent 72%)}
+.nh-3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nh-3d-tag{position:absolute;left:10px;bottom:8px;font-family:var(--font-mono),monospace;
+ font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#c3c9d4;pointer-events:none}
+.nh-rows button{padding-top:13px;padding-bottom:13px}
+.nh-preview{min-height:50px}
+/* motion on every visible element, purposeful and balanced */
+.nh-left>*{animation:h-in .8s cubic-bezier(.2,.9,.25,1) both}
+.nh-left>*:nth-child(2){animation-delay:.07s}.nh-left>*:nth-child(3){animation-delay:.14s}
+.nh-left>*:nth-child(4){animation-delay:.21s}.nh-left>*:nth-child(5){animation-delay:.28s}
+.nh-left>*:nth-child(6){animation-delay:.35s}.nh-left>*:nth-child(7){animation-delay:.42s}
+.nh-left>*:nth-child(8){animation-delay:.49s}
+.nh-proof div{transition:translate .3s cubic-bezier(.2,.9,.25,1)}
+.nh-proof div:hover{translate:0 -4px}
+.nh-proof div:hover dt{color:#2b4bff}
+.nh-keys b{display:inline-block;animation:nh-keypulse 2.6s ease-in-out infinite}
+@keyframes nh-keypulse{0%,100%{scale:1}50%{scale:1.25}}
+.nh-status{transition:letter-spacing .35s}
+.nh-status:hover{letter-spacing:.24em}
+.nh-log-head .nh-live i{animation:nh-ping 2.2s infinite}
+@media(max-width:1080px){
+ .nh-hero{background:linear-gradient(180deg,#f6f1e7 0 56%,#111318 56% 100%)}
+ .nh-hero::after{background:linear-gradient(90deg,#2b4bff 0 50%,#c8f169 50% 100%)}
+ .nh-split-label{display:none}
+ .nh-star{top:4vh}}
+@media(max-width:640px){.nh-3d{height:132px}}
+@media(prefers-reduced-motion:reduce){
+ .nh-left>*,.nh-keys b{animation:none!important}
+ .nh-proof div{transition:none}}
