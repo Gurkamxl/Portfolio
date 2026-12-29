@@ -4157,3 +4157,17 @@ section[id]{scroll-margin-top:18px}
 .rc-role b.rc-fading,.rc-stack b.rc-fading{opacity:0!important;visibility:hidden;transform:translateY(7px);animation:none}
 @keyframes rc-line-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.rc-role b,.rc-stack b{animation:none;transition:none}}
+
+/* cute-cat fix pass: readable hint, one-line working list with the
+   current tool always highlighted, no stray marks under the nav */
+.rc-keys{color:#d8c6a4;font-size:12.5px}
+.rc-keys b{color:#f0b45c}
+.rc-strip{grid-template-columns:minmax(0,1.35fr) auto minmax(310px,.8fr)}
+.rc-stack b{animation:none;transition:none}
+.rc-stack>span{white-space:nowrap;font-size:10px;letter-spacing:-.01em;color:#b39d78;line-height:1.5}
+.rc-stack>span em{font-style:normal;transition:color .25s}
+.rc-stack>span em.on{color:#f0b45c;font-weight:700;text-decoration:underline;
+ text-decoration-color:#c2542a;text-decoration-thickness:2px;text-underline-offset:3px}
+.h-nav button::after{opacity:0}
+.h-nav button:hover::after,.h-nav button:focus-visible::after{opacity:1}
+@media(max-width:1180px){.rc-strip{grid-template-columns:1fr auto}}

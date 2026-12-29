@@ -62,7 +62,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [lifting, setLifting] = useState(false);
   const [intro, setIntro] = useState(0);
   const [introFade, setIntroFade] = useState(false);
-  const [stackFade, setStackFade] = useState(false);
   const [catIdx, setCatIdx] = useState(0);
   const [catJump, setCatJump] = useState(0);
   const [music, setMusic] = useState(false);
@@ -135,10 +134,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const i = setInterval(() => { setIntroFade(true);
       t = setTimeout(() => { setIntro(v => (v + 1) % INTRO.length); setIntroFade(false); }, 260); }, 3000);
     return () => { clearInterval(i); clearTimeout(t); }; }, [reducedMotion]);
-  useEffect(() => { if (reducedMotion) return; let t: ReturnType<typeof setTimeout>;
-    const i = setInterval(() => { setStackFade(true);
-      t = setTimeout(() => { setStackIdx(v => (v + 1) % STACK.length); setStackFade(false); }, 260); }, 1800);
-    return () => { clearInterval(i); clearTimeout(t); }; }, [reducedMotion]);
+  /* stack swaps instantly: the highlighted tool is never absent,
+     and with no crossfade there is nothing to ghost */
+  useEffect(() => { if (reducedMotion) return;
+    const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 1800);
+    return () => clearInterval(i); }, [reducedMotion]);
   /* cat speaks on its own too, pausing while hovered/focused so a line can be read */
   useEffect(() => { if (reducedMotion) return;
     const i = setInterval(() => { if (!catHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
@@ -463,10 +463,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <div><dt>2026</dt><dd>B.E. CSE · cloud</dd></div>
               <div><dt>03</dt><dd>worlds in this site</dd></div>
             </dl>
-            <button className="rc-stack" title="next tool" onClick={() => { if (stackFade) return; setStackFade(true);
-              setTimeout(() => { setStackIdx(v => (v + 1) % STACK.length); setStackFade(false); }, 260); }}>
-              <small>working with</small><b key={stackIdx} className={stackFade ? "rc-fading" : ""}>{STACK[stackIdx]}</b>
-              <span>{STACK.filter((_, i) => i !== stackIdx).join(" · ")}</span>
+            <button className="rc-stack" title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>
+              <small>working with</small><b>{STACK[stackIdx]}</b>
+              <span>{STACK.map((tool, i) => (
+                <span key={tool}><em className={i === stackIdx ? "on" : ""}>{tool}</em>{i < STACK.length - 1 ? " · " : ""}</span>
+              ))}</span>
             </button>
           </div>
         </section>
