@@ -198,8 +198,8 @@ export default function PaperWorld() {
   const [histIdx, setHistIdx] = useState(-1);
   const [activeChapter, setActiveChapter] = useState(0);
   const [projS, setProjS] = useState(0);
-  const [projPin, setProjPin] = useState<"before" | "fixed" | "after">("before");
   const projRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const transRef = useRef<HTMLDivElement>(null);
@@ -256,8 +256,8 @@ export default function PaperWorld() {
   useEffect(() => {
     if (flipped === null) return;
     const b = (projS - PROJ_INTRO) / PROJ_BEAT;
-    const settled = projS < PROJ_INTRO ? -1 : Math.min(PROJECTS.length - 1, Math.floor(b - .08));
-    const outro = projS > PROJ_INTRO + PROJECTS.length * PROJ_BEAT + .08;
+    const settled = projS < PROJ_INTRO ? -1 : Math.min(PROJECTS.length - 1, Math.floor(b - .02));
+    const outro = projS > PROJ_INTRO + PROJECTS.length * PROJ_BEAT + PROJ_OUTRO * .45;
     if (flipped !== settled || outro) setFlipped(null);
   }, [projS, flipped]);
 
@@ -281,12 +281,24 @@ export default function PaperWorld() {
         const maxS = Math.max(0, (r.height - innerHeight) / innerHeight);
         const s = Math.min(maxS, Math.max(0, -r.top / innerHeight));
         setProjS(prev => Math.abs(prev - s) > .0015 ? s : prev);
-        /* deterministic pin: sticky settled ~110px high in testing
-           (header clipped, dead strip below), so the stage is fixed
-           at exact top:0 while the section crosses the viewport and
-           parked at the section top/bottom outside that range */
-        const pin = r.top > 0 ? "before" : r.bottom <= innerHeight ? "after" : "fixed";
-        setProjPin(prev => prev === pin ? prev : pin);
+        /* ancestor-proof pin: the stage is always position:fixed
+           inset:0 (exact viewport box, no dvh, no sticky/absolute
+           parking, no React-state lag) and is clipped to the part
+           of the section currently intersecting the viewport,
+           mutated directly on the DOM node in this scroll frame.
+           Header/counter can never sit above the viewport and no
+           dead strip can open below the shelf at any pause. */
+        const pinEl = pinRef.current;
+        if (pinEl) {
+          const clipTop = Math.max(0, r.top);
+          const clipBottom = Math.max(0, innerHeight - r.bottom);
+          const visible = r.bottom > 0 && r.top < innerHeight;
+          pinEl.style.visibility = visible ? "visible" : "hidden";
+          pinEl.style.clipPath = `inset(${clipTop.toFixed(1)}px 0 ${clipBottom.toFixed(1)}px 0)`;
+        }
+      } else if (pinRef.current) {
+        pinRef.current.style.visibility = "";
+        pinRef.current.style.clipPath = "";
       }
       /* About-end entrance: scrubbed only while the zone itself is
          arriving (top from just below the fold to the upper viewport),
@@ -870,7 +882,7 @@ export default function PaperWorld() {
             scrollTo({ top: top + (PROJ_INTRO + i * PROJ_BEAT + PROJ_BEAT * .8) * innerHeight, behavior: "smooth" }); };
           const chipNames = ["React", "TypeScript", "Next.js", "Node.js", "PostgreSQL", "Supabase", "Three.js", "GitHub"];
           return (
-          <div className={`pj-pin${projPin === "fixed" ? " pj-fixed" : projPin === "after" ? " pj-after" : ""}`} onPointerMove={e => {
+          <div className="pj-pin" ref={pinRef} onPointerMove={e => {
               const r = e.currentTarget.getBoundingClientRect();
               e.currentTarget.style.setProperty("--px", (((e.clientX - r.left) / r.width - .5) * 2).toFixed(3));
               e.currentTarget.style.setProperty("--py", (((e.clientY - r.top) / r.height - .5) * 2).toFixed(3));
@@ -926,7 +938,7 @@ export default function PaperWorld() {
                 const isCur = active === i;
                 /* clickable as soon as readable/dominant on a natural
                    slow-scroll pause — not only at the snapped settle */
-                const canFlip = t >= .22 && exit < .42 && op < .18;
+                const canFlip = isCur && t >= .1 && exit < .62 && op < .4;
                 return (
                 <article key={p.name} aria-hidden={!isCur && !canFlip} onClick={() => canFlip && setFlipped(flipped === i ? null : i)}
                   className={`pj-card ${p.live ? "live" : ""} ${flipped === i ? "flipped" : ""} ${isCur ? "cur" : ""}`}

@@ -5506,3 +5506,24 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
  .pj-pin,.pj-pin.pj-fixed,.pj-pin.pj-after{position:static;height:auto;max-height:none}}
 @media(prefers-reduced-motion:reduce){
  .pj-pin,.pj-pin.pj-fixed,.pj-pin.pj-after{position:static;height:auto;max-height:none}}
+
+/* ===== Projects stage offset root fix =====
+   Stage is always fixed inset:0 — exact viewport box, independent
+   of dvh, sticky ancestors, section padding and React pin state.
+   JS clips it to the section/viewport intersection each scroll
+   frame, so it enters/leaves with the section but its header is
+   never above the viewport and no strip opens below the shelf. */
+.pj-pin{position:fixed;inset:0;height:auto;max-height:none;min-height:0;
+ z-index:6;visibility:hidden}
+.pj-intro,.pj-outro{pointer-events:none!important}
+/* outro fills the full stage height: content spread top->bottom,
+   pixels pinned to the bottom edge, no empty band before Retro */
+.pj-outro{justify-content:space-between;padding:64px 24px 34px}
+.pj-outro-pixels{margin-top:auto;padding-top:18px}
+.retroworld{padding-top:72px}
+@media(max-width:900px){
+ .pj-pin{position:static;inset:auto;height:auto;visibility:visible!important;
+  clip-path:none!important}}
+@media(prefers-reduced-motion:reduce){
+ .pj-pin{position:static;inset:auto;height:auto;visibility:visible!important;
+  clip-path:none!important}}
