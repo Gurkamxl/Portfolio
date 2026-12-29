@@ -156,13 +156,14 @@ export default function PaperWorld() {
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const transRef = useRef<HTMLDivElement>(null);
+  const termOutRef = useRef<HTMLDivElement>(null);
   const [transP, setTransP] = useState(0);
   const [aboutP, setAboutP] = useState(0);
   const [chapterP, setChapterP] = useState<number[]>([0,0,0,0]);
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
-    const els = root.querySelectorAll(".pw-reveal,.pw-cat-group,.pw-cred,.pw-card,.ab2-fact,.ab2-termwrap,.ab2-endzone");
+    const els = root.querySelectorAll(".pw-reveal,.pw-cat-group,.pw-cred,.pw-card,.ab2-facts,.ab2-termwrap,.ab2-endzone");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("in")); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .04, rootMargin: "0px 0px 18% 0px" });
     els.forEach(e => io.observe(e));
@@ -220,6 +221,7 @@ export default function PaperWorld() {
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
+  useEffect(() => { const el = termOutRef.current; if (el) el.scrollTop = el.scrollHeight; }, [term]);
   const runTerm = (override?: string) => {
     const cmd = (override ?? termIn).trim().toLowerCase(); if (!cmd) return;
     const out: Record<string, string> = {
@@ -526,19 +528,20 @@ export default function PaperWorld() {
                 aria-label={factFlip.includes(i) ? `${k}: ${back} Activate to flip back.` : `${k}: ${v}. Activate to flip for more.`}
                 aria-expanded={factFlip.includes(i)} onClick={() => setFactFlip(f => f.includes(i) ? f.filter(x => x !== i) : [...f, i])}>
                 <span className="ab2-fact-in" aria-hidden>
-                  <span className="ab2-fact-face">
+                  {factFlip.includes(i) ? (
+                  <span key="back" className="ab2-fact-face ab2-fact-back">
+                    <span className="ab2-fact-shine" aria-hidden />
+                    <span className="ab2-fact-no" aria-hidden>0{i+1}</span>
+                    <em>{k} — behind it</em><span className="ab2-fact-val">{back}</span>
+                    <i aria-hidden><span>back</span><b>↩</b></i>
+                  </span>) : (
+                  <span key="front" className="ab2-fact-face">
                     <span className="ab2-fact-shine" aria-hidden />
                     <span className="ab2-fact-stamp" aria-hidden>{["✳","◎","↗","●"][i]}</span>
                     <span className="ab2-fact-no" aria-hidden>0{i+1}</span>
                     <em>{k}</em><span className="ab2-fact-val">{v}</span>
                     <i aria-hidden><span>flip</span><b>↻</b></i>
-                  </span>
-                  <span className="ab2-fact-face ab2-fact-back">
-                    <span className="ab2-fact-shine" aria-hidden />
-                    <span className="ab2-fact-no" aria-hidden>0{i+1}</span>
-                    <em>{k} — behind it</em><span className="ab2-fact-val">{back}</span>
-                    <i aria-hidden><span>back</span><b>↩</b></i>
-                  </span>
+                  </span>)}
                 </span>
               </button>
             ))}
@@ -568,7 +571,7 @@ export default function PaperWorld() {
             <div className="ab2-term" aria-label="Mini terminal" onPointerMove={tilt} onPointerLeave={untilt}>
               <span className="ab2-term-scan" aria-hidden />
               <p className="ab2-term-head"><i /><i /><i /> about — mini terminal <span>try: whoami · flagship · cat</span></p>
-              <div className="ab2-term-out" aria-live="polite">{term.map((l, i) => <p key={`${i}-${l}`} className={l.startsWith("guest@") ? "cmd" : "out"}>{l}</p>)}</div>
+              <div className="ab2-term-out" aria-live="polite" ref={termOutRef}>{term.map((l, i) => <p key={`${i}-${l}`} className={l.startsWith("guest@") ? "cmd" : "out"}>{l}</p>)}</div>
               <label className="ab2-term-row"><span>guest@about:~$</span>
                 <input value={termIn} onChange={e => setTermIn(e.target.value)}
                   onKeyDown={e => { if (e.key === "Enter") runTerm();
