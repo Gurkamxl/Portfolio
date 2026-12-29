@@ -3850,3 +3850,66 @@ section[id]{scroll-margin-top:18px}
 @media(prefers-reduced-motion:reduce){
  .nh-left>*,.nh-keys b{animation:none!important}
  .nh-proof div{transition:none}}
+
+/* ===== hero retest fixes: compact capsule, inset music, split legibility ===== */
+/* capsule: slim pill, soft shadow only — no hard blue strip beneath,
+   no oversized black bar overlapping the hero */
+.h-top{padding:14px clamp(20px,4vw,52px)}
+.h-top.capsule{top:12px;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);
+ padding:7px clamp(16px,2vw,26px);border-radius:999px;
+ background:rgba(17,19,24,.94);border:1px solid rgba(246,241,231,.24);
+ box-shadow:0 14px 34px rgba(10,12,18,.30);backdrop-filter:blur(14px) saturate(1.2)}
+.h-top.capsule .h-logo{font-size:20px}
+.h-top .h-logo{padding:2px 4px}
+.h-nav{gap:clamp(16px,2.4vw,34px)}
+.h-nav button{padding:3px 0;font-size:14.5px}
+/* nav sits left of centre so #08 Contact never straddles the split */
+.h-top{grid-template-columns:auto auto 1fr}
+.h-nav{justify-self:start;margin-left:clamp(20px,3.4vw,56px)}
+.h-topright{justify-self:end;padding-right:clamp(146px,10vw,160px)}
+/* music: inset inside the capsule's right end while escaping,
+   never pushed to the viewport edge, legible in every phase */
+.h-music-float{top:16px;right:clamp(20px,4vw,52px);padding:8px 14px;
+ box-shadow:0 10px 26px rgba(10,12,18,.22)}
+.h-music-float.escaping:not(.travelled){top:13px;
+ right:calc(clamp(16px,3vw,48px) + 12px);transform:rotate(-1deg);
+ box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.h-music-float.travelled{right:22px;box-shadow:0 14px 34px rgba(10,12,18,.38)}
+@media(max-width:760px){
+ .h-top{padding:12px 14px}
+ .h-top.capsule{top:10px;left:10px;right:10px;padding:6px 14px}
+ .h-nav{margin-left:12px;gap:14px}
+ .h-nav button{font-size:13px}
+ .h-top .h-topright{padding-right:104px}
+ .h-music-float{top:12px;right:14px}
+ .h-music-float.escaping:not(.travelled){top:11px;right:20px}
+ .h-music-float.travelled{right:14px}}
+/* primary button: ink at rest, cobalt only while hovered/focus-visible,
+   so leaving visibly reverts instead of reading as stuck blue */
+.nh-primary{background:#111318;color:#f6f1e7;border-color:#111318;box-shadow:6px 6px 0 #c8f169}
+.nh-primary:hover{background:#2b4bff;color:#fff;border-color:#2b4bff;box-shadow:3px 3px 0 #111318}
+.nh-primary:focus:not(:focus-visible){background:#111318;color:#f6f1e7;border-color:#111318;box-shadow:6px 6px 0 #c8f169}
+.nh-primary:focus-visible{background:#2b4bff;color:#fff;border-color:#2b4bff;box-shadow:3px 3px 0 #111318}
+.nh-primary:active{box-shadow:0 0 0 #111318}
+/* name ends clear of the dark zone, settled and while letters swell */
+.nh-line{font-size:clamp(2.4rem,4.85vw,5.3rem);letter-spacing:-.035em}
+@media(max-width:1080px){.nh-line{font-size:clamp(2.3rem,8.4vw,4.4rem)}}
+@media(max-width:640px){.nh-line{font-size:clamp(1.85rem,9.4vw,3.1rem)}}
+/* 3D stack panel: filled, labelled, readable */
+.nh-3d{height:172px;overflow:hidden}
+.nh-3d::before{content:"STACK";position:absolute;right:8px;top:2px;
+ font-weight:900;font-size:64px;letter-spacing:-.02em;line-height:1;
+ color:transparent;-webkit-text-stroke:1px rgba(246,241,231,.14);pointer-events:none}
+.nh-3d-labels{position:absolute;right:12px;top:50%;translate:0 -50%;
+ margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;
+ font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.16em;
+ text-transform:uppercase;color:#c3c9d4;pointer-events:none}
+.nh-3d-labels li{display:flex;align-items:center;gap:8px;transition:color .25s,translate .25s}
+.nh-3d-labels i{width:8px;height:8px;flex:none;background:#2b4bff}
+.nh-3d-labels li:nth-child(2) i{background:#f6f1e7}
+.nh-3d-labels li:nth-child(3) i{background:#c8f169}
+.nh-3d-labels li:nth-child(4) i{background:#2b4bff}
+.nh-3d-labels li.on{color:#fff;translate:-6px 0}
+.nh-3d-tag{color:#e6e8ee;font-weight:650}
+@media(max-width:640px){.nh-3d{height:150px}.nh-3d-labels{font-size:10px;gap:7px;right:9px}
+ .nh-3d::before{font-size:44px}}

@@ -141,6 +141,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     addEventListener("pointermove", move, { passive: true });
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      if (scrollY > innerHeight * .95 || document.hidden) return;
       const el = nameRef.current; if (!el) return;
       const letters = el.querySelectorAll<HTMLElement>(".h-letter");
       const idle = Date.now() - lastMove > 1200, t = Date.now() / 1000;
@@ -241,12 +242,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     size(); addEventListener("resize", size);
     const move = (e: PointerEvent) => { document.documentElement.style.setProperty("--ex", String((e.clientX/innerWidth-.5)*11));
       document.documentElement.style.setProperty("--ey", String((e.clientY/innerHeight-.5)*8));
-      const n = performance.now(); if (n - last < 90) return; last = n;
-      if (scrollY < innerHeight) rings.push({ x: e.clientX, y: e.clientY, r: 4, a: .5 }); if (rings.length > 14) rings.shift(); };
+      const n = performance.now(); if (n - last < 45) return; last = n;
+      if (scrollY < innerHeight) rings.push({ x: e.clientX, y: e.clientY, r: 3, a: .42 }); if (rings.length > 10) rings.shift(); };
     addEventListener("pointermove", move, { passive: true });
     const draw = () => { raf = requestAnimationFrame(draw); ctx.clearRect(0, 0, cv.width, cv.height);
-      for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += 1.15; g.a *= .94;
-        if (g.r > 52 || g.a < .01) { rings.splice(i, 1); continue; }
+      for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += 2.1; g.a *= .88;
+        if (g.r > 40 || g.a < .01) { rings.splice(i, 1); continue; }
         ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(242,232,213,${g.a})`; ctx.lineWidth = 1.6; ctx.stroke(); } };
     raf = requestAnimationFrame(draw);
@@ -299,7 +300,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
   const magnet = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .28}px)`; };
-  const unmagnet = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.transform = ""; };
+  const unmagnet = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.transform = "";
+    /* drop mouse focus so hover/focus colour cannot stick after leaving;
+       keyboard focus (:focus-visible) is left alone */
+    if (document.activeElement === e.currentTarget && !e.currentTarget.matches(":focus-visible")) e.currentTarget.blur(); };
   const showToast = (t: string) => { setToast(t); if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(""), 3000); };
   const achieve = (id: string, label: string) => { if (found.current.has(id)) return; found.current.add(id);
@@ -392,6 +396,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <div className="nh-3d" aria-hidden>
                 <HeroCanvas active={preview} />
                 <span className="nh-3d-tag">the stack, live</span>
+                <ul className="nh-3d-labels">
+                  {["motion","interface","api","database"].map((n,i) => (
+                    <li key={n} className={preview === 3 - i ? "on" : ""}><i />{n}</li>))}
+                </ul>
               </div>
               <div className="nh-pipe" aria-hidden>
                 {["database","api","interface","motion"].map((n,i) => (

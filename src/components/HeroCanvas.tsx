@@ -27,8 +27,8 @@ export default function HeroCanvas({ active }: { active: number | null }) {
     catch { return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.25 : 1.5));
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
-    camera.position.set(0, 2.6, 9.2); camera.lookAt(0, 0, 0);
+    const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
+    camera.position.set(0, 1.85, 5.9); camera.lookAt(0, 0, 0);
     const group = new THREE.Group(); scene.add(group);
 
     const disposables: { dispose: () => void }[] = [];
@@ -43,7 +43,7 @@ export default function HeroCanvas({ active }: { active: number | null }) {
     const slabs: THREE.Group[] = [];
     SLABS.forEach((s, i) => {
       const g = new THREE.Group();
-      const geo = new THREE.BoxGeometry(3.55 - i * .16, .4, 2.25 - i * .1);
+      const geo = new THREE.BoxGeometry(4.7 - i * .2, .44, 2.9 - i * .12);
       disposables.push(geo);
       /* light top, dark sides: the dark/light duality in one object */
       const slab = new THREE.Mesh(geo, [ink, ink, paper, darkBase, ink, ink]);
@@ -52,20 +52,20 @@ export default function HeroCanvas({ active }: { active: number | null }) {
       const edgeMat = new THREE.LineBasicMaterial({ color: 0xf6f1e7, transparent: true, opacity: .38 });
       disposables.push(edgeGeo, edgeMat);
       g.add(new THREE.LineSegments(edgeGeo, edgeMat));
-      const stripGeo = new THREE.BoxGeometry(3.55 - i * .16, .09, .05);
+      const stripGeo = new THREE.BoxGeometry(4.7 - i * .2, .1, .06);
       disposables.push(stripGeo);
       const strip = new THREE.Mesh(stripGeo, std(s.accent, .3, .1));
-      strip.position.set(0, -.08, (2.25 - i * .1) / 2 + .01);
+      strip.position.set(0, -.09, (2.9 - i * .12) / 2 + .01);
       g.add(strip);
       /* corner posts tying the stack together */
-      [-1.62, 1.62].forEach(x => {
+      [-2.14, 2.14].forEach(x => {
         const postGeo = new THREE.BoxGeometry(.07, .62, .07);
         disposables.push(postGeo);
         const post = new THREE.Mesh(postGeo, std(0x8a8f9a, .35, .6));
-        post.position.set(x * (1 - i * .045), .28, .92 - i * .05);
+        post.position.set(x * (1 - i * .045), .3, 1.22 - i * .06);
         g.add(post);
       });
-      g.position.y = -1.08 + i * .72;
+      g.position.y = -1.14 + i * .76;
       g.rotation.y = (i % 2 ? -1 : 1) * .07;
       group.add(g); slabs.push(g);
     });
@@ -110,20 +110,20 @@ export default function HeroCanvas({ active }: { active: number | null }) {
 
     const clock = new THREE.Clock();
     const render = (t: number) => {
-      px += (tx - px) * .07; py += (ty - py) * .07;
+      px += (tx - px) * .17; py += (ty - py) * .17;
       const sp = Math.min(1, scrollY / Math.max(1, innerHeight));
       group.rotation.y = -.42 + Math.sin(t * .35) * .14 + px * .55 + sp * .35;
       group.rotation.x = .12 + py * .3;
       group.position.y = Math.sin(t * .8) * .05 - sp * .5;
-      group.scale.setScalar((innerWidth < 640 ? .82 : 1) * (1 + pulse * .06));
+      group.scale.setScalar((innerWidth < 640 ? .78 : .96) * (1 + pulse * .06));
       slabs.forEach((g, i) => {
         const lift = activeRef.current === i ? .22 : 0;
-        g.position.y = -1.08 + i * .72 + Math.sin(t * 1.15 + i * .9) * .045 + lift;
+        g.position.y = -1.14 + i * .76 + Math.sin(t * 1.15 + i * .9) * .045 + lift;
         g.position.x = Math.sin(t * .6 + i * 1.3) * .07 + (activeRef.current === i ? .18 : 0);
         g.rotation.y = (i % 2 ? -1 : 1) * .07 + Math.sin(t * .45 + i) * .05 + px * .12;
       });
       const pt = (t % 3.2) / 3.2;
-      packet.position.set(Math.sin(pt * Math.PI * 2) * 1.15, -1.55 + pt * 3.3, 1.05);
+      packet.position.set(Math.sin(pt * Math.PI * 2) * 1.45, -1.65 + pt * 3.5, 1.35);
       packet.rotation.set(t * 2.2, t * 1.7, 0);
       packet.scale.setScalar(.75 + Math.sin(pt * Math.PI) * .55 + pulse * .4);
       packetLight.position.copy(packet.position);
