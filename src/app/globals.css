@@ -5601,9 +5601,9 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
 .r-choice em{font-family:var(--font-serif),Georgia,serif;font-style:italic;font-size:15.5px}
 .r-choice.enter{background:#fabd2f;border:2px solid #fabd2f;color:#1a1428;box-shadow:0 18px 44px rgba(250,189,47,.28)}
 .r-choice.enter:hover{transform:translateY(-4px) rotate(-.4deg);background:#f2e8d5}
-.r-choice.skip{background:rgba(16,12,28,.7);border:2px solid rgba(242,232,213,.45);color:#f2e8d5}
-.r-choice.skip sup,.r-choice.skip em{color:#8f81ad}
-.r-choice.skip:hover{transform:translateY(-4px) rotate(.4deg);border-color:#f2e8d5}
+.r-choice.leave{position:relative;top:auto;right:auto;background:rgba(16,12,28,.7);border:2px solid rgba(242,232,213,.45);color:#f2e8d5}
+.r-choice.leave sup,.r-choice.leave em{color:#8f81ad}
+.r-choice.leave:hover{transform:translateY(-4px) rotate(.4deg);border-color:#f2e8d5}
 .r-choice:focus-visible,.r-exit-door:focus-visible{outline:3px solid #8ec07c;outline-offset:3px}
 .r-choice:disabled{opacity:.75;cursor:wait}
 .r-gate-hint{margin:26px 0 0;font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.16em;color:#8f81ad;text-transform:uppercase}
@@ -5695,3 +5695,9 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
 .c-rows a:hover,.c-rows button:hover{transform:translateX(8px)}
 .c-rows em{padding-right:4px;white-space:nowrap}
 #arcade-heading{scroll-margin-top:84px}
+
+/* Retro gate: explicit grid rows — choice cards can never overlay the heading */
+.r-gate-core{display:grid;grid-template-rows:auto auto auto auto auto;align-content:center;justify-items:center}
+.r-gate-core>*{width:100%}
+.r-gate-choices{position:relative}
+.r-choice{position:relative;top:auto;right:auto}

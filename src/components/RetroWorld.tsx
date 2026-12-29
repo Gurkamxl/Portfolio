@@ -471,7 +471,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game, playing, score, lives]);
+  }, [game, playing, score, lives, inside]);
 
   /* keyboard: only while retro world is on screen */
   useEffect(() => {
@@ -600,7 +600,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
               <span>{inside ? "Back into the arcade" : "Enter the arcade"}</span>
               <em>world 03 · six playable cabinets →</em>
             </button>
-            <button className="r-choice skip" onClick={skipArcade}>
+            <button className="r-choice leave" onClick={skipArcade}>
               <sup>no coin, thanks</sup>
               <span>Skip to contact</span>
               <em>section #07 · straight to the point →</em>
