@@ -144,8 +144,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(700 + next * 200)}, "wdth" ${Math.round(100 + next * 28)}`;
         L.style.transform = `translateY(${(-14 * next).toFixed(1)}px) rotate(${(-2.4 * next).toFixed(2)}deg) skewX(${(-4 * next).toFixed(1)}deg) scale(${(1 + next * .08).toFixed(3)},${(1 + next * .13).toFixed(3)})`;
-        L.style.color = next > .03 ? `color-mix(in srgb, #e9eef6 ${100 - next * 82}%, #ffb14e ${next * 82}%)` : "";
-        L.style.textShadow = next > .03 ? `0 0 ${(36 * next).toFixed(0)}px rgba(232,163,61,${(.45 * next).toFixed(2)})` : "";
+        L.style.color = next > .03 ? `color-mix(in srgb, #111318 ${100 - next * 82}%, #2b4bff ${next * 82}%)` : "";
+        L.style.textShadow = next > .03 ? `0 0 ${(36 * next).toFixed(0)}px rgba(43,75,255,${(.35 * next).toFixed(2)})` : "";
       });
     };
     raf = requestAnimationFrame(tick);
