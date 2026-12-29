@@ -256,11 +256,25 @@ export default function PaperWorld() {
         const r = stackSec.getBoundingClientRect();
         const wp = innerWidth < 900 ? 1 : clamp01(-r.top / Math.max(1, r.height - innerHeight));
         stackSec.style.setProperty("--wp", wp.toFixed(4));
+        /* intro starts revealing while the section rises into view,
+           so the sheet is never a blank page before the pin */
+        stackSec.style.setProperty("--pre", clamp01((innerHeight - r.top) / innerHeight).toFixed(4));
+        /* intro sheet blocks tool clicks only while it covers the bench */
+        const intro = stackSec.querySelector<HTMLElement>(".pw-stack-intro");
+        if (intro) intro.style.pointerEvents = wp < .235 ? "auto" : "none";
       }
       if (endzone) {
         const r = endzone.getBoundingClientRect();
         const ep = clamp01((innerHeight * .98 - r.top) / Math.max(1, innerHeight * .84));
         endzone.style.setProperty("--ep", ep.toFixed(4));
+        /* desk exit: as the marquee strip leaves the top of the screen,
+           the desk lifts/fades out instead of just scrolling away */
+        const strip = endzone.querySelector<HTMLElement>(".ab2-next-strip");
+        if (strip) {
+          const sr = strip.getBoundingClientRect();
+          const xp = clamp01((innerHeight * .42 - sr.top) / Math.max(1, innerHeight * .42));
+          endzone.style.setProperty("--xp", xp.toFixed(4));
+        }
       }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
@@ -654,6 +668,50 @@ export default function PaperWorld() {
           <span className="pw-bench-sym bs1" aria-hidden>{"{ }"}</span>
           <span className="pw-bench-sym bs2" aria-hidden>git push</span>
           <span className="pw-bench-sym bs3" aria-hidden>200 OK</span>
+          <div className="pw-stack-intro" aria-hidden>
+            <span className="pw-intro-sheet" />
+            <span className="pw-intro-orbit-ring" />
+            {["React", "TypeScript", "Next.js", "Node.js", "PostgreSQL", "Supabase", "Three.js", "GitHub"].map((name, i) => {
+              const tool = ALL_TOOLS.find(t => t.name === name);
+              return tool ? (
+                <span key={name} className="pw-intro-logo" style={{ ["--li" as string]: i, ["--tc" as string]: tool.color }}>
+                  <ToolLogo logo={tool.logo} color={tool.color} /><b>{tool.name}</b>
+                </span>) : null;
+            })}
+            <div className="pw-intro-core">
+              <p className="pw-intro-kicker"><span>#04</span> section four — the workbench</p>
+              <p className="pw-intro-title">{"STACK".split("").map((ch, i) => (
+                <span key={i} className="pw-intro-ch" style={{ ["--ci" as string]: i }}>{ch}</span>))}
+              </p>
+              <p className="pw-intro-sub">tools with <em>a job each.</em></p>
+              <div className="pw-intro-open">
+                <svg className="pw-intro-catbox" viewBox="0 0 220 150" fill="none" aria-hidden>
+                  <g className="pw-box-cat">
+                    <path d="M78 62 L70 30 L96 46 M142 62 L150 30 L124 46" fill="#f7efdb" stroke="#211a13" strokeWidth="6" strokeLinejoin="round"/>
+                    <path d="M82 54 L78 40 L92 48 M138 54 L142 40 L128 48" fill="#b3401e"/>
+                    <ellipse cx="110" cy="74" rx="42" ry="36" fill="#fff8e8" stroke="#211a13" strokeWidth="6"/>
+                    <circle cx="94" cy="70" r="5.5" fill="#211a13"/><circle cx="126" cy="70" r="5.5" fill="#211a13"/>
+                    <path d="M104 84q6 6 12 0M110 79v5" stroke="#211a13" strokeWidth="4" strokeLinecap="round"/>
+                    <path d="M70 82H52m20 10-16 6M150 82h18m-20 10 16 6" stroke="#211a13" strokeWidth="4" strokeLinecap="round"/>
+                    <ellipse cx="76" cy="104" rx="14" ry="8" fill="#fff8e8" stroke="#211a13" strokeWidth="5"/>
+                    <ellipse cx="144" cy="104" rx="14" ry="8" fill="#fff8e8" stroke="#211a13" strokeWidth="5"/>
+                  </g>
+                  <g className="pw-box-lid">
+                    <rect x="34" y="96" width="152" height="20" rx="6" fill="#b3401e" stroke="#211a13" strokeWidth="5"/>
+                    <rect x="94" y="88" width="32" height="12" rx="6" fill="#f7efdb" stroke="#211a13" strokeWidth="4"/>
+                  </g>
+                  <path d="M40 116h140l-10 30H50z" fill="#efe5cf" stroke="#211a13" strokeWidth="5" strokeLinejoin="round"/>
+                  <path d="M40 128h140" stroke="#211a13" strokeWidth="3" opacity=".35"/>
+                  <circle cx="110" cy="133" r="6" fill="none" stroke="#b3401e" strokeWidth="4"/>
+                </svg>
+                <div className="pw-intro-progress">
+                  <span className="pw-intro-progress-label">cat is opening the toolbox — keep scrolling</span>
+                  <span className="pw-intro-track"><i /></span>
+                  <span className="pw-intro-progress-state"><b className="pw-intro-state-a">opening drawers…</b><b className="pw-intro-state-b">drawers open — inspect away ✓</b></span>
+                </div>
+              </div>
+            </div>
+          </div>
           <div className="pw-bench">
             <div className="pw-bench-side">
               <p className="pw-kicker">SECTION #04 · STACK — THE WORKBENCH</p>
