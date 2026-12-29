@@ -9,22 +9,22 @@ type ToolGroup = { cat: string; note: string; accent: string; tools: Tool[] };
 const STACK: ToolGroup[] = [
   { cat: "Frontend", note: "what people actually touch", accent: "#b3401e", tools: [
     { name: "HTML5", logo: "html5", color: "#e34f26", job: "Structure", detail: "Semantic pages screen readers and search engines can actually read.", used: "every page here" },
-    { name: "CSS3", logo: "css3", color: "#1572b6", job: "Layout & motion", detail: "Grid, custom properties and scroll-scrubbed motion — most of this site.", used: "this portfolio" },
+    { name: "CSS3", logo: "css3", color: "#1572b6", job: "Layout", detail: "Grid, custom properties and scroll-scrubbed motion — most of this site.", used: "this portfolio" },
     { name: "JavaScript", logo: "js", color: "#d9a400", job: "Interaction", detail: "The language of the browser. Everything you can poke on this page.", used: "terminal + games" },
     { name: "TypeScript", logo: "ts", color: "#3178c6", job: "Typed code", detail: "Catches mistakes before users do. Most of what I ship is written in it.", used: "gym system" },
-    { name: "React", logo: "react", color: "#0e7c9c", job: "Interface pieces", detail: "Interfaces built from small reusable pieces, each with one job.", used: "gym console" },
-    { name: "Next.js", logo: "next", color: "#211a13", job: "Full-stack framework", detail: "Routing, server rendering and deployment handled — this site runs on it.", used: "portfolio + gym" },
-    { name: "Tailwind CSS", logo: "tailwind", color: "#0e7490", job: "Fast styling", detail: "Styling at the speed of thought, without a pile of one-off CSS files.", used: "product UI" },
+    { name: "React", logo: "react", color: "#0e7c9c", job: "UI pieces", detail: "Interfaces built from small reusable pieces, each with one job.", used: "gym console" },
+    { name: "Next.js", logo: "next", color: "#211a13", job: "Framework", detail: "Routing, server rendering and deployment handled — this site runs on it.", used: "portfolio + gym" },
+    { name: "Tailwind CSS", logo: "tailwind", color: "#0e7490", job: "Styling", detail: "Styling at the speed of thought, without a pile of one-off CSS files.", used: "product UI" },
   ]},
   { cat: "Backend", note: "the machinery behind the screen", accent: "#5b4a8a", tools: [
     { name: "Node.js", logo: "node", color: "#3c873a", job: "Server & APIs", detail: "JavaScript on the server — APIs, auth, the machinery behind the interface.", used: "gym APIs" },
   ]},
   { cat: "Data", note: "where the truth lives", accent: "#1d6f5f", tools: [
-    { name: "PostgreSQL", logo: "postgres", color: "#336791", job: "Relational database", detail: "Members, payments, bookings — precise questions, exact answers.", used: "gym records" },
+    { name: "PostgreSQL", logo: "postgres", color: "#336791", job: "Database", detail: "Members, payments, bookings — precise questions, exact answers.", used: "gym records" },
     { name: "Supabase", logo: "supabase", color: "#1a9e6b", job: "Database + auth", detail: "Database, auth and storage in one place. The gym system runs on it.", used: "gym system" },
   ]},
   { cat: "Cloud", note: "where products live", accent: "#a03d1c", tools: [
-    { name: "Cloud", logo: "cloud", color: "#4a7fa5", job: "Deploy & scale", detail: "My degree specialisation — deploying, scaling and keeping things up.", used: "B.E. specialisation" },
+    { name: "Cloud Computing", logo: "cloud", color: "#4a7fa5", job: "Specialisation", detail: "My degree specialisation — deploying, scaling and keeping things up.", used: "B.E. specialisation" },
     { name: "Vercel", logo: "vercel", color: "#211a13", job: "Hosting", detail: "Where my projects go live. Push code, get a URL, watch it deploy.", used: "live sites" },
   ]},
   { cat: "Motion & Tools", note: "how it moves, how it ships", accent: "#8a5a12", tools: [
@@ -52,8 +52,8 @@ function ToolLogo({ logo, color }: { logo: string; color: string }) {
     case "supabase": return <svg viewBox="0 0 48 48" aria-hidden><path d="M27 4L10 27h11l-3 17L38 19H26z" fill="#3ecf8e"/><path d="M27 4L10 27h11l6-23z" fill="#1a9e6b"/></svg>;
     case "cloud": return <svg viewBox="0 0 48 48" aria-hidden><path d="M15 38a9 9 0 1 1 1.6-17.8A12 12 0 0 1 39 25a7.5 7.5 0 0 1-2 13z" fill="none" stroke={color} strokeWidth="3.4" strokeLinejoin="round"/><path d="M24 33V22m0 0l-4 4m4-4l4 4" stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>;
     case "vercel": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 9l19 30H5z" fill="#211a13"/></svg>;
-    case "three": return <svg viewBox="0 0 48 48" aria-hidden fill="none" stroke="#211a13" strokeWidth="2.6" strokeLinejoin="round"><path d="M24 5l17 10v18L24 43 7 33V15z"/><path d="M24 5v19m0 0L7 15m17 9l17-9M24 24v19"/></svg>;
-    case "gsap": return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="19" fill="#88ce02"/><path d="M24 12v24M14 17l20 14M34 17L14 31" stroke="#211a13" strokeWidth="3.6" strokeLinecap="round"/></svg>;
+    case "three": return <svg viewBox="0 0 48 48" aria-hidden stroke="#211a13" strokeWidth="2.2" strokeLinejoin="round"><path d="M24 4l17 10-17 10L7 14z" fill="#f7efdb"/><path d="M7 14l17 10v20L7 34z" fill="#d8c9a3"/><path d="M41 14L24 24v20l17-10z" fill="#211a13"/><path d="M24 14l8.5 5L24 24l-8.5-5z" fill="#b3401e"/><path d="M15.5 29l8.5 5v10l-8.5-5z" fill="#efe5cf"/><path d="M32.5 29L24 34v10l8.5-5z" fill="#57452f"/></svg>;
+    case "gsap": return <svg viewBox="0 0 48 48" aria-hidden><g fill="#88ce02"><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(0 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(45 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(90 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(135 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(180 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(225 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(270 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="5" fill="#211a13"/><circle cx="24" cy="24" r="2" fill="#f7efdb"/></svg>;
     case "git": return <svg viewBox="0 0 48 48" aria-hidden><rect x="11" y="11" width="26" height="26" rx="5" transform="rotate(45 24 24)" fill={color}/><circle cx="18" cy="30" r="3.2" fill="#fff"/><circle cx="18" cy="18" r="3.2" fill="#fff"/><circle cx="31" cy="24" r="3.2" fill="#fff"/><path d="M18 27v-6m0 3c5 0 6-1 10 0" stroke="#fff" strokeWidth="2.6" fill="none"/></svg>;
     case "github": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 4a20 20 0 0 0-6.3 39c1 .2 1.4-.4 1.4-1v-5.2c-5.6 1.2-6.8-2.7-6.8-2.7-.9-2.3-2.2-3-2.2-3-1.8-1.2.1-1.2.1-1.2 2 .1 3.1 2.1 3.1 2.1 1.8 3.1 4.7 2.2 5.9 1.7.2-1.3.7-2.2 1.3-2.7-4.4-.5-9-2.2-9-9.8 0-2.2.8-3.9 2-5.3-.2-.5-.9-2.5.2-5.2 0 0 1.6-.5 5.4 2a18.6 18.6 0 0 1 9.8 0c3.8-2.5 5.4-2 5.4-2 1.1 2.7.4 4.7.2 5.2 1.3 1.4 2 3.1 2 5.3 0 7.6-4.6 9.3-9 9.8.7.6 1.3 1.8 1.3 3.6v5.3c0 .6.4 1.2 1.4 1A20 20 0 0 0 24 4z" fill="#211a13"/></svg>;
     default: return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="18" fill={color}/></svg>;
@@ -679,11 +679,21 @@ export default function PaperWorld() {
               <div className="pw-bench-cat">
                 <button type="button" aria-label="Workbench cat — click for an inspection note"
                   onClick={() => setCatTool(v => (v + 1) % 4)}>
-                  <svg viewBox="0 0 120 104" fill="none" aria-hidden>
-                    <path d="M28 38 L22 12 L46 26 M92 38 L98 12 L74 26" stroke="currentColor" strokeWidth="7" strokeLinejoin="round" />
-                    <ellipse cx="60" cy="56" rx="38" ry="34" stroke="currentColor" strokeWidth="7" />
-                    <circle cx="46" cy="52" r="5.5" fill="currentColor" /><circle cx="74" cy="52" r="5.5" fill="currentColor" />
-                    <path d="M56 66 q4 4 8 0" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+                  <svg viewBox="0 0 132 118" fill="none" aria-hidden>
+                    <path d="M96 92c18 2 27-8 24-22-2-10-11-14-19-10" stroke="currentColor" strokeWidth="7" strokeLinecap="round"/>
+                    <ellipse cx="62" cy="88" rx="34" ry="25" fill="#f7efdb" stroke="currentColor" strokeWidth="6"/>
+                    <path d="M34 42 L27 13 L54 27 M90 42 L97 13 L70 27" fill="#f7efdb" stroke="currentColor" strokeWidth="6" strokeLinejoin="round"/>
+                    <path d="M38 36 L34 21 L48 29 M86 36 L90 21 L76 29" fill="#b3401e"/>
+                    <ellipse cx="62" cy="52" rx="36" ry="32" fill="#fff8e8" stroke="currentColor" strokeWidth="6"/>
+                    <circle cx="49" cy="49" r="5" fill="currentColor"/><circle cx="75" cy="49" r="5" fill="currentColor"/>
+                    <path d="M58 60q4 4 8 0M62 56v4" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/>
+                    <path d="M28 58H14m16 8-13 5M96 58h14m-16 8 13 5" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/>
+                    <path d="M48 78v28m28-28v28" stroke="currentColor" strokeWidth="6" strokeLinecap="round"/>
+                    <ellipse cx="43" cy="108" rx="13" ry="6" fill="#fff8e8" stroke="currentColor" strokeWidth="5"/>
+                    <ellipse cx="81" cy="108" rx="13" ry="6" fill="#fff8e8" stroke="currentColor" strokeWidth="5"/>
+                    <circle cx="98" cy="76" r="13" fill="rgba(136,206,2,.18)" stroke="#b3401e" strokeWidth="5"/>
+                    <path d="M107 86l12 13" stroke="#b3401e" strokeWidth="7" strokeLinecap="round"/>
+                    <path d="M53 82h18" stroke="#b3401e" strokeWidth="5" strokeLinecap="round"/>
                   </svg>
                 </button>
                 <p key={catTool}>{["Inspector cat. Every tool here has a job — I checked the drawers.",
@@ -694,7 +704,7 @@ export default function PaperWorld() {
             </div>
             <div className="pw-drawers">
               {STACK.map((g, gi) => (
-                <div key={g.cat} className="pw-drawer" style={{ ["--di" as string]: gi, ["--da" as string]: g.accent }}>
+                <div key={g.cat} className={`pw-drawer pw-drawer-${gi}`} style={{ ["--di" as string]: gi, ["--da" as string]: g.accent }}>
                   <div className="pw-drawer-head">
                     <sup>04.{gi + 1}</sup>
                     <span className="pw-drawer-cat">{g.cat}</span>
@@ -718,7 +728,13 @@ export default function PaperWorld() {
                         </button>
                       ))}
                       {g.cat === "Backend" && (
-                        <span className="pw-drawer-note" aria-hidden>routes → auth → data<br /><em>one runtime, whole machinery</em></span>
+                        <span className="pw-drawer-note" aria-hidden><b>routes → auth → data</b><span className="pw-note-chips"><i>APIs</i><i>roles</i><i>payments</i><i>bookings</i></span><em>one runtime, whole machinery</em></span>
+                      )}
+                      {g.cat === "Data" && (
+                        <span className="pw-drawer-note" aria-hidden><b>tables → relations → exact answers</b><span className="pw-note-chips"><i>members</i><i>payments</i><i>bookings</i><i>auth</i></span><em>where the truth lives, kept precise</em></span>
+                      )}
+                      {g.cat === "Cloud" && (
+                        <span className="pw-drawer-note" aria-hidden><b>build → deploy → watch it live</b><span className="pw-note-chips"><i>deploy</i><i>scale</i><i>uptime</i><i>degree specialisation</i></span><em>not a logo — the discipline behind the sites</em></span>
                       )}
                     </div>
                   </div>
