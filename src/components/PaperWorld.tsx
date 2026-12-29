@@ -60,12 +60,6 @@ function ToolLogo({ logo, color }: { logo: string; color: string }) {
   }
 }
 
-const CREDS: [string, string, string][] = [
-  ["Oracle", "Certification", "Cloud and database fundamentals, certified by Oracle."],
-  ["Google", "Certification", "Google-issued certification — the habit of learning in public, on paper."],
-  ["HackerRank", "Certification", "Problem-solving under test conditions, verified by HackerRank."],
-];
-
 const FACTS: [string, string, string][] = [
   ["Degree", "B.E. Computer Science — Cloud Computing, 2026", "Cloud first: deploy it, scale it, keep it up."],
   ["Based", "India · working remote, worldwide", "IST clock, worldwide hours. Async by default."],
@@ -99,7 +93,7 @@ const CAT_LINES = [
   "Paper world. Mind the ink, it is still wet.",
   "Click a skill. He wrote the explanations himself.",
   "No photo here. The monogram has better posture.",
-  "Credentials below. Real ones, no decoration.",
+  "Projects below. One live flagship, concepts labelled.",
   "Scroll on — projects flip. I checked. Twice.",
 ];
 
@@ -173,7 +167,6 @@ const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 export default function PaperWorld() {
   const [skill, setSkill] = useState<Tool>(ALL_TOOLS.find(t => t.name === "React") ?? ALL_TOOLS[0]);
   const [catTool, setCatTool] = useState(0);
-  const [cred, setCred] = useState<number | null>(null);
   const [flipped, setFlipped] = useState<number | null>(null);
   const [catIdx, setCatIdx] = useState(0);
   const [factFlip, setFactFlip] = useState<number[]>([]);
@@ -193,7 +186,7 @@ export default function PaperWorld() {
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
-    const els = root.querySelectorAll(".pw-reveal,.pw-cat-group,.pw-cred,.pw-card,.ab2-facts,.ab2-termwrap,.ab2-endzone");
+    const els = root.querySelectorAll(".pw-reveal,.pw-cat-group,.pw-card,.ab2-facts,.ab2-termwrap,.ab2-endzone");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("in")); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .04, rootMargin: "0px 0px 18% 0px" });
     els.forEach(e => io.observe(e));
@@ -234,14 +227,14 @@ export default function PaperWorld() {
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(decay); };
   }, []);
 
-  /* scroll-scrubbed progress for stack / credentials / projects */
+  /* scroll-scrubbed progress for stack / projects */
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
     const endzone = root.querySelector<HTMLElement>(".ab2-endzone");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { endzone?.style.setProperty("--ep", "1"); root.querySelector<HTMLElement>(".pw-stack")?.style.setProperty("--wp", "1"); return; }
     let raf = 0;
     const update = () => { raf = 0;
-      root.querySelectorAll<HTMLElement>(".pw-stack,.pw-creds,.pw-projects,.ab2-endzone").forEach(sec => {
+      root.querySelectorAll<HTMLElement>(".pw-stack,.pw-projects,.ab2-endzone").forEach(sec => {
         const r = sec.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .55)));
         sec.style.setProperty("--sp", p.toFixed(4));
@@ -352,7 +345,7 @@ export default function PaperWorld() {
             transform: `translate(-50%,-50%) rotate(${(transP * 130).toFixed(0)}deg) scale(${(.82 + seg(transP, 0, .55) * .3).toFixed(2)})`,
             opacity: (.75 + seg(transP, 0, .25) * .25) * (1 - seg(transP, .5, .7)) }} />
           <p className="ab-trans-corner atl" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
-            section<br /><em>#03 / #08</em></p>
+            section<br /><em>#03 / #07</em></p>
           <p className="ab-trans-corner atr" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
             software engineer<br /><em>cloud · 2026</em></p>
           <p className="ab-trans-corner abl" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
@@ -803,35 +796,17 @@ export default function PaperWorld() {
                   </div>
                 </div>
               ))}
-              <p className="pw-bench-foot">Frontend to cloud, one pair of hands — <em>that is the whole stack story.</em> <span aria-hidden>↓ credentials next</span></p>
+              <p className="pw-bench-foot">Frontend to cloud, one pair of hands — <em>that is the whole stack story.</em> <span aria-hidden>↓ projects next</span></p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="pw-creds" id="credentials" aria-label="Credentials">
-        <span className="pw-ghost" aria-hidden>PAPER</span>
-        <span className="pw-float pf1" aria-hidden>✦</span><span className="pw-float pf2" aria-hidden>↗</span>
-        <p className="pw-kicker pw-reveal">SECTION #05 · CREDENTIALS</p>
-        <h2 className="pw-h pw-reveal">On paper, <em>as well.</em></h2>
-        <div className="pw-cred-rows pw-reveal">
-          {CREDS.map(([issuer, type, desc], i) => (
-            <div key={issuer} className={`pw-cred ${cred === i ? "open" : ""}`}>
-              <button aria-expanded={cred === i} onClick={() => setCred(cred === i ? null : i)}>
-                <sup>0{i + 1}</sup><span className="pw-cred-issuer">{issuer}</span>
-                <em>{type}</em><span className="pw-seal" aria-hidden>{issuer[0]}✳</span><i aria-hidden>{cred === i ? "−" : "+"}</i>
-              </button>
-              {cred === i && <p>{desc}</p>}
-            </div>
-          ))}
-          <p className="pw-cred-foot">Plus the degree: B.E. CSE, Cloud Computing — 2026. The rest of the proof is below, and it flips.</p>
-        </div>
-      </section>
 
       <section className="pw-projects" id="projects" aria-label="Projects">
         <span className="pw-ghost" aria-hidden>WORK</span>
         <span className="pw-float pf1" aria-hidden>↗</span><span className="pw-float pf2" aria-hidden>✳</span><span className="pw-float pf3" aria-hidden>●</span>
-        <p className="pw-kicker pw-reveal">SECTION #06 · PROJECTS — CLICK A CARD TO FLIP IT</p>
+        <p className="pw-kicker pw-reveal">SECTION #05 · PROJECTS — CLICK A CARD TO FLIP IT</p>
         <h2 className="pw-h pw-reveal">One live flagship.<br /><em>Concepts, labelled honestly.</em></h2>
         <p className="pw-proj-intro pw-reveal">No fake clients, no invented metrics. The gym system is real and running; the rest are concept builds in progress, marked as such until they ship.</p>
         <div className="pw-cards">

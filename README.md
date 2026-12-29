@@ -25,7 +25,7 @@ sections and projects, and a retro arcade.
 - Work index with live preview, rotating stack, keyboard driving
   (press `?`), achievements, cat companion
 - Pinned scroll sentence, then paper world: About, Stack with
-  click-to-explain tools, Credentials
+  click-to-explain tools
 - Projects: one live flagship (gym management system) plus concept
   builds, clearly labelled — flip a card for details
 
