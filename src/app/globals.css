@@ -4139,3 +4139,21 @@ section[id]{scroll-margin-top:18px}
 .h-toast{top:88px;bottom:auto;left:50%}
 @media(max-width:760px){.h-toast{top:74px;bottom:auto}}
 @media(prefers-reduced-motion:reduce){.rc-role b,.rc-stack b{transition:none}}
+
+/* sleek-cat fix pass: unmistakable hover revert + ghost-free rotation.
+   Primary rests cream, only hover/keyboard-focus turns it amber, so
+   leaving visibly reverts. Explicit rest rules beat any stuck state. */
+.rc-primary{background:#f2e8d5;color:#241a10;border-color:#f2e8d5;box-shadow:6px 6px 0 #c2542a}
+.rc-primary:hover,.rc-primary:focus-visible{background:#e8a33d;border-color:#e8a33d;box-shadow:3px 3px 0 #c2542a}
+.rc-primary:not(:hover):not(:focus-visible){background:#f2e8d5;color:#241a10;border-color:#f2e8d5;box-shadow:6px 6px 0 #c2542a}
+.rc-primary:active{box-shadow:0 0 0 #c2542a}
+.rc-ghost:not(:hover):not(:focus-visible){background:rgba(23,19,16,.4);color:#f2e8d5;border-color:rgba(242,232,213,.45);box-shadow:none}
+.rc-textlink:not(:hover):not(:focus-visible){background:transparent;color:#c9b48f;text-decoration-color:#c2542a}
+.rc-index button:not(:hover):not(.on){background:none;translate:0 0}
+.rc-stack:not(:hover):not(:focus-visible) b{color:#e8a33d}
+/* rotating lines: fade fully out (220ms) before the 260ms swap, keyed
+   remount fades the new line in — never two lines on screen together */
+.rc-role b,.rc-stack b{transition:opacity .22s ease,transform .22s ease;animation:rc-line-in .38s ease both}
+.rc-role b.rc-fading,.rc-stack b.rc-fading{opacity:0!important;visibility:hidden;transform:translateY(7px);animation:none}
+@keyframes rc-line-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.rc-role b,.rc-stack b{animation:none;transition:none}}

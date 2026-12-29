@@ -133,11 +133,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
      so rotating text never ghosts over itself */
   useEffect(() => { if (reducedMotion) return; let t: ReturnType<typeof setTimeout>;
     const i = setInterval(() => { setIntroFade(true);
-      t = setTimeout(() => { setIntro(v => (v + 1) % INTRO.length); setIntroFade(false); }, 280); }, 3000);
+      t = setTimeout(() => { setIntro(v => (v + 1) % INTRO.length); setIntroFade(false); }, 260); }, 3000);
     return () => { clearInterval(i); clearTimeout(t); }; }, [reducedMotion]);
   useEffect(() => { if (reducedMotion) return; let t: ReturnType<typeof setTimeout>;
     const i = setInterval(() => { setStackFade(true);
-      t = setTimeout(() => { setStackIdx(v => (v + 1) % STACK.length); setStackFade(false); }, 280); }, 1800);
+      t = setTimeout(() => { setStackIdx(v => (v + 1) % STACK.length); setStackFade(false); }, 260); }, 1800);
     return () => { clearInterval(i); clearTimeout(t); }; }, [reducedMotion]);
   /* cat speaks on its own too, pausing while hovered/focused so a line can be read */
   useEffect(() => { if (reducedMotion) return;
@@ -413,16 +413,18 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 <span className="rc-line">{name("GURKAMALPREET", 0)}</span>
                 <span className="rc-line rc-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
               </h1>
-              <p className="rc-role">Software engineer <span>—</span> <b className={introFade ? "rc-fading" : ""}>{INTRO[intro]}</b></p>
+              <p className="rc-role">Software engineer <span>—</span> <b key={intro} className={introFade ? "rc-fading" : ""}>{INTRO[intro]}</b></p>
               <p className="rc-bio">B.E. CSE in Cloud Computing, class of 2026. I take products from
                 database to interface and put them live — then keep them running.</p>
               <div className="rc-ctas">
-                <button className="rc-btn rc-primary" onPointerMove={magnet} onPointerLeave={unmagnet}
+                <button className="rc-btn rc-primary" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}
                   onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; go("projects"); }}>See the work <span aria-hidden>↓</span></button>
                 <a className="rc-btn rc-ghost" href={GITHUB} target="_blank" rel="noreferrer"
-                  onPointerMove={magnet} onPointerLeave={unmagnet}
+                  onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet}
+                  onBlur={e => { e.currentTarget.style.transform = ""; }}
                   onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>GitHub <span aria-hidden>↗</span></a>
                 <a className="rc-textlink" href={GYM} target="_blank" rel="noreferrer"
+                  onPointerLeave={e => { if (document.activeElement === e.currentTarget && !e.currentTarget.matches(":focus-visible")) e.currentTarget.blur(); }}
                   onClick={e => e.currentTarget.blur()}>flagship, live ↗</a>
               </div>
               <p className="rc-keys">press <b>?</b> to drive with keys · move the cursor, the surface gives way · scroll for the sentence ↓</p>
@@ -450,7 +452,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <nav className="rc-index" aria-label="work index">
               {WORK.map((w,i) => (
                 <button key={w.n} className={preview===i ? "on" : ""}
-                  onPointerEnter={() => previewWork(i)} onPointerLeave={() => previewWork(null)}
+                  onPointerEnter={() => previewWork(i)} onPointerLeave={e => { previewWork(null); if (document.activeElement === e.currentTarget && !e.currentTarget.matches(":focus-visible")) e.currentTarget.blur(); }}
                   onFocus={() => previewWork(i)} onBlur={() => previewWork(null)}
                   onClick={e => { e.currentTarget.blur(); i===0 ? window.open(GYM,"_blank","noopener,noreferrer") : i===1 ? go("projects") : i===3 ? showToast("pwd \u2192 ~/world-02 \u2014 you are here") : go("retro"); }}>
                   <sup>{w.n}</sup><span>{w.t}</span><em>{w.st}</em>
@@ -462,8 +464,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <div><dt>03</dt><dd>worlds in this site</dd></div>
             </dl>
             <button className="rc-stack" title="next tool" onClick={() => { if (stackFade) return; setStackFade(true);
-              setTimeout(() => { setStackIdx(v => (v + 1) % STACK.length); setStackFade(false); }, 280); }}>
-              <small>working with</small><b className={stackFade ? "rc-fading" : ""}>{STACK[stackIdx]}</b>
+              setTimeout(() => { setStackIdx(v => (v + 1) % STACK.length); setStackFade(false); }, 260); }}>
+              <small>working with</small><b key={stackIdx} className={stackFade ? "rc-fading" : ""}>{STACK[stackIdx]}</b>
               <span>{STACK.filter((_, i) => i !== stackIdx).join(" · ")}</span>
             </button>
           </div>
