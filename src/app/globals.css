@@ -5347,3 +5347,57 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
 @media(max-width:900px){.pj-ring,.pj-floor,.pj-outro,.pj-next{display:none}
  .pj-card{cursor:default}}
 @media(prefers-reduced-motion:reduce){.pj-ring,.pj-floor,.pj-outro,.pj-next{display:none}}
+
+/* ===== Projects paused-state composition fixes =====
+   Exact pin maths: intro .8 + 11*.44 + outro .6 + 1 viewport = 724vh.
+   No inherited bottom padding may add a dark strip below progress. */
+.paperworld .pw-projects{height:724vh;padding-bottom:0!important}
+.pj-pin{height:100dvh;min-height:100dvh}
+.pj-ghost,.pj-ring,.pj-floor,.pj-grid,.pj-glow,.pj-intro,.pj-outro,
+.pj-projector,.pj-beam,.pj-plate,.pj-shadow{pointer-events:none}
+.pj-stage{z-index:5}
+.pj-card.cur{z-index:7}
+.pj-float,.pj-flip,.pj-face{pointer-events:auto}
+.pj-face>*{position:relative;z-index:2}
+.pj-face::after{z-index:1}
+.pj-flipbtn,.pj-open{position:relative;z-index:4;pointer-events:auto}
+.pj-shelf{bottom:max(14px,env(safe-area-inset-bottom))}
+.pj-floor{height:36%}
+/* division layers: doors back, chips mid lanes, drawers top,
+   WORK core front with backed subtitle/state — nothing behind another */
+.pj-door{z-index:1}
+.pj-chip{z-index:3;max-width:24vw}
+.pj-intro-drawers{z-index:5;top:22px}
+.pj-intro-core{z-index:6;padding:118px 24px 54px;justify-content:center}
+.pj-intro-title{font-size:clamp(4.8rem,12vw,11rem)}
+.pj-intro-sub{position:relative;z-index:2;background:rgba(23,19,16,.58);
+ padding:8px 18px;box-shadow:0 14px 44px rgba(0,0,0,.28)}
+.pj-intro-k{position:relative;z-index:2;background:rgba(23,19,16,.45);padding:7px 12px}
+.pj-intro-state{position:relative;z-index:2}
+.pj-top-mid{background:rgba(23,19,16,.5);padding:6px 12px}
+/* projector caption readable, clear of shelf/index */
+.pj-projector{z-index:6;bottom:218px}
+.pj-projector p{background:rgba(23,19,16,.72);border:1.5px solid rgba(242,232,213,.28);
+ padding:8px 11px;backdrop-filter:blur(5px)}
+/* flipped watermark: small, top corner, behind all back content */
+.pj-back-glyph{right:20px;top:82px;bottom:auto;font-size:72px;z-index:0!important;
+ color:color-mix(in srgb,var(--pa) 18%,transparent)}
+.pj-back .pj-back-stack,.pj-back .pj-open,.pj-back .pj-concept-note,
+.pj-back .pj-flipbtn{position:relative;z-index:3}
+/* Retro entry: dark handover (no blank paper panel), welcome is one
+   viewport tall at the section top so its heading is never truncated
+   by a whole-section shutter; heading sits above the ghost */
+.retroworld{background:linear-gradient(180deg,#171310 0,#241a3d 150px,#1a1428 340px,#14101f 560px);
+ padding-top:clamp(76px,9vw,120px)}
+.r-welcome{height:min(100dvh,100%);bottom:auto}
+.r-ghost{z-index:0}
+.r-kicker,.r-h,.r-intro{position:relative;z-index:2}
+@media(max-height:840px) and (min-width:901px){
+ .pj-intro-core{padding-top:104px}
+ .pj-intro-title{font-size:clamp(4.2rem,10.5vw,9rem)}
+ .pj-projector{bottom:196px}}
+@media(max-width:900px){
+ .paperworld .pw-projects{height:auto}
+ .pj-projector{display:none}}
+@media(prefers-reduced-motion:reduce){
+ .paperworld .pw-projects{height:auto}}

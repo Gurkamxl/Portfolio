@@ -83,7 +83,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       setWelcome(true);
       timers.push(setTimeout(() => setLifting(true), 2300));
       timers.push(setTimeout(() => { setWelcome(false); setLifting(false); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} }, 3100));
-    }, { threshold: 0.25 });
+    }, { threshold: 0.06, rootMargin: "0px 0px -18% 0px" });
     io.observe(el); return () => { io.disconnect(); timers.forEach(clearTimeout); };
   }, []);
   const skipWelcome = () => { setLifting(true); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} setTimeout(() => { setWelcome(false); setLifting(false); }, 520); };
