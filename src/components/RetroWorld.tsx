@@ -93,7 +93,7 @@ function PosterArt({ kind, fg }: { kind: string; fg: string }) {
       {kind === "space" && <><circle cx="100" cy="104" r="46" fill="none" stroke={c} strokeWidth="6"/><ellipse cx="100" cy="104" rx="86" ry="24" fill="none" stroke={c} strokeWidth="5" transform="rotate(-16 100 104)"/><circle cx="42" cy="44" r="4" fill={c}/><circle cx="164" cy="58" r="5" fill={c}/><circle cx="150" cy="186" r="4" fill={c}/><path d="M70 196 L100 168 L130 196" stroke={c} strokeWidth="6" fill="none"/></>}
       {kind === "noir" && <><circle cx="100" cy="78" r="34" fill={c}/><path d="M38 92 L162 92 L146 70 L54 70 Z" fill="#14101f"/><path d="M56 210 L76 124 L124 124 L144 210" fill={c} opacity=".85"/><path d="M100 124 L92 168 L100 196 L108 168 Z" fill="#14101f"/></>}
       {kind === "car" && <><path d="M18 158 Q34 122 78 112 L112 84 Q150 78 168 112 Q188 122 186 158 L172 158 A20 20 0 0 0 132 158 L76 158 A20 20 0 0 0 36 158 Z" fill={c}/><circle cx="56" cy="160" r="17" fill="#14101f" stroke={c} strokeWidth="5"/><circle cx="152" cy="160" r="17" fill="#14101f" stroke={c} strokeWidth="5"/><path d="M84 112 L110 90 L138 112 Z" fill="#14101f" opacity=".65"/><path d="M14 196 L186 196" stroke={c} strokeWidth="5"/></>}
-      {kind === "bike" && <><circle cx="52" cy="168" r="30" fill="none" stroke={c} strokeWidth="8"/><circle cx="154" cy="168" r="30" fill="none" stroke={c} strokeWidth="8"/><path d="M52 168 L92 104 L128 104 L154 168 M92 104 L76 168 M128 104 L142 82 L164 82" stroke={c} strokeWidth="9" fill="none"/><path d="M70 92 L112 92" stroke={c} strokeWidth="10"/></>}
+      {kind === "bike" && <><circle cx="48" cy="172" r="34" fill="#0d1410" stroke={c} strokeWidth="13"/><circle cx="158" cy="172" r="34" fill="#0d1410" stroke={c} strokeWidth="13"/><circle cx="48" cy="172" r="9" fill={c}/><circle cx="158" cy="172" r="9" fill={c}/><path d="M48 172 L88 128 L118 150 L96 172 Z" fill={c} opacity=".55"/><path d="M62 138 Q92 96 132 100 L168 126 Q178 142 158 148 L104 154 Q72 154 62 138Z" fill={c}/><path d="M132 100 L158 172 M118 108 L92 150" stroke={c} strokeWidth="10"/><path d="M78 112 Q104 72 140 78 L154 96 Q122 104 96 124Z" fill="#f2e8d5"/><circle cx="146" cy="66" r="19" fill="#f2e8d5"/><path d="M132 60 Q150 52 164 64 L146 72Z" fill="#12241c"/><path d="M96 124 L118 148 M58 158 L96 158" stroke="#f2e8d5" strokeWidth="8"/><path d="M14 216 L188 216" stroke={c} strokeWidth="5" strokeDasharray="16 10"/></>}
       {kind === "sneaker" && <><path d="M22 158 L74 158 L118 104 Q138 92 152 112 L182 138 Q190 158 176 164 L28 172 Q16 168 22 158Z" fill={c}/><path d="M22 176 L184 176" stroke={c} strokeWidth="9"/><path d="M96 126 L118 140 M110 112 L132 126" stroke="#f2e8d5" strokeWidth="6"/></>}
       {kind === "watch" && <><rect x="84" y="8" width="32" height="224" fill={c} opacity=".35"/><circle cx="100" cy="120" r="62" fill="#14101f" stroke={c} strokeWidth="8"/><path d="M100 120 L100 82 M100 120 L128 134" stroke={c} strokeWidth="7"/><circle cx="100" cy="120" r="7" fill={c}/>{[0,90,180,270].map(a=><circle key={a} cx={100+48*Math.sin(a*Math.PI/180)} cy={120-48*Math.cos(a*Math.PI/180)} r="4" fill={c}/>)}</>}
       {kind === "setup" && <><rect x="22" y="52" width="70" height="48" fill="none" stroke={c} strokeWidth="6"/><rect x="108" y="52" width="70" height="48" fill="none" stroke={c} strokeWidth="6"/><rect x="62" y="112" width="76" height="52" fill="none" stroke={c} strokeWidth="6"/><path d="M34 196 L166 196 M48 210 L152 210" stroke={c} strokeWidth="7"/><circle cx="100" cy="138" r="12" fill={c}/></>}
@@ -110,6 +110,8 @@ function PosterArt({ kind, fg }: { kind: string; fg: string }) {
 export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const [game, setGame] = useState<GameId>("maze");
   const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [started, setStarted] = useState(false);
   const [score, setScore] = useState(0);
   const [hi, setHi] = useState<Record<GameId, number>>({ maze: 0, snake: 0, brick: 0, memory: 0, block: 0, pong: 0 });
   const [lives, setLives] = useState(3);
@@ -122,7 +124,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const [inside, setInside] = useState(false);
   const [entering, setEntering] = useState(false);
   const [poster, setPoster] = useState<number | null>(null);
-  const arcadeRef = useRef<HTMLDivElement>(null);
+  const arcadeRef = useRef<HTMLHeadingElement>(null);
   const gateTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [toast, setToast] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -134,6 +136,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const pongYRef = useRef(0.5);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; timer: ReturnType<typeof setInterval> } | null>(null);
   const konamiAt = useRef(0);
+  const scoreRef = useRef(0);
   const stopMusicRef = useRef<(() => void) | null>(null);
   /* memory */
   const [cards, setCards] = useState<{ sym: string; open: boolean; done: boolean }[]>([]);
@@ -146,15 +149,24 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
      Scrolling past the gate lands on Contact — that is the skip. */
   const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({
     behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  /* Re-entry must land on the arcade heading every time: the room mounts/
+     unmounts (layout shifts under a smooth scroll), so jump instantly and
+     re-assert after layout settles instead of one smooth scrollIntoView. */
+  const scrollToArcade = useCallback(() => {
+    const jump = () => { const el = arcadeRef.current ?? document.getElementById("arcade-heading");
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 84, behavior: "auto" }); };
+    requestAnimationFrame(jump);
+    [60, 260, 750].forEach(ms => gateTimers.current.push(setTimeout(jump, ms)));
+  }, []);
   const enterArcade = () => {
     if (entering) return;
     setCredits(c => c + 1);
-    if (inside) { arcadeRef.current?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (inside) { scrollToArcade(); return; }
     setEntering(true);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     gateTimers.current.push(setTimeout(() => {
       setInside(true); setEntering(false);
-      requestAnimationFrame(() => arcadeRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }));
+      scrollToArcade();
       if (!reduced) {
         setWelcome(true);
         gateTimers.current.push(setTimeout(() => setLifting(true), 1500));
@@ -164,7 +176,10 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   };
   const skipArcade = () => { setPlaying(false); stopMusicRef.current?.(); scrollToId("contact"); };
   const exitArcade = () => { setPlaying(false); stopMusicRef.current?.(); scrollToId("contact"); };
-  const backToGate = () => { setPlaying(false); stopMusicRef.current?.(); setInside(false); requestAnimationFrame(() => scrollToId("retro")); };
+  const backToGate = () => { setPlaying(false); setPaused(false); stopMusicRef.current?.(); setInside(false);
+    const jump = () => { const el = document.getElementById("retro");
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "auto" }); };
+    requestAnimationFrame(jump); [60, 260].forEach(ms => gateTimers.current.push(setTimeout(jump, ms))); };
   const skipWelcome = () => { setLifting(true); setTimeout(() => { setWelcome(false); setLifting(false); }, 520); };
   useEffect(() => () => gateTimers.current.forEach(clearTimeout), []);
   useEffect(() => { if (new URLSearchParams(location.search).has("arcade")) setInside(true); }, []);
@@ -180,6 +195,14 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const bumpHi = useCallback((id: GameId, v: number) => {
     saveHi(id, v); setHi(h => ({ ...h, [id]: Math.max(h[id], v) }));
   }, []);
+  /* One score path for every cabinet: a ref (no stale closures, no side
+     effects inside state updaters). HI is the stored best only — it updates
+     live as the score passes it, except Memory, whose HI is saved only on
+     a finished board so an unfinished provisional score never reads as HI. */
+  const addScore = useCallback((id: GameId, delta: number, saveBest = true) => {
+    scoreRef.current += delta; setScore(scoreRef.current);
+    if (saveBest) bumpHi(id, scoreRef.current);
+  }, [bumpHi]);
 
   const initMaze = useCallback(() => {
     const pellets = new Set<string>();
@@ -213,7 +236,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   }, []);
 
   const start = useCallback((g: GameId = game) => {
-    setScore(0); setLives(3); setPlaying(true);
+    scoreRef.current = 0; setScore(0); setLives(3); setPlaying(true); setPaused(false); setStarted(true);
     if (g === "maze") { initMaze(); setStatus("eat every pellet — ghost is hunting"); }
     if (g === "snake") { initSnake(); setStatus("eat, grow, do not bite yourself"); }
     if (g === "brick") { initBrick(); setStatus("clear the wall — do not drop the ball"); }
@@ -222,9 +245,15 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     if (g === "pong") { initPong(); setStatus("first to five — the cat is warmed up"); }
   }, [game, initMaze, initSnake, initBrick, initMemory, initBlock, initPong]);
 
-  const pickGame = (g: GameId) => { setGame(g); setPlaying(false); setScore(0); setLives(3); setStatus("press start — or just press an arrow key");
+  const pickGame = (g: GameId) => { setGame(g); setPlaying(false); setPaused(false); setStarted(false); scoreRef.current = 0; setScore(0); setLives(3); setStatus("press start — or just press an arrow key");
     if (g === "maze") initMaze(); else if (g === "snake") initSnake(); else if (g === "brick") initBrick();
     else if (g === "block") initBlock(); else if (g === "pong") initPong(); else initMemory(); };
+
+  const togglePause = () => {
+    if (playing) { setPlaying(false); setPaused(true); setStatus("paused — press resume when ready"); }
+    else if (paused) { setPaused(false); setPlaying(true); setStatus("back in — good luck"); }
+    else start();
+  };
 
   /* ---- canvas games loop ---- */
   useEffect(() => {
@@ -272,8 +301,8 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       const [dx, dy] = dirRef.current;
       if (!wall(s.px + dx, s.py + dy)) { s.px += dx; s.py += dy; }
       const key = `${s.px},${s.py}`;
-      if (s.pellets.has(key)) { s.pellets.delete(key); setScore(v => { const n = v + 10; bumpHi("maze", n); return n; });
-        if (s.pellets.size === 0) { setPlaying(false); setStatus("maze cleared. Plus Ultra."); setScore(v => { const n = v + 500; bumpHi("maze", n); return n; }); return; } }
+      if (s.pellets.has(key)) { s.pellets.delete(key); addScore("maze", 10);
+        if (s.pellets.size === 0) { setPlaying(false); setStatus("maze cleared. Plus Ultra."); addScore("maze", 500); return; } }
       if (s.tick % 2 === 0) { /* ghost hunts, slightly slower */
         const opts = [[0,-1],[0,1],[-1,0],[1,0]].filter(([ox, oy]) => !wall(s.gx + ox, s.gy + oy));
         opts.sort((a, b) => (Math.abs(s.gx + a[0] - s.px) + Math.abs(s.gy + a[1] - s.py)) - (Math.abs(s.gx + b[0] - s.px) + Math.abs(s.gy + b[1] - s.py)));
@@ -313,7 +342,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       }
       s.body.unshift(head);
       if (head[0] === s.food[0] && head[1] === s.food[1]) {
-        setScore(v => { const n = v + 10; bumpHi("snake", n); return n; });
+        addScore("snake", 10);
         let f: number[]; do { f = [Math.floor(Math.random() * 20), Math.floor(Math.random() * 20)]; }
         while (s.body.some(([x, y]: number[]) => x === f[0] && y === f[1]));
         s.food = f;
@@ -346,7 +375,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         const col = i % 8, row = Math.floor(i / 8), x = 24 + col * 55, y = 36 + row * 24;
         if (s.bx > x - 6 && s.bx < x + 56 && s.by > y - 6 && s.by < y + 24) {
           s.bricks[i] = false; s.vy *= -1;
-          setScore(v => { const n = v + 25; bumpHi("brick", n); return n; });
+          addScore("brick", 25);
           if (s.bricks.every((b: boolean) => !b)) { setPlaying(false); setStatus("wall cleared. The bricks send a postcard."); }
         } });
       if (s.by > H + 10) {
@@ -382,7 +411,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       while (kept.length < 20) kept.unshift(Array(10).fill(0));
       s.board = kept; s.lines += cleared;
       if (cleared) { const pts = [0, 100, 300, 500, 800][cleared];
-        setScore(v => { const n = v + pts; bumpHi("block", n); return n; });
+        addScore("block", pts);
         setStatus(cleared >= 4 ? "four lines — release shipped. Plus Ultra." : `${cleared} line${cleared > 1 ? "s" : ""} cleared`); }
       if (!spawnBlock(s)) { setPlaying(false); setStatus("game over — the stack reached production"); }
     };
@@ -416,7 +445,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         s.vx = -Math.abs(s.vx) * 1.04; s.vy += ((s.by - (ay + ph / 2)) / (ph / 2)) * 1.8; }
       s.vy = Math.max(-6, Math.min(6, s.vy));
       if (s.bx < -10 || s.bx > W + 10) {
-        if (s.bx > W + 10) { s.mine++; setScore(v => { const n = v + 100; bumpHi("pong", n); return n; });
+        if (s.bx > W + 10) { s.mine++; addScore("pong", 100);
           setStatus(s.mine >= 5 ? "you beat the cat. It demands a rematch." : `point to you — ${s.mine} : ${s.theirs}`); }
         else { s.theirs++; setLives(Math.max(0, 5 - s.theirs));
           setStatus(s.theirs >= 5 ? "game over — the cat keeps the coin" : `cat scores — ${s.mine} : ${s.theirs}`); }
@@ -425,12 +454,10 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       }
     };
 
-    let drawnKey = "";
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop);
-      const rect = cv.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > innerHeight) return;
-      if (!playing) { const k = `${game}|${score}|${lives}`; if (k === drawnKey) return; drawnKey = k; }
+      /* Always paint, even off-screen / before start: the preview must
+         never be a blank canvas when the visitor scrolls to it. */
       const interval = game === "maze" ? 145 : game === "snake" ? Math.max(70, 135 - score / 4)
         : game === "block" ? Math.max(140, 460 - score / 12) : 16;
       if (playing && t - last >= interval && !document.hidden) {
@@ -459,6 +486,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       konamiAt.current = e.key === seq[konamiAt.current] ? konamiAt.current + 1 : (e.key === seq[0] ? 1 : 0);
       if (konamiAt.current === seq.length) { konamiAt.current = 0; setCredits(c => c + 30);
         setLives(v => v + 1); showToast("old code accepted · +30 credits · +1 life"); return; }
+      if (paused && e.key !== " ") return;
       if (e.key in DIRS) {
         e.preventDefault();
         wantRef.current = DIRS[e.key];
@@ -473,13 +501,14 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         }
         if (!playing && game !== "memory") start();
       }
-      if (e.key === " " && game !== "memory" && !(t && (t.tagName === "BUTTON" || t.tagName === "A"))) { e.preventDefault(); playing ? setPlaying(false) : start(); }
+      if (e.key === " " && !(t && (t.tagName === "BUTTON" || t.tagName === "A"))) { e.preventDefault(); togglePause(); }
     };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
-  }, [game, playing, start, inside]);
+  }, [game, playing, paused, start, inside]);
 
   const flipCard = (i: number) => {
-    if (!playing) { if (cards.length === 0 || cards.every(c => c.done)) { start("memory"); return; } setPlaying(true); setStatus("find the six pairs"); }
+    if (paused) return;
+    if (!playing) { if (cards.length === 0 || cards.every(c => c.done)) { start("memory"); return; } setPlaying(true); setStarted(true); setStatus("find the six pairs"); }
     if (cards[i]?.open || cards[i]?.done || picked.length >= 2) return;
     const next = cards.map((c, j) => j === i ? { ...c, open: true } : c);
     setCards(next);
@@ -489,9 +518,9 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       if (next[now[0]].sym === next[now[1]].sym) {
         const done = next.map((c, j) => now.includes(j) ? { ...c, done: true } : c);
         setCards(done); setPicked([]);
-        const pts = Math.max(60, 300 - m * 12);
-        setScore(pts);
-        if (done.every(c => c.done)) { setPlaying(false); bumpHi("memory", pts);
+        addScore("memory", 100, false);
+        if (done.every(c => c.done)) { setPlaying(false);
+          addScore("memory", Math.max(0, 300 - m * 12), false); bumpHi("memory", scoreRef.current);
           setStatus(`all pairs in ${m} moves — memory of a cat`); }
         else setStatus("pair found — keep going");
       } else {
@@ -527,11 +556,11 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   /* pause games when tab hidden / world off screen */
   useEffect(() => {
     const el = rootRef.current; if (!el) return;
-    const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) { setPlaying(false); stopMusic(); } }, { threshold: 0.05 });
+    const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) { setPlaying(p => { if (p) setPaused(true); return false; }); stopMusic(); } }, { threshold: 0.05 });
     io.observe(el); return () => io.disconnect();
   }, [stopMusic]);
 
-  const dpad = (d: [number, number]) => { wantRef.current = d;
+  const dpad = (d: [number, number]) => { if (paused) return; wantRef.current = d;
     if (game === "brick") paddleRef.current = Math.max(0, Math.min(1, paddleRef.current + d[0] * 0.14));
     if (game === "pong") pongYRef.current = Math.max(0, Math.min(1, pongYRef.current + d[1] * 0.16));
     if (game === "block" && stateRef.current?.piece) {
@@ -599,7 +628,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         <span className="r-ghost" aria-hidden>RETRO</span>
         <span className="r-float rf1" aria-hidden>✦</span><span className="r-float rf2" aria-hidden>♥</span><span className="r-float rf3" aria-hidden>●</span><span className="r-float rf4" aria-hidden>▲</span>
         <p className="r-kicker">SECTION #06 · WORLD 03 / 03 — RETRO ARCADE</p>
-        <h2 className="r-h">Insert coin.<br /><em>Stay a while.</em></h2>
+        <h2 className="r-h" id="arcade-heading" ref={arcadeRef}>Insert coin.<br /><em>Stay a while.</em></h2>
         <p className="r-intro">Six small cabinets, built clean and playable — keyboard or touch, start, pause, restart. High scores live on your device. The cat went pixel for this world; it insisted.</p>
         <p className="r-touch" aria-live="polite">{TOUCH[game]}</p>
 
@@ -607,7 +636,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           <p className="r-wall-h"><span>THE WALL</span><em>anime · films · cars · sneakers · watches · setups — click a poster</em></p>
           <div className="r-posters">
             {POSTERS.map((po, i) => (
-              <button key={po.title} className="r-poster" style={{ background: po.bg, ["--tilt" as string]: `${(i % 5 - 2) * 1.1}deg` }}
+              <button key={po.title} className="r-poster" style={{ background: po.bg, color: po.fg, ["--tilt" as string]: `${(i % 5 - 2) * 1.1}deg` }}
                 onClick={() => setPoster(i)} aria-label={`${po.title} poster — open`}>
                 <PosterArt kind={po.kind} fg={po.fg} />
                 <span className="r-poster-t" style={{ color: po.fg }}>{po.title}</span>
@@ -636,17 +665,19 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             <div className="r-hud">
               <span>{GAMES.find(g => g.id === game)?.title}</span>
               <span>score <b>{score}</b></span>
-              <span>hi <b>{Math.max(hi[game], score)}</b></span>
+              <span>hi <b>{hi[game]}</b></span>
               {game !== "memory" && <span>lives <b>{"♥".repeat(Math.max(0, lives)) || "—"}</b></span>}
               {game === "memory" && <span>moves <b>{moves}</b></span>}
             </div>
+            <div className="r-playwrap">
             {game === "memory" ? (
               <div className="r-memory" aria-label="memory cards">
                 {cards.map((c, i) => (
                   <button key={i} className={`r-card ${c.open || c.done ? "open" : ""} ${c.done ? "done" : ""}`}
-                    aria-label={c.open || c.done ? `card ${c.sym}` : "face down card"}
+                    aria-label={c.open || c.done ? `card revealed: ${c.sym}` : "face down card"}
+                    aria-pressed={c.open || c.done}
                     onClick={() => flipCard(i)}>
-                    <span className="r-card-in"><i className="r-card-back">GS</i><i className="r-card-face">{c.sym}</i></span>
+                    <span className="r-card-in" aria-hidden><i className="r-card-back">GS</i><i className="r-card-face">{c.open || c.done ? c.sym : ""}</i></span>
                   </button>
                 ))}
               </div>
@@ -660,10 +691,18 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
                   if (game === "brick") paddleRef.current = Math.max(0, Math.min(1, (t.clientX - r.left) / r.width));
                   if (game === "pong") pongYRef.current = Math.max(0, Math.min(1, (t.clientY - r.top) / r.height)); }} />
             )}
+            {paused && started && (
+              <div className="r-paused" role="status" aria-label="game paused">
+                <b>❚❚ PAUSED</b>
+                <span>{GAMES.find(g => g.id === game)?.title} · score {score}</span>
+                <button className="r-btn primary" onClick={togglePause}>▶ resume</button>
+              </div>
+            )}
+            </div>
             <p className="r-status" aria-live="polite">{status}</p>
             <div className="r-controls">
-              <button className="r-btn primary" onClick={() => playing ? setPlaying(false) : start()}>
-                {playing ? "❚❚ pause" : "▶ start"}
+              <button className="r-btn primary" onClick={togglePause} aria-pressed={paused}>
+                {playing ? "❚❚ pause" : paused ? "▶ resume" : "▶ start"}
               </button>
               <button className="r-btn" onClick={() => start()}>↻ restart</button>
               <button className="r-btn" aria-pressed={music} onClick={toggleMusic}>{music ? "♪ chiptune on" : "♪ chiptune off"}</button>
@@ -707,7 +746,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         {poster !== null && (
           <div className="r-poster-zoom" role="dialog" aria-modal="true" aria-label={`${POSTERS[poster].title} poster`}
             onClick={() => setPoster(null)}>
-            <div className="r-poster-big" style={{ background: POSTERS[poster].bg }} onClick={e => e.stopPropagation()}>
+            <div className="r-poster-big" style={{ background: POSTERS[poster].bg, color: POSTERS[poster].fg }} onClick={e => e.stopPropagation()}>
               <PosterArt kind={POSTERS[poster].kind} fg={POSTERS[poster].fg} />
               <span className="r-poster-t" style={{ color: POSTERS[poster].fg }}>{POSTERS[poster].title}</span>
               <em>{POSTERS[poster].sub}</em>
@@ -746,8 +785,8 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           <a href={GITHUB} target="_blank" rel="noreferrer"><sup>01</sup><span>GitHub</span><em>github.com/Gurkamxl ↗</em></a>
           <a href={GYM} target="_blank" rel="noreferrer"><sup>02</sup><span>Gym system — live demo</span><em>the flagship, running ↗</em></a>
           <button onClick={onBack}><sup>03</sup><span>Back to the terminal</span><em>type `contact` there too →</em></button>
-          <button onClick={enterArcade}><sup>05</sup><span>One more game</span><em>back through the arcade gate →</em></button>
-          <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>06</sup><span>Back to the name</span><em>world 02 / 03, the engineer ↑</em></button>
+          <button onClick={enterArcade}><sup>04</sup><span>One more game</span><em>back through the arcade gate →</em></button>
+          <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>05</sup><span>Back to the name</span><em>world 02 / 03, the engineer ↑</em></button>
         </div>
         <p className="c-note">No public email here — GitHub is the fastest route in, and the cat reads everything first.</p>
         <p className="c-quote">“Believe in the me that believes in you.” <span>— and then check the GitHub. Proof beats quotes.</span></p>

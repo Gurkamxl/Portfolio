@@ -1060,7 +1060,7 @@ export default function PaperWorld() {
               <div className="pj-next" aria-hidden>
                 <span className="pj-next-k">{active < 0 ? "first up" : active >= PROJECTS.length - 1 ? "after this" : "next up"}</span>
                 <b>{active >= PROJECTS.length - 1 ? "Retro arcade — insert coin" : PROJECTS[Math.max(0, active) + (active < 0 ? 0 : 1)].name}</b>
-                <span className="pj-next-line">{active >= PROJECTS.length - 1 ? "four cabinets · free credits · one pixel cat" : PROJECTS[Math.max(0, active) + (active < 0 ? 0 : 1)].line}</span>
+                <span className="pj-next-line">{active >= PROJECTS.length - 1 ? "six cabinets · free credits · one pixel cat" : PROJECTS[Math.max(0, active) + (active < 0 ? 0 : 1)].line}</span>
                 <span className="pj-next-count">{active < 0 ? "01" : String(Math.min(PROJECTS.length, active + 2)).padStart(2, "0")} / {PROJECTS.length}</span>
               </div>
               <div className="pj-track" aria-hidden>
@@ -1156,7 +1156,7 @@ export default function PaperWorld() {
               <div className="pj-outro-next">
                 <span className="pj-outro-next-k">next world — preview</span>
                 <div className="pj-outro-cabs">
-                  {["Memory", "Maze", "Brick", "Snake"].map(g => (
+                  {["Maze", "Snake", "Brick", "Memory", "Blocks", "Pong"].map(g => (
                     <span key={g} className="pj-outro-cab"><i>▚▞</i><b>{g}</b><em>free credit</em></span>
                   ))}
                 </div>
