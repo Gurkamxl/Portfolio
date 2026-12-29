@@ -124,6 +124,30 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const [inside, setInside] = useState(false);
   const [entering, setEntering] = useState(false);
   const [poster, setPoster] = useState<number | null>(null);
+  const [letterOpen, setLetterOpen] = useState(false);
+  const [form, setForm] = useState({ name:"", email:"", kind:"A role / job", detail:"", message:"" });
+  const [errors, setErrors] = useState<Record<string,string>>({});
+  const [sentNote, setSentNote] = useState("");
+  const [showResume, setShowResume] = useState(false);
+  const [ist, setIst] = useState("");
+  useEffect(()=>{ const el=document.getElementById("contact"); if(!el) return;
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setLetterOpen(true); }),{threshold:.12});
+    io.observe(el); return ()=>io.disconnect(); },[]);
+  useEffect(()=>{ const f=()=>setIst(new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"}));
+    f(); const t=setInterval(f,30000); return ()=>clearInterval(t); },[]);
+  const draftText=()=>`Name: ${form.name}\nEmail: ${form.email}\nAbout: ${form.kind}${form.detail?` — ${form.detail}`:""}\n\n${form.message}`;
+  const validate=()=>{ const e:Record<string,string>={};
+    if(form.name.trim().length<2) e.name="Your name, please — the cat insists on introductions.";
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email="That email looks off — check it once.";
+    if(form.message.trim().length<10) e.message="A line or two more — what are we building?";
+    setErrors(e); return Object.keys(e).length===0; };
+  const sendDraft=()=>{ if(!validate()){ setSentNote(""); return; }
+    const subject=encodeURIComponent(`${form.kind} — ${form.name}`);
+    window.location.href=`mailto:?subject=${subject}&body=${encodeURIComponent(draftText())}`;
+    setSentNote("Draft opened in your mail app — add the final address (coming with the data pass) and hit send. Or copy the message below."); };
+  const copyDraft=async()=>{ if(!validate()) return;
+    try{ await navigator.clipboard.writeText(draftText()); setSentNote("Copied. Paste it anywhere — GitHub, mail, carrier pigeon."); }
+    catch{ setSentNote("Copy blocked by the browser — select the message text and copy manually."); } };
   const arcadeRef = useRef<HTMLHeadingElement>(null);
   const gateTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [toast, setToast] = useState("");
@@ -775,20 +799,116 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       </section>
       )}
 
-      <section className="contactworld" id="contact" aria-label="Contact Gurkamalpreet Singh">
+      <section className={`contactworld ${letterOpen?"open":""}`} id="contact" aria-label="Contact Gurkamalpreet Singh">
         <span className="c-ghost" aria-hidden>HELLO</span>
         <span className="r-float rf1" aria-hidden>✳</span><span className="r-float rf2" aria-hidden>↗</span><span className="r-float rf3" aria-hidden>●</span>
-        <p className="r-kicker">SECTION #07 · CONTACT</p>
-        <h2 className="c-h">Let&apos;s build<br /><em>something real.</em></h2>
-        <p className="c-intro">I am Gurkamalpreet Singh — software engineer, B.E. CSE Cloud Computing 2026, based in India and working remote worldwide. One flagship product already live; the next one could be yours.</p>
+        <p className="r-kicker">SECTION #07 · CONTACT · THE LAST DOOR</p>
+
+        <div className="c-opening">
+          <div className="c-envelope" aria-hidden>
+            <div className="c-letter">
+              <span className="c-letter-k">FROM THE HOUSE CAT</span>
+              <p>“He builds. I supervise.<br/>Write to him — I read first.”</p>
+              <span className="c-letter-sig">— GS HQ, India</span>
+            </div>
+            <div className="c-env-body" />
+            <div className="c-env-flap" />
+            <div className="c-seal">GS</div>
+            <svg className="c-cat" viewBox="0 0 120 110" aria-hidden>
+              <path d="M28 38 L20 8 L48 26 M92 38 L100 8 L72 26" fill="#2a2118" stroke="#e8a33d" strokeWidth="3"/>
+              <circle cx="60" cy="58" r="38" fill="#2a2118" stroke="#e8a33d" strokeWidth="3"/>
+              <circle cx="46" cy="54" r="5" fill="#8ec07c"/><circle cx="74" cy="54" r="5" fill="#8ec07c"/>
+              <path d="M52 72 Q60 78 68 72 M18 62 L38 66 M102 62 L82 66" stroke="#f2e8d5" strokeWidth="3" fill="none"/>
+              <path className="c-paw" d="M96 84 Q112 70 108 52" stroke="#e8a33d" strokeWidth="7" fill="none" strokeLinecap="round"/>
+            </svg>
+          </div>
+          <div className="c-opening-copy">
+            <h2 className="c-h">Let&apos;s build<br /><em>something real.</em></h2>
+            <p className="c-intro">I&apos;m Gurkamalpreet Singh — software engineer, B.E. CSE Cloud Computing 2026. One flagship product already live, this whole portfolio built by hand. The next build could be yours.</p>
+            <div className="c-chips">
+              <span className="c-chip live"><i/>Open to work</span>
+              <span className="c-chip">India · remote worldwide</span>
+              <span className="c-chip">IST {ist || "--:--"}</span>
+              <span className="c-chip">Replies within a day</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="c-desk">
+          <form className="c-form" noValidate onSubmit={e=>{e.preventDefault();sendDraft();}}>
+            <p className="c-form-k">WRITE THE LETTER <span>every field earns its place</span></p>
+            <div className="c-grid2">
+              <label>Your name *
+                <input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Ada Lovelace" autoComplete="name" aria-invalid={!!errors.name}/>
+                {errors.name&&<em className="c-err">{errors.name}</em>}
+              </label>
+              <label>Your email *
+                <input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@company.com" autoComplete="email" aria-invalid={!!errors.email}/>
+                {errors.email&&<em className="c-err">{errors.email}</em>}
+              </label>
+            </div>
+            <div className="c-grid2">
+              <label>This is about
+                <select value={form.kind} onChange={e=>setForm({...form,kind:e.target.value})}>
+                  <option>A role / job</option><option>A freelance project</option>
+                  <option>A gym / business system</option><option>Collaboration</option><option>Just saying hello</option>
+                </select>
+              </label>
+              <label>Role or budget <span className="c-opt">optional</span>
+                <input value={form.detail} onChange={e=>setForm({...form,detail:e.target.value})} placeholder="Frontend engineer · or $ range"/>
+              </label>
+            </div>
+            <label>The message *
+              <textarea rows={5} value={form.message} onChange={e=>setForm({...form,message:e.target.value})}
+                placeholder="What are we building, by when, and what does success look like?" aria-invalid={!!errors.message}/>
+              {errors.message&&<em className="c-err">{errors.message}</em>}
+            </label>
+            <div className="c-form-btns">
+              <button type="submit" className="c-send">Seal it &amp; open mail draft →</button>
+              <button type="button" className="c-copy" onClick={copyDraft}>Copy message</button>
+            </div>
+            <p className="c-form-note">No fake backend: the draft opens in your mail app. Final email address lands with the data pass — until then GitHub is fastest.</p>
+            {sentNote&&<p className="c-sent" role="status">{sentNote}</p>}
+          </form>
+
+          <aside className="c-side">
+            <div className="c-resume">
+              <p className="c-form-k">THE RESUME <span>one page, no fluff</span></p>
+              <div className={`c-resume-card ${showResume?"show":""}`}>
+                <div className="c-resume-head"><b>GS.</b><div><strong>Gurkamalpreet Singh</strong><span>Software Engineer · Cloud Computing 2026</span></div></div>
+                <ul>
+                  <li>Flagship gym system — live, multi-country, owner console</li>
+                  <li>This portfolio — terminal, 3D hero, arcade, all hand-built</li>
+                  <li>React · Next.js · TypeScript · Supabase · Vercel</li>
+                  <li>India based · remote worldwide · IST</li>
+                </ul>
+                <div className="c-resume-btns">
+                  <button onClick={()=>setShowResume(v=>!v)}>{showResume?"Hide highlights":"View highlights"}</button>
+                  <button onClick={()=>showToast("Final resume PDF is being built next — highlights above are the honest preview.")}>Download PDF ↓</button>
+                </div>
+                <p className="c-resume-note">PDF arrives with the resume pass — nothing fake to download yet.</p>
+              </div>
+            </div>
+            <div className="c-faq">
+              <p className="c-form-k">BEFORE YOU ASK</p>
+              {[["Are you available now?","Yes — open to roles and freelance builds. The January calendar is the cat's, not mine."],
+                ["Remote or relocate?","Remote worldwide from India (IST). Relocation: let's talk."],
+                ["What do you build best?","Full products: dashboards, booking systems, sites with motion — shipped live, not screenshots."],
+                ["How fast do you reply?","Within a day, usually faster. GitHub messages reach me first."]].map(([q,a])=>(
+                <details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>))}
+            </div>
+          </aside>
+        </div>
+
         <div className="c-rows">
           <a href={GITHUB} target="_blank" rel="noreferrer"><sup>01</sup><span>GitHub</span><em>github.com/Gurkamxl ↗</em></a>
           <a href={GYM} target="_blank" rel="noreferrer"><sup>02</sup><span>Gym system — live demo</span><em>the flagship, running ↗</em></a>
-          <button onClick={onBack}><sup>03</sup><span>Back to the terminal</span><em>type `contact` there too →</em></button>
-          <button onClick={enterArcade}><sup>04</sup><span>One more game</span><em>back through the arcade gate →</em></button>
-          <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>05</sup><span>Back to the name</span><em>world 02 / 03, the engineer ↑</em></button>
+          <button onClick={()=>showToast("Email address lands with the final data pass — GitHub reaches me today.")}><sup>03</sup><span>Email</span><em>final address soon →</em></button>
+          <button onClick={()=>showToast("LinkedIn profile is part of the profile pass — coming with the resume.")}><sup>04</sup><span>LinkedIn</span><em>profile pass soon →</em></button>
+          <button onClick={onBack}><sup>05</sup><span>Back to the terminal</span><em>type `contact` there too →</em></button>
+          <button onClick={enterArcade}><sup>06</sup><span>One more game</span><em>back through the arcade gate →</em></button>
+          <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>07</sup><span>Back to the name</span><em>the engineer, from the top ↑</em></button>
         </div>
-        <p className="c-note">No public email here — GitHub is the fastest route in, and the cat reads everything first.</p>
         <p className="c-quote">“Believe in the me that believes in you.” <span>— and then check the GitHub. Proof beats quotes.</span></p>
         <footer className="c-footer">
           <button className="c-logo" title="GS — click" onClick={() => showToast("GS. Gurkamalpreet Singh. That is the whole brand.")}>GS<i>.</i></button>
