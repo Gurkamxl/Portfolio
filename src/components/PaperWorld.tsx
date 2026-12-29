@@ -146,6 +146,26 @@ const PROJECTS: Project[] = [
 ];
 
 
+/* Projects stage meta: accent, glyph, and the direction each project
+   flies in from — [x vw, y vh, rotateZ, rotateY, startScale, rotateX].
+   Every project enters differently; none simply scrolls up or sideways. */
+const PROJ_META: { a: string; g: string; v: [number, number, number, number, number, number] }[] = [
+  { a: "#e8a33d", g: "GYM", v: [0, 5, 0, 0, .16, 20] },          // deep-centre zoom
+  { a: "#8ec07c", g: "GS.", v: [-52, -42, -26, 58, .5, -10] },  // top-left spiral
+  { a: "#d3869b", g: "✂", v: [52, 44, 12, -72, .55, 8] },       // bottom-right flip
+  { a: "#83a598", g: "₹", v: [-58, 6, -8, 84, .6, -14] },       // left barrel roll
+  { a: "#fabd2f", g: "✉", v: [56, -34, 10, -40, .55, 42] },     // right drop
+  { a: "#fe8019", g: "🍽", v: [0, -56, -4, 0, .7, -78] },       // top unfold
+  { a: "#b8bb26", g: "✎", v: [8, 56, 16, -38, .6, 10] },        // bottom rise + rotate
+  { a: "#83a598", g: "⌂", v: [-50, 40, -18, 64, .55, 6] },      // bottom-left diagonal
+  { a: "#d3869b", g: "▦", v: [54, 38, 18, -64, .55, -6] },      // bottom-right diagonal
+  { a: "#8ec07c", g: "+", v: [48, -44, 24, -58, .5, 12] },      // top-right spiral
+  { a: "#fabd2f", g: "🎟", v: [0, 10, 0, 165, .3, 0] },         // spin-in flip
+];
+const PROJ_INTRO = .85;   // vh of scroll for the tools -> stage handover
+const PROJ_BEAT = .46;    // vh of scroll per project
+const easeInOut = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
+
 const CHAPTERS: { no: string; label: string; title: string; body: string; tag: string }[] = [
   { no: "01", label: "who", title: "Engineer first, *decorator never.*",
     body: "I am Gurkamalpreet Singh, a software engineer from India. B.E. in Computer Science, specialised in *Cloud Computing* — class of 2026. I build products end to end, database to interface, and I would rather ship one real thing than describe ten imaginary ones.",
@@ -176,6 +196,8 @@ export default function PaperWorld() {
   const [termHist, setTermHist] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
   const [activeChapter, setActiveChapter] = useState(0);
+  const [projS, setProjS] = useState(0);
+  const projRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
   const transRef = useRef<HTMLDivElement>(null);
@@ -239,6 +261,15 @@ export default function PaperWorld() {
         const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .55)));
         sec.style.setProperty("--sp", p.toFixed(4));
       });
+      /* projects stage: scroll position in viewport-heights past the
+         pin — drives the intro handover and every project's flight */
+      const proj = projRef.current;
+      if (proj && innerWidth >= 900) {
+        const r = proj.getBoundingClientRect();
+        const maxS = Math.max(0, (r.height - innerHeight) / innerHeight);
+        const s = Math.min(maxS, Math.max(0, -r.top / innerHeight));
+        setProjS(prev => Math.abs(prev - s) > .0015 ? s : prev);
+      }
       /* About-end entrance: scrubbed only while the zone itself is
          arriving (top from just below the fold to the upper viewport),
          so the cascade is seen, reverses on scroll-up, and is fully
@@ -803,43 +834,213 @@ export default function PaperWorld() {
       </section>
 
 
-      <section className="pw-projects" id="projects" aria-label="Projects">
-        <span className="pw-ghost" aria-hidden>WORK</span>
-        <span className="pw-float pf1" aria-hidden>↗</span><span className="pw-float pf2" aria-hidden>✳</span><span className="pw-float pf3" aria-hidden>●</span>
-        <p className="pw-kicker pw-reveal">SECTION #05 · PROJECTS — CLICK A CARD TO FLIP IT</p>
-        <h2 className="pw-h pw-reveal">One live flagship.<br /><em>Concepts, labelled honestly.</em></h2>
-        <p className="pw-proj-intro pw-reveal">No fake clients, no invented metrics. The gym system is real and running; the rest are concept builds in progress, marked as such until they ship.</p>
-        <div className="pw-cards">
-          {PROJECTS.map((p, i) => (
-            <div key={p.name} style={{ ["--i" as string]: i % 3 }} className={`pw-card ${flipped === i ? "flipped" : ""} ${p.live ? "live" : ""}`}>
-              <div className="pw-card-in" onClick={() => setFlipped(flipped === i ? null : i)}>
-                <span className="pw-face pw-front" aria-hidden={flipped === i}>
-                  <span className="pw-card-top"><sup>{String(i + 1).padStart(2, "0")}</sup><em>{p.status}</em></span>
-                  <span className="pw-card-ghost" aria-hidden>{p.name.split(" ")[0]}</span>
-                  <span className="pw-card-name">{p.name}</span>
-                  <span className="pw-card-line">{p.line}</span>
-                  <button type="button" className="pw-card-flip" aria-expanded={flipped === i}
-                    aria-label={`${p.name} — flip for details`}
-                    onClick={e => { e.stopPropagation(); setFlipped(flipped === i ? null : i); }}>flip for details ↻</button>
-                </span>
-                <span className="pw-face pw-back" aria-hidden={flipped !== i}>
-                  <span className="pw-card-desc">{p.back}</span>
-                  <span className="pw-feats">{p.feats.map(f => <i key={f}>{f}</i>)}</span>
-                  <span className="pw-card-stack">{p.stack}</span>
-                  {p.href
-                    ? <a href={p.href} target="_blank" rel="noreferrer" tabIndex={flipped === i ? 0 : -1} onClick={e => e.stopPropagation()}>{p.name === "This Portfolio" ? "GitHub ↗" : "Open live demo ↗"}</a>
-                    : <span className="pw-card-status">Concept — not live yet, and it says so.</span>}
-                  <button type="button" className="pw-card-flip pw-card-unflip" aria-expanded={flipped === i}
-                    aria-label={`${p.name} — flip back`}
-                    onClick={e => { e.stopPropagation(); setFlipped(null); }}>flip back ↩</button>
-                </span>
+      <section className="pw-projects" id="projects" aria-label="Projects" ref={projRef}>
+        {(() => {
+          const s = projS;
+          const ip = clamp01(s / PROJ_INTRO);
+          const active = s < PROJ_INTRO ? -1
+            : Math.min(PROJECTS.length - 1, Math.floor((s - PROJ_INTRO) / PROJ_BEAT));
+          const cur = PROJECTS[Math.max(0, active)];
+          const jump = (i: number) => { const el = projRef.current; if (!el) return;
+            const top = el.getBoundingClientRect().top + scrollY;
+            scrollTo({ top: top + (PROJ_INTRO + i * PROJ_BEAT + PROJ_BEAT * .72) * innerHeight, behavior: "smooth" }); };
+          const chipNames = ["React", "TypeScript", "Next.js", "Node.js", "PostgreSQL", "Supabase", "Three.js", "GitHub"];
+          return (
+          <div className="pj-pin" onPointerMove={e => {
+              const r = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty("--px", (((e.clientX - r.left) / r.width - .5) * 2).toFixed(3));
+              e.currentTarget.style.setProperty("--py", (((e.clientY - r.top) / r.height - .5) * 2).toFixed(3));
+            }}>
+            <span className="pj-ghost" aria-hidden style={{ transform: `translateX(${(-s * 3.2).toFixed(1)}vw) rotate(-2deg)` }}>WORK</span>
+            <span className="pj-grid" aria-hidden />
+            <span className="pj-glow pj-glow-a" aria-hidden />
+            <span className="pj-glow pj-glow-b" aria-hidden style={{ background: `radial-gradient(circle, ${PROJ_META[Math.max(0, active)].a}33, transparent 65%)` }} />
+
+            {/* top bar */}
+            <div className="pj-top" style={{ opacity: seg(ip, .45, .85) }}>
+              <p className="pj-kicker"><span>#05</span> projects — the build stage</p>
+              <p className="pj-top-mid" aria-hidden>one live flagship · concepts labelled honestly · no fake metrics</p>
+              <p className="pj-count" aria-label={active < 0 ? "Intro" : `Project ${active + 1} of ${PROJECTS.length}`}>
+                <b>{active < 0 ? "00" : String(active + 1).padStart(2, "0")}</b> / {String(PROJECTS.length).padStart(2, "0")}</p>
+            </div>
+
+            {/* recruiter index — jump straight to any project */}
+            <nav className="pj-index" aria-label="Project index" style={{ opacity: seg(ip, .55, .95), pointerEvents: ip > .6 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .55, .95))) * -46).toFixed(0)}px)` }}>
+              <p className="pj-index-k">index — jump in</p>
+              {PROJECTS.map((p, i) => (
+                <button key={p.name} type="button" className={active === i ? "on" : ""}
+                  aria-current={active === i || undefined} onClick={() => jump(i)}>
+                  <sup>{String(i + 1).padStart(2, "0")}</sup>
+                  <span>{p.name}</span>
+                  <em className={p.live ? "live" : ""}>{p.live ? "live" : "concept"}</em>
+                </button>
+              ))}
+              <p className="pj-index-foot">in a hurry? <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a> · <a href={GITHUB} target="_blank" rel="noreferrer">github ↗</a></p>
+            </nav>
+
+            {/* the stage: one project at a time, each flying in differently */}
+            <div className="pj-stage">
+              {PROJECTS.map((p, i) => {
+                const m = PROJ_META[i];
+                const t = (s - (PROJ_INTRO + i * PROJ_BEAT)) / PROJ_BEAT;
+                const enter = easeOut(seg(t, 0, .58));
+                const exit = easeInOut(seg(t, 1.04, 1.66));
+                const settled = enter * (1 - exit);
+                const [vx, vy, vz, vyaw, vs, vpitch] = m.v;
+                const shelfX = -30 + i * 3.4;
+                const x = vx * (1 - enter) + shelfX * exit;
+                const y = vy * (1 - enter) + 41 * exit;
+                const scale = (vs + (1 - vs) * enter) * (1 - exit) + .15 * exit;
+                const opacity = t <= 0 ? 0 : 1 - seg(exit, .72, 1);
+                const isCur = active === i;
+                return (
+                <article key={p.name} aria-hidden={!isCur}
+                  className={`pj-card ${p.live ? "live" : ""} ${flipped === i ? "flipped" : ""} ${isCur ? "cur" : ""}`}
+                  style={{ ["--pa" as string]: m.a, opacity,
+                    visibility: opacity <= .01 ? "hidden" : "visible",
+                    zIndex: isCur ? 5 : 3,
+                    pointerEvents: isCur ? "auto" : "none",
+                    transform: `translate(-50%,-50%) translate(${x.toFixed(2)}vw, ${y.toFixed(2)}vh) translateZ(${(-540 * (1 - enter) - 300 * exit).toFixed(0)}px) rotateX(${(vpitch * (1 - enter) - 16 * exit).toFixed(1)}deg) rotateY(${(vyaw * (1 - enter)).toFixed(1)}deg) rotateZ(${(vz * (1 - enter) + (i % 2 ? -5 : 5) * exit).toFixed(1)}deg) scale(${scale.toFixed(3)})` }}>
+                  <span className="pj-plate pj-plate-2" aria-hidden />
+                  <span className="pj-plate pj-plate-1" aria-hidden />
+                  <div className="pj-float">
+                    <div className="pj-flip" onClick={() => isCur && setFlipped(flipped === i ? null : i)}>
+                      <div className="pj-face pj-front">
+                        <div className="pj-card-top">
+                          <sup>{String(i + 1).padStart(2, "0")}</sup>
+                          <em className={p.live ? "live" : ""}>{p.status}</em>
+                          <span className="pj-stamp" aria-hidden>{p.live ? "live ✓" : "concept"}</span>
+                        </div>
+                        <div className="pj-mock" aria-hidden>
+                          <span className="pj-mock-bar"><i /><i /><i /><b>{p.live ? "live product" : "concept build"}</b></span>
+                          <span className="pj-mock-glyph">{m.g}</span>
+                          <span className="pj-mock-rows"><i /><i /><i /></span>
+                          <span className="pj-mock-chips">{p.feats.slice(0, 3).map(f => <i key={f}>{f}</i>)}</span>
+                        </div>
+                        <h3>{p.name}</h3>
+                        <p className="pj-line">{p.line}</p>
+                        <button type="button" className="pj-flipbtn" tabIndex={isCur ? 0 : -1}
+                          aria-expanded={flipped === i} aria-label={`${p.name} — flip for the story`}
+                          onClick={e => { e.stopPropagation(); setFlipped(flipped === i ? null : i); }}>
+                          flip for the story ↻</button>
+                      </div>
+                      <div className="pj-face pj-back">
+                        <p className="pj-back-k">{p.name} — behind it</p>
+                        <p className="pj-back-desc">{p.back}</p>
+                        <div className="pj-feats">{p.feats.map(f => <i key={f}>{f}</i>)}</div>
+                        <p className="pj-back-stack">{p.stack}</p>
+                        {p.href
+                          ? <a className="pj-open" href={p.href} target="_blank" rel="noreferrer"
+                              tabIndex={isCur && flipped === i ? 0 : -1} onClick={e => e.stopPropagation()}>
+                              {p.name === "This Portfolio" ? "GitHub ↗" : "Open live demo ↗"}</a>
+                          : <span className="pj-concept-note">Concept — not live yet, and it says so.</span>}
+                        <button type="button" className="pj-flipbtn" tabIndex={isCur ? 0 : -1}
+                          aria-expanded={flipped === i} aria-label={`${p.name} — flip back`}
+                          onClick={e => { e.stopPropagation(); setFlipped(null); }}>flip back ↩</button>
+                      </div>
+                    </div>
+                  </div>
+                  <span className="pj-shadow" aria-hidden style={{ opacity: .55 * settled }} />
+                </article>);
+              })}
+            </div>
+
+            {/* now-showing detail panel */}
+            <aside className="pj-detail" aria-live="polite"
+              style={{ opacity: seg(ip, .6, 1), pointerEvents: ip > .65 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .6, 1))) * 52).toFixed(0)}px)` }}>
+              <div key={Math.max(0, active)} className="pj-detail-in">
+                <p className="pj-detail-k">now showing — {String(Math.max(0, active) + 1).padStart(2, "0")}</p>
+                <h3>{cur.name}</h3>
+                <p className={`pj-detail-status ${cur.live ? "live" : ""}`}>{cur.status}</p>
+                <div className="pj-feats">{cur.feats.map(f => <i key={f}>{f}</i>)}</div>
+                <p className="pj-detail-stack">{cur.stack}</p>
+                {cur.href
+                  ? <a className="pj-open" href={cur.href} target="_blank" rel="noreferrer">
+                      {cur.name === "This Portfolio" ? "GitHub ↗" : "Open live demo ↗"}</a>
+                  : <span className="pj-concept-note">Concept build — labelled, not dressed up as shipped.</span>}
+                <p className="pj-detail-hint">keep scrolling — the next one flies in differently ↓</p>
+              </div>
+            </aside>
+
+            {/* shelf of finished projects + progress */}
+            <div className="pj-shelf" style={{ opacity: seg(ip, .5, .9), pointerEvents: ip > .6 ? "auto" : "none" }}>
+              <div className="pj-spines" aria-label="Projects already shown">
+                {PROJECTS.map((p, i) => (
+                  <button key={p.name} type="button" onClick={() => jump(i)}
+                    className={`pj-spine ${active > i ? "done" : ""} ${active === i ? "on" : ""}`}
+                    style={{ ["--pa" as string]: PROJ_META[i].a }}
+                    aria-label={`Jump to ${p.name}`}>
+                    <sup>{String(i + 1).padStart(2, "0")}</sup><span>{p.name.split(" ")[0]}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="pj-track" aria-hidden>
+                <i style={{ transform: `scaleX(${clamp01((s - PROJ_INTRO) / (PROJECTS.length * PROJ_BEAT)).toFixed(4)})` }} />
               </div>
             </div>
-          ))}
-        </div>
-        <p className="pw-proj-foot pw-reveal">
-          Retro arcade and contact are below. Meanwhile — <a href={GITHUB} target="_blank" rel="noreferrer">GitHub ↗</a> · <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a>
-        </p>
+
+            {/* cat projector operator */}
+            <div className="pj-projector" aria-hidden style={{ opacity: seg(ip, .3, .7) }}>
+              <span className="pj-beam" style={{ opacity: .16 + seg(ip, .45, .85) * .5 }} />
+              <svg viewBox="0 0 150 120" fill="none">
+                <path d="M38 44 L31 16 L57 30 M94 44 L101 16 L75 30" fill="#f7efdb" stroke="#171310" strokeWidth="6" strokeLinejoin="round"/>
+                <ellipse cx="66" cy="56" rx="36" ry="32" fill="#fff8e8" stroke="#171310" strokeWidth="6"/>
+                <circle cx="53" cy="53" r="5" fill="#171310"/><circle cx="79" cy="53" r="5" fill="#171310"/>
+                <path d="M62 64q4 4 8 0M66 60v4" stroke="#171310" strokeWidth="4" strokeLinecap="round"/>
+                <ellipse cx="66" cy="98" rx="32" ry="20" fill="#f7efdb" stroke="#171310" strokeWidth="6"/>
+                <rect x="104" y="72" width="38" height="30" rx="5" fill="#241b12" stroke="#e8a33d" strokeWidth="4"/>
+                <circle cx="123" cy="87" r="9" fill="#8ec07c" stroke="#f7efdb" strokeWidth="3"/>
+                <circle cx="123" cy="87" r="3.5" fill="#fff8e8"/>
+                <path d="M112 102l-5 13m24-13 5 13" stroke="#e8a33d" strokeWidth="5" strokeLinecap="round"/>
+              </svg>
+              <p>{active < 0 ? "tools in. products out." :
+                ["the flagship. real gyms, real console.", "you are standing in this one.", "concept — labelled, as promised.",
+                 "invoices that chase themselves.", "answered in minutes, not days.", "skip the phone call.",
+                 "no more register book.", "one calm list for landlords.", "before the shelf goes empty.",
+                 "slots patients can book.", "the door list updates itself."][active]}</p>
+            </div>
+
+            {/* tools -> projects handover: paper doors fold open,
+                drawers shut, tool logos fly into the projector */}
+            <div className="pj-intro" aria-hidden style={{ visibility: ip >= 1 ? "hidden" : "visible" }}>
+              <span className="pj-door pj-door-l" style={{ transform: `rotateY(${(easeInOut(seg(ip, .18, .78)) * -102).toFixed(1)}deg)` }} />
+              <span className="pj-door pj-door-r" style={{ transform: `rotateY(${(easeInOut(seg(ip, .18, .78)) * 102).toFixed(1)}deg)` }} />
+              <div className="pj-intro-drawers" style={{ opacity: 1 - seg(ip, .3, .55), transform: `translateY(${(-seg(ip, .3, .6) * 60).toFixed(0)}px)` }}>
+                {STACK.map((g, gi) => (
+                  <span key={g.cat} className="pj-mini-drawer" style={{ ["--da" as string]: g.accent }}>
+                    <i style={{ transform: `translateY(${(seg(ip, gi * .05, .3 + gi * .05) * 100).toFixed(0)}%)` }} />
+                    <b>{g.cat}</b><em>{seg(ip, gi * .05, .3 + gi * .05) > .85 ? "closed ✓" : "closing…"}</em>
+                  </span>
+                ))}
+              </div>
+              {chipNames.map((name, i) => {
+                const tool = ALL_TOOLS.find(t => t.name === name);
+                if (!tool) return null;
+                const fly = easeInOut(seg(ip, .22 + i * .035, .72 + i * .02));
+                const sx = i % 2 ? 88 : 12, sy = 18 + Math.floor(i / 2) * 17;
+                const x = sx + (50 - sx) * fly, y = sy + (80 - sy) * fly;
+                return (
+                  <span key={name} className="pj-chip" style={{ left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%`,
+                    opacity: seg(ip, .1 + i * .03, .3 + i * .03) * (1 - seg(fly, .86, 1)),
+                    transform: `translate(-50%,-50%) rotate(${((1 - fly) * (i % 2 ? 14 : -14)).toFixed(1)}deg) scale(${(1 - fly * .55).toFixed(2)})`,
+                    ["--tc" as string]: tool.color }}>
+                    <ToolLogo logo={tool.logo} color={tool.color} /><b>{tool.name}</b>
+                  </span>);
+              })}
+              <div className="pj-intro-core" style={{ opacity: seg(ip, .3, .55) * (1 - seg(ip, .78, .98)),
+                transform: `translateY(${((1 - easeOut(seg(ip, .3, .6))) * 60 - seg(ip, .78, .98) * 90).toFixed(0)}px) scale(${(1 - seg(ip, .78, .98) * .25).toFixed(3)})` }}>
+                <p className="pj-intro-k"><span>#04 → #05</span> tools down — products up</p>
+                <p className="pj-intro-title">{"WORK".split("").map((ch, i) => {
+                  const lp = easeOut(seg(ip, .34 + i * .06, .62 + i * .06));
+                  return <span key={i} className="pj-intro-ch" style={{ opacity: .1 + lp * .9,
+                    transform: `translateY(${((1 - lp) * 70).toFixed(0)}px) rotate(${((1 - lp) * (i % 2 ? 7 : -7)).toFixed(1)}deg)` }}>{ch}</span>;
+                })}</p>
+                <p className="pj-intro-sub">eleven builds, <em>each flown in differently.</em></p>
+                <p className="pj-intro-state">{ip < .8 ? "cat is loading the projector — keep scrolling" : "projector loaded — first build incoming ↓"}</p>
+              </div>
+            </div>
+          </div>);
+        })()}
       </section>
     </div>
   );
