@@ -4901,3 +4901,89 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
  .pw-bench{opacity:1;transform:none}
  .ab2-endzone .ab2-termwrap,.ab2-next-strip{transform:none;opacity:1}
  .ab2-next-arrow{rotate:none}}
+
+/* ===== Stack intro fixes: clear side orbit, full-viewport sheet,
+   single handover, shorter pacing, aligned state labels =====
+   Total pinned scroll ~205vh (was 330): intro ~43vh, drawers ~162vh,
+   with a settled hold at the end so the payoff is not skipped. */
+.paperworld .pw-stack{height:305vh;
+ --ip:clamp(0,max(calc(var(--wp)/.21),calc(var(--pre,0)*.35)),1);
+ --dp:clamp(0,calc((var(--wp) - .21)/.79),1)}
+/* bench stays fully hidden under the opaque intro sheet, then rises
+   once — no shrink/crossfade duplicate outline */
+.pw-bench{--bp:clamp(0,calc((var(--ip) - .74)/.26),1);
+ opacity:var(--bp);
+ transform:translateY(calc((1 - var(--bp))*56px))}
+.pw-stack .pw-ghost{opacity:calc(var(--dp)*.75)}
+.pw-bench-sym{opacity:calc(clamp(0,calc(var(--dp)*5),1)*.9)}
+/* drawer pacing compressed; state label switches at --open .6 and
+   the progress tick fills at exactly that same moment */
+.pw-drawer{--open:clamp(0,calc((var(--dp) - .02 - var(--di)*.16)*7),1)}
+.pw-tool{--tp:clamp(0,calc((var(--dp) - .045 - var(--di)*.16 - var(--ti)*.022)*7.5),1)}
+.pw-bench-ticks i{background:color-mix(in srgb,#b3401e calc(clamp(0,calc((var(--dp) - .106 - var(--di)*.16)*24),1)*100%),transparent)}
+.pw-state-closed{opacity:clamp(0,calc((.6 - var(--open))*40),1);translate:none}
+.pw-state-open{opacity:clamp(0,calc((var(--open) - .6)*40),1);translate:none}
+.pw-bench-foot{opacity:calc(.25 + clamp(0,calc((var(--dp) - .78)*6),1)*.75);
+ translate:0 calc((1 - clamp(0,calc((var(--dp) - .78)*6),1))*18px)}
+/* intro: one opaque sheet that slides up as a single panel */
+.pw-stack-intro{--out:clamp(0,calc((var(--ip) - .7)/.3),1);
+ background:#f4ecd8;opacity:1;
+ transform:translateY(calc(var(--out)*-103%)) rotate(calc(var(--out)*-.8deg));
+ transform-origin:50% 0;box-shadow:0 24px 50px rgba(33,26,19,.22)}
+.pw-intro-sheet{opacity:1;clip-path:none}
+/* clear orbit: one dashed ring behind, badges parked on side rails
+   well away from the title, copy, cat and progress */
+.pw-intro-orbit-ring{top:50%;width:min(90vw,1560px);aspect-ratio:2.35;
+ opacity:calc(clamp(0,calc(var(--ip)*3),1)*.55);
+ rotate:calc(var(--ip)*-3deg);scale:calc(.94 + clamp(0,calc(var(--ip)*2.2),1)*.06)}
+.pw-intro-logo{--fly:clamp(0,calc((var(--ip) - .05 - var(--li)*.04)*3.6),1);
+ opacity:var(--fly);
+ transform:translate(-50%,-50%)
+  translate(calc((1 - var(--fly))*var(--dx,0px)),calc((1 - var(--fly))*var(--dy,0px)))
+  rotate(calc((1 - var(--fly))*-14deg + (var(--li) - 3.5)*1.4deg))
+  scale(calc(.55 + var(--fly)*.45))}
+.pw-intro-logo:nth-of-type(3){left:9.5%;top:19%;--dx:16vw;--dy:12vh}
+.pw-intro-logo:nth-of-type(4){left:6.8%;top:37%;--dx:18vw;--dy:5vh}
+.pw-intro-logo:nth-of-type(5){left:7.6%;top:55%;--dx:18vw;--dy:-4vh}
+.pw-intro-logo:nth-of-type(6){left:10.5%;top:73%;--dx:15vw;--dy:-12vh}
+.pw-intro-logo:nth-of-type(7){left:90.5%;top:19%;--dx:-16vw;--dy:12vh}
+.pw-intro-logo:nth-of-type(8){left:93.2%;top:37%;--dx:-18vw;--dy:5vh}
+.pw-intro-logo:nth-of-type(9){left:92.4%;top:55%;--dx:-18vw;--dy:-4vh}
+.pw-intro-logo:nth-of-type(10){left:89.5%;top:73%;--dx:-15vw;--dy:-12vh}
+/* full-viewport composition: top strip, title block, bottom band */
+.pw-intro-core{justify-content:space-between;padding:4.5vh 6vw 5vh}
+.pw-intro-top{width:min(1180px,72vw);display:flex;align-items:center;gap:18px;
+ font-family:var(--font-mono),monospace;font-size:11.5px;letter-spacing:.22em;
+ text-transform:uppercase;color:#8a7355;
+ opacity:clamp(0,calc(var(--ip)*3.4),1);
+ translate:0 calc((1 - clamp(0,calc(var(--ip)*3.4),1))*-18px)}
+.pw-intro-top i{flex:1;height:2px;background:rgba(33,26,19,.28)}
+.pw-intro-top span:first-child{color:#1d6f5f}
+.pw-intro-mid{display:flex;flex-direction:column;align-items:center}
+.pw-intro-title{font-size:clamp(5rem,14vw,12rem)}
+.pw-intro-open{margin-top:0;padding:18px 26px;border:2px solid rgba(33,26,19,.55);
+ background:rgba(255,248,232,.72);box-shadow:7px 8px 0 rgba(179,64,30,.18)}
+.pw-intro-catbox{width:clamp(150px,15vw,200px)}
+.pw-box-cat{transform:translateY(calc((1 - clamp(0,calc((var(--ip) - .46)*3.2),1))*20px))}
+.pw-intro-state-a{opacity:clamp(0,calc((.84 - var(--ip))*40),1)}
+.pw-intro-state-b{opacity:clamp(0,calc((var(--ip) - .84)*40),1)}
+/* desk exit, distinct: whole desk lifts, tilts and dims as the
+   marquee strip pulls away toward the stack */
+.ab2-endzone .ab2-facts{transform:translateY(calc((1 - var(--e1))*38px - var(--xp)*44px));
+ opacity:calc(1 - var(--xp)*.55)}
+.ab2-endzone .ab2-termwrap{transform:translateY(calc((1 - var(--e2))*30px - var(--xp)*78px))
+  rotate(calc(var(--xp)*-.7deg));
+ opacity:calc(1 - var(--xp)*.68)}
+.ab2-next-strip{transform:translateY(calc((1 - var(--e5))*58px - var(--xp)*88px))
+  scale(calc(1 - var(--xp)*.045))}
+@media(max-width:900px){
+ .paperworld .pw-stack{height:auto}
+ .pw-stack-intro{display:none}
+ .pw-bench{opacity:1;transform:none}
+ .pw-stack .pw-ghost{opacity:.75}}
+@media(prefers-reduced-motion:reduce){
+ .paperworld .pw-stack{height:auto}
+ .pw-stack-intro{display:none}
+ .pw-bench{opacity:1;transform:none}
+ .pw-stack .pw-ghost{opacity:.75}
+ .ab2-endzone .ab2-facts{transform:none;opacity:1}}

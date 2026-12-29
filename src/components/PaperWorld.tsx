@@ -261,7 +261,7 @@ export default function PaperWorld() {
         stackSec.style.setProperty("--pre", clamp01((innerHeight - r.top) / innerHeight).toFixed(4));
         /* intro sheet blocks tool clicks only while it covers the bench */
         const intro = stackSec.querySelector<HTMLElement>(".pw-stack-intro");
-        if (intro) intro.style.pointerEvents = wp < .235 ? "auto" : "none";
+        if (intro) intro.style.pointerEvents = wp < .18 ? "auto" : "none";
       }
       if (endzone) {
         const r = endzone.getBoundingClientRect();
@@ -679,11 +679,16 @@ export default function PaperWorld() {
                 </span>) : null;
             })}
             <div className="pw-intro-core">
+              <div className="pw-intro-top" aria-hidden>
+                <span>about, done ✓</span><i /><span>the toolbox opens next</span><i /><span>16 tools · 5 drawers · 1 cat</span>
+              </div>
+              <div className="pw-intro-mid">
               <p className="pw-intro-kicker"><span>#04</span> section four — the workbench</p>
               <p className="pw-intro-title">{"STACK".split("").map((ch, i) => (
                 <span key={i} className="pw-intro-ch" style={{ ["--ci" as string]: i }}>{ch}</span>))}
               </p>
               <p className="pw-intro-sub">tools with <em>a job each.</em></p>
+              </div>
               <div className="pw-intro-open">
                 <svg className="pw-intro-catbox" viewBox="0 0 220 150" fill="none" aria-hidden>
                   <g className="pw-box-cat">
@@ -707,7 +712,7 @@ export default function PaperWorld() {
                 <div className="pw-intro-progress">
                   <span className="pw-intro-progress-label">cat is opening the toolbox — keep scrolling</span>
                   <span className="pw-intro-track"><i /></span>
-                  <span className="pw-intro-progress-state"><b className="pw-intro-state-a">opening drawers…</b><b className="pw-intro-state-b">drawers open — inspect away ✓</b></span>
+                  <span className="pw-intro-progress-state"><b className="pw-intro-state-a">opening the toolbox…</b><b className="pw-intro-state-b">toolbox open — drawers next ↓</b></span>
                 </div>
               </div>
             </div>
