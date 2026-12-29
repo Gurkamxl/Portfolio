@@ -7,7 +7,7 @@ const RetroWorld = dynamic(() => import("./RetroWorld"), { ssr: false });
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
-const CAT = ["World two. The log on the right is real.", "Hover a row. That is the work, in order.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
+const CAT = ["Unit GS-01. I guard world two.", "Move your cursor. I am watching. Politely.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Projects", "Retro", "Contact"] as const;
 const NAV_NO: Record<string,string> = { About:"#03", Projects:"#06", Retro:"#07", Contact:"#08" };
 const STACK = ["TypeScript", "React", "Next.js", "Cloud", "Three.js", "Node"];
@@ -69,6 +69,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [spin, setSpin] = useState(0);
   const [stackIdx, setStackIdx] = useState(0);
   const [preview, setPreview] = useState<number | null>(null);
+  const [wave, setWave] = useState(0);
   const [keysOpen, setKeysOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [sentenceP, setSentenceP] = useState(0);
@@ -154,8 +155,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(700 + next * 200)}, "wdth" ${Math.round(100 + next * 28)}`;
         L.style.transform = `translateY(${(-14 * next).toFixed(1)}px) rotate(${(-2.4 * next).toFixed(2)}deg) skewX(${(-4 * next).toFixed(1)}deg) scale(${(1 + next * .08).toFixed(3)},${(1 + next * .13).toFixed(3)})`;
-        L.style.color = next > .03 ? `color-mix(in srgb, #111318 ${100 - next * 82}%, #2b4bff ${next * 82}%)` : "";
-        L.style.textShadow = next > .03 ? `0 0 ${(36 * next).toFixed(0)}px rgba(43,75,255,${(.35 * next).toFixed(2)})` : "";
+        L.style.color = next > .03 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 85}%, #e8a33d ${next * 85}%)` : "";
+        L.style.textShadow = next > .03 ? `0 0 ${(36 * next).toFixed(0)}px rgba(232,163,61,${(.35 * next).toFixed(2)})` : "";
       });
     };
     raf = requestAnimationFrame(tick);
@@ -229,6 +230,28 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   });
+
+
+  /* underside reveal: cursor uncovers the blueprint layer beneath the
+     dark surface — soft circular mask with smooth lag */
+  useEffect(() => {
+    const el = heroRef.current; if (!el) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches) return;
+    let raf = 0, tx = -600, ty = -600, x = -600, y = -600, on = false;
+    const move = (e: PointerEvent) => { const r = el.getBoundingClientRect();
+      tx = e.clientX - r.left; ty = e.clientY - r.top; on = true; };
+    const leave = () => { on = false; };
+    el.addEventListener("pointermove", move, { passive: true });
+    el.addEventListener("pointerleave", leave);
+    const tick = () => { raf = requestAnimationFrame(tick);
+      if (document.hidden || scrollY > innerHeight * 1.05) return;
+      x += (tx - x) * .14; y += (ty - y) * .14;
+      el.style.setProperty("--mx", `${x.toFixed(1)}px`);
+      el.style.setProperty("--my", `${y.toFixed(1)}px`);
+      el.style.setProperty("--reveal", on ? "1" : "0"); };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
+  }, []);
 
   /* small transparent liquid ripple pointer ~70px */
   const rippleRef = useRef<HTMLCanvasElement>(null);
@@ -356,89 +379,79 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       </button>
 
       <main>
-        <section className="nh-hero" ref={heroRef} aria-label="Introduction">
-          <div className="nh-margin" aria-hidden><span>01</span><i /></div>
-          <div className="nh-star" aria-hidden>✳</div>
-          <div className="nh-grid">
-            <div className="nh-left">
-              <p className="nh-status"><span className="nh-dot" aria-hidden />Available for work
+        <section className="rc-hero" ref={heroRef} aria-label="Introduction">
+          {/* underside: blueprint/circuit layer revealed under the cursor */}
+          <div className="rc-under" aria-hidden>
+            <span className="rc-under-tag" style={{ left: "6%", top: "16%" }}>// world_02 · the engineer</span>
+            <span className="rc-under-tag" style={{ left: "38%", top: "78%" }}>db → api → interface → motion</span>
+            <span className="rc-under-tag" style={{ right: "7%", top: "14%" }}>unit GS-01 · online</span>
+            <span className="rc-under-tag" style={{ right: "10%", bottom: "18%" }}>x: cursor · y: cursor · reveal: on</span>
+            <span className="rc-under-tag" style={{ left: "44%", top: "12%" }}>#01 — introduction</span>
+          </div>
+          <div className="rc-margin" aria-hidden><span>01</span><i /></div>
+          <span className="rc-floater rc-f1" aria-hidden>&lt;/&gt;</span>
+          <span className="rc-floater rc-f2" aria-hidden>✳</span>
+          <span className="rc-floater rc-f3" aria-hidden>{"{ }"}</span>
+          <div className="rc-grid">
+            <div className="rc-left">
+              <p className="rc-status"><span className="rc-dot" aria-hidden />Available for work
                 <em>India · remote worldwide</em></p>
-              <p className="nh-hello">Hello, I&rsquo;m</p>
-              <h1 className="nh-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
-                <span className="nh-line">{name("GURKAMALPREET", 0)}</span>
-                <span className="nh-line nh-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
+              <p className="rc-hello">Hello, I&rsquo;m</p>
+              <h1 className="rc-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
+                <span className="rc-line">{name("GURKAMALPREET", 0)}</span>
+                <span className="rc-line rc-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
               </h1>
-              <p className="nh-role">Software engineer <span>—</span> <b key={intro}>{INTRO[intro]}</b></p>
-              <p className="nh-bio">B.E. CSE in Cloud Computing, class of 2026. I take products from
+              <p className="rc-role">Software engineer <span>—</span> <b key={intro}>{INTRO[intro]}</b></p>
+              <p className="rc-bio">B.E. CSE in Cloud Computing, class of 2026. I take products from
                 database to interface and put them live — then keep them running.</p>
-              <div className="nh-ctas">
-                <button className="nh-btn nh-primary" onPointerMove={magnet} onPointerLeave={unmagnet}
+              <div className="rc-ctas">
+                <button className="rc-btn rc-primary" onPointerMove={magnet} onPointerLeave={unmagnet}
                   onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; go("projects"); }}>See the work <span aria-hidden>↓</span></button>
-                <a className="nh-btn nh-ghost" href={GITHUB} target="_blank" rel="noreferrer"
+                <a className="rc-btn rc-ghost" href={GITHUB} target="_blank" rel="noreferrer"
                   onPointerMove={magnet} onPointerLeave={unmagnet}
                   onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>GitHub <span aria-hidden>↗</span></a>
-                <a className="nh-textlink" href={GYM} target="_blank" rel="noreferrer"
+                <a className="rc-textlink" href={GYM} target="_blank" rel="noreferrer"
                   onClick={e => e.currentTarget.blur()}>flagship, live ↗</a>
               </div>
-              <dl className="nh-proof">
-                <div><dt>01</dt><dd>flagship product, live</dd></div>
-                <div><dt>2026</dt><dd>B.E. CSE · cloud</dd></div>
-                <div><dt>03</dt><dd>worlds in this site</dd></div>
-              </dl>
-              <p className="nh-keys">press <b>?</b> to drive with keys · scroll for the sentence ↓</p>
+              <p className="rc-keys">press <b>?</b> to drive with keys · move the cursor, the surface gives way · scroll for the sentence ↓</p>
             </div>
 
-            <aside className="nh-log" aria-label="Shipping log">
-              <div className="nh-log-head">
-                <span>SHIPPING LOG</span><span className="nh-live"><i aria-hidden />live</span>
-              </div>
-              <div className="nh-3d" aria-hidden>
-                <HeroCanvas active={preview} />
-              </div>
-              <div className="nh-pipe" aria-hidden>
-                {["database","api","interface","motion"].map((n,i) => (
-                  <span key={n} className="nh-node" style={{ ["--i" as string]: i }}><i />{n}</span>))}
-                <b className="nh-packet" />
-              </div>
-              <nav className="nh-rows" aria-label="work index">
-                {WORK.map((w,i) => (
-                  <button key={w.n} className={preview===i ? "on" : ""}
-                    onPointerEnter={() => previewWork(i)} onPointerLeave={() => previewWork(null)}
-                    onFocus={() => previewWork(i)} onBlur={() => previewWork(null)}
-                    onClick={e => { e.currentTarget.blur(); i===0 ? window.open(GYM,"_blank","noopener,noreferrer") : i===1 ? go("projects") : i===3 ? showToast("pwd \u2192 ~/world-02 \u2014 you are here") : go("retro"); }}>
-                    <sup>{w.n}</sup><span>{w.t}</span><em>{w.st}</em><b aria-hidden>→</b>
-                  </button>))}
-              </nav>
-              <p className="nh-preview" aria-live="polite">
-                {preview !== null
-                  ? <span key={preview}><b>$ {WORK[preview].cmd}</b>{WORK[preview].desc}</span>
-                  : <span><b>$ whoami</b>one engineer, one live flagship, concepts labelled honestly.</span>}
+            <div className="rc-stage">
+              <p className="rc-stage-tag" aria-hidden>UNIT GS-01 — COMPANION</p>
+              <button className="rc-catbtn" aria-label="Robo cat companion — click and it waves"
+                onPointerEnter={() => { catHover.current = true; }}
+                onPointerLeave={() => { catHover.current = false; }}
+                onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}
+                onClick={() => { setWave(v => v + 1); dispatchEvent(new Event("gs-pulse"));
+                  setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
+                <HeroCanvas wave={wave} />
+              </button>
+              <p className="rc-say" key={catSay || catIdx} aria-live="polite">
+                <span aria-hidden>GS-01</span>{catSay || CAT[catIdx]}
               </p>
-              <div className="nh-log-foot">
-                <button className="nh-stack" title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>
-                  <small>working with</small><b key={stackIdx}>{STACK[stackIdx]}</b>
-                  <span>{STACK.join(" · ")}</span>
-                </button>
-                <div className="nh-catwrap"
-                  onPointerEnter={() => { catHover.current = true; setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); }}
-                  onPointerLeave={() => { catHover.current = false; }}
-                  onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}>
-                  <p key={catSay || catIdx}>{catSay || CAT[catIdx]}</p>
-                  <button className="nh-cat" aria-label="cat companion — click for a line"
-                    onClick={() => { setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
-                    <svg key={catJump} viewBox="0 0 140 150" fill="none" aria-hidden>
-                      <path className="h2-tail" d="M104 128 q34 4 30-38" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-                      <path d="M42 96 q-10 30 6 42 h44 q16-12 6-42" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-                      <path d="M38 44 L30 14 L58 30 M102 44 L110 14 L82 30" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
-                      <ellipse cx="70" cy="58" rx="40" ry="34" stroke="currentColor" strokeWidth="4" />
-                      <circle cx="55" cy="54" r="4" fill="currentColor" /><circle cx="85" cy="54" r="4" fill="currentColor" />
-                      <path d="M65 68 q5 5 10 0 M70 63 v5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                      <path d="M20 60 h22 M22 70 l20-3 M120 60 H98 M118 70 l-20-3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </aside>
+            </div>
+          </div>
+
+          {/* bottom index strip: work, proof and stack in one ruled band */}
+          <div className="rc-strip">
+            <nav className="rc-index" aria-label="work index">
+              {WORK.map((w,i) => (
+                <button key={w.n} className={preview===i ? "on" : ""}
+                  onPointerEnter={() => previewWork(i)} onPointerLeave={() => previewWork(null)}
+                  onFocus={() => previewWork(i)} onBlur={() => previewWork(null)}
+                  onClick={e => { e.currentTarget.blur(); i===0 ? window.open(GYM,"_blank","noopener,noreferrer") : i===1 ? go("projects") : i===3 ? showToast("pwd \u2192 ~/world-02 \u2014 you are here") : go("retro"); }}>
+                  <sup>{w.n}</sup><span>{w.t}</span><em>{w.st}</em>
+                </button>))}
+            </nav>
+            <dl className="rc-proof">
+              <div><dt>01</dt><dd>flagship, live</dd></div>
+              <div><dt>2026</dt><dd>B.E. CSE · cloud</dd></div>
+              <div><dt>03</dt><dd>worlds in this site</dd></div>
+            </dl>
+            <button className="rc-stack" title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>
+              <small>working with</small><b key={stackIdx}>{STACK[stackIdx]}</b>
+              <span>{STACK.join(" · ")}</span>
+            </button>
           </div>
         </section>
 
