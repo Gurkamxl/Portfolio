@@ -330,27 +330,13 @@ export default function PaperWorld() {
               </div>
             </div>
 
-            <div className="ab-sheet-desk">
-              <div className="ab-sheet-note" style={{ opacity: seg(introP,.15,.55),
-                transform: `translateY(${((1-easeOut(seg(introP,.15,.55)))*46).toFixed(0)}px) rotate(${(-3+introP*1.4).toFixed(2)}deg)` }}>
-                <p className="ab-sheet-note-k">on the desk today</p>
-                <p><span>[x]</span> gym console — live</p>
-                <p><span>[x]</span> this portfolio — shipping</p>
-                <p><span>[ ]</span> first team / first clients</p>
-                <p><span>[x]</span> cat — supervising</p>
-              </div>
-              <div className="ab-sheet-orbit" style={{ opacity: seg(introP,.3,.7),
-                transform: `translateY(${((1-easeOut(seg(introP,.3,.7)))*56).toFixed(0)}px)` }}>
-                <span className="ab-sheet-orbit-ring" style={{ transform: `rotate(${(introP*160).toFixed(0)}deg)` }}>
-                  {ORBIT.map((o,i)=><button type="button" key={o} className={`aso${i}`} aria-label={`${o} — jump to the stack section`} onClick={()=>document.getElementById("stack")?.scrollIntoView({behavior:"smooth"})} style={{ transform: `translate(-50%,-50%) rotate(${(-introP*160).toFixed(0)}deg)` }}>{o}</button>)}
-                </span>
-                <b>GS<i>.</i></b>
-              </div>
-              <div className="ab-sheet-quote" style={{ opacity: seg(introP,.45,.85),
-                transform: `translateY(${((1-easeOut(seg(introP,.45,.85)))*46).toFixed(0)}px) rotate(${(2.4-introP*1.2).toFixed(2)}deg)` }}>
-                <p>“first rule of shipping: <em>ship it.</em>”</p>
-                <span className="ab-sheet-paws"><i/><i/><i/><i/></span>
-              </div>
+            <div className="ab-sheet-contents" aria-label="The four notes">
+              {CHAPTERS.map((c,i)=>{const rp=easeOut(seg(introP,.12+i*.14,.5+i*.14));return (
+                <button key={c.no} type="button" className="ab-sheet-row" style={{opacity:rp,transform:`translateY(${((1-rp)*34).toFixed(0)}px)`}}
+                  onClick={()=>{const el=document.getElementById(`ab-ch-${i}`);if(!el)return;const top=el.getBoundingClientRect().top+scrollY;scrollTo({top:top+Math.max(0,el.offsetHeight-innerHeight)*.9,behavior:"smooth"});}}>
+                  <sup>{c.no}</sup><span className="ab-sheet-row-label">{c.label}</span>
+                  <span className="ab-sheet-row-title">{c.title.replaceAll("*","")}</span><i aria-hidden>↓</i>
+                </button>);})}
             </div>
             <div className="ab-sheet-bottom" style={{ opacity: seg(transP, .72, .92),
               transform: `translateY(${((1 - easeOut(seg(transP, .72, .92))) * 24).toFixed(0)}px)` }}>
@@ -382,14 +368,12 @@ export default function PaperWorld() {
                 <pre className="ab2-desk-code">{DESK[activeChapter].lines.map((l, i) => <span key={i} style={{ ["--li" as string]: i }}>{l || " "}</span>)}</pre>
               </div>
 
-              <div className="ab2-live" aria-hidden>
-                <p className="ab2-live-k"><span>✳</span> live from the desk <em>note {CHAPTERS[activeChapter].no} / 04</em></p>
-                {[["gym system","live",.92],["this portfolio","shipping",.42+aboutP*.55],["cat supervision","always",1]].map(([label,state,w],i)=>(
-                  <div className="ab2-live-row" key={label as string}>
-                    <span>{label}</span><em>{state}</em>
-                    <span className="ab2-live-bar"><i style={{ transform:`scaleX(${w})`, transitionDelay:`${i*90}ms` }} /></span>
-                  </div>))}
-                <p className="ab2-live-foot">scroll — the note on the right reads itself, word by word.</p>
+              <div className="ab2-receipts">
+                <p className="ab2-receipts-k">receipts</p>
+                <a href={GYM} target="_blank" rel="noreferrer"><span>gym system</span><em>live ↗</em></a>
+                <p><span>B.E. CSE · cloud</span><em>2026</em></p>
+                <p><span>based in India</span><em>remote</em></p>
+                <p><span>status</span><em>open to work</em></p>
               </div>
               <nav className="ab2-nav" aria-label="About chapters">
                 {CHAPTERS.map((c, i) => (
@@ -492,9 +476,12 @@ export default function PaperWorld() {
           ))}
         </div>
         <div className="ab2-termwrap pw-reveal">
-          <span className="ab2-term-obj ato-a" aria-hidden>✳</span>
-          <span className="ab2-term-obj ato-b" aria-hidden>&lt;/&gt;</span>
-          <span className="ab2-term-paws" aria-hidden><i/><i/><i/><i/><i/></span>
+<div className="ab2-end">
+            <p className="ab2-end-k">#03 → #04 · about, done</p>
+            <p>Questions?<br /><em>Ask the desk.</em></p>
+            <p className="ab2-end-note">A small terminal, because world one was a terminal. Type <b>help</b>, or tap a command — it answers with the short version of everything above.</p>
+            <a className="ab2-end-link" href="#stack">then see the tools ↓</a>
+          </div>
           <div className="ab2-term" aria-label="Mini terminal">
             <p className="ab2-term-head"><i /><i /><i /> about — mini terminal <span>try: whoami · flagship · cat</span></p>
             <div className="ab2-term-out">{term.map((l, i) => <p key={i}>{l}</p>)}</div>
@@ -510,13 +497,7 @@ export default function PaperWorld() {
                 <button key={c} type="button" onClick={()=>runTerm(c)}>$ {c}</button>))}
             </div>
           </div>
-          <div className="ab2-end">
-            <p className="ab2-end-k">#03 → #04 · about, done</p>
-            <p>That is the short version.<br /><em>The stack is next ↓</em></p>
-            <div className="ab2-end-chips" aria-hidden>{ORBIT.map(o=><span key={o}>{o}</span>)}</div>
-            <a className="ab2-end-link" href="#stack">see the tools ↓</a>
           </div>
-        </div>
       </section>
 
       <section className="pw-stack" id="stack" aria-label="Stack and skills">
