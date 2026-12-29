@@ -58,6 +58,14 @@ const DESK: { note: string; lines: string[] }[] = [
   { note: "what is on the desk right now", lines: ["now:", "  - this portfolio", "  - concepts -> live products", "  - first clients / first team", "", "status: open to work"] },
 ];
 
+const FOCUS = [
+  "Cloud graduate, product builder — database to interface, one pair of hands.",
+  "Proof over promises: the flagship is live, and the demo link is right there.",
+  "Motion with a job. Clean surfaces, honest labels, no decoration debt.",
+  "Looking for a first team where shipping real product is the whole job.",
+];
+const FOCUS_CHIPS = ["TypeScript", "React", "Next.js", "Node.js", "Supabase / Postgres", "Cloud Computing"];
+
 const CAT_LINES = [
   "Paper world. Mind the ink, it is still wet.",
   "Click a skill. He wrote the explanations himself.",
@@ -374,6 +382,24 @@ export default function PaperWorld() {
                 <p><span>B.E. CSE · cloud</span><em>2026</em></p>
                 <p><span>based in India</span><em>remote</em></p>
                 <p><span>status</span><em>open to work</em></p>
+              </div>
+              <div className="ab2-focus">
+                <p className="ab2-focus-k"><i aria-hidden /> currently — open to work <em>2026</em></p>
+                <p className="ab2-focus-title">First team.<br /><em>Real product work.</em></p>
+                <p className="ab2-focus-note" key={activeChapter}>
+                  <span>reading {CHAPTERS[activeChapter].no} · {CHAPTERS[activeChapter].label}</span>
+                  {FOCUS[activeChapter]}
+                </p>
+                <div className="ab2-focus-chips" aria-label="Core stack — tap a tool to see it in the stack section">
+                  {FOCUS_CHIPS.map(name => (
+                    <button key={name} type="button" onClick={() => {
+                      const item = STACK.flatMap(g => g.items).find(([n]) => n === name);
+                      if (item) setSkill(item);
+                      document.getElementById("stack")?.scrollIntoView({ behavior: "smooth" });
+                    }}>{name.replace(" / Postgres", "").replace(" Computing", "")}</button>
+                  ))}
+                </div>
+                <p className="ab2-focus-foot">Software engineer roles — frontend, full-stack, cloud. Remote from India, worldwide hours. <em>Small ships, often.</em></p>
               </div>
               <nav className="ab2-nav" aria-label="About chapters">
                 {CHAPTERS.map((c, i) => (
