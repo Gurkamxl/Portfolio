@@ -4201,3 +4201,16 @@ section[id]{scroll-margin-top:18px}
 .h-nav button{text-decoration:none}
 .h-nav button::before{content:none}
 .h-nav button:not(:hover):not(:focus-visible)::after{transition:none!important}
+
+/* nav roll fix: .roll is the exact one-line window (no padding for the
+   duplicate copy to peek into), each .roll-c column holds both copies
+   stacked and must NOT clip itself — clipping the column hid the second
+   copy entirely, so hover rolled the word out and nothing landed.
+   Window 1.36em = one copy; hover shifts the column by exactly one
+   copy, landing the duplicate in the window; leaving returns it. */
+.roll{height:1.36em;padding:0;margin:0;overflow:hidden;align-items:flex-start}
+.roll-in{display:inline-flex;height:1.36em}
+.roll-c,.h-nav .roll-c{height:2.72em;overflow:visible;flex:none}
+.roll-c i{flex:0 0 1.36em;height:1.36em;line-height:1.36em}
+button:hover .roll-c,a:hover .roll-c,
+button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36em)}

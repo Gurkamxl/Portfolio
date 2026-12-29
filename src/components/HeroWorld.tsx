@@ -54,7 +54,7 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function Rolling({ text }: { text: string }) {
-  return <span className="roll"><span className="h-sr">{text}</span><span aria-hidden>{text.split("").map((c, i) => <span key={i} className="roll-c" style={{ transitionDelay: `${i * 22}ms` }}><i>{c === " " ? "\u00a0" : c}</i><i>{c === " " ? "\u00a0" : c}</i></span>)}</span></span>;
+  return <span className="roll"><span className="h-sr">{text}</span><span className="roll-in" aria-hidden>{text.split("").map((c, i) => <span key={i} className="roll-c" style={{ transitionDelay: `${i * 22}ms` }}><i>{c === " " ? "\u00a0" : c}</i><i>{c === " " ? "\u00a0" : c}</i></span>)}</span></span>;
 }
 
 export default function HeroWorld({ onBack }: { onBack: () => void }) {
