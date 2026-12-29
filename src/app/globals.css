@@ -4695,9 +4695,11 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
 .pw-tool{--tp:clamp(0,(var(--wp) - .07 - var(--di)*.175 - var(--ti)*.028)*7,1);
  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
  border:1.5px solid rgba(33,26,19,.4);background:#fff8e8;color:#211a13;cursor:pointer;padding:7px 4px 6px;font:inherit;
- opacity:calc(.12 + var(--tp)*.88);
- translate:calc((1 - var(--tp))*-52px) calc((1 - var(--tp))*58px);
- rotate:calc((1 - var(--tp))*-13deg);scale:calc(.62 + var(--tp)*.38);
+ opacity:clamp(0,calc(var(--tp)*3),1);
+ /* entrance stays inside the drawer body at every scroll stop:
+    small offset/tilt/scale so cards and text are never clipped */
+ translate:calc((1 - var(--tp))*-20px) calc((1 - var(--tp))*8px);
+ rotate:calc((1 - var(--tp))*-4deg);scale:calc(.9 + var(--tp)*.1);
  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .25s,background .25s}
 .pw-tool:hover,.pw-tool:focus-visible{transform:translateY(-6px) rotate(-1.2deg);border-color:var(--tc);
  box-shadow:0 10px 22px rgba(33,26,19,.18),0 0 0 3px color-mix(in srgb,var(--tc) 28%,transparent);outline:none;z-index:2}
@@ -4748,14 +4750,14 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
 .pw-state-closed{opacity:clamp(0,calc((.52 - var(--open))*8),1);translate:0 calc(var(--open)*-5px)}
 .pw-state-open{opacity:clamp(0,calc((var(--open) - .68)*8),1);translate:0 calc((1 - var(--open))*5px)}
 .pw-drawer-body{height:116px}
-.pw-tools{padding:10px 16px 10px 22px}
-.pw-tool{gap:4px;padding:6px 5px;overflow:hidden}
+.pw-tools{padding:10px 16px 10px 22px;position:relative;z-index:4}
+.pw-tool{gap:4px;padding:6px 5px;overflow:visible}
 .pw-tool:hover,.pw-tool:focus-visible{transform:translateY(-4px) rotate(-1deg)}
 .pw-tool-logo{width:46px;height:46px;flex:none}
 .pw-tool-logo svg{width:37px;height:37px}
 .pw-tool:hover .pw-tool-logo{transform:rotate(-7deg) scale(1.09)}
-.pw-tool-name{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.pw-tool-job{max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:.045em}
+.pw-tool-name{font-size:12.5px;max-width:none;overflow:visible}
+.pw-tool-job{font-size:8.5px;max-width:none;overflow:visible;letter-spacing:.02em}
 .pw-drawer-1 .pw-tool,.pw-drawer-2 .pw-tool,.pw-drawer-3 .pw-tool{flex:.78 1 0}
 .pw-drawer-note{border:1.5px dashed color-mix(in srgb,var(--da) 62%,#211a13);background:color-mix(in srgb,var(--da) 8%,#fff8e8);padding:12px 16px;align-items:flex-start}
 .pw-drawer-1 .pw-drawer-note{flex:2.15}
