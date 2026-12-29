@@ -4132,3 +4132,10 @@ section[id]{scroll-margin-top:18px}
 @media(prefers-reduced-motion:reduce){
  .rc-left>*,.rc-stage,.rc-strip,.rc-floater,.rc-dot,.rc-keys b,.rc-say,.rc-stack b,.rc-role b{animation:none!important}
  .rc-index button,.rc-proof div{transition:none}}
+
+/* robo-cat fix pass: sequential text fades, toast clear of proof */
+.rc-role b,.rc-stack b{animation:none;transition:opacity .28s ease,transform .28s ease}
+.rc-role b.rc-fading,.rc-stack b.rc-fading{opacity:0;transform:translateY(7px)}
+.h-toast{top:88px;bottom:auto;left:50%}
+@media(max-width:760px){.h-toast{top:74px;bottom:auto}}
+@media(prefers-reduced-motion:reduce){.rc-role b,.rc-stack b{transition:none}}

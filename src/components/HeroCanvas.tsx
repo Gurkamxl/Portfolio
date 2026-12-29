@@ -2,11 +2,12 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-/* Robo AI cat: an original product-like character built from
-   primitives — graphite shell, cream face plate, dark visor with
-   glowing eyes, chest core, segmented tail, orbit ticks and data
-   chips. Head and eyes follow the cursor; it blinks, breathes,
-   flicks its ears and waves when clicked. No logo, no mascot. */
+/* Robo AI cat, product build: angular machined shells, a visor face
+   with segmented LED eyes (no muzzle, no smile), articulated arms
+   and legs, panel seams and fasteners, a segmented tail, and an
+   orbit ring that stays behind the unit. Head tracking is clamped
+   so the face stays centred and mechanical. It blinks, breathes,
+   flicks an ear and raises a paw to wave when clicked. */
 export default function HeroCanvas({ wave }: { wave: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const waveRef = useRef(0);
@@ -21,11 +22,11 @@ export default function HeroCanvas({ wave }: { wave: number }) {
     catch { return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.25 : 1.6));
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
-    camera.position.set(0, .55, 8.6); camera.lookAt(0, .1, 0);
+    const camera = new THREE.PerspectiveCamera(31, 1, .1, 100);
+    camera.position.set(0, .35, 9.4); camera.lookAt(0, -.05, 0);
 
     const disposables: { dispose: () => void }[] = [];
-    const std = (color: number, roughness = .38, metalness = .55) => {
+    const std = (color: number, roughness = .38, metalness = .6) => {
       const m = new THREE.MeshStandardMaterial({ color, roughness, metalness });
       disposables.push(m); return m;
     };
@@ -33,203 +34,289 @@ export default function HeroCanvas({ wave }: { wave: number }) {
       const m = new THREE.MeshStandardMaterial({ color: 0x1a140d, emissive: color, emissiveIntensity: intensity, roughness: .3, metalness: .1 });
       disposables.push(m); return m;
     };
-    const graphite = std(0x2a2622, .34, .62);
-    const graphiteSoft = std(0x3a342c, .46, .5);
-    const cream = std(0xe9dcc0, .5, .18);
-    const copper = std(0xc2542a, .36, .6);
-    const dark = std(0x14100c, .22, .7);
-    const amberGlow = glow(0xe8a33d, 2.1);
-    const tealGlow = glow(0x4fae9b, 1.7);
-    const rustGlow = glow(0xc2542a, 1.5);
+    const graphite = std(0x2b2723, .32, .68);
+    const graphiteSoft = std(0x3d372f, .44, .55);
+    const shellLight = std(0xcfc0a2, .42, .38);
+    const copper = std(0xb34e28, .34, .65);
+    const dark = std(0x100d0a, .18, .75);
+    const seam = std(0x171310, .5, .4);
+    const amberGlow = glow(0xe8a33d, 2.2);
+    const tealGlow = glow(0x4fae9b, 1.8);
+    const rustGlow = glow(0xc2542a, 1.6);
 
     const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) => {
       disposables.push(geo);
       const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m;
     };
+    /* rounded-rectangle shell, extruded with a machined bevel */
+    const shell = (w: number, h: number, d: number, r: number, mat: THREE.Material, x = 0, y = 0, z = 0) => {
+      const s = new THREE.Shape(), hw = w / 2, hh = h / 2;
+      s.moveTo(-hw + r, -hh); s.lineTo(hw - r, -hh); s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+      s.lineTo(hw, hh - r); s.quadraticCurveTo(hw, hh, hw - r, hh);
+      s.lineTo(-hw + r, hh); s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+      s.lineTo(-hw, -hh + r); s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+      const geo = new THREE.ExtrudeGeometry(s, { depth: Math.max(.02, d - .08), bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2, curveSegments: 6 });
+      geo.translate(0, 0, -d / 2 + .04);
+      return mesh(geo, mat, x, y, z);
+    };
+    /* tapered torso shell */
+    const trapezoid = (wBot: number, wTop: number, h: number, d: number, mat: THREE.Material, x = 0, y = 0, z = 0) => {
+      const s = new THREE.Shape();
+      s.moveTo(-wBot / 2, -h / 2); s.lineTo(wBot / 2, -h / 2); s.lineTo(wTop / 2, h / 2); s.lineTo(-wTop / 2, h / 2); s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: Math.max(.02, d - .1), bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 2 });
+      geo.translate(0, 0, -d / 2 + .05);
+      return mesh(geo, mat, x, y, z);
+    };
+    /* triangular ear plate */
+    const earPlate = (w: number, h: number, d: number, mat: THREE.Material, x = 0, y = 0, z = 0) => {
+      const s = new THREE.Shape();
+      s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w * .08, h); s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 1 });
+      geo.translate(0, 0, -d / 2);
+      return mesh(geo, mat, x, y, z);
+    };
+    const screw = (parent: THREE.Group, x: number, y: number, z: number) => {
+      const s = mesh(new THREE.CylinderGeometry(.035, .035, .03, 12), copper, x, y, z);
+      s.rotation.x = Math.PI / 2; parent.add(s);
+      const slot = mesh(new THREE.BoxGeometry(.045, .01, .012), seam, x, y, z + .016);
+      parent.add(slot);
+    };
+    const seamLine = (parent: THREE.Group, w: number, h: number, x: number, y: number, z: number) => {
+      parent.add(mesh(new THREE.BoxGeometry(w, h, .015), seam, x, y, z));
+    };
 
     const cat = new THREE.Group(); scene.add(cat);
 
-    /* platform: machined disc the cat sits on */
-    const base = mesh(new THREE.CylinderGeometry(1.95, 2.1, .16, 48), graphiteSoft, 0, -2.06, 0);
+    /* platform: machined disc, fully inside the frame */
+    const base = mesh(new THREE.CylinderGeometry(1.82, 1.96, .15, 56), graphiteSoft, 0, -1.98, 0);
     cat.add(base);
-    const baseRing = mesh(new THREE.TorusGeometry(1.98, .035, 10, 72), copper, 0, -1.98, 0);
+    const baseRing = mesh(new THREE.TorusGeometry(1.84, .032, 10, 80), copper, 0, -1.91, 0);
     baseRing.rotation.x = Math.PI / 2; cat.add(baseRing);
-    const baseGlow = mesh(new THREE.TorusGeometry(1.55, .02, 8, 64), tealGlow, 0, -1.97, 0);
+    const baseGlow = mesh(new THREE.TorusGeometry(1.42, .018, 8, 72), tealGlow, 0, -1.9, 0);
     baseGlow.rotation.x = Math.PI / 2; cat.add(baseGlow);
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const tick = mesh(new THREE.BoxGeometry(.03, .02, i % 9 === 0 ? .16 : .08),
+        i % 9 === 0 ? amberGlow : graphite, Math.cos(a) * 1.66, -1.9, Math.sin(a) * 1.66);
+      tick.rotation.y = -a; cat.add(tick);
+    }
+    const plate = shell(.72, .16, .05, .04, graphite, 0, -1.97, 1.9);
+    plate.rotation.x = -.12; cat.add(plate);
+    const plateLight = mesh(new THREE.BoxGeometry(.5, .035, .02), amberGlow, 0, -1.97, 1.94);
+    cat.add(plateLight);
 
-    /* body: seated, tapered capsule with cream chest plate */
-    const body = new THREE.Group(); body.position.y = -1.98; cat.add(body);
-    const torso = mesh(new THREE.CapsuleGeometry(.92, .95, 8, 28), graphite, 0, 1.02, 0);
-    torso.scale.set(1, 1, .86); body.add(torso);
-    const chest = mesh(new THREE.SphereGeometry(.78, 28, 22), cream, 0, 1.02, .34);
-    chest.scale.set(.82, 1.02, .62); body.add(chest);
-    /* chest core: copper ring, teal heart */
-    const coreRing = mesh(new THREE.TorusGeometry(.27, .055, 12, 40), copper, 0, 1.22, .78);
-    body.add(coreRing);
-    const core = mesh(new THREE.SphereGeometry(.19, 24, 18), tealGlow, 0, 1.22, .8);
-    core.scale.z = .55; body.add(core);
-    /* status dots under the core */
-    [-.22, 0, .22].forEach((x, i) => {
-      const d = mesh(new THREE.SphereGeometry(.045, 12, 10), i === 1 ? amberGlow : tealGlow, x, .78, .82);
-      body.add(d);
-    });
-    /* collar */
-    const collar = mesh(new THREE.TorusGeometry(.62, .09, 12, 44), copper, 0, 1.98, .06);
-    collar.rotation.x = Math.PI / 2 - .18; body.add(collar);
-    const tag = mesh(new THREE.CylinderGeometry(.13, .13, .04, 24), amberGlow, 0, 1.82, .66);
-    tag.rotation.x = Math.PI / 2 - .25; body.add(tag);
-
-    /* haunches + front legs + paws */
+    /* body: tapered shell torso, larger than the head */
+    const body = new THREE.Group(); body.position.y = -1.9; cat.add(body);
+    const torso = trapezoid(1.78, 1.34, 1.72, .98, graphite, 0, 1.02, 0);
+    body.add(torso);
+    /* side shell panels */
     [-1, 1].forEach(s => {
-      const haunch = mesh(new THREE.SphereGeometry(.52, 24, 18), graphite, s * .88, .42, .18);
-      haunch.scale.set(.8, 1, 1.15); body.add(haunch);
-      const paw = mesh(new THREE.SphereGeometry(.3, 20, 16), graphiteSoft, s * .92, .14, .78);
-      paw.scale.set(1, .55, 1.35); body.add(paw);
-      [-.12, 0, .12].forEach(dx => {
-        const toe = mesh(new THREE.BoxGeometry(.035, .03, .16), copper, s * .92 + dx, .3, 1.08);
-        body.add(toe);
-      });
-      const leg = mesh(new THREE.CapsuleGeometry(.21, .62, 6, 18), graphite, s * .42, .52, .72);
-      body.add(leg);
-      const foot = mesh(new THREE.SphereGeometry(.26, 20, 16), cream, s * .42, .13, .92);
-      foot.scale.set(1, .55, 1.3); body.add(foot);
+      const side = shell(.16, 1.15, .78, .06, graphiteSoft, s * .8, 1.0, 0);
+      side.rotation.z = s * .1; body.add(side);
+      seamLine(body, .02, .95, s * .72, 1.02, .5);
+    });
+    /* chest plate: brushed light panel, seams, fasteners, core */
+    const chest = shell(1.04, 1.22, .14, .1, shellLight, 0, 1.06, .47);
+    body.add(chest);
+    seamLine(body, .92, .018, 0, 1.44, .55);
+    seamLine(body, .018, .5, 0, 1.18, .55);
+    seamLine(body, .92, .018, 0, .68, .55);
+    [[-.44, 1.56], [.44, 1.56], [-.44, .56], [.44, .56]].forEach(([x, y]) => screw(body, x, y, .55));
+    const coreRing = mesh(new THREE.TorusGeometry(.21, .045, 12, 40), copper, 0, 1.18, .56);
+    body.add(coreRing);
+    const core = mesh(new THREE.CylinderGeometry(.145, .145, .06, 28), tealGlow, 0, 1.18, .56);
+    core.rotation.x = Math.PI / 2; body.add(core);
+    [-.3, -.15, 0, .15, .3].forEach((x, i) => {
+      body.add(mesh(new THREE.BoxGeometry(.07, .028, .02), i === 2 ? amberGlow : tealGlow, x, .84, .56));
+    });
+    /* lower vents */
+    [-.24, -.08, .08, .24].forEach(x => seamLine(body, .09, .03, x, .34, .52));
+    /* collar: segmented neck ring */
+    const neck = mesh(new THREE.CylinderGeometry(.34, .4, .3, 24), graphiteSoft, 0, 1.98, 0);
+    body.add(neck);
+    const collar = mesh(new THREE.TorusGeometry(.46, .055, 10, 40), copper, 0, 1.9, 0);
+    collar.rotation.x = Math.PI / 2; body.add(collar);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      body.add(mesh(new THREE.BoxGeometry(.07, .1, .05), graphite, Math.cos(a) * .47, 1.9, Math.sin(a) * .47));
+    }
+    const tag = mesh(new THREE.CylinderGeometry(.1, .1, .035, 6), amberGlow, 0, 1.72, .55);
+    tag.rotation.x = Math.PI / 2; body.add(tag);
+
+    /* seated legs: haunch shells, short shins, flat paws */
+    [-1, 1].forEach(s => {
+      const haunch = shell(.52, .78, .86, .16, graphite, s * .82, .42, .12);
+      haunch.rotation.z = s * -.14; haunch.rotation.y = s * -.12; body.add(haunch);
+      seamLine(body, .02, .5, s * .82, .46, .56);
+      const knee = mesh(new THREE.CylinderGeometry(.15, .15, .12, 20), copper, s * .58, .52, .52);
+      knee.rotation.z = Math.PI / 2; body.add(knee);
+      const shin = mesh(new THREE.CapsuleGeometry(.145, .3, 6, 16), graphiteSoft, s * .46, .3, .6);
+      shin.rotation.x = .18; body.add(shin);
+      const paw = shell(.4, .17, .56, .07, graphiteSoft, s * .46, .1, .82);
+      body.add(paw);
+      [-.1, .1].forEach(dx => seamLine(body, .025, .02, s * .46 + dx, .19, 1.02));
+      const sidePaw = shell(.34, .15, .48, .06, graphiteSoft, s * .98, .09, .62);
+      sidePaw.rotation.y = s * -.35; body.add(sidePaw);
     });
 
-    /* arms: left rests, right waves on click */
-    const armL = new THREE.Group(); armL.position.set(-.92, 1.55, .3); body.add(armL);
-    const armLMesh = mesh(new THREE.CapsuleGeometry(.2, .66, 6, 18), graphite, -.12, -.42, .1);
-    armL.add(armLMesh);
-    const pawL = mesh(new THREE.SphereGeometry(.24, 18, 14), cream, -.16, -.92, .16);
-    pawL.scale.set(1, .8, 1.1); armL.add(pawL);
-    armL.rotation.z = .22;
+    /* arms: shoulder disc, upper arm, elbow ring, forearm, paw block */
+    const makeArm = (s: number) => {
+      const arm = new THREE.Group(); arm.position.set(s * .84, 1.58, .18); body.add(arm);
+      const shoulder = mesh(new THREE.CylinderGeometry(.24, .24, .18, 24), graphiteSoft, 0, 0, 0);
+      shoulder.rotation.z = Math.PI / 2; arm.add(shoulder);
+      const shoulderCap = mesh(new THREE.CylinderGeometry(.13, .13, .2, 20), copper, s * .03, 0, 0);
+      shoulderCap.rotation.z = Math.PI / 2; arm.add(shoulderCap);
+      const upper = mesh(new THREE.CapsuleGeometry(.155, .34, 6, 16), graphite, s * .06, -.3, .04);
+      arm.add(upper);
+      const elbow = mesh(new THREE.TorusGeometry(.15, .04, 10, 24), copper, s * .08, -.56, .06);
+      elbow.rotation.x = Math.PI / 2; arm.add(elbow);
+      const fore = mesh(new THREE.CapsuleGeometry(.13, .3, 6, 16), graphiteSoft, s * .1, -.8, .1);
+      arm.add(fore);
+      seamLine(arm, .02, .3, s * .1, -.8, .24);
+      const paw = shell(.34, .2, .4, .07, shellLight, s * .12, -1.08, .16);
+      arm.add(paw);
+      [-.09, .09].forEach(dx => seamLine(arm, .025, .12, s * .12 + dx, -1.08, .37));
+      return arm;
+    };
+    const armL = makeArm(-1); armL.rotation.z = -.3;
+    const armR = makeArm(1); armR.rotation.z = .3;
 
-    const armR = new THREE.Group(); armR.position.set(.92, 1.55, .3); body.add(armR);
-    const armRMesh = mesh(new THREE.CapsuleGeometry(.2, .66, 6, 18), graphite, .12, -.42, .1);
-    armR.add(armRMesh);
-    const pawR = mesh(new THREE.SphereGeometry(.24, 18, 14), cream, .16, -.92, .16);
-    pawR.scale.set(1, .8, 1.1); armR.add(pawR);
-    [-.09, 0, .09].forEach(dx => {
-      const toe = mesh(new THREE.BoxGeometry(.03, .14, .03), copper, .16 + dx, -1.06, .3);
-      armR.add(toe);
-    });
-    armR.rotation.z = -.22;
-
-    /* segmented tail curling around the base */
+    /* segmented tail: out to the right, curling up, always visible */
     const tailSegs: THREE.Mesh[] = [];
-    for (let i = 0; i < 9; i++) {
-      const seg = mesh(new THREE.SphereGeometry(.19 - i * .011, 16, 12), i % 3 === 2 ? copper : graphite);
+    for (let i = 0; i < 10; i++) {
+      const seg = mesh(new THREE.SphereGeometry(.145 - i * .007, 16, 12), i % 3 === 2 ? copper : graphiteSoft);
+      seg.scale.set(1, .88, 1);
       body.add(seg); tailSegs.push(seg);
     }
-    const tailTip = mesh(new THREE.SphereGeometry(.1, 14, 12), amberGlow);
+    const tailTip = mesh(new THREE.SphereGeometry(.085, 14, 12), amberGlow);
     body.add(tailTip);
+    const tailCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(.78, .3, -.28),
+      new THREE.Vector3(1.34, .16, .02),
+      new THREE.Vector3(1.68, .3, .42),
+      new THREE.Vector3(1.66, .72, .62),
+      new THREE.Vector3(1.38, 1.08, .58),
+      new THREE.Vector3(1.12, 1.24, .42),
+    ]);
 
-    /* head */
-    const head = new THREE.Group(); head.position.set(0, 2.62, .05); body.add(head);
-    const skull = mesh(new THREE.SphereGeometry(1.02, 36, 28), graphite, 0, 0, 0);
-    skull.scale.set(1.04, .94, .92); head.add(skull);
-    const face = mesh(new THREE.SphereGeometry(.9, 32, 24), cream, 0, -.08, .3);
-    face.scale.set(.94, .84, .72); head.add(face);
-    /* visor: dark glossy band the eyes live in */
-    const visor = mesh(new THREE.SphereGeometry(.78, 32, 24), dark, 0, .1, .52);
-    visor.scale.set(1.02, .52, .55); head.add(visor);
-    const visorRim = mesh(new THREE.TorusGeometry(.72, .035, 10, 48), copper, 0, .1, .78);
-    visorRim.scale.set(1.08, .58, 1); head.add(visorRim);
-    /* eyes: rounded amber capsules, pupils track cursor */
+    /* head: smaller rounded-rect shell, visor face, no muzzle */
+    const head = new THREE.Group(); head.position.set(0, 2.52, .02); body.add(head);
+    const skull = shell(1.42, 1.02, .94, .24, graphite, 0, 0, 0);
+    head.add(skull);
+    /* top service panel + seam + fasteners */
+    const topPanel = shell(.86, .1, .62, .05, graphiteSoft, 0, .52, -.02);
+    head.add(topPanel);
+    seamLine(head, 1.1, .018, 0, .34, .49);
+    [[-.6, .42], [.6, .42], [-.6, -.42], [.6, -.42]].forEach(([x, y]) => screw(head, x, y, .48));
+    /* cheek shells */
+    [-1, 1].forEach(s => {
+      const cheek = shell(.2, .62, .7, .08, graphiteSoft, s * .68, -.08, .05);
+      cheek.rotation.z = s * .06; head.add(cheek);
+      const vent = mesh(new THREE.BoxGeometry(.03, .3, .02), seam, s * .72, -.12, .42);
+      head.add(vent);
+      const cheekLight = mesh(new THREE.SphereGeometry(.04, 12, 10), tealGlow, s * .6, -.38, .46);
+      head.add(cheekLight);
+    });
+    /* visor: copper frame, dark glass, segmented LED eyes */
+    const visorFrame = shell(1.16, .5, .1, .16, copper, 0, .1, .44);
+    head.add(visorFrame);
+    const visor = shell(1.06, .42, .12, .14, dark, 0, .1, .47);
+    head.add(visor);
     const eyes: THREE.Group[] = [];
     [-1, 1].forEach(s => {
-      const eye = new THREE.Group(); eye.position.set(s * .34, .12, .92); head.add(eye);
-      const iris = mesh(new THREE.CapsuleGeometry(.085, .12, 6, 16), amberGlow);
-      eye.add(iris);
-      const pupil = mesh(new THREE.CapsuleGeometry(.038, .07, 6, 12), dark, 0, 0, .07);
-      eye.add(pupil);
+      const eye = new THREE.Group(); eye.position.set(s * .29, .12, .55); head.add(eye);
+      [-.11, 0, .11].forEach(dx => {
+        const segLed = shell(.085, .13, .04, .03, amberGlow, dx, 0, 0);
+        eye.add(segLed);
+      });
+      const brow = mesh(new THREE.BoxGeometry(.36, .03, .02), copper, 0, .14, .01);
+      eye.add(brow);
       eyes.push(eye);
     });
-    /* nose + mouth line */
-    const nose = mesh(new THREE.ConeGeometry(.09, .1, 3), copper, 0, -.3, .94);
-    nose.rotation.set(Math.PI / 2 + .5, 0, Math.PI); head.add(nose);
-    const mouth = mesh(new THREE.TorusGeometry(.13, .022, 8, 24, Math.PI), graphiteSoft, 0, -.38, .9);
-    mouth.rotation.z = Math.PI; head.add(mouth);
-    /* whisker sensors */
+    /* sensor strip under the visor: vents, no nose, no mouth */
+    [-.3, -.18, -.06, .06, .18, .3].forEach(x => seamLine(head, .07, .028, x, -.3, .5));
+    const chin = shell(.62, .12, .08, .05, graphiteSoft, 0, -.46, .4);
+    head.add(chin);
+    const chinLight = mesh(new THREE.BoxGeometry(.2, .03, .02), tealGlow, 0, -.46, .46);
+    head.add(chinLight);
+    /* whisker sensors: thin rods with lit tips */
     [-1, 1].forEach(s => {
-      [-.06, .05].forEach((dy, i) => {
-        const w = mesh(new THREE.CylinderGeometry(.012, .012, .62, 6), copper, s * .82, -.26 + dy, .72);
-        w.rotation.z = Math.PI / 2 + s * (i ? -.16 : .1);
-        w.rotation.y = -s * .35;
+      [-.05, .06].forEach((dy, i) => {
+        const w = mesh(new THREE.CylinderGeometry(.011, .011, .56, 6), copper, s * .92, -.24 + dy, .38);
+        w.rotation.z = Math.PI / 2 + s * (i ? -.13 : .08);
+        w.rotation.y = -s * .3;
         head.add(w);
+        const tip = mesh(new THREE.SphereGeometry(.032, 10, 8), i ? amberGlow : tealGlow,
+          s * 1.18, -.24 + dy + (i ? .07 : -.04), .3);
+        head.add(tip);
       });
-      const cheek = mesh(new THREE.SphereGeometry(.05, 12, 10), tealGlow, s * .68, -.34, .72);
-      head.add(cheek);
     });
-    /* ears: machined cones, copper inners, light tips */
+    /* ears: angular plates, copper inner, light tip */
     const ears: THREE.Group[] = [];
     [-1, 1].forEach(s => {
-      const ear = new THREE.Group(); ear.position.set(s * .62, .78, -.02); head.add(ear);
-      const outer = mesh(new THREE.ConeGeometry(.34, .78, 4), graphite, 0, .3, 0);
-      outer.scale.z = .55; outer.rotation.y = Math.PI / 4; ear.add(outer);
-      const inner = mesh(new THREE.ConeGeometry(.2, .52, 4), copper, 0, .24, .1);
-      inner.scale.z = .4; inner.rotation.y = Math.PI / 4; ear.add(inner);
-      const tip = mesh(new THREE.SphereGeometry(.055, 12, 10), s < 0 ? tealGlow : amberGlow, 0, .72, 0);
+      const ear = new THREE.Group(); ear.position.set(s * .48, .46, -.04); head.add(ear);
+      const outer = earPlate(.44, .58, .16, graphite, 0, 0, 0);
+      ear.add(outer);
+      const inner = earPlate(.26, .4, .05, copper, s * .02, .07, .1);
+      ear.add(inner);
+      const tip = mesh(new THREE.SphereGeometry(.045, 12, 10), s < 0 ? tealGlow : amberGlow, .035, .6, 0);
       ear.add(tip);
-      ear.rotation.z = -s * .18;
+      ear.rotation.z = -s * .14;
       ears.push(ear);
     });
     /* antenna between the ears */
-    const antenna = new THREE.Group(); antenna.position.set(0, .92, -.1); head.add(antenna);
-    antenna.add(mesh(new THREE.CylinderGeometry(.025, .035, .5, 8), copper, 0, .24, 0));
-    const antennaLight = mesh(new THREE.SphereGeometry(.085, 16, 12), rustGlow, 0, .54, 0);
+    const antenna = new THREE.Group(); antenna.position.set(0, .56, -.16); head.add(antenna);
+    antenna.add(mesh(new THREE.CylinderGeometry(.02, .03, .42, 8), copper, 0, .2, 0));
+    const antennaLight = mesh(new THREE.SphereGeometry(.07, 16, 12), rustGlow, 0, .46, 0);
     antenna.add(antennaLight);
 
-    /* orbit ring with ticks, tilted like a gyroscope */
-    const orbit = new THREE.Group(); orbit.position.y = .35; cat.add(orbit);
-    const ring = mesh(new THREE.TorusGeometry(2.55, .022, 8, 96), copper);
+    /* orbit ring behind the unit: never crosses ears or face */
+    const orbit = new THREE.Group(); orbit.position.set(0, .1, -1.25); cat.add(orbit);
+    const ring = mesh(new THREE.TorusGeometry(2.3, .02, 8, 96), copper);
     orbit.add(ring);
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2;
-      const tick = mesh(new THREE.BoxGeometry(.035, i % 6 === 0 ? .22 : .11, .035),
-        i % 6 === 0 ? amberGlow : graphiteSoft, Math.cos(a) * 2.55, Math.sin(a) * 2.55, 0);
+      const tick = mesh(new THREE.BoxGeometry(.032, i % 6 === 0 ? .2 : .1, .032),
+        i % 6 === 0 ? amberGlow : graphiteSoft, Math.cos(a) * 2.3, Math.sin(a) * 2.3, 0);
       tick.rotation.z = a + Math.PI / 2;
       orbit.add(tick);
     }
-    orbit.rotation.x = 1.18; orbit.rotation.y = -.25;
+    orbit.rotation.x = 1.22; orbit.rotation.y = -.2;
 
-    /* data chips floating at the shoulders */
+    /* data chips at the shoulders */
     const chips: THREE.Group[] = [];
-    [[-2.15, 1.5, .4, tealGlow], [2.2, 1.95, .2, amberGlow], [2.05, -.6, .7, rustGlow]].forEach(([x, y, z, m], i) => {
+    [[-2.05, 1.35, -.3, tealGlow], [2.08, 1.8, -.4, amberGlow]].forEach(([x, y, z, m], i) => {
       const chip = new THREE.Group(); chip.position.set(x as number, y as number, z as number);
-      const plate = mesh(new THREE.BoxGeometry(.62, .4, .06), graphiteSoft);
-      chip.add(plate);
-      const edgeGeo = new THREE.EdgesGeometry(plate.geometry);
-      const edgeMat = new THREE.LineBasicMaterial({ color: 0xe9dcc0, transparent: true, opacity: .5 });
-      disposables.push(edgeGeo, edgeMat);
-      chip.add(new THREE.LineSegments(edgeGeo, edgeMat));
-      [-.16, 0, .16].forEach((dx, j) => {
-        const dot = mesh(new THREE.SphereGeometry(.04, 10, 8), j === i % 3 ? (m as THREE.Material) : cream, dx, .08, .05);
-        chip.add(dot);
+      const plateM = shell(.56, .36, .06, .05, graphiteSoft);
+      chip.add(plateM);
+      [-.14, 0, .14].forEach((dx, j) => {
+        chip.add(mesh(new THREE.SphereGeometry(.035, 10, 8), j === i % 3 ? (m as THREE.Material) : shellLight, dx, .07, .06));
       });
-      const bar = mesh(new THREE.BoxGeometry(.4, .05, .02), m as THREE.Material, 0, -.1, .05);
-      chip.add(bar);
+      chip.add(mesh(new THREE.BoxGeometry(.36, .045, .02), m as THREE.Material, 0, -.09, .06));
       cat.add(chip); chips.push(chip);
     });
 
     /* faint dot field behind, like the blueprint underside */
     const dotPts: number[] = [];
-    for (let x = -4.4; x <= 4.4; x += .8) for (let y = -2.6; y <= 3; y += .8) dotPts.push(x, y, -2.6);
+    for (let x = -4.4; x <= 4.4; x += .8) for (let y = -2.6; y <= 3; y += .8) dotPts.push(x, y, -2.8);
     const dotGeo = new THREE.BufferGeometry();
     dotGeo.setAttribute("position", new THREE.Float32BufferAttribute(dotPts, 3));
-    const dotMat = new THREE.PointsMaterial({ color: 0xe9dcc0, size: .03, transparent: true, opacity: .28 });
+    const dotMat = new THREE.PointsMaterial({ color: 0xe9dcc0, size: .03, transparent: true, opacity: .26 });
     disposables.push(dotGeo, dotMat);
     scene.add(new THREE.Points(dotGeo, dotMat));
 
-    scene.add(new THREE.AmbientLight(0xf2e8d5, .75));
-    const key = new THREE.DirectionalLight(0xfff1da, 2.4); key.position.set(5, 7, 6); scene.add(key);
-    const rim = new THREE.PointLight(0x4fae9b, 16, 16); rim.position.set(-6, 3, 3); scene.add(rim);
-    const fill = new THREE.PointLight(0xc2542a, 10, 15); fill.position.set(6, -1, 4); scene.add(fill);
+    scene.add(new THREE.AmbientLight(0xf2e8d5, .8));
+    const key = new THREE.DirectionalLight(0xfff1da, 2.5); key.position.set(5, 7, 6); scene.add(key);
+    const rim = new THREE.PointLight(0x4fae9b, 15, 16); rim.position.set(-6, 3, 3); scene.add(rim);
+    const fill = new THREE.PointLight(0xc2542a, 9, 15); fill.position.set(6, -1, 4); scene.add(fill);
     const coreLight = new THREE.PointLight(0x4fae9b, 3, 4); scene.add(coreLight);
 
     let px = 0, py = 0, tx = 0, ty = 0, visible = true, raf = 0, pulse = 0, timer = 0;
+    const clamp = (v: number, a: number) => Math.max(-a, Math.min(a, v));
     const move = (e: PointerEvent) => {
       if (scrollY > innerHeight * .95) { tx = 0; ty = 0; return; }
-      tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2;
+      tx = clamp((e.clientX / innerWidth - .5) * 2, 1);
+      ty = clamp((e.clientY / innerHeight - .5) * 2, 1);
     };
     addEventListener("pointermove", move, { passive: true });
     const onPulse = () => { pulse = 1; };
@@ -247,52 +334,60 @@ export default function HeroCanvas({ wave }: { wave: number }) {
       px += (tx - px) * .07; py += (ty - py) * .07;
       const sp = Math.min(1, scrollY / Math.max(1, innerHeight));
       /* breathing + idle sway; scatter sink on scroll */
-      body.position.y = -1.98 + Math.sin(t * 1.5) * .035 - sp * .4;
-      body.rotation.y = px * .16 + Math.sin(t * .4) * .04;
-      cat.rotation.y = px * .22 + sp * .3;
-      cat.position.y = Math.sin(t * .9) * .05;
-      cat.scale.setScalar((innerWidth < 640 ? .86 : 1) * (1 + pulse * .03));
-      /* head + eyes follow the cursor */
-      head.rotation.y = px * .42;
-      head.rotation.x = py * .26 + Math.sin(t * 1.5) * .02;
-      head.rotation.z = px * -.06;
-      eyes.forEach(eye => { eye.position.x += ((eye === eyes[0] ? -.34 : .34) + px * .07 - eye.position.x) * .2;
-        eye.position.y += (.12 - py * .06 - eye.position.y) * .2; });
+      body.position.y = -1.9 + Math.sin(t * 1.5) * .03 - sp * .4;
+      body.rotation.y = px * .07 + Math.sin(t * .4) * .025;
+      cat.rotation.y = px * .1 + sp * .3;
+      cat.position.y = .16 + Math.sin(t * .9) * .04;
+      cat.scale.setScalar((innerWidth < 640 ? .94 : 1.02) * (1 + pulse * .025));
+      /* head + eyes follow the cursor, clamped mechanical */
+      head.rotation.y = clamp(px, 1) * .2;
+      head.rotation.x = clamp(py, 1) * .12 + Math.sin(t * 1.5) * .015;
+      head.rotation.z = px * -.03;
+      eyes.forEach((eye, i) => {
+        eye.position.x = (i === 0 ? -.29 : .29) + clamp(px, 1) * .035;
+        eye.position.y = .12 - clamp(py, 1) * .028;
+      });
       /* blink: brief scaleY dip every ~3.4s */
       const blinkPhase = t % 3.4;
-      const blink = blinkPhase > 3.22 ? Math.max(.08, Math.abs(blinkPhase - 3.31) / .09) : 1;
+      const blink = blinkPhase > 3.22 ? Math.max(.1, Math.abs(blinkPhase - 3.31) / .09) : 1;
       eyes.forEach(eye => { eye.scale.y = blink; });
-      /* ear flicks, alternating */
-      ears[0].rotation.z = .18 + Math.max(0, Math.sin(t * .7)) ** 12 * .3;
-      ears[1].rotation.z = -.18 - Math.max(0, Math.sin(t * .7 + 2.4)) ** 12 * .3;
-      antenna.rotation.z = Math.sin(t * 1.8) * .12 + px * -.15;
-      antennaLight.scale.setScalar(1 + Math.sin(t * 3.2) * .25 + pulse * .8);
+      /* ear flicks, alternating, small */
+      ears[0].rotation.z = .14 + Math.max(0, Math.sin(t * .7)) ** 12 * .18;
+      ears[1].rotation.z = -.14 - Math.max(0, Math.sin(t * .7 + 2.4)) ** 12 * .18;
+      antenna.rotation.z = Math.sin(t * 1.8) * .09 + px * -.1;
+      antennaLight.scale.setScalar(1 + Math.sin(t * 3.2) * .22 + pulse * .8);
       /* core heartbeat */
-      const beat = 1 + Math.sin(t * 2.6) * .09 + pulse * .45;
-      core.scale.set(beat, beat, .55 * beat);
-      coreLight.position.set(0, -.75, 1.6);
+      const beat = 1 + Math.sin(t * 2.6) * .07 + pulse * .4;
+      core.scale.set(beat, beat, 1);
+      coreLight.position.set(0, -.7, 1.6);
       coreLight.intensity = 2.4 + Math.sin(t * 2.6) * .8 + pulse * 5;
-      /* tail: segmented curl, tip swaying */
+      /* tail: segmented curve to the right, tip swaying */
       tailSegs.forEach((seg, i) => {
-        const a = .5 + i * .34 + Math.sin(t * 1.6 - i * .55) * .05;
-        seg.position.set(Math.sin(a) * 1.28, .16 + Math.max(0, i - 5) * .16 + Math.sin(t * 2 - i * .6) * .03, Math.cos(a) * .95 + .35);
+        const p = tailCurve.getPoint(i / (tailSegs.length - 1));
+        seg.position.set(
+          p.x + Math.sin(t * 1.7 - i * .55) * .035 * (i / tailSegs.length),
+          p.y + Math.sin(t * 2.1 - i * .6) * .03 * (i / tailSegs.length),
+          p.z);
       });
-      const tipA = .5 + 9 * .34 + Math.sin(t * 1.6 - 9 * .55) * .07;
-      tailTip.position.set(Math.sin(tipA) * 1.28, .16 + 4 * .16 + Math.sin(t * 2.4) * .07, Math.cos(tipA) * .95 + .35);
-      /* wave: right arm up and swinging for ~1.6s after a click */
+      const tipP = tailCurve.getPoint(1);
+      tailTip.position.set(tipP.x + Math.sin(t * 2.2) * .07, tipP.y + .1 + Math.sin(t * 2.6) * .05, tipP.z);
+      /* wave: right paw raised high, held and swinging ~2.6s */
       const sinceWave = performance.now() / 1000 - waveAt.current;
-      const waveK = sinceWave < 1.7 ? Math.sin(Math.min(1, sinceWave / 1.7) * Math.PI) : 0;
-      armR.rotation.z = -.22 - waveK * 2.25 + (waveK > 0 ? Math.sin(sinceWave * 11) * .38 * waveK : 0);
-      armR.rotation.x = -waveK * .3;
-      armL.rotation.z = .22 + Math.sin(t * 1.5) * .05;
-      head.rotation.z += waveK * Math.sin(sinceWave * 5.5) * .08;
-      /* orbit + chips drift */
-      orbit.rotation.z = t * .16;
-      orbit.rotation.x = 1.18 + Math.sin(t * .5) * .07 + py * .08;
+      const raise = sinceWave < .35 ? sinceWave / .35
+        : sinceWave < 2.05 ? 1
+        : sinceWave < 2.6 ? 1 - (sinceWave - 2.05) / .55 : 0;
+      const waveK = raise * raise * (3 - 2 * raise);
+      armR.rotation.z = .3 + waveK * 2.05 + (waveK > .05 ? Math.sin(sinceWave * 9) * .3 * waveK : 0);
+      armR.rotation.x = -waveK * .18;
+      armL.rotation.z = -.3 + Math.sin(t * 1.5) * .04;
+      head.rotation.z += waveK * Math.sin(sinceWave * 4.5) * .05;
+      /* orbit + chips drift, ring stays behind */
+      orbit.rotation.z = t * .14;
+      orbit.rotation.x = 1.22 + Math.sin(t * .5) * .05;
       chips.forEach((chip, i) => {
-        chip.position.y += Math.sin(t * 1.1 + i * 2.1) * .0016;
-        chip.rotation.y = px * .3 + Math.sin(t * .6 + i) * .14;
-        chip.rotation.x = py * .18;
+        chip.position.y += Math.sin(t * 1.1 + i * 2.1) * .0014;
+        chip.rotation.y = px * .22 + Math.sin(t * .6 + i) * .12;
+        chip.rotation.x = py * .12;
       });
       rim.position.set(-6 + px * 3, 3 - py * 2, 3);
       pulse *= .94;

@@ -61,6 +61,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [welcome, setWelcome] = useState(false);
   const [lifting, setLifting] = useState(false);
   const [intro, setIntro] = useState(0);
+  const [introFade, setIntroFade] = useState(false);
+  const [stackFade, setStackFade] = useState(false);
   const [catIdx, setCatIdx] = useState(0);
   const [catJump, setCatJump] = useState(0);
   const [music, setMusic] = useState(false);
@@ -127,8 +129,16 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, [welcome, skipWelcome]);
 
   useEffect(() => { const f = () => setClock(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date())); f(); const i = setInterval(f, 1000); return () => clearInterval(i); }, []);
-  useEffect(() => { if (reducedMotion) return; const i = setInterval(() => setIntro(v => (v + 1) % INTRO.length), 3000); return () => clearInterval(i); }, [reducedMotion]);
-  useEffect(() => { if (reducedMotion) return; const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 1500); return () => clearInterval(i); }, [reducedMotion]);
+  /* sequential fades: old line fully out before the next appears,
+     so rotating text never ghosts over itself */
+  useEffect(() => { if (reducedMotion) return; let t: ReturnType<typeof setTimeout>;
+    const i = setInterval(() => { setIntroFade(true);
+      t = setTimeout(() => { setIntro(v => (v + 1) % INTRO.length); setIntroFade(false); }, 280); }, 3000);
+    return () => { clearInterval(i); clearTimeout(t); }; }, [reducedMotion]);
+  useEffect(() => { if (reducedMotion) return; let t: ReturnType<typeof setTimeout>;
+    const i = setInterval(() => { setStackFade(true);
+      t = setTimeout(() => { setStackIdx(v => (v + 1) % STACK.length); setStackFade(false); }, 280); }, 1800);
+    return () => { clearInterval(i); clearTimeout(t); }; }, [reducedMotion]);
   /* cat speaks on its own too, pausing while hovered/focused so a line can be read */
   useEffect(() => { if (reducedMotion) return;
     const i = setInterval(() => { if (!catHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
@@ -361,7 +371,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       )}
 
       <header className={`h-top ${scrolled || pastHero ? "capsule" : ""} ${pastHero ? "gone" : ""}`} aria-hidden={pastHero} inert={pastHero}>
-        <button className="h-logo" title="GS — click to spin" onClick={() => setSpin(s => s + 360)}>
+        <button className="h-logo" title="GS — home" aria-label="GS — back to the top"
+          onClick={e => { setSpin(s => s + 360); e.currentTarget.blur();
+            scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" }); }}>
           <span style={{ transform: `rotate(${spin}deg)` }}>GS<i>.</i></span>
         </button>
         <nav className="h-nav" aria-label="sections">
@@ -382,7 +394,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <section className="rc-hero" ref={heroRef} aria-label="Introduction">
           {/* underside: blueprint/circuit layer revealed under the cursor */}
           <div className="rc-under" aria-hidden>
-            <span className="rc-under-tag" style={{ left: "6%", top: "16%" }}>// world_02 · the engineer</span>
+            <span className="rc-under-tag" style={{ left: "6%", top: "10.5%" }}>// world_02 · the engineer</span>
             <span className="rc-under-tag" style={{ left: "38%", top: "78%" }}>db → api → interface → motion</span>
             <span className="rc-under-tag" style={{ right: "7%", top: "14%" }}>unit GS-01 · online</span>
             <span className="rc-under-tag" style={{ right: "10%", bottom: "18%" }}>x: cursor · y: cursor · reveal: on</span>
@@ -401,7 +413,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 <span className="rc-line">{name("GURKAMALPREET", 0)}</span>
                 <span className="rc-line rc-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
               </h1>
-              <p className="rc-role">Software engineer <span>—</span> <b key={intro}>{INTRO[intro]}</b></p>
+              <p className="rc-role">Software engineer <span>—</span> <b className={introFade ? "rc-fading" : ""}>{INTRO[intro]}</b></p>
               <p className="rc-bio">B.E. CSE in Cloud Computing, class of 2026. I take products from
                 database to interface and put them live — then keep them running.</p>
               <div className="rc-ctas">
@@ -423,7 +435,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 onPointerLeave={() => { catHover.current = false; }}
                 onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}
                 onClick={() => { setWave(v => v + 1); dispatchEvent(new Event("gs-pulse"));
-                  setCatSay(""); setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
+                  say("Unit GS-01 reporting. Paw raised, systems friendly.");
+                  setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
                 <HeroCanvas wave={wave} />
               </button>
               <p className="rc-say" key={catSay || catIdx} aria-live="polite">
@@ -448,9 +461,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <div><dt>2026</dt><dd>B.E. CSE · cloud</dd></div>
               <div><dt>03</dt><dd>worlds in this site</dd></div>
             </dl>
-            <button className="rc-stack" title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>
-              <small>working with</small><b key={stackIdx}>{STACK[stackIdx]}</b>
-              <span>{STACK.join(" · ")}</span>
+            <button className="rc-stack" title="next tool" onClick={() => { if (stackFade) return; setStackFade(true);
+              setTimeout(() => { setStackIdx(v => (v + 1) % STACK.length); setStackFade(false); }, 280); }}>
+              <small>working with</small><b className={stackFade ? "rc-fading" : ""}>{STACK[stackIdx]}</b>
+              <span>{STACK.filter((_, i) => i !== stackIdx).join(" · ")}</span>
             </button>
           </div>
         </section>
