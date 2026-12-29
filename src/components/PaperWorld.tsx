@@ -198,6 +198,7 @@ export default function PaperWorld() {
   const [histIdx, setHistIdx] = useState(-1);
   const [activeChapter, setActiveChapter] = useState(0);
   const [projS, setProjS] = useState(0);
+  const [projPin, setProjPin] = useState<"before" | "fixed" | "after">("before");
   const projRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
@@ -280,6 +281,12 @@ export default function PaperWorld() {
         const maxS = Math.max(0, (r.height - innerHeight) / innerHeight);
         const s = Math.min(maxS, Math.max(0, -r.top / innerHeight));
         setProjS(prev => Math.abs(prev - s) > .0015 ? s : prev);
+        /* deterministic pin: sticky settled ~110px high in testing
+           (header clipped, dead strip below), so the stage is fixed
+           at exact top:0 while the section crosses the viewport and
+           parked at the section top/bottom outside that range */
+        const pin = r.top > 0 ? "before" : r.bottom <= innerHeight ? "after" : "fixed";
+        setProjPin(prev => prev === pin ? prev : pin);
       }
       /* About-end entrance: scrubbed only while the zone itself is
          arriving (top from just below the fold to the upper viewport),
@@ -863,7 +870,7 @@ export default function PaperWorld() {
             scrollTo({ top: top + (PROJ_INTRO + i * PROJ_BEAT + PROJ_BEAT * .8) * innerHeight, behavior: "smooth" }); };
           const chipNames = ["React", "TypeScript", "Next.js", "Node.js", "PostgreSQL", "Supabase", "Three.js", "GitHub"];
           return (
-          <div className="pj-pin" onPointerMove={e => {
+          <div className={`pj-pin${projPin === "fixed" ? " pj-fixed" : projPin === "after" ? " pj-after" : ""}`} onPointerMove={e => {
               const r = e.currentTarget.getBoundingClientRect();
               e.currentTarget.style.setProperty("--px", (((e.clientX - r.left) / r.width - .5) * 2).toFixed(3));
               e.currentTarget.style.setProperty("--py", (((e.clientY - r.top) / r.height - .5) * 2).toFixed(3));

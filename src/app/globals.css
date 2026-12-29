@@ -5488,3 +5488,21 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
  .pj-card{height:540px}}
 @media(prefers-reduced-motion:reduce){.pj-flight,.pj-outro{display:none}
  .paperworld .pw-projects{height:auto}}
+
+/* ===== Projects pin offset fix =====
+   Sticky settled ~110px too high after scroll steps (header/counter
+   clipped at top, 170-190px dead strip below, outro included).
+   The stage is now JS-pinned: absolute at the section top before,
+   fixed at exact viewport top:0 while crossing, parked at the
+   section bottom after — no offset at any pause. */
+.paperworld .pw-projects{position:relative}
+.pj-pin{position:absolute;top:0;left:0;right:0;height:100dvh;max-height:100dvh}
+.pj-pin.pj-fixed{position:fixed;top:0;left:0;right:0;z-index:6}
+.pj-pin.pj-after{top:auto;bottom:0}
+/* Retro handover: no brown strip above the pixel banner, content
+   starts right under it */
+.retroworld{margin-top:0;padding-top:86px}
+@media(max-width:900px){
+ .pj-pin,.pj-pin.pj-fixed,.pj-pin.pj-after{position:static;height:auto;max-height:none}}
+@media(prefers-reduced-motion:reduce){
+ .pj-pin,.pj-pin.pj-fixed,.pj-pin.pj-after{position:static;height:auto;max-height:none}}
