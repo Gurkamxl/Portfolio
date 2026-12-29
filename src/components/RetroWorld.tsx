@@ -3,19 +3,30 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
-type GameId = "maze" | "snake" | "brick" | "memory";
+type GameId = "maze" | "snake" | "brick" | "memory" | "block" | "pong";
 const GAMES: { id: GameId; n: string; title: string; line: string; keys: string }[] = [
   { id: "maze", n: "01", title: "Maze Chomper", line: "Eat every pellet. One ghost, no mercy, original maze.", keys: "arrows / WASD · d-pad on touch" },
   { id: "snake", n: "02", title: "Snake", line: "The classic. Longer every bite, faster every few.", keys: "arrows / WASD · d-pad on touch" },
   { id: "brick", n: "03", title: "Brick Breaker", line: "Paddle, ball, wall of bricks. Clear the wall.", keys: "← → or move pointer on the screen" },
   { id: "memory", n: "04", title: "House Memory", line: "Six pairs, face down. Fewest moves wins.", keys: "click / tap / Enter on a card" },
+  { id: "block", n: "05", title: "Block Stack", line: "Stack the build. Clear lines, ship the release.", keys: "← → move · ↑ rotate · ↓ drop" },
+  { id: "pong", n: "06", title: "Neon Pong", line: "You versus the house cat. First to five takes the coin.", keys: "↑ ↓ or move pointer on the screen" },
 ];
+const TOUCH: Record<GameId, string> = {
+  maze: "level: ~/world-03/maze · pellets are GS coins",
+  snake: "tool: the terminal cursor, grown ambitious",
+  brick: "project: every brick is a feature shipped",
+  memory: "pairs: GS · { } · cloud · star · heart · gear",
+  block: "stack: frontend, backend, data, cloud — in order",
+  pong: "opponent: the cat. It has home advantage.",
+};
 const CAT = [
   "World three. I am pixel now. It suits me.",
   "Insert coin. Or don't — credits are free here.",
   "High scores save on this device. Beat your own ghost.",
   "The maze ghost has one job. Respect the hustle.",
   "Plus Ultra — clear a cabinet, then contact below.",
+  "Six cabinets. Zero quarters required. House rules.",
   "I'll be back. For the high score.",
 ];
 const MAZE = [
@@ -42,11 +53,65 @@ const DIRS: Record<string, [number, number]> = {
 function loadHi(id: GameId) { try { return Number(localStorage.getItem(`gs-hi-${id}`) || 0); } catch { return 0; } }
 function saveHi(id: GameId, v: number) { try { if (v > loadHi(id)) localStorage.setItem(`gs-hi-${id}`, String(v)); } catch {} }
 
+const SHAPES = [
+  [[1,1,1,1]], [[1,1],[1,1]], [[0,1,0],[1,1,1]], [[0,1,1],[1,1,0]],
+  [[1,1,0],[0,1,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
+];
+function spawnBlock(s: any) {
+  const kind = Math.floor(Math.random() * SHAPES.length);
+  s.piece = { shape: SHAPES[kind].map(r => [...r]), x: 3, y: 0, kind: kind + 1 };
+  return !blockHit(s, s.piece.shape, s.piece.x, s.piece.y);
+}
+function blockHit(s: any, shape: number[][], px: number, py: number) {
+  return shape.some((row, dy) => row.some((v, dx) => v && (
+    px + dx < 0 || px + dx >= 10 || py + dy >= 20 || (py + dy >= 0 && s.board[py + dy][px + dx]))));
+}
+const POSTERS: { kind: string; title: string; sub: string; line: string; bg: string; fg: string }[] = [
+  { kind: "anime", title: "NEKO RONIN", sub: "anime · original", line: "“A cat with a sword and a deadline.”", bg: "#2b2350", fg: "#fabd2f" },
+  { kind: "mecha", title: "STEEL SAMURAI", sub: "mecha · original", line: "“Giant robot. Bigger compile times.”", bg: "#14202e", fg: "#83a598" },
+  { kind: "space", title: "LAST ORBIT", sub: "sci-fi film · original", line: "“Deploy on Friday. In space. Alone.”", bg: "#101826", fg: "#f2e8d5" },
+  { kind: "noir", title: "MIDNIGHT DEBUG", sub: "noir film · original", line: "“The bug was inside the house all along.”", bg: "#1c1a17", fg: "#e8a33d" },
+  { kind: "car", title: "V12 DREAMS", sub: "supercar poster", line: "“Horsepower is just uptime with noise.”", bg: "#2e1414", fg: "#fb4934" },
+  { kind: "bike", title: "APEX RIDER", sub: "superbike poster", line: "“Lean into the corner. Ship the corner.”", bg: "#12241c", fg: "#b8bb26" },
+  { kind: "sneaker", title: "AIR GS-01", sub: "sneaker drop", line: "“Limited edition. Unlimited stand-ups.”", bg: "#f2e8d5", fg: "#a03d1c" },
+  { kind: "watch", title: "CHRONO 03", sub: "watch poster", line: "“Time is the only non-renewable resource.”", bg: "#191919", fg: "#fabd2f" },
+  { kind: "setup", title: "BATTLE STATION", sub: "gaming setup", line: "“Three monitors. One honest keyboard.”", bg: "#16122b", fg: "#d3869b" },
+  { kind: "music", title: "VINYL CLUB", sub: "music poster", line: "“Side A: focus. Side B: ship.”", bg: "#26162b", fg: "#fe8019" },
+  { kind: "fashion", title: "STREET TAILOR", sub: "fashion poster", line: "“Clean fit. Cleaner code.”", bg: "#e8dcc2", fg: "#2b2350" },
+  { kind: "pinup", title: "GOLDEN HOUR", sub: "pin-up study · tasteful", line: "“Classic poster art, kept classy.”", bg: "#3a1f2b", fg: "#f2c14e" },
+  { kind: "neon", title: "GS NEON", sub: "neon sign", line: "“Open late. Building later.”", bg: "#0d1420", fg: "#8ec07c" },
+  { kind: "figure", title: "COLLECTOR No.03", sub: "collectible figure", line: "“Mint in box. Like production, untouched.”", bg: "#20242e", fg: "#83a598" },
+  { kind: "skate", title: "DECK CHECK", sub: "skate poster", line: "“Fall seven times, deploy the eighth.”", bg: "#2b1d10", fg: "#fe8019" },
+  { kind: "cat", title: "PIXEL CAT", sub: "house mascot", line: "“The real senior engineer.”", bg: "#1a1428", fg: "#f2e8d5" },
+];
+function PosterArt({ kind, fg }: { kind: string; fg: string }) {
+  const c = fg;
+  return (
+    <svg viewBox="0 0 200 240" className="r-poster-art" aria-hidden>
+      {kind === "anime" && <><circle cx="100" cy="86" r="52" fill={c} opacity=".9"/><path d="M58 62 L44 18 L84 44 M142 62 L156 18 L116 44" fill={c}/><circle cx="82" cy="84" r="6" fill="#14101f"/><circle cx="118" cy="84" r="6" fill="#14101f"/><path d="M88 108 Q100 116 112 108" stroke="#14101f" strokeWidth="5" fill="none"/><path d="M30 210 L170 150" stroke={c} strokeWidth="7"/><path d="M150 138 L178 128 L164 158 Z" fill={c}/></>}
+      {kind === "mecha" && <><rect x="62" y="34" width="76" height="62" fill="none" stroke={c} strokeWidth="7"/><path d="M100 34 L100 12 M62 52 L30 34 M138 52 L170 34" stroke={c} strokeWidth="7"/><circle cx="84" cy="66" r="7" fill={c}/><circle cx="116" cy="66" r="7" fill={c}/><path d="M52 210 L76 110 L124 110 L148 210 M76 150 L124 150" stroke={c} strokeWidth="9" fill="none"/></>}
+      {kind === "space" && <><circle cx="100" cy="104" r="46" fill="none" stroke={c} strokeWidth="6"/><ellipse cx="100" cy="104" rx="86" ry="24" fill="none" stroke={c} strokeWidth="5" transform="rotate(-16 100 104)"/><circle cx="42" cy="44" r="4" fill={c}/><circle cx="164" cy="58" r="5" fill={c}/><circle cx="150" cy="186" r="4" fill={c}/><path d="M70 196 L100 168 L130 196" stroke={c} strokeWidth="6" fill="none"/></>}
+      {kind === "noir" && <><circle cx="100" cy="78" r="34" fill={c}/><path d="M38 92 L162 92 L146 70 L54 70 Z" fill="#14101f"/><path d="M56 210 L76 124 L124 124 L144 210" fill={c} opacity=".85"/><path d="M100 124 L92 168 L100 196 L108 168 Z" fill="#14101f"/></>}
+      {kind === "car" && <><path d="M18 158 Q34 122 78 112 L112 84 Q150 78 168 112 Q188 122 186 158 L172 158 A20 20 0 0 0 132 158 L76 158 A20 20 0 0 0 36 158 Z" fill={c}/><circle cx="56" cy="160" r="17" fill="#14101f" stroke={c} strokeWidth="5"/><circle cx="152" cy="160" r="17" fill="#14101f" stroke={c} strokeWidth="5"/><path d="M84 112 L110 90 L138 112 Z" fill="#14101f" opacity=".65"/><path d="M14 196 L186 196" stroke={c} strokeWidth="5"/></>}
+      {kind === "bike" && <><circle cx="52" cy="168" r="30" fill="none" stroke={c} strokeWidth="8"/><circle cx="154" cy="168" r="30" fill="none" stroke={c} strokeWidth="8"/><path d="M52 168 L92 104 L128 104 L154 168 M92 104 L76 168 M128 104 L142 82 L164 82" stroke={c} strokeWidth="9" fill="none"/><path d="M70 92 L112 92" stroke={c} strokeWidth="10"/></>}
+      {kind === "sneaker" && <><path d="M22 158 L74 158 L118 104 Q138 92 152 112 L182 138 Q190 158 176 164 L28 172 Q16 168 22 158Z" fill={c}/><path d="M22 176 L184 176" stroke={c} strokeWidth="9"/><path d="M96 126 L118 140 M110 112 L132 126" stroke="#f2e8d5" strokeWidth="6"/></>}
+      {kind === "watch" && <><rect x="84" y="8" width="32" height="224" fill={c} opacity=".35"/><circle cx="100" cy="120" r="62" fill="#14101f" stroke={c} strokeWidth="8"/><path d="M100 120 L100 82 M100 120 L128 134" stroke={c} strokeWidth="7"/><circle cx="100" cy="120" r="7" fill={c}/>{[0,90,180,270].map(a=><circle key={a} cx={100+48*Math.sin(a*Math.PI/180)} cy={120-48*Math.cos(a*Math.PI/180)} r="4" fill={c}/>)}</>}
+      {kind === "setup" && <><rect x="22" y="52" width="70" height="48" fill="none" stroke={c} strokeWidth="6"/><rect x="108" y="52" width="70" height="48" fill="none" stroke={c} strokeWidth="6"/><rect x="62" y="112" width="76" height="52" fill="none" stroke={c} strokeWidth="6"/><path d="M34 196 L166 196 M48 210 L152 210" stroke={c} strokeWidth="7"/><circle cx="100" cy="138" r="12" fill={c}/></>}
+      {kind === "music" && <><circle cx="100" cy="116" r="76" fill="#14101f" stroke={c} strokeWidth="6"/><circle cx="100" cy="116" r="52" fill="none" stroke={c} strokeWidth="3" opacity=".6"/><circle cx="100" cy="116" r="26" fill={c}/><circle cx="100" cy="116" r="6" fill="#14101f"/><path d="M152 30 L178 96" stroke={c} strokeWidth="7"/></>}
+      {kind === "fashion" && <><path d="M72 34 L100 58 L128 34 L150 66 L128 82 L128 206 L72 206 L72 82 L50 66 Z" fill={c}/><path d="M100 58 L100 206" stroke="#e8dcc2" strokeWidth="5"/><circle cx="100" cy="96" r="5" fill="#e8dcc2"/><circle cx="100" cy="126" r="5" fill="#e8dcc2"/></>}
+      {kind === "pinup" && <><circle cx="100" cy="112" r="82" fill={c} opacity=".22"/><circle cx="100" cy="52" r="20" fill={c}/><path d="M84 44 Q100 22 118 42 Q128 66 112 76 Q126 96 118 122 L136 188 Q100 206 64 188 L84 122 Q74 94 88 76 Q72 64 84 44Z" fill={c}/><path d="M64 188 Q100 172 136 188 L142 206 Q100 222 58 206Z" fill="#14101f" opacity=".35"/></>}
+      {kind === "neon" && <><rect x="24" y="44" width="152" height="152" fill="none" stroke={c} strokeWidth="5"/><text x="100" y="128" textAnchor="middle" fontSize="58" fontWeight="900" fill="none" stroke={c} strokeWidth="2">GS</text><path d="M44 164 L156 164" stroke={c} strokeWidth="4"/></>}
+      {kind === "figure" && <><rect x="48" y="24" width="104" height="192" fill="none" stroke={c} strokeWidth="6"/><circle cx="100" cy="78" r="26" fill={c}/><path d="M66 196 L82 116 L118 116 L134 196 M82 142 L118 142" stroke={c} strokeWidth="10" fill="none"/><path d="M48 44 L152 44" stroke={c} strokeWidth="4"/></>}
+      {kind === "skate" && <><path d="M24 150 Q100 178 176 150 L176 166 Q100 194 24 166Z" fill={c}/><circle cx="62" cy="186" r="12" fill="#14101f" stroke={c} strokeWidth="5"/><circle cx="140" cy="186" r="12" fill="#14101f" stroke={c} strokeWidth="5"/><path d="M52 118 L148 84" stroke={c} strokeWidth="7"/><circle cx="100" cy="72" r="16" fill={c}/></>}
+      {kind === "cat" && <><path d="M52 78 L40 30 L84 58 M148 78 L160 30 L116 58" fill={c}/><circle cx="100" cy="112" r="62" fill={c}/><circle cx="78" cy="106" r="7" fill="#14101f"/><circle cx="122" cy="106" r="7" fill="#14101f"/><path d="M88 134 Q100 142 112 134 M30 122 L64 128 M170 122 L136 128" stroke="#14101f" strokeWidth="5" fill="none"/></>}
+    </svg>
+  );
+}
 export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const [game, setGame] = useState<GameId>("maze");
   const [playing, setPlaying] = useState(false);
   const [score, setScore] = useState(0);
-  const [hi, setHi] = useState<Record<GameId, number>>({ maze: 0, snake: 0, brick: 0, memory: 0 });
+  const [hi, setHi] = useState<Record<GameId, number>>({ maze: 0, snake: 0, brick: 0, memory: 0, block: 0, pong: 0 });
   const [lives, setLives] = useState(3);
   const [status, setStatus] = useState("press start — or just press an arrow key");
   const [catIdx, setCatIdx] = useState(0);
@@ -54,6 +119,11 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const [music, setMusic] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const [lifting, setLifting] = useState(false);
+  const [inside, setInside] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const [poster, setPoster] = useState<number | null>(null);
+  const arcadeRef = useRef<HTMLDivElement>(null);
+  const gateTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [toast, setToast] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rootRef = useRef<HTMLElement>(null);
@@ -61,32 +131,50 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const dirRef = useRef<[number, number]>([1, 0]);
   const wantRef = useRef<[number, number]>([1, 0]);
   const paddleRef = useRef(0.5);
+  const pongYRef = useRef(0.5);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; timer: ReturnType<typeof setInterval> } | null>(null);
   const konamiAt = useRef(0);
+  const stopMusicRef = useRef<(() => void) | null>(null);
   /* memory */
   const [cards, setCards] = useState<{ sym: string; open: boolean; done: boolean }[]>([]);
   const [picked, setPicked] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
 
-  useEffect(() => { setHi({ maze: loadHi("maze"), snake: loadHi("snake"), brick: loadHi("brick"), memory: loadHi("memory") }); }, []);
+  useEffect(() => { setHi({ maze: loadHi("maze"), snake: loadHi("snake"), brick: loadHi("brick"), memory: loadHi("memory"), block: loadHi("block"), pong: loadHi("pong") }); }, []);
 
-  /* retro welcome shutter, first time the world scrolls into view */
+  /* optional world: gate first, arcade only renders after entering.
+     Scrolling past the gate lands on Contact — that is the skip. */
+  const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const enterArcade = () => {
+    if (entering) return;
+    setCredits(c => c + 1);
+    if (inside) { arcadeRef.current?.scrollIntoView({ behavior: "smooth" }); return; }
+    setEntering(true);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    gateTimers.current.push(setTimeout(() => {
+      setInside(true); setEntering(false);
+      requestAnimationFrame(() => arcadeRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }));
+      if (!reduced) {
+        setWelcome(true);
+        gateTimers.current.push(setTimeout(() => setLifting(true), 1500));
+        gateTimers.current.push(setTimeout(() => { setWelcome(false); setLifting(false); }, 2200));
+      }
+    }, reduced ? 60 : 1050));
+  };
+  const skipArcade = () => { setPlaying(false); stopMusicRef.current?.(); scrollToId("contact"); };
+  const exitArcade = () => { setPlaying(false); stopMusicRef.current?.(); scrollToId("contact"); };
+  const backToGate = () => { setPlaying(false); stopMusicRef.current?.(); setInside(false); requestAnimationFrame(() => scrollToId("retro")); };
+  const skipWelcome = () => { setLifting(true); setTimeout(() => { setWelcome(false); setLifting(false); }, 520); };
+  useEffect(() => () => gateTimers.current.forEach(clearTimeout), []);
+  useEffect(() => { if (new URLSearchParams(location.search).has("arcade")) setInside(true); }, []);
   useEffect(() => {
-    const el = rootRef.current; if (!el) return;
-    let seen = false; try { seen = localStorage.getItem("gs-welcome-retro") === "1"; } catch {}
-    const force = new URLSearchParams(location.search).has("welcome");
-    if (seen && !force) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const io = new IntersectionObserver(es => {
-      if (!es[0].isIntersecting) return; io.disconnect();
-      setWelcome(true);
-      timers.push(setTimeout(() => setLifting(true), 2300));
-      timers.push(setTimeout(() => { setWelcome(false); setLifting(false); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} }, 3100));
-    }, { threshold: 0, rootMargin: "0px 0px -62% 0px" });
-    io.observe(el); return () => { io.disconnect(); timers.forEach(clearTimeout); };
-  }, []);
-  const skipWelcome = () => { setLifting(true); try { localStorage.setItem("gs-welcome-retro", "1"); } catch {} setTimeout(() => { setWelcome(false); setLifting(false); }, 520); };
+    if (poster === null) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setPoster(null);
+      if (e.key === "ArrowRight") setPoster(v => v === null ? v : (v + 1) % POSTERS.length);
+      if (e.key === "ArrowLeft") setPoster(v => v === null ? v : (v - 1 + POSTERS.length) % POSTERS.length); };
+    addEventListener("keydown", k); return () => removeEventListener("keydown", k);
+  }, [poster]);
 
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 3200); };
   const bumpHi = useCallback((id: GameId, v: number) => {
@@ -109,10 +197,19 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     paddleRef.current = 0.5;
   }, []);
   const initMemory = useCallback(() => {
-    const syms = ["◆", "▲", "●", "■", "★", "♥"];
+    const syms = ["GS", "{ }", "☁", "★", "♥", "⚙"];
     const deck = [...syms, ...syms].map(sym => ({ sym, open: false, done: false }));
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     setCards(deck); setPicked([]); setMoves(0);
+  }, []);
+
+  const initBlock = useCallback(() => {
+    stateRef.current = { board: Array.from({ length: 20 }, () => Array(10).fill(0)), piece: null, lines: 0 };
+    spawnBlock(stateRef.current);
+  }, []);
+  const initPong = useCallback(() => {
+    stateRef.current = { bx: 240, by: 200, vx: 3.4, vy: 2.2, ai: 0.5, mine: 0, theirs: 0 };
+    pongYRef.current = 0.5;
   }, []);
 
   const start = useCallback((g: GameId = game) => {
@@ -121,15 +218,21 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     if (g === "snake") { initSnake(); setStatus("eat, grow, do not bite yourself"); }
     if (g === "brick") { initBrick(); setStatus("clear the wall — do not drop the ball"); }
     if (g === "memory") { initMemory(); setStatus("find the six pairs"); }
-  }, [game, initMaze, initSnake, initBrick, initMemory]);
+    if (g === "block") { initBlock(); setStatus("stack clean — clear lines to ship"); }
+    if (g === "pong") { initPong(); setStatus("first to five — the cat is warmed up"); }
+  }, [game, initMaze, initSnake, initBrick, initMemory, initBlock, initPong]);
 
   const pickGame = (g: GameId) => { setGame(g); setPlaying(false); setScore(0); setLives(3); setStatus("press start — or just press an arrow key");
-    if (g === "maze") initMaze(); else if (g === "snake") initSnake(); else if (g === "brick") initBrick(); else initMemory(); };
+    if (g === "maze") initMaze(); else if (g === "snake") initSnake(); else if (g === "brick") initBrick();
+    else if (g === "block") initBlock(); else if (g === "pong") initPong(); else initMemory(); };
 
   /* ---- canvas games loop ---- */
   useEffect(() => {
     if (game === "memory") return;
-    if (!stateRef.current) { if (game === "maze") initMaze(); else if (game === "snake") initSnake(); else initBrick(); }
+    if (!stateRef.current || (game === "block" && !stateRef.current.board) || (game === "pong" && stateRef.current.mine === undefined)
+      || (game === "maze" && !stateRef.current.pellets) || (game === "snake" && !stateRef.current.body) || (game === "brick" && !stateRef.current.bricks)) {
+      if (game === "maze") initMaze(); else if (game === "snake") initSnake(); else if (game === "block") initBlock();
+      else if (game === "pong") initPong(); else initBrick(); }
     const cv = canvasRef.current; if (!cv) return;
     const ctx = cv.getContext("2d"); if (!ctx) return;
     let raf = 0, last = 0;
@@ -255,18 +358,88 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       }
     };
 
+    const BCOL = ["", "#83a598", "#fabd2f", "#d3869b", "#b8bb26", "#fb4934", "#fe8019", "#8ec07c"];
+    const drawBlock = () => {
+      const s = stateRef.current, W = cv.width, H = cv.height, cell = 19, ox = (W - cell * 10) / 2, oy = 8;
+      ctx.fillStyle = "#12101f"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(242,232,213,.35)"; ctx.strokeRect(ox - 3, oy - 3, cell * 10 + 6, cell * 20 + 6);
+      const cellDraw = (x: number, y: number, k: number) => { ctx.fillStyle = BCOL[k];
+        ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2);
+        ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, 4); };
+      s.board.forEach((row: number[], y: number) => row.forEach((k, x) => { if (k) cellDraw(x, y, k); }));
+      if (s.piece) s.piece.shape.forEach((row: number[], dy: number) => row.forEach((v, dx) => {
+        if (v && s.piece.y + dy >= 0) cellDraw(s.piece.x + dx, s.piece.y + dy, s.piece.kind); }));
+      ctx.fillStyle = "#8f81ad"; ctx.font = "11px monospace";
+      ctx.fillText(`lines ${s.lines}`, 18, 40); ctx.fillText("GS", W - 44, 40);
+      ctx.fillText("ship it", 18, H - 18);
+    };
+    const lockBlock = () => {
+      const s = stateRef.current, pc = s.piece;
+      pc.shape.forEach((row: number[], dy: number) => row.forEach((v, dx) => {
+        if (v && pc.y + dy >= 0) s.board[pc.y + dy][pc.x + dx] = pc.kind; }));
+      const kept = s.board.filter((row: number[]) => row.some(k => !k));
+      const cleared = 20 - kept.length;
+      while (kept.length < 20) kept.unshift(Array(10).fill(0));
+      s.board = kept; s.lines += cleared;
+      if (cleared) { const pts = [0, 100, 300, 500, 800][cleared];
+        setScore(v => { const n = v + pts; bumpHi("block", n); return n; });
+        setStatus(cleared >= 4 ? "four lines — release shipped. Plus Ultra." : `${cleared} line${cleared > 1 ? "s" : ""} cleared`); }
+      if (!spawnBlock(s)) { setPlaying(false); setStatus("game over — the stack reached production"); }
+    };
+    const stepBlock = () => { const s = stateRef.current; if (!s.piece) return;
+      if (!blockHit(s, s.piece.shape, s.piece.x, s.piece.y + 1)) s.piece.y++; else lockBlock(); };
+    const drawPong = () => {
+      const s = stateRef.current, W = cv.width, H = cv.height;
+      ctx.fillStyle = "#0d1420"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(142,192,124,.35)"; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#8ec07c"; ctx.font = "700 34px monospace"; ctx.textAlign = "center";
+      ctx.fillText(String(s.mine), W / 2 - 52, 48); ctx.fillText(String(s.theirs), W / 2 + 52, 48);
+      ctx.font = "10px monospace"; ctx.fillStyle = "#8f81ad";
+      ctx.fillText("YOU", W / 2 - 52, 66); ctx.fillText("CAT", W / 2 + 52, 66); ctx.textAlign = "left";
+      const ph = 74;
+      ctx.fillStyle = "#fabd2f"; ctx.fillRect(16, pongYRef.current * (H - ph), 10, ph);
+      ctx.fillStyle = "#d3869b"; ctx.fillRect(W - 26, s.ai * (H - ph), 10, ph);
+      ctx.fillStyle = "#f2e8d5"; ctx.beginPath(); ctx.arc(s.bx, s.by, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#14101f"; ctx.font = "700 8px monospace"; ctx.fillText("G", s.bx - 2.5, s.by + 3);
+    };
+    const stepPong = () => {
+      const s = stateRef.current, W = cv.width, H = cv.height, ph = 74;
+      s.bx += s.vx; s.by += s.vy;
+      if (s.by < 8 || s.by > H - 8) s.vy *= -1;
+      const aiTarget = Math.max(0, Math.min(1, (s.by - ph / 2) / (H - ph)));
+      s.ai += Math.max(-0.016, Math.min(0.016, aiTarget - s.ai));
+      const my = pongYRef.current * (H - ph), ay = s.ai * (H - ph);
+      if (s.vx < 0 && s.bx < 34 && s.bx > 18 && s.by > my - 6 && s.by < my + ph + 6) {
+        s.vx = Math.abs(s.vx) * 1.04; s.vy += ((s.by - (my + ph / 2)) / (ph / 2)) * 1.8; }
+      if (s.vx > 0 && s.bx > W - 34 && s.bx < W - 18 && s.by > ay - 6 && s.by < ay + ph + 6) {
+        s.vx = -Math.abs(s.vx) * 1.04; s.vy += ((s.by - (ay + ph / 2)) / (ph / 2)) * 1.8; }
+      s.vy = Math.max(-6, Math.min(6, s.vy));
+      if (s.bx < -10 || s.bx > W + 10) {
+        if (s.bx > W + 10) { s.mine++; setScore(v => { const n = v + 100; bumpHi("pong", n); return n; });
+          setStatus(s.mine >= 5 ? "you beat the cat. It demands a rematch." : `point to you — ${s.mine} : ${s.theirs}`); }
+        else { s.theirs++; setLives(Math.max(0, 5 - s.theirs));
+          setStatus(s.theirs >= 5 ? "game over — the cat keeps the coin" : `cat scores — ${s.mine} : ${s.theirs}`); }
+        if (s.mine >= 5 || s.theirs >= 5) { setPlaying(false); return; }
+        s.bx = W / 2; s.by = H / 2; s.vx = 3.4 * (Math.random() < .5 ? -1 : 1); s.vy = 2.2 * (Math.random() < .5 ? -1 : 1);
+      }
+    };
+
     let drawnKey = "";
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop);
       const rect = cv.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > innerHeight) return;
       if (!playing) { const k = `${game}|${score}|${lives}`; if (k === drawnKey) return; drawnKey = k; }
-      const interval = game === "maze" ? 145 : game === "snake" ? Math.max(70, 135 - score / 4) : 16;
+      const interval = game === "maze" ? 145 : game === "snake" ? Math.max(70, 135 - score / 4)
+        : game === "block" ? Math.max(140, 460 - score / 12) : 16;
       if (playing && t - last >= interval && !document.hidden) {
         last = t;
-        if (game === "maze") stepMaze(); else if (game === "snake") stepSnake(); else stepBrick();
+        if (game === "maze") stepMaze(); else if (game === "snake") stepSnake();
+        else if (game === "block") stepBlock(); else if (game === "pong") stepPong(); else stepBrick();
       }
-      if (game === "maze") drawMaze(); else if (game === "snake") drawSnake(); else drawBrick();
+      if (game === "maze") drawMaze(); else if (game === "snake") drawSnake();
+      else if (game === "block") drawBlock(); else if (game === "pong") drawPong(); else drawBrick();
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
@@ -278,6 +451,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     const seq = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
     const key = (e: KeyboardEvent) => {
       const el = rootRef.current; if (!el) return;
+      if (!inside) return;
       const r = el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
       const t = e.target as HTMLElement;
@@ -289,12 +463,20 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         e.preventDefault();
         wantRef.current = DIRS[e.key];
         if (game === "brick") paddleRef.current = Math.max(0, Math.min(1, paddleRef.current + DIRS[e.key][0] * 0.09));
+        if (game === "pong") pongYRef.current = Math.max(0, Math.min(1, pongYRef.current + DIRS[e.key][1] * 0.12));
+        if (game === "block" && stateRef.current?.piece) {
+          const s = stateRef.current, pc = s.piece, [dx, dy] = DIRS[e.key];
+          if (dy === -1) { const rot = pc.shape[0].map((_: number, i: number) => pc.shape.map((r: number[]) => r[i]).reverse());
+            if (!blockHit(s, rot, pc.x, pc.y)) pc.shape = rot; }
+          else if (dy === 1) { while (!blockHit(s, pc.shape, pc.x, pc.y + 1)) pc.y++; }
+          else if (!blockHit(s, pc.shape, pc.x + dx, pc.y)) pc.x += dx;
+        }
         if (!playing && game !== "memory") start();
       }
       if (e.key === " " && game !== "memory" && !(t && (t.tagName === "BUTTON" || t.tagName === "A"))) { e.preventDefault(); playing ? setPlaying(false) : start(); }
     };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
-  }, [game, playing, start]);
+  }, [game, playing, start, inside]);
 
   const flipCard = (i: number) => {
     if (!playing) { if (cards.length === 0 || cards.every(c => c.done)) { start("memory"); return; } setPlaying(true); setStatus("find the six pairs"); }
@@ -323,6 +505,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const stopMusic = useCallback(() => { const a = audioRef.current; audioRef.current = null; setMusic(false);
     if (!a) return; clearInterval(a.timer);
     try { a.gain.disconnect(); } catch {} void a.ctx.close().catch(() => {}); }, []);
+  stopMusicRef.current = stopMusic;
   const toggleMusic = () => {
     if (music) { stopMusic(); return; }
     try {
@@ -350,11 +533,56 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
 
   const dpad = (d: [number, number]) => { wantRef.current = d;
     if (game === "brick") paddleRef.current = Math.max(0, Math.min(1, paddleRef.current + d[0] * 0.14));
+    if (game === "pong") pongYRef.current = Math.max(0, Math.min(1, pongYRef.current + d[1] * 0.16));
+    if (game === "block" && stateRef.current?.piece) {
+      const s = stateRef.current, pc = s.piece;
+      if (d[1] === -1) { const rot = pc.shape[0].map((_: number, i: number) => pc.shape.map((r: number[]) => r[i]).reverse());
+        if (!blockHit(s, rot, pc.x, pc.y)) pc.shape = rot; }
+      else if (d[1] === 1) { while (!blockHit(s, pc.shape, pc.x, pc.y + 1)) pc.y++; }
+      else if (!blockHit(s, pc.shape, pc.x + d[0], pc.y)) pc.x += d[0];
+    }
     if (!playing && game !== "memory") start(); };
 
   return (
     <>
-      <section className="retroworld" id="retro" ref={rootRef} aria-label="Retro arcade world">
+      <section className={`r-gate ${entering ? "entering" : ""}`} id="retro" aria-label="Retro arcade gate — choose to enter or skip">
+        <div className="r-gate-door left" aria-hidden><span>GS</span><i>▚ ▞ ▚ ▞</i></div>
+        <div className="r-gate-door right" aria-hidden><span>03</span><i>▞ ▚ ▞ ▚</i></div>
+        <div className="r-gate-core">
+          <p className="r-kicker">SECTION #06 · WORLD 03 / 03 — OPTIONAL</p>
+          <h2 className="r-gate-h">The arcade<br /><em>is open.</em></h2>
+          <div className="r-booth">
+            <div className="r-booth-cat" aria-hidden>
+              <svg viewBox="0 0 16 14" shapeRendering="crispEdges">
+                {["..XX......XX..",".XXXX....XXXX.",".XXXXXXXXXXXX.","XX.XXXXXXXX.XX","XXXXXXXXXXXXXX","XX..XXXXXX..XX","XXXX.XXXX.XXXX",".XXXXXXXXXXXX.","..XX.XXXX.XX..","...XXXXXXXX...","..XXXXXXXXXX..",".XXXXXXXXXXXX.",".XX..XXXX..XX.",".XX........XX."].map((row, y) =>
+                  row.split("").map((c, x) => c === "X" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null))}
+              </svg>
+              <p>“One coin. Six cabinets.<br />Or skip me — no hard feelings.”</p>
+            </div>
+            <div className="r-booth-mid">
+              <p className="r-booth-sign">TICKETS · GS COINS · FREE</p>
+              <div className={`r-slot ${entering ? "drop" : ""}`} aria-hidden><span className="r-slot-coin">GS</span><i /></div>
+              <p className="r-booth-line">Maze · Snake · Bricks · Memory · Blocks · Pong</p>
+            </div>
+          </div>
+          <div className="r-gate-choices">
+            <button className="r-choice enter" onClick={enterArcade} disabled={entering}>
+              <sup>{entering ? "coin accepted…" : "insert coin"}</sup>
+              <span>{inside ? "Back into the arcade" : "Enter the arcade"}</span>
+              <em>world 03 · six playable cabinets →</em>
+            </button>
+            <button className="r-choice skip" onClick={skipArcade}>
+              <sup>no coin, thanks</sup>
+              <span>Skip to contact</span>
+              <em>section #07 · straight to the point →</em>
+            </button>
+          </div>
+          <p className="r-gate-hint">scrolling past this gate also skips — the choice is yours · high scores stay on your device</p>
+        </div>
+      </section>
+
+      {inside && (
+      <section className="retroworld r-room" id="arcade" ref={rootRef} aria-label="Retro arcade world">
         {welcome && (
           <div className={`r-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="Welcome to world three, the retro arcade. Activate or press Enter to skip."
             onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); skipWelcome(); } }}>
@@ -362,7 +590,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             <div className="r-welcome-text">
               <p className="r-welcome-pixels" aria-hidden>▚ ▞ ▚ ▞ ▚</p><p>WORLD 03 / 03 — RETRO ARCADE · SECTION #06</p>
               <h2>INSERT COIN<span>.</span></h2>
-              <p className="r-welcome-sub">four cabinets · free credits · one pixel cat</p>
+              <p className="r-welcome-sub">six cabinets · free credits · one pixel cat</p>
               <p className="r-welcome-skip">click or press Enter to skip</p>
             </div>
           </div>
@@ -372,7 +600,22 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         <span className="r-float rf1" aria-hidden>✦</span><span className="r-float rf2" aria-hidden>♥</span><span className="r-float rf3" aria-hidden>●</span><span className="r-float rf4" aria-hidden>▲</span>
         <p className="r-kicker">SECTION #06 · WORLD 03 / 03 — RETRO ARCADE</p>
         <h2 className="r-h">Insert coin.<br /><em>Stay a while.</em></h2>
-        <p className="r-intro">Four small cabinets, built clean and playable — keyboard or touch. High scores live on your device. The cat went pixel for this world; it insisted.</p>
+        <p className="r-intro">Six small cabinets, built clean and playable — keyboard or touch, start, pause, restart. High scores live on your device. The cat went pixel for this world; it insisted.</p>
+        <p className="r-touch" aria-live="polite">{TOUCH[game]}</p>
+
+        <div className="r-wall" aria-label="poster wall — click a poster">
+          <p className="r-wall-h"><span>THE WALL</span><em>anime · films · cars · sneakers · watches · setups — click a poster</em></p>
+          <div className="r-posters">
+            {POSTERS.map((po, i) => (
+              <button key={po.title} className="r-poster" style={{ background: po.bg, ["--tilt" as string]: `${(i % 5 - 2) * 1.1}deg` }}
+                onClick={() => setPoster(i)} aria-label={`${po.title} poster — open`}>
+                <PosterArt kind={po.kind} fg={po.fg} />
+                <span className="r-poster-t" style={{ color: po.fg }}>{po.title}</span>
+                <em>{po.sub}</em>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="r-cabinets" role="tablist" aria-label="choose a game">
           {GAMES.map((g, gi) => (
@@ -410,12 +653,12 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             ) : (
               <canvas ref={canvasRef} className="r-canvas" width={480} height={game === "maze" ? 380 : 400}
                 aria-label={`${GAMES.find(g => g.id === game)?.title} game screen`}
-                onPointerMove={e => { if (game !== "brick") return;
-                  const r = e.currentTarget.getBoundingClientRect();
-                  paddleRef.current = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }}
-                onTouchMove={e => { if (game !== "brick") return;
-                  const r = e.currentTarget.getBoundingClientRect(), t = e.touches[0];
-                  paddleRef.current = Math.max(0, Math.min(1, (t.clientX - r.left) / r.width)); }} />
+                onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect();
+                  if (game === "brick") paddleRef.current = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+                  if (game === "pong") pongYRef.current = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); }}
+                onTouchMove={e => { const r = e.currentTarget.getBoundingClientRect(), t = e.touches[0];
+                  if (game === "brick") paddleRef.current = Math.max(0, Math.min(1, (t.clientX - r.left) / r.width));
+                  if (game === "pong") pongYRef.current = Math.max(0, Math.min(1, (t.clientY - r.top) / r.height)); }} />
             )}
             <p className="r-status" aria-live="polite">{status}</p>
             <div className="r-controls">
@@ -429,9 +672,9 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             {game !== "memory" && (
               <div className="r-dpad" aria-label="touch controls">
                 <span />
-                <button aria-label="up" onClick={() => dpad([0, -1])}>▲</button><span />
+                <button aria-label={game === "block" ? "rotate" : "up"} onClick={() => dpad([0, -1])}>{game === "block" ? "⟳" : "▲"}</button><span />
                 <button aria-label="left" onClick={() => dpad([-1, 0])}>◀</button>
-                <button aria-label="down" onClick={() => dpad([0, 1])}>▼</button>
+                <button aria-label={game === "block" ? "drop" : "down"} onClick={() => dpad([0, 1])}>{game === "block" ? "⤓" : "▼"}</button>
                 <button aria-label="right" onClick={() => dpad([1, 0])}>▶</button>
               </div>
             )}
@@ -460,7 +703,38 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             </div>
           </aside>
         </div>
+
+        {poster !== null && (
+          <div className="r-poster-zoom" role="dialog" aria-modal="true" aria-label={`${POSTERS[poster].title} poster`}
+            onClick={() => setPoster(null)}>
+            <div className="r-poster-big" style={{ background: POSTERS[poster].bg }} onClick={e => e.stopPropagation()}>
+              <PosterArt kind={POSTERS[poster].kind} fg={POSTERS[poster].fg} />
+              <span className="r-poster-t" style={{ color: POSTERS[poster].fg }}>{POSTERS[poster].title}</span>
+              <em>{POSTERS[poster].sub}</em>
+              <p>{POSTERS[poster].line}</p>
+              <div className="r-poster-nav">
+                <button onClick={() => setPoster((poster - 1 + POSTERS.length) % POSTERS.length)} aria-label="previous poster">←</button>
+                <span>{poster + 1} / {POSTERS.length}</span>
+                <button onClick={() => setPoster((poster + 1) % POSTERS.length)} aria-label="next poster">→</button>
+                <button onClick={() => setPoster(null)}>close ✕</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="r-exit">
+          <p className="r-exit-line">“Game over is just a loading screen with worse music.”</p>
+          <div className="r-exit-btns">
+            <button className="r-exit-door" onClick={exitArcade}>
+              <sup>exit door</sup><span>To contact →</span><em>section #07 · the engineer, again</em>
+            </button>
+            <button className="r-exit-door ghost" onClick={backToGate}>
+              <sup>back</sup><span>To the gate</span><em>choose again, any time</em>
+            </button>
+          </div>
+        </div>
       </section>
+      )}
 
       <section className="contactworld" id="contact" aria-label="Contact Gurkamalpreet Singh">
         <span className="c-ghost" aria-hidden>HELLO</span>
@@ -472,7 +746,8 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           <a href={GITHUB} target="_blank" rel="noreferrer"><sup>01</sup><span>GitHub</span><em>github.com/Gurkamxl ↗</em></a>
           <a href={GYM} target="_blank" rel="noreferrer"><sup>02</sup><span>Gym system — live demo</span><em>the flagship, running ↗</em></a>
           <button onClick={onBack}><sup>03</sup><span>Back to the terminal</span><em>type `contact` there too →</em></button>
-          <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>04</sup><span>Back to the name</span><em>world 02 / 03, the engineer ↑</em></button>
+          <button onClick={enterArcade}><sup>05</sup><span>One more game</span><em>back through the arcade gate →</em></button>
+          <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>06</sup><span>Back to the name</span><em>world 02 / 03, the engineer ↑</em></button>
         </div>
         <p className="c-note">No public email here — GitHub is the fastest route in, and the cat reads everything first.</p>
         <p className="c-quote">“Believe in the me that believes in you.” <span>— and then check the GitHub. Proof beats quotes.</span></p>
