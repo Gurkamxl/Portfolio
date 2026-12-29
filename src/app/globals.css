@@ -4190,3 +4190,14 @@ section[id]{scroll-margin-top:18px}
  transform:scaleX(1)}
 .h-nav button:not(:hover):not(:focus-visible)::after{opacity:0!important;visibility:hidden!important;
  transform:scaleX(0)!important}
+
+/* nav dots root cause: .roll has .16em bottom padding (for descenders)
+   and .roll-c had no overflow clip, so the tops of the duplicate
+   rolling letters peeked into that padding as tiny white dashes under
+   the nav words. Clip each rolling column to its own line box; the
+   hover roll still works because the transform is on .roll-c itself. */
+.h-nav .roll-c{overflow:hidden}
+.h-nav .h-sr{clip-path:inset(50%)}
+.h-nav button{text-decoration:none}
+.h-nav button::before{content:none}
+.h-nav button:not(:hover):not(:focus-visible)::after{transition:none!important}
