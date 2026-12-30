@@ -904,7 +904,7 @@ export default function PaperWorld() {
                         <span className="pw-drawer-note compact" aria-hidden><b>routes → auth → data</b><em>one runtime, whole machinery</em></span>
                       )}
                       {g.cat === "Data" && (
-                        <span className="pw-drawer-note compact" aria-hidden><b>tables → exact answers</b><em>where the truth lives</em></span>
+                        <span className="pw-drawer-note compact" aria-hidden><b>tables →<br />exact answers</b><em>where the truth lives</em></span>
                       )}
                     </div>
                   </div>

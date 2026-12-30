@@ -6401,3 +6401,33 @@ img,canvas{content-visibility:visible}
  .pw-drawer-2 .pw-tool{flex:1 1 27%}
  .pw-drawer-2 .pw-drawer-note{flex:1 1 100%!important;margin-right:0}
 }
+
+/* ===== cca9941 retest: Data note fit + project index hit-test =====
+   Data note: .compact b{white-space:nowrap} (0,2,1) outranked the
+   later wrap rules, so "tables → exact answers" ran past the dashed
+   box and clipped at "exact ans". Measured at 1920: drawer inner
+   ~770px, note ~155px, text ~131px after padding — a 22-char mono
+   line (~165px) cannot fit one line. Text is now two short lines
+   (longest "exact answers" ~98px at 12.5px mono) and wrap is forced
+   at equal-or-higher specificity; note also gets a wider share. */
+.pw-drawer-2 .pw-tool{flex:.88 1 0}
+.pw-drawer-2 .pw-drawer-note.compact{flex:1.35 1 0!important;min-width:0;
+ padding:10px 12px;overflow:hidden}
+.pw-drawer-2 .pw-drawer-note.compact b,
+.pw-drawer-2 .pw-drawer-note.compact em{white-space:normal;
+ overflow-wrap:anywhere;max-width:100%}
+.pw-drawer-2 .pw-drawer-note.compact b{line-height:1.3}
+@media(max-width:900px){
+ .pw-drawer-2 .pw-drawer-note.compact{flex:1 1 100%!important}
+}
+
+/* Project index: .pj-stage is inset:0 at z-index:6 and comes after
+   the index in the DOM, so the stage box itself swallowed every
+   click over the left index rows (cards were pointer-events:none,
+   the stage was not). Stage becomes click-transparent — the current
+   card re-enables pointer events inline when flippable — and the
+   index/detail/shelf sit above the stage. */
+.pj-stage{pointer-events:none}
+.pj-index{z-index:12}
+.pj-detail{z-index:12}
+.pj-shelf{z-index:12}
