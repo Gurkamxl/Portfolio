@@ -260,7 +260,7 @@ export default function PaperWorld() {
         /* entry: while the pin is still rising into view, pull the
            stage up so ABOUT is composed mid-screen, never cropped
            at the bottom edge; offset eases to 0 as the pin sticks */
-        tr.style.setProperty("--aboff", `${(-Math.max(0, r.top) * .72).toFixed(1)}px`);
+        tr.style.setProperty("--aboff", `${(-Math.max(0, r.top) * .92).toFixed(1)}px`);
         tr.style.setProperty("--abpre", clamp01((innerHeight - r.top) / innerHeight).toFixed(3)); }
       /* each chapter is a tall track with a sticky card inside: the card
          scrolls in, stops (pins), and its own progress then reveals the
