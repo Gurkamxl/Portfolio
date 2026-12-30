@@ -20,7 +20,7 @@ export default function HeroCanvas({ wave }: { wave: number }) {
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); }
     catch { return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.25 : 1.6));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.1 : 1.35));
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(31, 1, .1, 100);
     camera.position.set(0, .35, 9.4); camera.lookAt(0, -.05, 0);

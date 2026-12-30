@@ -254,7 +254,8 @@ export default function PaperWorld() {
       /* section 2 -> 3: pinned handoff, scrubbed end to end */
       const tr = transRef.current;
       if (tr) { const r = tr.getBoundingClientRect();
-        setTransP(clamp01(-r.top / Math.max(1, r.height - innerHeight)));
+        const tp = clamp01(-r.top / Math.max(1, r.height - innerHeight));
+        setTransP(prev => Math.abs(prev - tp) > .003 ? tp : prev);
         /* entry: while the pin is still rising into view, pull the
            stage up so ABOUT is composed mid-screen, never cropped
            at the bottom edge; offset eases to 0 as the pin sticks */
@@ -266,12 +267,13 @@ export default function PaperWorld() {
       const ps = CHAPTERS.map((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return 0;
         const cr = el.getBoundingClientRect();
         return clamp01(-cr.top / Math.max(1, cr.height - innerHeight)); });
-      setChapterP(ps);
-      setAboutP(ps.reduce((a, b) => a + b, 0) / CHAPTERS.length);
+      setChapterP(prev => ps.some((v, i) => Math.abs(prev[i] - v) > .003) ? ps : prev);
+      const ap = ps.reduce((a, b) => a + b, 0) / CHAPTERS.length;
+      setAboutP(prev => Math.abs(prev - ap) > .003 ? ap : prev);
       let best = 0;
       CHAPTERS.forEach((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return;
         if (el.getBoundingClientRect().top <= innerHeight * .55) best = i; });
-      setActiveChapter(best);
+      setActiveChapter(prev => prev === best ? prev : best);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -926,7 +928,7 @@ export default function PaperWorld() {
           const cur = PROJECTS[Math.max(0, active)];
           const jump = (i: number) => { const el = projRef.current; if (!el) return;
             const top = el.getBoundingClientRect().top + scrollY;
-            scrollTo({ top: top + (PROJ_INTRO + i * PROJ_BEAT + PROJ_BEAT * .8) * innerHeight, behavior: "smooth" }); };
+            scrollTo({ top: top + (PROJ_INTRO + i * PROJ_BEAT + PROJ_BEAT * .62) * innerHeight, behavior: "smooth" }); };
           const chipNames = ["React", "TypeScript", "Next.js", "Node.js", "PostgreSQL", "Supabase", "AWS", "Docker", "Three.js", "GitHub", "VS Code", "Postman"];
           return (
           <div className="pj-pin" ref={pinRef} onPointerMove={e => {
@@ -1168,7 +1170,7 @@ export default function PaperWorld() {
                 const tool = ALL_TOOLS.find(t => t.name === name);
                 if (!tool) return null;
                 const fly = easeInOut(seg(ip, .3 + i * .03, .8 + i * .015));
-                const sx = i % 2 ? 87 : 13, sy = 20 + Math.floor(i / 2) * 11.5;
+                const sx = i % 2 ? 91 : 9, sy = 24 + Math.floor(i / 2) * 10.5;
                 const x = sx + (21 - sx) * fly, y = sy + (84 - sy) * fly;
                 return (
                   <span key={name} className="pj-chip" style={{ left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%`,

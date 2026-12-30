@@ -10,6 +10,11 @@ const INTRO = ["I build live products, end to end", "full-stack · cloud · inte
 const CAT = ["Unit GS-01. I guard world two.", "Move your cursor. I am watching. Politely.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Projects", "Retro", "Contact"] as const;
 const NAV_NO: Record<string,string> = { About:"#03", Projects:"#05", Retro:"#06", Contact:"#07" };
+const SECTIONS = [
+  { no:"01", label:"Hero", id:"hero" }, { no:"02", label:"Sentence", id:"h-next" },
+  { no:"03", label:"About", id:"about" }, { no:"04", label:"Stack", id:"stack" },
+  { no:"05", label:"Projects", id:"projects" }, { no:"06", label:"Retro", id:"retro" },
+  { no:"07", label:"Contact", id:"contact" }] as const;
 const STACK = ["TypeScript", "React", "Next.js", "Cloud", "Three.js", "Node"];
 const WORK = [
   { n:"01", t:"Gym system", st:"live", ghost:"GYM", cmd:"open gym-system --live", desc:"a real product, live — members, payments, bookings, the lot.", cat:"That's the flagship. It is live, go poke it." },
@@ -77,6 +82,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [entryP, setEntryP] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
+  const [activeSec, setActiveSec] = useState(0);
   /* music pill travel phase: on return it fades out at the bottom and
      reappears in the bar, instead of sliding up over the panel/cat */
   const [musicPhase, setMusicPhase] = useState<"hero" | "escaping" | "travelled" | "returning" | "landing">("hero");
@@ -149,6 +155,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0, px = -9999, py = -9999, lastMove = Date.now();
+    let centres: { x: number; y: number }[] = [];
+    const measure = () => { const el = nameRef.current; if (!el) return;
+      centres = [...el.querySelectorAll<HTMLElement>(".h-letter")].map(L => {
+        const r = L.getBoundingClientRect();
+        return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY }; }); };
+    measure(); addEventListener("resize", measure);
+    const settle = setTimeout(measure, 600);
     const move = (e: PointerEvent) => { px = e.clientX; py = e.clientY; lastMove = Date.now(); };
     addEventListener("pointermove", move, { passive: true });
     const tick = () => {
@@ -158,11 +171,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       const letters = el.querySelectorAll<HTMLElement>(".h-letter");
       const idle = Date.now() - lastMove > 1200, t = Date.now() / 1000;
       letters.forEach((L, i) => {
-        const r = L.getBoundingClientRect();
-        const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
+        const c = centres[i]; if (!c) return;
+        const d = Math.hypot(px - c.x, py - (c.y - scrollY));
         let k = Math.max(0, 1 - d / 340); k = k * k * (3 - 2 * k);
         if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .3);
         const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * .16;
+        if (Math.abs(next - cur) < .002 && next < .004) return;
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(700 + next * 200)}, "wdth" ${Math.round(100 + next * 28)}`;
         L.style.transform = `translateY(${(-14 * next).toFixed(1)}px) rotate(${(-2.4 * next).toFixed(2)}deg) skewX(${(-4 * next).toFixed(1)}deg) scale(${(1 + next * .08).toFixed(3)},${(1 + next * .13).toFixed(3)})`;
@@ -171,7 +185,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       });
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", move); };
+    return () => { cancelAnimationFrame(raf); clearTimeout(settle); removeEventListener("resize", measure); removeEventListener("pointermove", move); };
   }, []);
 
   /* scroll parallax on hero copy */
@@ -229,9 +243,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       if (e.key === "Escape") { setKeysOpen(false); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      const digit = ["Digit1","Digit2","Digit3","Digit4","Numpad1","Numpad2","Numpad3","Numpad4"].indexOf(e.code) % 4;
+      const digit = ["Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Numpad1","Numpad2","Numpad3","Numpad4","Numpad5","Numpad6","Numpad7"].indexOf(e.code) % 7;
       if (k === "?") { setKeysOpen(v => !v); achieve("keys", "keyboard driver"); }
-      else if (digit >= 0 || ["1","2","3","4"].includes(k)) { e.preventDefault(); navGo(NAV[digit >= 0 ? digit : Number(k) - 1]); }
+      else if (digit >= 0 || ["1","2","3","4","5","6","7"].includes(k)) { e.preventDefault(); jumpSec(digit >= 0 ? digit : Number(k) - 1); }
       else if (scrollY > innerHeight * 1.6) return; /* other hero keys only in hero — never hijack paper/retro games */
       else if (k === "g") window.open(GITHUB, "_blank", "noopener,noreferrer");
       else if (k === "w") go("projects");
@@ -277,9 +291,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const move = (e: PointerEvent) => { document.documentElement.style.setProperty("--ex", String((e.clientX/innerWidth-.5)*11));
       document.documentElement.style.setProperty("--ey", String((e.clientY/innerHeight-.5)*8));
       const n = performance.now(); if (n - last < 45) return; last = n;
-      if (scrollY < innerHeight) rings.push({ x: e.clientX, y: e.clientY, r: 3, a: .42 }); if (rings.length > 10) rings.shift(); };
+      if (scrollY < innerHeight) { rings.push({ x: e.clientX, y: e.clientY, r: 3, a: .42 });
+        if (rings.length > 10) rings.shift(); if (!raf) raf = requestAnimationFrame(draw); } };
     addEventListener("pointermove", move, { passive: true });
-    const draw = () => { raf = requestAnimationFrame(draw); ctx.clearRect(0, 0, cv.width, cv.height);
+    const draw = () => { raf = rings.length ? requestAnimationFrame(draw) : 0;
+      ctx.clearRect(0, 0, cv.width, cv.height);
       for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += 2.1; g.a *= .88;
         if (g.r > 40 || g.a < .01) { rings.splice(i, 1); continue; }
         ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
@@ -294,9 +310,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, raf = 0, hov = false, down = false;
     const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY;
       hov = !!(e.target as HTMLElement).closest?.("a,button,.h-letter");
+      if (!raf) raf = requestAnimationFrame(loop);
       if (dotRef.current) { dotRef.current.style.opacity = "1"; dotRef.current.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${down?.7:hov?1.8:1})`; } };
     const dn = () => { down = true; }; const up = () => { down = false; };
-    const loop = () => { raf = requestAnimationFrame(loop); rx += (x-rx)*.38; ry += (y-ry)*.38;
+    const loop = () => { rx += (x-rx)*.38; ry += (y-ry)*.38;
+      raf = Math.hypot(x-rx, y-ry) > .4 ? requestAnimationFrame(loop) : 0;
       if (ringRef.current) { ringRef.current.style.opacity = "1";
         ringRef.current.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%) scale(${down?.75:hov?1.35:1})`; } };
     const hide = () => { if (dotRef.current) dotRef.current.style.opacity = "0"; if (ringRef.current) ringRef.current.style.opacity = "0"; };
@@ -346,6 +364,29 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     catSayTimer.current = setTimeout(() => setCatSay(""), 4200); };
   const previewWork = (i: number | null) => { setPreview(i); if (i !== null) { say(WORK[i].cat); achieve("index", "read the index"); } };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" });
+  const jumpSec = useCallback((i: number) => {
+    const s = SECTIONS[i]; setActiveSec(i);
+    if (i === 0) { scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" }); return; }
+    if (s.id === "about") { const tr = document.querySelector(".ab-trans") as HTMLElement | null;
+      if (tr) { const top = tr.getBoundingClientRect().top + scrollY;
+        scrollTo({ top: top + Math.max(0, tr.offsetHeight - innerHeight) * .985, behavior: reduced.current ? "auto" : "smooth" }); return; } }
+    document.getElementById(s.id)?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" });
+  }, []);
+  /* active section + pause infinite animations in off-screen sections
+     (same look, no wasted paint) */
+  useEffect(() => {
+    let io: IntersectionObserver | null = null; let tries = 0;
+    const setup = () => {
+      const els = SECTIONS.map(s => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
+      if (els.length < SECTIONS.length && tries++ < 20) { setTimeout(setup, 400); return; }
+      io = new IntersectionObserver(es => es.forEach(e => {
+        e.target.classList.toggle("perf-off", !e.isIntersecting);
+        if (e.isIntersecting) { const i = SECTIONS.findIndex(s => s.id === e.target.id); if (i >= 0) setActiveSec(i); }
+      }), { rootMargin: "-42% 0px -52% 0px", threshold: 0 });
+      els.forEach(el => io!.observe(el));
+    };
+    setup(); return () => io?.disconnect();
+  }, []);
   const navGo = (n: string) => { if (n === "About") { const tr=document.querySelector(".ab-trans") as HTMLElement|null;
       if (tr) { const top=tr.getBoundingClientRect().top+scrollY; const y=top+Math.max(0,tr.offsetHeight-innerHeight)*.985;
         scrollTo({top:y,behavior:reduced.current?"auto":"smooth"}); } else go("about"); } else if (n === "Projects") go("projects"); else if (n === "Retro") go("retro"); else if (n === "Contact") go("contact"); };
@@ -391,8 +432,20 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <span className="h-music-bars" aria-hidden><i /><i /><i /></span>
       </button>
 
+      <nav className="sec-rail" aria-label="Section index — jump to any section">
+        <span className="sec-rail-k" aria-hidden>index</span>
+        {SECTIONS.map((s, i) => (
+          <button key={s.id} type="button" className={activeSec === i ? "on" : ""}
+            aria-current={activeSec === i || undefined}
+            aria-label={`#${s.no} ${s.label} — jump to section`}
+            title={`#${s.no} ${s.label} (key ${i + 1})`}
+            onClick={e => { jumpSec(i); e.currentTarget.blur(); }}>
+            <sup aria-hidden>{s.no}</sup><span>{s.label}</span><i aria-hidden />
+          </button>))}
+        <span className="sec-rail-p" aria-hidden>{progress}%</span>
+      </nav>
       <main>
-        <section className="rc-hero" ref={heroRef} aria-label="Introduction">
+        <section className="rc-hero" id="hero" ref={heroRef} aria-label="Introduction">
           {/* underside: blueprint/circuit layer revealed under the cursor */}
           <div className="rc-under" aria-hidden>
             <span className="rc-under-tag" style={{ left: "6%", top: "10.5%" }}>// world_02 · the engineer</span>
@@ -543,7 +596,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   {PHRASES.map((ph, i) => (
                     <span key={i} style={{ opacity: settled(i) * (i === active ? .95 : .5) }}>
                       {ph.t.toLowerCase().split(" ").map((w, wi, arr) => (
-                        <span key={wi}><b style={w === ph.key.toLowerCase() ? { color: onLight ? (i === 0 ? "#f7ead2" : "#c2542a") : "#e8a33d" } : undefined}>{w}</b>{wi < arr.length - 1 ? " " : ""}</span>
+                        <span key={wi}><b style={w === ph.key.toLowerCase() ? { color: onLight ? "#b3401e" : "#e8a33d" } : undefined}>{w}</b>{wi < arr.length - 1 ? " " : ""}</span>
                       ))}{" "}
                     </span>
                   ))}
@@ -585,7 +638,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   let li = 0;
                   return <div key={i} className="hs-phrase" aria-hidden style={{
                     color: ph.ink, opacity: (1 - settle) * (1 - finalT),
-                    fontSize: ph.t.length > 26 ? "clamp(2.6rem,9.8vw,10.5rem)" : ph.t.length > 18 ? "clamp(3rem,12.8vw,13.5rem)" : "clamp(3.4rem,15.8vw,16.5rem)",
+                    fontSize: ph.t.length > 24 ? "clamp(2.4rem,9vw,9.5rem)" : ph.t.length > 15 ? "clamp(2.8rem,11.4vw,12rem)" : "clamp(3.2rem,14.6vw,15.5rem)",
                     transform: `translate(-50%, calc(-46% + ${(-settle * 36).toFixed(1)}vh)) scale(${(1 - settle * .8).toFixed(3)})` }}>
                     {words.map((word, wi) => {
                       const isKey = word === ph.key;
@@ -658,7 +711,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <div className="h-overlay" role="dialog" aria-modal="true" aria-label="keyboard shortcuts" onClick={() => setKeysOpen(false)}>
           <div className="h-keys" onClick={e => e.stopPropagation()}>
             <p className="h-next-kicker">KEYBOARD — DRIVE IT</p>
-            {[["1 – 4","about · projects · retro · contact"],["w","view work"],["g","github"],["t","back to terminal world"],["m","music on / off"],["c","poke the cat"],["? / esc","this list / close"]].map(([k,v]) => (
+            {[["1 – 7","jump to any section #01–#07"],["w","view work"],["g","github"],["t","back to terminal world"],["m","music on / off"],["c","poke the cat"],["? / esc","this list / close"]].map(([k,v]) => (
               <p key={k}><kbd>{k}</kbd><span>{v}</span></p>))}
             <p className="h-keys-foot">there is also an old code. ↑↑↓↓… you know the rest.</p>
             <button className="h-btn" autoFocus onClick={() => setKeysOpen(false)}><Rolling text="Close" /><span>✕</span></button>

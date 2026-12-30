@@ -509,10 +509,14 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       }
     };
 
+    let vis = true;
+    const vio = new IntersectionObserver(([e]) => { vis = e.isIntersecting;
+      if (vis && !raf) raf = requestAnimationFrame(loop); }, { threshold: .02 });
+    if (rootRef.current) vio.observe(rootRef.current);
     const loop = (t: number) => {
-      raf = requestAnimationFrame(loop);
-      /* Always paint, even off-screen / before start: the preview must
-         never be a blank canvas when the visitor scrolls to it. */
+      /* paint the preview once, then only run while on screen —
+         never blank on arrival, never burning frames off-screen */
+      raf = vis && !document.hidden ? requestAnimationFrame(loop) : 0;
       const interval = game === "maze" ? 145 : game === "snake" ? Math.max(70, 135 - score / 4)
         : game === "block" ? Math.max(140, 460 - score / 12) : 16;
       if (playing && t - last >= interval && !document.hidden) {
@@ -524,7 +528,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       else if (game === "block") drawBlock(); else if (game === "pong") drawPong(); else drawBrick();
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); vio.disconnect(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, playing, score, lives, inside]);
 
