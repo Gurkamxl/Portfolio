@@ -256,7 +256,14 @@ export default function TerminalWorld(){
         return f+(target-f)*0.16; });
     },900);
     return ()=>clearInterval(iv); },[reduced,phase,disturbed,typingNow]);
-  useEffect(()=>{ if(phase==="terminal"){ try{ localStorage.setItem("gs-terminal-visited","1"); }catch{} setTimeout(()=>inputRef.current?.focus(),60);} },[phase]);
+  /* refocus robustly: on reload the input may mount a beat after the
+     phase flips (or after the tour typing span unmounts), so retry */
+  const focusInput=useCallback(()=>{ [0,60,300,800].forEach(ms=>
+    setTimeout(()=>{ const a=document.activeElement;
+      if(phaseRef.current==="terminal"&&(!a||a===document.body||a===inputRef.current))
+        inputRef.current?.focus(); },ms)); },[]);
+  useEffect(()=>{ if(phase==="terminal"){ try{ localStorage.setItem("gs-terminal-visited","1"); }catch{} focusInput(); } },[phase,focusInput]);
+  useEffect(()=>{ if(phase==="terminal"&&tourTyping===null) focusInput(); },[phase,tourTyping,focusInput]);
   useEffect(()=>{ if(phase==="entered")return; setNow(new Date()); const iv=setInterval(()=>setNow(new Date()),1000); return ()=>clearInterval(iv); },[phase]);
   useEffect(()=>{ if(phase==="entered")return; const iv=setInterval(()=>{ setTipIdx(i=>{const n=(i+1)%TIPS.length; setSpeech(TIPS[n]); return n;}); },5600); return ()=>clearInterval(iv); },[phase]);
   /* follow output only when the prompt would fall out of view, and
@@ -433,8 +440,12 @@ export default function TerminalWorld(){
     if(topMode){ if(["q","Escape"].includes(e.key)||(e.ctrlKey&&e.key==="c")){setTopMode(false); push(L(<span className="c-gray">top closed. Processes continue without supervision.</span>));} return; }
     if(e.key==="Enter"){ const v=input; setInput(""); setHIdx(-1);
       if(tourStep>0&&tourStep<6){ stopTour(); return; }
+      /* space-only is not a command and not "enter": clear + refocus.
+         A truly empty Enter still goes inside, as documented. */
+      if(v.length>0&&!v.trim()){ requestAnimationFrame(()=>inputRef.current?.focus()); focusInput(); return; }
       if(!v.trim()){ enter(); return; }
-      setReplayHint(false); run(v,true,true); }
+      setReplayHint(false); run(v,true,true);
+      requestAnimationFrame(()=>inputRef.current?.focus()); }
     else if(e.key==="Tab"){ e.preventDefault(); if(replayHint&&!input){setInput("tour");setReplayHint(false);} else if(ghost) setInput(input+ghost); }
     else if(e.key==="ArrowRight"&&replayHint&&!input){ setInput("tour"); setReplayHint(false); }
     else if(e.key==="ArrowUp"){ e.preventDefault(); if(history.length){ const i=hIdx<0?history.length-1:Math.max(0,hIdx-1); setHIdx(i); setInput(history[i]); } }
@@ -535,7 +546,7 @@ export default function TerminalWorld(){
                   ? <span className="c-fg"> {tourTyping}<span className="caret"/></span>
                   : <span className="inputwrap">
                       <input ref={inputRef} value={input} onChange={e=>{ if(topMode) return; setInput(e.target.value); if(e.target.value)setReplayHint(false);}}
-                        onKeyDown={onKey} aria-label="terminal input" autoComplete="off" autoCapitalize="off" spellCheck={false}
+                        onKeyDown={onKey} aria-label="terminal input" autoComplete="off" autoCapitalize="off" spellCheck={false} autoFocus
                         style={{width:`${Math.max(input.length,1)}ch`}}/>
                       {ghost&&<span className="ghost">{ghost}</span>}
                       {replayHint&&!input&&<button className="ghostbtn" onClick={e=>{e.stopPropagation();setInput("tour");setReplayHint(false);inputRef.current?.focus();}}>tour</button>}

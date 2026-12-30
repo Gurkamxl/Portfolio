@@ -6370,3 +6370,34 @@ img,canvas{content-visibility:visible}
 .ab-trans-stage,.ab-trans-notes{z-index:2}
 .ab-sheet-ghost{z-index:0;opacity:.5;pointer-events:none!important}
 .ab-sheet-top,.ab-sheet-main,.ab-sheet-contents,.ab-sheet-bottom{position:relative;z-index:1}
+
+/* ===== f4cabfc retest: About G gutter, Data note, rail label fit ===== */
+/* About sheet is offset left:-3%, so its gutter padding must repay
+   that offset too — otherwise the heading G starts under the rail */
+@media(min-width:901px){
+ .ab-trans-sheet{padding-left:calc(104px + 3vw)}
+}
+@media(max-width:900px){
+ .ab-trans-sheet{padding-left:calc(66px + 3vw)}
+}
+.ab-sheet-main,.ab-sheet-title{min-width:0}
+
+/* Stack Data note: no shift, room on the right, text wraps inside */
+.pw-drawer-2 .pw-tools{padding-right:20px}
+.pw-drawer-2 .pw-tool{flex:.94 1 0}
+.pw-drawer-2 .pw-drawer-note{flex:1.18 1 0!important;translate:none;
+ margin-right:2px;padding:10px 12px;box-sizing:border-box}
+.pw-drawer-2 .pw-drawer-note b{font-size:12.5px;letter-spacing:0;line-height:1.35}
+.pw-drawer-2 .pw-drawer-note em{font-size:12px;line-height:1.35}
+
+/* rail labels: PROJECTS / SENTENCE fit inside the pill */
+.sec-rail button span{width:100%;box-sizing:border-box;padding-inline:0;
+ font-size:7px;letter-spacing:.03em;text-align:center;white-space:nowrap;
+ overflow:hidden}
+@media(max-width:900px){
+ .sec-rail button span{font-size:6px;letter-spacing:0}
+}
+@media(max-width:900px){
+ .pw-drawer-2 .pw-tool{flex:1 1 27%}
+ .pw-drawer-2 .pw-drawer-note{flex:1 1 100%!important;margin-right:0}
+}

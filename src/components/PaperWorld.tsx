@@ -228,6 +228,7 @@ export default function PaperWorld() {
   const aboutRef = useRef<HTMLElement>(null);
   const transRef = useRef<HTMLDivElement>(null);
   const termOutRef = useRef<HTMLDivElement>(null);
+  const termInRef = useRef<HTMLInputElement>(null);
   const [transP, setTransP] = useState(0);
   const [aboutP, setAboutP] = useState(0);
   const [chapterP, setChapterP] = useState<number[]>([0,0,0,0]);
@@ -383,7 +384,9 @@ export default function PaperWorld() {
 
   useEffect(() => { const el = termOutRef.current; if (el) el.scrollTop = el.scrollHeight; }, [term]);
   const runTerm = (override?: string) => {
-    const cmd = (override ?? termIn).trim().toLowerCase(); if (!cmd) return;
+    const cmd = (override ?? termIn).trim().toLowerCase();
+    /* space-only submit: clear it and put focus back in the input */
+    if (!cmd) { setTermIn(""); requestAnimationFrame(() => termInRef.current?.focus()); return; }
     const out: Record<string, string> = {
       help: "whoami · skills · flagship · contact · cat · clear",
       whoami: "Gurkamalpreet Singh — software engineer, cloud computing.",
@@ -395,6 +398,7 @@ export default function PaperWorld() {
     setTermHist(h => [cmd, ...h].slice(0, 30)); setHistIdx(-1);
     setTerm(t => cmd === "clear" ? [] : [...t.slice(-14), `guest@about:~$ ${cmd}`, out[cmd] ?? `unknown command: ${cmd} — try help`]);
     setTermIn("");
+    requestAnimationFrame(() => termInRef.current?.focus());
   };
   const spot = (e: React.PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -740,7 +744,7 @@ export default function PaperWorld() {
               <p className="ab2-term-head"><i /><i /><i /> about — mini terminal <span>try: whoami · flagship · cat</span></p>
               <div className="ab2-term-out" aria-live="polite" ref={termOutRef}>{term.map((l, i) => <p key={`${i}-${l}`} className={l.startsWith("guest@") ? "cmd" : "out"}>{l}</p>)}</div>
               <label className="ab2-term-row"><span>guest@about:~$</span>
-                <input value={termIn} onChange={e => setTermIn(e.target.value)}
+                <input ref={termInRef} value={termIn} onChange={e => setTermIn(e.target.value)}
                   onKeyDown={e => { if (e.key === "Enter") runTerm();
                     else if (e.key === "ArrowUp") { e.preventDefault(); const n = Math.min(histIdx + 1, termHist.length - 1); if (n >= 0) { setHistIdx(n); setTermIn(termHist[n]); } }
                     else if (e.key === "ArrowDown") { e.preventDefault(); const n = histIdx - 1; setHistIdx(n); setTermIn(n >= 0 ? termHist[n] : ""); } }}
