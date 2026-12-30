@@ -6036,3 +6036,150 @@ html[data-gs-reduced="1"] .h-welcome{display:none!important}
  .r-bridge-in .rb-l1,.r-bridge-in .rb-l2,.r-bridge-in .rb-l3,
  .r-bridge-envelope,.r-bridge-paws{opacity:1;translate:none}
  .rc-under-doodle.d-star,.pj-outro-arrow{animation:none}}
+
+/* ===== Full-test wrongs fix batch (82a2bb2) ===== */
+/* global: decorative layers never eat clicks; ghosts stay inside */
+.pj-beam,.pj-projector,.pj-ghost,.pj-ring,.pj-floor,.pj-grid,.pj-glow,
+.hs-cover,.hs-burst,.hs-ghostprev,.hs-bigobjs,.ab-trans-ghost,.ab-sheet-ghost,
+.ab2-end-ghost,.pw-ghost,.r-ghost,.c-ghost,.rc-under,.rc-floater,
+.r-float,.r-bridge::before,.r-bridge::after{pointer-events:none!important}
+.pj-card.cur,.pj-flipbtn{position:relative;z-index:8}
+.pj-flipbtn{pointer-events:auto!important;cursor:pointer}
+
+/* 1 welcome: no blank beat, fullstop hugs word, no ghost double */
+.welcome-text,.h-welcome-text,.r-welcome-text{animation:none!important}
+.welcome h2,.h-welcome-text h2,.r-welcome-text h2{overflow:visible;padding:.06em .12em .1em}
+.welcome-dot-mask{margin-left:-.09em!important}
+.h-welcome-text h2 span,.r-welcome-text h2 span{margin-left:-.07em}
+.welcome-mask{overflow:visible!important}
+.welcome::before{opacity:.35}
+.h-slat,.r-slat,.slat{height:calc(12.5% + 2px)!important}
+.boot.leaving .boot-inner{transition-duration:.18s}
+
+/* 2 terminal: right pane inside, output below header, chips fit */
+.termwrap{max-width:100vw;overflow:hidden}
+.termbody{padding-right:clamp(10px,1.6vw,26px);box-sizing:border-box}
+.pane{max-width:100%;overflow:hidden}
+.pane svg,.pane-top,.pane-bottom{max-width:100%}
+.termout{padding-top:14px;scroll-padding-top:14px}
+.termleft{min-width:0}
+.chips{padding-bottom:14px;flex-wrap:wrap;max-height:none}
+.term-chip{white-space:nowrap}
+.headcentre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 3 hero: cursive not over bio, index borders/nowrap, keys panel, toast */
+.rc-role{position:relative;z-index:2;background:transparent}
+.rc-role b{display:inline-block;max-width:100%}
+.rc-bio{position:relative;z-index:2}
+.rc-index button{border:1px solid rgba(242,232,213,.22)!important;min-width:0}
+.rc-index button em{white-space:nowrap}
+.rc-index button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-keys{background:#1d1610!important;border:1px solid rgba(232,163,61,.4);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.h-overlay{z-index:90}
+.h-toast{z-index:120!important}
+.rc-strip{overflow:visible}
+
+/* 4 sentence: filled burst, no overlap/clip, word spacing */
+.hs-burst{background:
+ radial-gradient(circle at 50% 50%,rgba(247,234,210,.5),transparent 42%),
+ repeating-conic-gradient(from 0deg,rgba(247,234,210,.28) 0 6deg,transparent 6deg 14deg),
+ #c2542a!important}
+.hs-phrase{max-width:96vw;text-align:center;line-height:1.02}
+.hs-word{margin:0 .14em;display:inline-block}
+.hs-ghostprev{max-width:94vw;white-space:normal;text-align:center;overflow:hidden}
+.hs-bigobj{max-width:24vw}
+.hs-bigobj svg{max-width:100%;height:auto}
+.hs-accum{max-width:92vw;line-height:1.5}
+.hs-lockup{max-width:94vw}
+
+/* 5 About: GS inside, music clear, labels inset, cards readable */
+.ab-trans-ghost,.ab-sheet-ghost{right:2%!important;max-width:60vw;overflow:hidden}
+.ab2-ch-label,.ab2-ch-no{margin-inline:8px}
+.ab-tnote{max-width:min(300px,38vw)}
+.ab2-card,.ab2-ch-main{overflow:visible}
+.ab2-word{opacity:1}
+.ab2-fact{overflow:hidden}
+.ab2-fact-face,.ab2-fact-back{overflow:hidden;padding:14px;box-sizing:border-box}
+.ab2-fact-val,.ab2-fact-back p{overflow-wrap:anywhere}
+.ab2-desk-code,.ab2-term-out{overflow:auto;max-width:100%}
+.ab2-term-row{flex-wrap:wrap}
+.ab2-term-caret{flex:none}
+.ab2-end-ghost{max-width:90vw;overflow:hidden;opacity:.5}
+.h-music-float.travelled{z-index:65}
+.ab2-next-strip{padding-right:170px;box-sizing:border-box}
+
+/* 6 Stack: shutter composed, closed drawers filled, notes fit */
+.pw-stack-intro{overflow:hidden}
+.pw-intro-sheet{inset:-2px!important}
+.pw-drawer-note{overflow:hidden;box-sizing:border-box}
+.pw-drawer-note b,.pw-drawer-note em{overflow-wrap:anywhere;white-space:normal}
+.pw-skill-cmd{letter-spacing:.06em;word-spacing:.35em}
+.pw-inspect{opacity:1}
+.pw-tool:hover .pw-tool-logo{transform:none}
+.pw-tool{overflow:hidden}
+.pw-ghost{max-width:94vw;overflow:hidden;opacity:.45}
+.pw-drawer-body{min-height:118px}
+
+/* 7 division: filled lower, chips inside, no black slivers */
+.pj-intro{background:linear-gradient(180deg,#f0e3c8,#e7d6b4)}
+.pj-door{outline:2px solid #e7d6b4;outline-offset:-1px}
+.pj-chip{max-width:22vw;white-space:nowrap}
+.pj-intro-core{max-width:92vw}
+.pj-door-face{overflow:hidden}
+
+/* 8 Projects: WORK inside, shelf labels, mock readable, outro fit */
+.paperworld .pw-projects{height:928dvh}
+.pj-ghost{right:1%!important;max-width:70vw;overflow:hidden;font-size:clamp(6rem,17vw,17rem)}
+.pj-intro-title{overflow:visible;padding:.05em .1em}
+.pj-shelf{overflow:visible}
+.pj-flight{flex-wrap:wrap;row-gap:4px;max-width:100%}
+.pj-spine span,.pj-spine em,.pj-spine sup{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-spine{min-width:0;padding-inline:4px}
+.pj-index button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-mock{font-size:12px;overflow:hidden}
+.pj-mock-side i{white-space:normal;line-height:1.25}
+.pj-mock-stats i{overflow:hidden}
+.pj-outro{overflow:hidden;padding-inline:clamp(14px,3vw,44px)}
+.pj-outro-title{max-width:96vw}
+.pj-outro-spine sup,.pj-outro-spine em,.pj-outro-spine small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-outro-cab i{font-size:26px}
+
+/* 9 gate/bridge/splash/poster/cat/controls (interior clips only) */
+.r-booth-line{white-space:normal;line-height:1.7}
+.r-bridge{overflow:hidden}
+.r-bridge-cabs{flex-wrap:wrap;justify-content:center;max-width:92vw}
+.r-bridge-in{overflow:hidden;padding-inline:18px;box-sizing:border-box}
+.r-bridge-envelope{flex:none}
+.r-leaving{overflow:hidden}
+.r-welcome-text h2{max-width:94vw}
+.r-ghost{right:1%!important;max-width:80vw;overflow:hidden}
+.r-poster-zoom{padding:18px;box-sizing:border-box}
+.r-poster-big{max-width:min(520px,92vw);max-height:92dvh;overflow:auto}
+.r-poster-big svg{max-width:100%;height:auto;display:block}
+.r-pixelcat svg{width:132px;height:auto;image-rendering:pixelated}
+.r-paused{z-index:6}
+.r-controls{flex-wrap:wrap;row-gap:8px}
+.r-btn{white-space:nowrap;min-height:42px}
+
+/* 10 Contact: ghosts/cat/resume inside, no blank, rows crisp, FIN */
+.contactworld{overflow:hidden}
+.c-ghost{right:1%!important;max-width:82vw;overflow:hidden}
+.c-envelope{overflow:visible}
+.c-cat{max-width:34%}
+.c-resume-card{overflow:hidden;box-sizing:border-box}
+.c-desk{align-items:start}
+.c-side{display:flex;flex-direction:column;gap:22px}
+.c-rows a,.c-rows button{filter:none!important;backdrop-filter:none!important}
+.c-rows{padding-top:6px}
+.c-quote{overflow:visible}
+.c-end{padding-bottom:96px}
+.c-end-gs{overflow:visible;padding:.04em .08em}
+.c-end-paws{align-items:flex-start}
+.c-end p{margin-top:34px}
+@media(max-width:900px){
+ .paperworld .pw-projects{height:auto}
+ .ab2-next-strip{padding-right:18px}
+ .pj-mock{grid-template-columns:82px 1fr}
+ .c-cat{max-width:42%}
+}
+@media(prefers-reduced-motion:reduce){.paperworld .pw-projects{height:auto}}

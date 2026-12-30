@@ -125,13 +125,12 @@ function stopBlips(){ pendingBlipAt=0;
     g.linearRampToValueAtTime(0,t+.3);
     g.linearRampToValueAtTime(BLIP_LEVEL,t+.75); } }catch{} }
 function resetBlipGain(){ try{ if(blipGain&&actx){ const t=actx.currentTime; blipGain.gain.cancelScheduledValues(t); blipGain.gain.setValueAtTime(BLIP_LEVEL,t); } }catch{} }
-function setMusic(on:boolean){ try{ const a=ensureAudio(); void unlockAudio();
+function setMusic(on:boolean){ try{ const a=ensureAudio(); if(on) void unlockAudio();
   const old=musicNodes, oldGain=musicGain; musicNodes=[]; musicGain=null;
   if(oldGain){ try{ oldGain.gain.cancelScheduledValues(a.currentTime);
-    oldGain.gain.setValueAtTime(oldGain.gain.value,a.currentTime);
-    oldGain.gain.linearRampToValueAtTime(0,a.currentTime+.35); }catch{} }
-  if(old.length) setTimeout(()=>{ old.forEach(o=>{try{o.stop();o.disconnect()}catch{}});
-    try{oldGain?.disconnect()}catch{} },400);
+    oldGain.gain.setValueAtTime(0,a.currentTime); }catch{} }
+  old.forEach(o=>{try{o.stop();o.disconnect()}catch{}});
+  try{oldGain?.disconnect()}catch{}
   if(!on) return;
   musicGain=a.createGain(); musicGain.gain.value=0; musicGain.gain.linearRampToValueAtTime(.045,a.currentTime+1.2); musicGain.connect(a.destination);
   [110,164.81,220,261.63].forEach((f,i)=>{ const o=a.createOscillator(); o.type=i<2?"sine":"triangle"; o.frequency.value=f; o.detune.value=i*3-4; o.connect(musicGain!); o.start(); musicNodes.push(o); });

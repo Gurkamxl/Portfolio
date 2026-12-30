@@ -834,7 +834,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         <div className="r-bridge-in">
           <span className="r-bridge-stars"><i /><i /><i /><i /><i /><i /><i /><i /></span>
           <span className="r-bridge-sun" />
-          <span className="r-bridge-cabs"><i>▚</i><i>▞</i><i>▚</i><i>▞</i><i>▚</i></span>
+          <span className="r-bridge-cabs"><i>◉</i><i>∿</i><i>▦</i><i>▣</i><i>⊞</i><i>◐</i></span>
           <span className="r-bridge-pixels">▚ ▞ ▚ ▞ ▚ ▞ ▚</span>
           <p><em className="rb-l1">lights down in the arcade…</em><strong className="rb-l2">dawn, and a sealed letter ↓</strong><span className="rb-l3">the engineer, again — section #07</span></p>
           <span className="r-bridge-envelope"><i>GS</i></span>
@@ -974,7 +974,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         <div className="c-end c-reveal" aria-hidden>
           <span className="c-end-gs">GS.</span>
           <span className="c-end-paws"><i /><i /><i /><i /><i /></span>
-          <p>fin. — <em>scroll up to replay, or write the letter ↑</em></p>
+          <p>FIN. — <em>scroll up to replay, or write the letter ↑</em></p>
         </div>
       </section>
     </>

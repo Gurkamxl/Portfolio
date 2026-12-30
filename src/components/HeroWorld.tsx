@@ -311,9 +311,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     if (!a) return;
     try { a.gain.gain.cancelScheduledValues(a.ctx.currentTime);
       a.gain.gain.setValueAtTime(a.gain.gain.value, a.ctx.currentTime);
-      a.gain.gain.linearRampToValueAtTime(0, a.ctx.currentTime + .35); } catch {}
+      a.gain.gain.linearRampToValueAtTime(0, a.ctx.currentTime + .08); } catch {}
     setTimeout(() => { a.oscs.forEach(o => { try { o.stop(); o.disconnect(); } catch {} });
-      try { a.gain.disconnect(); } catch {} void a.ctx.close().catch(() => {}); }, 400); }, []);
+      try { a.gain.disconnect(); } catch {} void a.ctx.close().catch(() => {}); }, 110); }, []);
   const toggleMusic = () => {
     if (music) { stopMusic(); return; }
     try {
@@ -501,7 +501,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                  wedge colour flips between clauses -> final lockup hold. */
               const shrink = ease(seg(p, .05, .14));
               const burst = ease(seg(p, .14, .25));
-              const noText = seg(p, .24, .26) * (1 - seg(p, .285, .305));
+              const noText = seg(p, .255, .27) * (1 - seg(p, .285, .30));
               const clauseStart = .30, clauseLen = .125;
               const finalT = ease(seg(p, .925, .965));
               const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - clauseStart) / clauseLen)));

@@ -186,9 +186,9 @@ const PROJ_META: { a: string; g: string; short: string; v: [number, number, numb
   { a: "#8ec07c", g: "+", short: "Doctor", v: [12, -15, 17, -44, .5, 9] },         // top-right spiral
   { a: "#fabd2f", g: "🎟", short: "Tickets", v: [-5, -11, -8, 104, .52, -12] },          // spin-in flip
 ];
-const PROJ_INTRO = 1.05;    // vh of scroll for the tools -> stage handover
-const PROJ_BEAT = .44;    // vh of scroll per project
-const PROJ_OUTRO = .6;    // vh of scroll shelving the last build into Retro
+const PROJ_INTRO = 1.15;    // vh of scroll for the tools -> stage handover
+const PROJ_BEAT = .58;    // vh of scroll per project
+const PROJ_OUTRO = .75;    // vh of scroll shelving the last build into Retro
 const easeInOut = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
 
 const CHAPTERS: { no: string; label: string; title: string; body: string; tag: string }[] = [
@@ -1012,14 +1012,14 @@ export default function PaperWorld() {
                           </span>
                           <span className="pj-mock-main">
                             <span className="pj-mock-stats">
-                              {p.feats.slice(0, 3).map((f, fi) => <i key={f}><b>{["live", "ready", "open"][fi]}</b>{f}</i>)}
+                              {p.feats.slice(0, 3).map((f, fi) => <i key={f}><b>{(p.live ? ["live", "ready", "open"] : ["planned", "draft", "next"])[fi]}</b>{f}</i>)}
                             </span>
                             <span className="pj-mock-chart">
                               {[38, 62, 45, 78, 55, 88, 66, 95].map((h, hi) => <i key={hi} style={{ height: `${(h + i * 7) % 72 + 24}%` }} />)}
                               <em>this week</em>
                             </span>
                             <span className="pj-mock-list">
-                              {p.feats.slice(0, 3).map((f, fi) => <i key={f}><b />{f}<em>{["done ✓", "today", "next"][fi]}</em></i>)}
+                              {p.feats.slice(0, 3).map((f, fi) => <i key={f}><b />{f}<em>{(p.live ? ["done ✓", "today", "next"] : ["concept", "planned", "next"])[fi]}</em></i>)}
                             </span>
                           </span>
                         </div>
@@ -1218,8 +1218,8 @@ export default function PaperWorld() {
               <div className="pj-outro-next">
                 <span className="pj-outro-next-k">next world — preview</span>
                 <div className="pj-outro-cabs">
-                  {["Maze", "Snake", "Brick", "Memory", "Blocks", "Pong"].map(g => (
-                    <span key={g} className="pj-outro-cab"><i>▚▞</i><b>{g}</b><em>free credit</em></span>
+                  {[["Maze","◉"],["Snake","∿"],["Brick","▦"],["Memory","▣"],["Blocks","⊞"],["Pong","◐"]].map(([g,ic]) => (
+                    <span key={g} className="pj-outro-cab"><i>{ic}</i><b>{g}</b><em>free credit</em></span>
                   ))}
                 </div>
                 <p className="pj-outro-sub">the retro arcade ↓ insert coin, stay a while</p>
