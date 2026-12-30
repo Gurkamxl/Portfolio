@@ -1179,11 +1179,11 @@ export default function PaperWorld() {
                 const tool = ALL_TOOLS.find(t => t.name === name);
                 if (!tool) return null;
                 const fly = easeInOut(seg(ip, .3 + i * .03, .8 + i * .015));
-                const sx = i % 2 ? 91 : 9, sy = 24 + Math.floor(i / 2) * 10.5;
-                const x = sx + (21 - sx) * fly, y = sy + (84 - sy) * fly;
+                const sx = i % 2 ? 88 : 12, sy = 16 + Math.floor(i / 2) * 12;
+                const x = sx + (18 - sx) * fly, y = sy + (88 - sy) * fly;
                 return (
                   <span key={name} className="pj-chip" style={{ left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%`,
-                    opacity: seg(ip, .2 + i * .025, .4 + i * .025) * (1 - seg(fly, .84, 1)),
+                    opacity: seg(ip, .2 + i * .025, .4 + i * .025) * (1 - seg(fly, .6, .82)),
                     transform: `translate(-50%,-50%) rotate(${((1 - fly) * (i % 2 ? 14 : -14)).toFixed(1)}deg) scale(${(1 - fly * .55).toFixed(2)})`,
                     ["--tc" as string]: tool.color }}>
                     <ToolLogo logo={tool.logo} color={tool.color} /><b>{tool.name}</b>

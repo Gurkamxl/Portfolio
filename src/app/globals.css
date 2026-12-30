@@ -6640,3 +6640,19 @@ img,canvas{content-visibility:visible}
 .pj-intro-stats{margin-top:26px;flex-wrap:wrap;row-gap:8px}
 .pj-intro-state{margin-top:20px}
 @media(max-width:900px){.pj-intro-drawers{display:none}}
+
+/* ===== WORK intro theme/chips (screenshot 102f7c87) =====
+   Dark stage continuity with Projects (no plain beige field),
+   WORK cream/rust centred, chips in two ordered side lanes,
+   smaller, fading before the projector/state line. */
+.pj-intro{background:
+ radial-gradient(900px 600px at 50% 45%,rgba(179,64,30,.22),transparent 68%),
+ radial-gradient(620px 420px at 14% 88%,rgba(232,163,61,.10),transparent 65%),
+ #171310}
+.pj-intro-core{max-width:min(1100px,76vw);margin-inline:auto;z-index:4}
+.pj-intro-title{color:#f2e8d5;text-shadow:0 24px 70px rgba(0,0,0,.55),.045em .045em 0 rgba(179,64,30,.55)}
+.pj-intro-sub{color:#e6d9bc}
+.pj-chip{z-index:3;padding:6px 10px 6px 7px;font-size:11.5px;max-width:15vw}
+.pj-chip svg{width:22px;height:22px}
+.pj-intro-state{position:relative;z-index:5}
+@media(max-width:900px){.pj-chip{display:none}.pj-intro-core{max-width:94vw}}
