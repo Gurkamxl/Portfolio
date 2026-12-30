@@ -83,6 +83,16 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const [activeSec, setActiveSec] = useState(0);
+  /* minimal index: tiny edge handle, expands on hover/focus/tap,
+     auto-hides while scrolling so sections stay full-screen */
+  const [railOpen, setRailOpen] = useState(false);
+  const [railScrolling, setRailScrolling] = useState(false);
+  const railTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => { const f = () => { setRailScrolling(true); setRailOpen(false);
+      if (railTimer.current) clearTimeout(railTimer.current);
+      railTimer.current = setTimeout(() => setRailScrolling(false), 900); };
+    addEventListener("scroll", f, { passive: true });
+    return () => { removeEventListener("scroll", f); if (railTimer.current) clearTimeout(railTimer.current); }; }, []);
   /* music pill travel phase: on return it fades out at the bottom and
      reappears in the bar, instead of sliding up over the panel/cat */
   const [musicPhase, setMusicPhase] = useState<"hero" | "escaping" | "travelled" | "returning" | "landing">("hero");
@@ -441,16 +451,29 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <span className="h-music-bars" aria-hidden><i /><i /><i /></span>
       </button>
 
-      <nav className="sec-rail" aria-label="Section index — jump to any section">
-        {SECTIONS.map((s, i) => (
-          <button key={s.id} type="button" className={activeSec === i ? "on" : ""}
-            aria-current={activeSec === i || undefined}
-            aria-label={`#${s.no} ${s.label} — jump to section`}
-            title={`#${s.no} ${s.label} (key ${i + 1})`}
-            onClick={e => { jumpSec(i); e.currentTarget.blur(); }}>
-            <sup aria-hidden>{s.no}</sup><span>{s.label}</span><i aria-hidden />
-          </button>))}
-        <span className="sec-rail-p" aria-hidden>{progress}%</span>
+      <nav className={`sec-rail ${railOpen ? "open" : ""} ${railScrolling ? "scrolling" : ""}`}
+        aria-label="Section index — jump to any section"
+        onMouseEnter={() => setRailOpen(true)} onMouseLeave={() => setRailOpen(false)}
+        onFocus={() => setRailOpen(true)}
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setRailOpen(false); }}>
+        <button type="button" className="sec-rail-handle" aria-expanded={railOpen}
+          aria-label={`Section index, currently #${SECTIONS[activeSec].no} ${SECTIONS[activeSec].label}. ${railOpen ? "Close" : "Open"} index`}
+          title="Index — sections #01–#07 (keys 1–7)"
+          onClick={() => setRailOpen(v => !v)}>
+          <span className="sec-rail-dots" aria-hidden>{SECTIONS.map((s, i) => <i key={s.id} className={activeSec === i ? "on" : ""} />)}</span>
+          <sup aria-hidden>{SECTIONS[activeSec].no}</sup>
+        </button>
+        <div className="sec-rail-panel" aria-hidden={!railOpen}>
+          {SECTIONS.map((s, i) => (
+            <button key={s.id} type="button" className={activeSec === i ? "on" : ""} tabIndex={railOpen ? 0 : -1}
+              aria-current={activeSec === i || undefined}
+              aria-label={`#${s.no} ${s.label} — jump to section`}
+              title={`#${s.no} ${s.label} (key ${i + 1})`}
+              onClick={e => { setRailOpen(false); jumpSec(i); e.currentTarget.blur(); }}>
+              <sup aria-hidden>{s.no}</sup><span>{s.label}</span><i aria-hidden />
+            </button>))}
+          <span className="sec-rail-p" aria-hidden>{progress}%</span>
+        </div>
       </nav>
       <main>
         <section className="rc-hero" id="hero" ref={heroRef} aria-label="Introduction">

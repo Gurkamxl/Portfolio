@@ -6431,3 +6431,141 @@ img,canvas{content-visibility:visible}
 .pj-index{z-index:12}
 .pj-detail{z-index:12}
 .pj-shelf{z-index:12}
+
+/* ===== Sentence centering with rail (screenshot 2a411910) =====
+   Root cause: the rail-gutter rule set `translate:46px 0` on every
+   sentence layer, which REPLACED the centering translate on
+   .hs-accum (-50% 0) and .hs-ghostprev (-50% -50%) — both started
+   at left:50% and ran off the right edge, huge empty left.
+   Fix: centre every layer in the area right of the rail
+   (rail zone 74px desktop / 52px mobile, so centre = 50% + half
+   the zone) and restore each layer's own centering translate.
+   Widths capped to the available area so nothing clips right. */
+@media(min-width:901px){
+ .hs-phrase,.hs-ibuild,.hs-lockup{left:calc(50% + 37px);translate:none;
+  max-width:calc(100vw - 208px)}
+ .hs-phrase{width:calc(100vw - 208px);text-wrap:balance}
+ .hs-ibuild{font-size:clamp(4.6rem,21vw,21rem)}
+ .hs-accum{left:calc(50% + 37px);translate:-50% 0;
+  width:min(980px,calc(100vw - 208px));max-width:calc(100vw - 208px);
+  text-align:center;text-wrap:balance}
+ .hs-ghostprev{left:calc(50% + 37px);translate:-50% -50%;
+  width:calc(100vw - 208px);max-width:calc(100vw - 208px);
+  text-align:center;text-wrap:balance;overflow:hidden}
+ .hs-kicker{left:104px;translate:none}
+ .h-sentence-meta{left:74px;right:0;translate:none}
+ .hs-floor{left:calc(74px + 4vw);right:4vw}
+ .hs-bigobj.pair-l{left:calc(74px + 2vw)}
+ .hs-obj-crt{left:max(104px,8%)}
+ /* other centred layers vs rail: match the padded cores */
+ .pw-intro-core{padding-right:30px;box-sizing:border-box}
+ .pw-intro-orbit-ring,.pw-intro-logo{left:calc(50% + 37px)}
+ .pj-intro-drawers{left:calc(50% + 37px)}
+ .ab-trans-ring{left:calc(50% + 37px)}
+}
+@media(max-width:900px){
+ .hs-phrase,.hs-ibuild,.hs-lockup{left:calc(50% + 26px);translate:none;
+  max-width:calc(100vw - 124px)}
+ .hs-phrase{width:calc(100vw - 124px);text-wrap:balance}
+ .hs-accum{left:calc(50% + 26px);translate:-50% 0;
+  width:calc(100vw - 124px);max-width:calc(100vw - 124px);
+  text-align:center;text-wrap:balance}
+ .hs-ghostprev{left:calc(50% + 26px);translate:-50% -50%;
+  width:calc(100vw - 124px);max-width:calc(100vw - 124px);
+  text-align:center;text-wrap:balance;overflow:hidden}
+ .hs-kicker{left:66px;translate:none}
+ .h-sentence-meta{left:52px;right:0;translate:none}
+ .hs-floor{left:calc(52px + 4vw);right:4vw}
+ .hs-bigobj.pair-l{left:calc(52px + 2vw)}
+}
+
+/* ===== Minimal hidden index + full-screen sections =====
+   No permanent rail, no gutter anywhere: every section uses the
+   full screen width and centres on the true centre. The index is
+   a tiny edge handle (dots + active number) that expands into a
+   panel on hover/focus/tap and fades out while scrolling. */
+/* --- remove every rail gutter/offset, restore symmetric layout --- */
+.rc-hero{padding-inline:clamp(20px,5vw,76px)}
+.rc-strip{margin-left:auto;margin-right:auto}
+.h-top{padding-left:clamp(20px,4vw,52px)}
+.hs-phrase,.hs-ibuild,.hs-lockup{left:50%;translate:none;max-width:96vw}
+.hs-phrase{width:min(97vw,1400px)}
+.hs-ibuild{font-size:clamp(5rem,24vw,24rem)}
+.hs-accum{left:50%;translate:-50% 0;width:min(92vw,980px);max-width:92vw}
+.hs-ghostprev{left:50%;translate:-50% -50%;width:min(94vw,1280px);max-width:94vw}
+.hs-kicker{left:clamp(20px,4vw,56px);translate:none}
+.h-sentence-meta{left:0;right:0;translate:none}
+.hs-floor{left:4vw;right:4vw}
+.hs-bigobj.pair-l{left:2.4vw}
+.hs-obj-crt{left:8%}
+.atl,.abl{left:clamp(20px,4vw,64px)}
+.ab-tnote.tn1{left:5%}.ab-tnote.tn3{left:7%}
+.ab-trans-stage{padding-left:0}
+.ab-trans-sheet{padding-left:clamp(20px,4vw,64px)}
+.ab-trans-ring{left:50%}
+.ab2-grid,.ab2-endzone{padding-left:0}
+.pw-stack-pin{padding-inline:clamp(20px,5vw,76px)}
+.pw-bench{padding-left:0}
+.pw-intro-core{padding:24px}
+.pw-intro-orbit-ring,.pw-intro-logo{left:50%}
+.pj-top{padding-left:clamp(24px,4vw,56px)}
+.pj-index{left:clamp(20px,3vw,48px);width:252px}
+.pj-shelf{padding-inline:24px}
+.pj-outro{padding-inline:24px}
+.pj-intro-core{padding:24px}
+.pj-intro-drawers{left:50%;max-width:94vw}
+.contactworld{padding-inline:clamp(20px,6vw,90px)}
+.r-gate-core,.r-room,.r-bridge-in{padding-left:0}
+@media(max-width:1240px) and (min-width:901px){.pj-index{width:208px}}
+@media(max-width:900px){
+ .rc-hero{padding-inline:clamp(16px,5vw,28px)}
+ .ab2-grid{padding-left:0}
+ .contactworld{padding-inline:clamp(16px,5vw,28px)}
+ .pw-stack-pin{padding-inline:clamp(16px,5vw,28px)}
+ .ab-trans-sheet{padding-left:clamp(16px,5vw,28px)}
+ .hs-phrase{width:96vw;max-width:96vw}
+ .hs-ibuild{font-size:25vw;max-width:96vw}
+ .hs-accum{width:92vw;max-width:92vw}
+ .hs-ghostprev{width:94vw;max-width:94vw}
+ .hs-kicker{left:clamp(16px,5vw,28px)}
+ .h-sentence-meta{left:0}
+ .hs-bigobj.pair-l{left:2.4vw}
+}
+/* --- the hidden index itself --- */
+.sec-rail{left:0;top:50%;translate:0 -50%;width:auto;padding:0;gap:0;
+ background:none;border:0;box-shadow:none;border-radius:0;
+ display:flex;align-items:center;z-index:85;
+ transition:opacity .35s ease,translate .35s ease}
+.sec-rail.scrolling{opacity:0;translate:-14px -50%;pointer-events:none}
+.sec-rail-handle{display:flex;flex-direction:column;align-items:center;gap:7px;
+ min-width:26px;min-height:104px;padding:12px 5px 10px;cursor:pointer;
+ background:rgba(23,19,16,.55);color:#e8a33d;font:inherit;
+ border:1px solid rgba(242,232,213,.22);border-left:0;
+ border-radius:0 14px 14px 0;opacity:.55;
+ transition:opacity .25s,background .25s}
+.sec-rail:hover .sec-rail-handle,.sec-rail:focus-within .sec-rail-handle,
+.sec-rail.open .sec-rail-handle{opacity:1;background:rgba(23,19,16,.9)}
+.sec-rail-dots{display:flex;flex-direction:column;gap:5px}
+.sec-rail-dots i{width:5px;height:5px;border-radius:50%;
+ background:rgba(242,232,213,.4);transition:background .25s,scale .25s}
+.sec-rail-dots i.on{background:#e8a33d;scale:1.5}
+.sec-rail-handle sup{font-size:10px;letter-spacing:.1em;color:#f2e8d5}
+.sec-rail-panel{display:flex;flex-direction:column;gap:2px;padding:10px 8px;
+ background:rgba(23,19,16,.92);border:1px solid rgba(242,232,213,.28);
+ border-left:0;border-radius:0 18px 18px 0;
+ box-shadow:0 14px 36px rgba(0,0,0,.38);
+ opacity:0;translate:-12px 0;pointer-events:none;
+ transition:opacity .28s ease,translate .28s cubic-bezier(.2,.9,.25,1)}
+.sec-rail.open .sec-rail-panel{opacity:1;translate:0 0;pointer-events:auto}
+.sec-rail-panel button{flex-direction:row;align-items:center;justify-content:flex-start;
+ gap:9px;width:auto;min-width:132px;min-height:38px;padding:7px 10px;text-align:left}
+.sec-rail-panel button sup{font-size:10.5px}
+.sec-rail-panel button span{width:auto;font-size:11px;letter-spacing:.14em;
+ opacity:.85;text-align:left;overflow:visible}
+.sec-rail-panel button.on span,.sec-rail-panel button:hover span{opacity:1}
+@media(max-width:900px){
+ .sec-rail-handle{min-width:30px;min-height:96px;padding:11px 6px 9px;opacity:.7}
+ .sec-rail-panel button{min-width:126px;min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sec-rail,.sec-rail-panel,.sec-rail-handle{transition:none}}
