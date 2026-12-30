@@ -6656,3 +6656,18 @@ img,canvas{content-visibility:visible}
 .pj-chip svg{width:22px;height:22px}
 .pj-intro-state{position:relative;z-index:5}
 @media(max-width:900px){.pj-chip{display:none}.pj-intro-core{max-width:94vw}}
+
+/* ===== Index/sentence/contact fixes (7fda5d9) =====
+   Panel/handle fully opaque (no translucent bleed of section
+   content through the index); sentence accumulating block pinned
+   to true centre; contact chips bright on arrival, no slow fade. */
+.sec-rail-panel{background:#171310}
+.sec-rail-handle{background:#171310;opacity:.92}
+.sec-rail:hover .sec-rail-handle,.sec-rail:focus-within .sec-rail-handle,
+.sec-rail.open .sec-rail-handle{background:#171310;opacity:1}
+.hs-accum{left:50%;right:auto;margin:0;translate:-50% 0;
+ width:min(92vw,980px);max-width:92vw;text-align:center;text-wrap:balance}
+.contactworld.open .c-opening-copy>*:nth-child(3){transition-delay:0s;transition-duration:.35s}
+.c-chip{background:rgba(23,19,16,.72);border-color:rgba(242,232,213,.55);color:#f7efdb}
+.c-chip.live{background:rgba(23,19,16,.72);border-color:rgba(184,187,38,.85);color:#d7e29a}
+@media(max-width:900px){.hs-accum{width:92vw;max-width:92vw}}

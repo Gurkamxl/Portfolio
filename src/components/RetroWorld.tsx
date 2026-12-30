@@ -135,7 +135,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const [showResume, setShowResume] = useState(false);
   const [ist, setIst] = useState("");
   useEffect(()=>{ const el=document.getElementById("contact"); if(!el) return;
-    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setLetterOpen(true); }),{threshold:0,rootMargin:"0px 0px -18% 0px"});
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setLetterOpen(true); }),{threshold:0,rootMargin:"0px 0px 25% 0px"});
     io.observe(el); return ()=>io.disconnect(); },[]);
   /* bridge choreography + contact reveals, scrubbed by scroll */
   useEffect(()=>{ let raf=0;

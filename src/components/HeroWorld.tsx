@@ -396,17 +396,37 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   /* active section + pause infinite animations in off-screen sections
      (same look, no wasted paint) */
   useEffect(() => {
-    let io: IntersectionObserver | null = null; let tries = 0;
+    let io: IntersectionObserver | null = null; let tries = 0; let raf = 0;
+    /* Active = last section whose start has crossed 45% of the
+       viewport, recomputed on every scroll frame. The old narrow
+       IntersectionObserver band lagged on manual scroll, and About
+       read as 02 through its whole arrival because .ab-trans sits
+       before #about in the DOM — so About's start is the transition. */
+    const compute = () => { raf = 0;
+      const line = innerHeight * .45; let cur = 0;
+      SECTIONS.forEach((s, i) => {
+        const el = s.id === "about"
+          ? document.querySelector(".ab-trans") as HTMLElement | null
+          : document.getElementById(s.id);
+        if (el && el.getBoundingClientRect().top <= line) cur = i;
+      });
+      setActiveSec(prev => prev === cur ? prev : cur);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(compute); };
     const setup = () => {
       const els = SECTIONS.map(s => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
       if (els.length < SECTIONS.length && tries++ < 20) { setTimeout(setup, 400); return; }
       io = new IntersectionObserver(es => es.forEach(e => {
         e.target.classList.toggle("perf-off", !e.isIntersecting);
-        if (e.isIntersecting) { const i = SECTIONS.findIndex(s => s.id === e.target.id); if (i >= 0) setActiveSec(i); }
       }), { rootMargin: "-42% 0px -52% 0px", threshold: 0 });
       els.forEach(el => io!.observe(el));
+      compute();
     };
-    setup(); return () => io?.disconnect();
+    setup();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => { io?.disconnect(); removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
   const navGo = (n: string) => { const idx = SECTIONS.findIndex(x => x.label === n); if (idx >= 0) jumpSec(idx); };
   const name = (s: string, off: number) => s.split("").map((c, i) => <span key={i} aria-hidden className="h-letter" onClick={() => {
