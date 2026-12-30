@@ -888,7 +888,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
                 </select>
               </label>
               <label>Role or budget <span className="c-opt">optional</span>
-                <input value={form.detail} onChange={e=>setForm({...form,detail:e.target.value})} placeholder="Any tech role · or project budget"/>
+                <input value={form.detail} onChange={e=>setForm({...form,detail:e.target.value})} placeholder="Any role, or budget"/>
               </label>
             </div>
             <label>The message *
@@ -939,7 +939,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           <a href={GITHUB} target="_blank" rel="noreferrer"><sup>01</sup><span>GitHub</span><em>github.com/Gurkamxl ↗</em></a>
           <a href={GYM} target="_blank" rel="noreferrer"><sup>02</sup><span>Gym system — live demo</span><em>the flagship, running ↗</em></a>
           <a href={`mailto:${EMAIL}`} onClick={async e=>{ try{ await navigator.clipboard.writeText(EMAIL); showToast("Email copied — " + EMAIL); }catch{} }}><sup>03</sup><span>Email</span><em>{EMAIL} · click copies + opens mail ↗</em></a>
-          <a href={LINKEDIN} target="_blank" rel="noreferrer"><sup>04</sup><span>LinkedIn</span><em>gurkamal-preet-singh ↗</em></a>
+          <a href={LINKEDIN} target="_blank" rel="noreferrer"><sup>04</sup><span>LinkedIn</span><em>linkedin.com/in/gurkamal-preet-singh-410b91249 ↗</em></a>
           <button onClick={onBack}><sup>05</sup><span>Back to the terminal</span><em>type `contact` there too →</em></button>
           <button onClick={enterArcade}><sup>06</sup><span>One more game</span><em>back through the arcade gate →</em></button>
           <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>07</sup><span>Back to the name</span><em>the engineer, from the top ↑</em></button>

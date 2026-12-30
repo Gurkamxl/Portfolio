@@ -1,13 +1,17 @@
 /* One-page ATS-friendly resume, generated as a real PDF with selectable
    text and clickable links. Served at /Gurkamalpreet-Singh-Resume.pdf so
    the download works from any deploy of this repo. */
-type Line = { t: string; s?: number; b?: boolean; gap?: number; color?: string; link?: string };
+type Line = { t: string; s?: number; b?: boolean; gap?: number; color?: string; link?: string;
+  /* extra link annotations on one line: x/w in characters from line start */
+  links?: { u: string; x: number; w: number }[] };
 const LINES: Line[] = [
   { t: "GURKAMALPREET SINGH", s: 21, b: true },
   { t: "Software Engineer  |  Full-Stack, Cloud & DevOps  |  Open to Any Tech Role", s: 10.5, b: true, color: "0.64 0.24 0.11", gap: 4 },
   { t: "Punjab, India  |  Remote Worldwide (IST)", s: 9.5, gap: 2 },
   { t: "gurkamal556880@gmail.com", s: 9.5, link: "mailto:gurkamal556880@gmail.com" },
-  { t: "github.com/Gurkamxl  |  linkedin.com/in/gurkamal-preet-singh-410b91249", s: 9.5, link: "https://github.com/Gurkamxl" },
+  { t: "github.com/Gurkamxl  |  linkedin.com/in/gurkamal-preet-singh-410b91249", s: 9.5,
+    links: [{ u: "https://github.com/Gurkamxl", x: 0, w: 19 },
+            { u: "https://www.linkedin.com/in/gurkamal-preet-singh-410b91249", x: 24, w: 44 }] },
   { t: "Portfolio: portfolio-murex-eta-90.vercel.app", s: 9.5, link: "https://portfolio-murex-eta-90.vercel.app", gap: 10 },
   { t: "SUMMARY", s: 11, b: true, color: "0.64 0.24 0.11" },
   { t: "B.E. Computer Science (Cloud Computing) graduate, Chandigarh University, 2026. New to tech and", s: 9.8, gap: 3 },
@@ -50,6 +54,8 @@ function buildPdf(): Uint8Array {
     const size = l.s ?? 10; y -= (l.gap ?? 0) + size * 1.28;
     ops.push(`BT /${l.b ? "F2" : "F1"} ${size} Tf ${l.color ?? "0.10 0.08 0.06"} rg 44 ${y.toFixed(1)} Td (${esc(l.t)}) Tj ET`);
     if (l.link) links.push({ r: [44, y - 3, 44 + l.t.length * size * 0.52, y + size], u: l.link });
+    for (const k of l.links ?? [])
+      links.push({ r: [44 + k.x * size * 0.52, y - 3, 44 + (k.x + k.w) * size * 0.52, y + size], u: k.u });
   }
   const stream = ops.join("\n");
   const objs: string[] = [];

@@ -360,7 +360,7 @@ export default function PaperWorld() {
       whoami: "Gurkamalpreet Singh — software engineer, cloud computing.",
       skills: ORBIT.join(" · "),
       flagship: "Gym management system — live at the demo link in the rail.",
-      contact: "gurkamal556880@gmail.com · github.com/Gurkamxl · LinkedIn: gurkamal-preet-singh",
+      contact: "gurkamal556880@gmail.com · github.com/Gurkamxl · linkedin.com/in/gurkamal-preet-singh-410b91249",
       cat: "meow. (translation: hire him.)",
     };
     setTermHist(h => [cmd, ...h].slice(0, 30)); setHistIdx(-1);
