@@ -12,9 +12,9 @@ const NAV = ["About", "Projects", "Retro", "Contact"] as const;
 const NAV_NO: Record<string,string> = { About:"#03", Projects:"#05", Retro:"#06", Contact:"#07" };
 const STACK = ["TypeScript", "React", "Next.js", "Cloud", "Three.js", "Node"];
 const WORK = [
-  { n:"01", t:"Gym system", st:"live", ghost:"GYM", cmd:"open gym-system --live", desc:"a real product, running for real gyms — members, payments, bookings, the lot.", cat:"That's the flagship. It is live, go poke it." },
+  { n:"01", t:"Gym system", st:"live", ghost:"GYM", cmd:"open gym-system --live", desc:"a real product, live — members, payments, bookings, the lot.", cat:"That's the flagship. It is live, go poke it." },
   { n:"02", t:"Concept builds", st:"in progress", ghost:"CONCEPT", cmd:"ls ~/concepts", desc:"honest concept builds, labelled as concepts — proof of range, not fake clients.", cat:"Concepts, labelled honestly. No fake clients here." },
-  { n:"03", t:"Retro arcade", st:"playable", ghost:"RETRO", cmd:"cd ~/world-03", desc:"world three: four playable cabinets — maze, snake, bricks, memory. Insert coin.", cat:"World three. I am pixel there. It suits me." },
+  { n:"03", t:"Retro arcade", st:"playable", ghost:"RETRO", cmd:"cd ~/world-03", desc:"world three: six playable cabinets — maze, snake, bricks, memory, blocks, pong. Insert coin.", cat:"World three. I am pixel there. It suits me." },
   { n:"04", t:"This portfolio", st:"you are here", ghost:"GS", cmd:"pwd", desc:"three worlds — a terminal you typed in, this hero, paper, projects and a retro arcade. The site is the proof.", cat:"You are standing in the portfolio. Meta, I know." },
 ] as const;
 const PHRASES = [
@@ -407,14 +407,14 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <div className="rc-grid">
             <div className="rc-left">
               <p className="rc-status"><span className="rc-dot" aria-hidden />Available for work
-                <em>India · remote worldwide</em></p>
+                <em>Punjab, India · remote worldwide</em></p>
               <p className="rc-hello">Hello, I&rsquo;m</p>
               <h1 className="rc-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
                 <span className="rc-line">{name("GURKAMALPREET", 0)}</span>
                 <span className="rc-line rc-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
               </h1>
               <p className="rc-role">Software engineer <span>—</span> <b key={intro} className={introFade ? "rc-fading" : ""}>{INTRO[intro]}</b></p>
-              <p className="rc-bio">B.E. CSE in Cloud Computing, class of 2026. I take products from
+              <p className="rc-bio">B.E. CSE in Cloud Computing, Chandigarh University 2026. New to tech, already shipping — I take products from
                 database to interface and put them live — then keep them running.</p>
               <div className="rc-ctas">
                 <button className="rc-btn rc-primary" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}

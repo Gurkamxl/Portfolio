@@ -26,12 +26,13 @@ const STACK: ToolGroup[] = [
   { cat: "Cloud", note: "where products live", accent: "#a03d1c", tools: [
     { name: "Cloud Computing", logo: "cloud", color: "#4a7fa5", job: "Specialisation", detail: "My degree specialisation — deploying, scaling and keeping things up.", used: "B.E. specialisation" },
     { name: "Vercel", logo: "vercel", color: "#211a13", job: "Hosting", detail: "Where my projects go live. Push code, get a URL, watch it deploy.", used: "live sites" },
+    { name: "Docker", logo: "docker", color: "#1d63ed", job: "Learning", detail: "Containers and CI/CD basics — familiar, learning in the open, not pretending expertise.", used: "learning now" },
   ]},
   { cat: "Motion & Tools", note: "how it moves, how it ships", accent: "#8a5a12", tools: [
     { name: "Three.js", logo: "three", color: "#211a13", job: "3D in browser", detail: "Real 3D in the browser — the robo cat in the hero, for one.", used: "hero cat" },
-    { name: "GSAP", logo: "gsap", color: "#5a9e06", job: "Animation", detail: "Motion with intent: entrances, scroll stories, things that answer your hand.", used: "scroll scenes" },
+    { name: "GSAP", logo: "gsap", color: "#5a9e06", job: "Animation", detail: "Motion with intent: entrances, scroll stories, things that answer your hand.", used: "motion work" },
     { name: "Git", logo: "git", color: "#f05033", job: "Version control", detail: "Every change tracked, every mistake reversible.", used: "daily" },
-    { name: "GitHub", logo: "github", color: "#211a13", job: "Code home", detail: "Every project public where it should be — proof, not promises.", used: "github.com/Gurkamxl" },
+    { name: "GitHub", logo: "github", color: "#211a13", job: "Code home", detail: "Public where it should be — proof, not promises. Sellable code stays private.", used: "github.com/Gurkamxl" },
   ]},
 ];
 const ALL_TOOLS = STACK.flatMap(g => g.tools);
@@ -55,15 +56,16 @@ function ToolLogo({ logo, color }: { logo: string; color: string }) {
     case "three": return <svg viewBox="0 0 48 48" aria-hidden stroke="#211a13" strokeWidth="2.2" strokeLinejoin="round"><path d="M24 4l17 10-17 10L7 14z" fill="#f7efdb"/><path d="M7 14l17 10v20L7 34z" fill="#d8c9a3"/><path d="M41 14L24 24v20l17-10z" fill="#211a13"/><path d="M24 14l8.5 5L24 24l-8.5-5z" fill="#b3401e"/><path d="M15.5 29l8.5 5v10l-8.5-5z" fill="#efe5cf"/><path d="M32.5 29L24 34v10l8.5-5z" fill="#57452f"/></svg>;
     case "gsap": return <svg viewBox="0 0 48 48" aria-hidden><g fill="#88ce02"><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(0 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(45 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(90 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(135 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(180 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(225 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(270 24 24)"/><ellipse cx="24" cy="11" rx="5.2" ry="10" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="5" fill="#211a13"/><circle cx="24" cy="24" r="2" fill="#f7efdb"/></svg>;
     case "git": return <svg viewBox="0 0 48 48" aria-hidden><rect x="11" y="11" width="26" height="26" rx="5" transform="rotate(45 24 24)" fill={color}/><circle cx="18" cy="30" r="3.2" fill="#fff"/><circle cx="18" cy="18" r="3.2" fill="#fff"/><circle cx="31" cy="24" r="3.2" fill="#fff"/><path d="M18 27v-6m0 3c5 0 6-1 10 0" stroke="#fff" strokeWidth="2.6" fill="none"/></svg>;
+    case "docker": return <svg viewBox="0 0 48 48" aria-hidden><path d="M6 30h36l-4 8H14z" fill={color}/><rect x="12" y="20" width="7" height="7" fill={color}/><rect x="21" y="20" width="7" height="7" fill={color}/><rect x="21" y="11" width="7" height="7" fill={color}/><rect x="30" y="20" width="7" height="7" fill={color}/></svg>;
     case "github": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 4a20 20 0 0 0-6.3 39c1 .2 1.4-.4 1.4-1v-5.2c-5.6 1.2-6.8-2.7-6.8-2.7-.9-2.3-2.2-3-2.2-3-1.8-1.2.1-1.2.1-1.2 2 .1 3.1 2.1 3.1 2.1 1.8 3.1 4.7 2.2 5.9 1.7.2-1.3.7-2.2 1.3-2.7-4.4-.5-9-2.2-9-9.8 0-2.2.8-3.9 2-5.3-.2-.5-.9-2.5.2-5.2 0 0 1.6-.5 5.4 2a18.6 18.6 0 0 1 9.8 0c3.8-2.5 5.4-2 5.4-2 1.1 2.7.4 4.7.2 5.2 1.3 1.4 2 3.1 2 5.3 0 7.6-4.6 9.3-9 9.8.7.6 1.3 1.8 1.3 3.6v5.3c0 .6.4 1.2 1.4 1A20 20 0 0 0 24 4z" fill="#211a13"/></svg>;
     default: return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="18" fill={color}/></svg>;
   }
 }
 
 const FACTS: [string, string, string][] = [
-  ["Degree", "B.E. Computer Science — Cloud Computing, 2026", "Cloud first: deploy it, scale it, keep it up."],
-  ["Based", "India · working remote, worldwide", "IST clock, worldwide hours. Async by default."],
-  ["Flagship", "Gym management system — live, in production", "Real members, real payments, real console."],
+  ["Degree", "B.E. CSE, Cloud Computing — Chandigarh University, 2026", "Cloud first: deploy it, scale it, keep it up."],
+  ["Based", "Punjab, India · working remote, worldwide", "IST clock, worldwide hours. Async by default."],
+  ["Flagship", "Gym management system — live", "Members, payments, bookings — one working console."],
   ["Currently", "Building in public, shipping small and often", "Small ships, often. That is the whole strategy."],
 ];
 const ORBIT = ["React", "Next.js", "TypeScript", "Supabase", "Three.js", "Cloud"];
@@ -75,17 +77,17 @@ const EGGS = [
 ];
 
 const DESK: { note: string; lines: string[] }[] = [
-  { note: "the short version, in code", lines: ["const me = {", "  degree: \"B.E. CSE, cloud — 2026\",", "  based: \"India (IST)\",", "  works: \"remote, worldwide\",", "  ships: true,", "};"] },
+  { note: "the short version, in code", lines: ["const me = {", "  degree: \"B.E. CSE, cloud — CU 2026\",", "  based: \"Punjab, India (IST)\",", "  works: \"remote, worldwide\",", "  ships: true,", "};"] },
   { note: "not a mockup — a running product", lines: ["$ gym-console --status", "members    ok", "payments   ok", "bookings   ok", "owner + receptionist roles", "public gym website  live"] },
   { note: "my rules for motion, taped to the wall", lines: ["[x] guides the eye", "[x] explains the system", "[x] rewards curiosity", "[ ] decoration for its own sake", "", "if it does none of the above,", "delete it."] },
-  { note: "what is on the desk right now", lines: ["now:", "  - this portfolio", "  - concepts -> live products", "  - first clients / first team", "", "status: open to work"] },
+  { note: "what is on the desk right now", lines: ["now:", "  - this portfolio", "  - concepts -> live products", "  - first tech role / first team", "", "status: open to work"] },
 ];
 
 const FOCUS = [
   "Cloud graduate, product builder — database to interface, one pair of hands.",
   "Proof over promises: the flagship is live, and the demo link is right there.",
   "Motion with a job. Clean surfaces, honest labels, no decoration debt.",
-  "Looking for a first team where shipping real product is the whole job.",
+  "Open to any tech seat — frontend, full-stack, cloud, DevOps — where shipping is the job.",
 ];
 const FOCUS_CHIPS = ["TypeScript", "React", "Next.js", "Node.js", "Supabase", "Cloud"];
 
@@ -104,7 +106,7 @@ const PROJECTS: Project[] = [
     feats: ["Owner + receptionist roles", "Payments & plans", "Classes & bookings", "Public gym website"],
     stack: "Next.js · Supabase · Vercel", href: GYM, live: true },
   { name: "This Portfolio", status: "Live · you are here", line: "A terminal, a 3D hero, paper, retro — one site, several worlds.",
-    back: "The site you are standing in. Typed commands in world one, kinetic type and a 3D monogram in world two, this paper section, flip-card projects. The portfolio is itself the proof of range.",
+    back: "The site you are standing in. Typed commands in world one, kinetic type and a 3D robo cat in world two, this paper section, flip-card projects, a retro arcade. The portfolio is itself the proof of range.",
     feats: ["Working terminal", "Three.js hero", "Scroll sentence", "Easter eggs everywhere"],
     stack: "Next.js · Three.js · GSAP", href: GITHUB, live: true },
   { name: "Salon & Clinic Booking", status: "Concept · in progress", line: "Appointments, chairs, reminders — the gym engine, re-aimed.",
@@ -169,16 +171,16 @@ const easeInOut = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 *
 
 const CHAPTERS: { no: string; label: string; title: string; body: string; tag: string }[] = [
   { no: "01", label: "who", title: "Engineer first, *decorator never.*",
-    body: "I am Gurkamalpreet Singh, a software engineer from India. B.E. in Computer Science, specialised in *Cloud Computing* — class of 2026. I build products end to end, database to interface, and I would rather ship one real thing than describe ten imaginary ones.",
-    tag: "India · remote, worldwide" },
+    body: "I am Gurkamalpreet Singh, a software engineer from Punjab, India. B.E. in Computer Science, specialised in *Cloud Computing* — Chandigarh University, class of 2026. New to tech and honest about it: the proof here is shipped, live work. I build products end to end, database to interface, and I would rather ship one real thing than describe ten imaginary ones.",
+    tag: "Punjab, India · remote, worldwide" },
   { no: "02", label: "proof", title: "The proof is *already live.*",
     body: "A gym management system that independent gyms can run members, payments, classes and bookings on — owner console, receptionist roles, public gym website, the whole machine. Not a screenshot. Not a mockup. A product built to be *sold and used.*",
-    tag: "flagship · in production" },
+    tag: "flagship · live" },
   { no: "03", label: "how", title: "Motion that *earns its place.*",
     body: "Every animation here has a job: guide the eye, explain the system, reward curiosity. Terminal first, then kinetic type, then paper, then retro — you typed your way in. That was not a gimmick. That was the *introduction.*",
     tag: "database → interface" },
   { no: "04", label: "now", title: "Building in public, *shipping often.*",
-    body: "Right now: sharpening this portfolio, turning concept builds into live ones, and looking for the first teams and clients who want products with this much care in them. Honest labels, real users, *nothing decorative without a job.*",
+    body: "Right now: turning concept builds into live ones, and looking for a first tech role — frontend, full-stack, cloud or DevOps — or clients who want products with this much care in them. Honest labels, real users, *nothing decorative without a job.*",
     tag: "available for work" },
 ];
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -358,7 +360,7 @@ export default function PaperWorld() {
       whoami: "Gurkamalpreet Singh — software engineer, cloud computing.",
       skills: ORBIT.join(" · "),
       flagship: "Gym management system — live at the demo link in the rail.",
-      contact: "GitHub: github.com/Gurkamxl",
+      contact: "gurkamal556880@gmail.com · github.com/Gurkamxl · LinkedIn: gurkamal-preet-singh",
       cat: "meow. (translation: hire him.)",
     };
     setTermHist(h => [cmd, ...h].slice(0, 30)); setHistIdx(-1);
@@ -426,7 +428,7 @@ export default function PaperWorld() {
           <p className="ab-trans-corner abl" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
             who · proof<br /><em>how · now</em></p>
           <p className="ab-trans-corner abr" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
-            india → worldwide<br /><em>open to work</em></p>
+            punjab, india → worldwide<br /><em>open to work</em></p>
           <div className="ab-trans-stage" style={{
             transform: `translateY(${(-wordOut * 90).toFixed(0)}px) scale(${(1 - wordOut * .08).toFixed(3)})`,
             opacity: 1 - wordOut * .92 }}>
@@ -467,7 +469,7 @@ export default function PaperWorld() {
             <div className="ab-sheet-top" style={{ opacity: seg(transP, .56, .78),
               transform: `translateY(${((1 - easeOut(seg(transP, .56, .78))) * -18).toFixed(0)}px)` }}>
               <p className="ab-trans-sheet-k"><span>#03</span> about — notes from the desk</p><p className="ab-sheet-top-mid" aria-hidden>four notes · who — proof — how — now</p>
-              <p className="ab-sheet-avail"><i /> open to work · India → worldwide</p>
+              <p className="ab-sheet-avail"><i /> open to work · Punjab, India → worldwide</p>
             </div>
             <div className="ab-sheet-main">
               <h2 className="ab-sheet-title">
@@ -534,7 +536,7 @@ export default function PaperWorld() {
                 <p className="ab2-receipts-k">receipts</p>
                 <a href={GYM} target="_blank" rel="noreferrer"><span>gym system</span><em>live ↗</em></a>
                 <p><span>B.E. CSE · cloud</span><em>2026</em></p>
-                <p><span>based in India</span><em>remote</em></p>
+                <p><span>based in Punjab, India</span><em>remote</em></p>
                 <p><span>status</span><em>open to work</em></p>
               </div>
               <div className="ab2-focus">
@@ -553,7 +555,7 @@ export default function PaperWorld() {
                     }}>{name}</button>
                   ))}
                 </div>
-                <p className="ab2-focus-foot">Software engineer roles — frontend, full-stack, cloud. Remote from India, worldwide hours. <em>Small ships, often.</em></p>
+                <p className="ab2-focus-foot">Any tech role — frontend, full-stack, cloud, DevOps. Remote from Punjab, India, worldwide hours. <em>Small ships, often.</em></p>
               </div>
               <nav className="ab2-nav" aria-label="About chapters">
                 {CHAPTERS.map((c, i) => (
@@ -1083,7 +1085,7 @@ export default function PaperWorld() {
                 <path d="M112 102l-5 13m24-13 5 13" stroke="#e8a33d" strokeWidth="5" strokeLinecap="round"/>
               </svg>
               <p>{op > .25 ? "all shelved. insert coin next." : active < 0 ? "tools in. products out." :
-                ["the flagship. real gyms, real console.", "you are standing in this one.", "concept — labelled, as promised.",
+                ["the flagship. live product, real console.", "you are standing in this one.", "concept — labelled, as promised.",
                  "invoices that chase themselves.", "answered in minutes, not days.", "skip the phone call.",
                  "no more register book.", "one calm list for landlords.", "before the shelf goes empty.",
                  "slots patients can book.", "the door list updates itself."][active]}</p>

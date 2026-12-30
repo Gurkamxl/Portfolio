@@ -4,6 +4,8 @@ import HeroWorld from "./HeroWorld";
 
 /* ---------- content ---------- */
 const GITHUB = "https://github.com/Gurkamxl";
+const EMAIL = "gurkamal556880@gmail.com";
+const LINKEDIN = "https://www.linkedin.com/in/gurkamal-preet-singh-410b91249";
 const GYM = "https://gym-v2-five.vercel.app";
 const FORTUNES = [
   "First rule of this terminal: you do not talk about this terminal.",
@@ -58,10 +60,10 @@ const CAT_LINES = [
 ];
 const COMMANDS = ["help","whoami","fastfetch","neofetch","top","skills","projects","contact","about","ls","cat","pwd","cd","echo","date","uptime","history","clear","banner","music","keys","sound","enter","open","retro","exit","tour","replay","sudo","rm","matrix","coffee","fortune","cowsay","sl","vim","nano","ping","hack","meow","secret","rules","konami","quote","stack","gym","github","whois"];
 const FILES: Record<string,string[]> = {
-  "about.txt": ["Gurkamalpreet Singh — software engineer, India (remote worldwide).","B.E. CSE, Cloud Computing, 2026. Builds full-stack + cloud products end to end."],
-  "skills.txt": ["Next.js · TypeScript · React · Node · Supabase/Postgres · Vercel · Three.js · GSAP"],
+  "about.txt": ["Gurkamalpreet Singh — software engineer, Punjab, India (remote worldwide).","B.E. CSE, Cloud Computing, Chandigarh University 2026. New to tech, shipping full-stack + cloud products end to end."],
+  "skills.txt": ["HTML/CSS · JavaScript · TypeScript · React · Next.js · Tailwind · Node · PostgreSQL/Supabase · Vercel · Git/GitHub · Three.js · GSAP","Familiar/learning: Docker, CI/CD basics, cloud deployment."],
   "projects.txt": ["Flagship: gym management system — live. Plus concept builds in progress, labelled honestly."],
-  "contact.txt": [`GitHub: ${GITHUB}`],
+  "contact.txt": [`Email: ${EMAIL}`,`GitHub: ${GITHUB}`,`LinkedIn: ${LINKEDIN}`,"Resume: /Gurkamalpreet-Singh-Resume.pdf"],
   ".secret": ["You found it. The cat knew you would.","First rule: tell everyone about this portfolio. (This rule overrides the other one.)"],
 };
 type Line = { id:number; cls?:string; node:React.ReactNode };
@@ -317,29 +319,29 @@ export default function TerminalWorld(){
         L(<span className="c-gray">  top · music on/off · keys on/off · open github/gym · enter · retro · exit</span>),
         L(<span className="c-yellow">— do not press</span>),
         L(<span className="c-gray">  sudo · rm · matrix · coffee · fortune · quote · cowsay · sl · vim · ping · hack · meow · secret · rules · konami</span>)); break;
-      case "whoami": case "whois": out(L(<b>Gurkamalpreet Singh</b>),L(<span className="c-gray">Software Engineer — B.E. CSE, Cloud Computing, 2026 · India, remote worldwide.</span>),L("I build full-stack and cloud products end to end — database to the last pixel of motion.")); break;
+      case "whoami": case "whois": out(L(<b>Gurkamalpreet Singh</b>),L(<span className="c-gray">Software Engineer — B.E. CSE, Cloud Computing, Chandigarh University 2026 · Punjab, India, remote worldwide.</span>),L("I build full-stack and cloud products end to end — database to the last pixel of motion.")); break;
       case "fastfetch": case "neofetch": out(L(
         <span className="ff">
           <span className="ff-logo" aria-hidden>{GS_LOGO.map((r,i)=><span key={i} className="ff-row"><span className="c-orange">{r.slice(0,9)}</span><span className="c-yellow">{r.slice(9)}</span></span>)}</span>
           <span className="ff-info">
             <span><span className="c-orange">guest</span><span className="c-gray">@</span><span className="c-aqua">portfolio</span></span>
             <span className="c-gray">─────────────────────────</span>
-            {[["OS","terminal world · Gruvbox"],["Host","Gurkamalpreet Singh"],["Kernel","software-engineer 2026"],["Uptime",uptime()],["Shell","guest-shell · Gruvbox"],["Degree","B.E. CSE · Cloud Computing"],["Location","India · remote worldwide"],["Flagship","gym management system — live"]].map(([k,v])=><span key={k}><span className="c-yellow">{k.padEnd(9)}</span><span className="c-gray">: </span>{v}</span>)}
+            {[["OS","terminal world · Gruvbox"],["Host","Gurkamalpreet Singh"],["Kernel","software-engineer 2026"],["Uptime",uptime()],["Shell","guest-shell · Gruvbox"],["Degree","B.E. CSE · Cloud · CU 2026"],["Location","Punjab, India · remote"],["Flagship","gym management system — live"]].map(([k,v])=><span key={k}><span className="c-yellow">{k.padEnd(9)}</span><span className="c-gray">: </span>{v}</span>)}
             <span className="ff-bar">{["#fb4934","#b8bb26","#fabd2f","#83a598","#d3869b","#8ec07c","#fe8019","#ebdbb2"].map(c=><i key={c} style={{background:c}}/>)}</span>
           </span>
         </span>)); break;
       case "skills": case "stack": out(
-        L(<span className="c-yellow">Languages   </span>),L("  TypeScript · JavaScript · SQL · Python"),
-        L(<span className="c-yellow">Frontend    </span>),L("  Next.js · React · Tailwind · Three.js · GSAP · Framer Motion"),
-        L(<span className="c-yellow">Backend     </span>),L("  Node · Postgres / Supabase · REST · auth · payments flows"),
-        L(<span className="c-yellow">Cloud/Tools </span>),L("  Vercel · Git/GitHub · cloud computing (degree specialisation)")); break;
+        L(<span className="c-yellow">Languages   </span>),L("  TypeScript · JavaScript · HTML · CSS · SQL (familiar)"),
+        L(<span className="c-yellow">Frontend    </span>),L("  Next.js · React · Tailwind · Three.js · GSAP"),
+        L(<span className="c-yellow">Backend     </span>),L("  Node · PostgreSQL / Supabase · REST APIs · auth"),
+        L(<span className="c-yellow">Cloud/Tools </span>),L("  Vercel · Git/GitHub · cloud (degree specialisation) · Docker/CI-CD (learning)")); break;
       case "projects": out(
         L(<span><span className="c-green">● LIVE</span>  <b>Gym management system</b> — owner console, member portal, public gym site.</span>),
         L(<span>  demo: <a className="c-blue underline" href={GYM} target="_blank" rel="noreferrer">{GYM}</a></span>),
         L(<span><span className="c-yellow">◐ CONCEPT</span>  9 more concept builds — booking, invoicing, inventory, tickets…</span>),
         L(<span className="c-gray">  labelled concept / in progress — no invented clients, ever.</span>),
         L(<span><span className="c-green">● LIVE</span>  This portfolio — you are inside world one.</span>)); break;
-      case "contact": out(L(<span>GitHub: <a className="c-blue underline" href={GITHUB} target="_blank" rel="noreferrer">{GITHUB}</a></span>),L(<span className="c-gray">Fastest route in. The cat reads everything first. Type `open contact` for the contact world.</span>)); break;
+      case "contact": out(L(<span>Email: <a className="c-blue underline" href={`mailto:${EMAIL}`}>{EMAIL}</a></span>),L(<span>GitHub: <a className="c-blue underline" href={GITHUB} target="_blank" rel="noreferrer">{GITHUB}</a></span>),L(<span>LinkedIn: <a className="c-blue underline" href={LINKEDIN} target="_blank" rel="noreferrer">{LINKEDIN}</a></span>),L(<span className="c-gray">The cat reads everything first. Type `open contact` for the contact world.</span>)); break;
       case "about": out(...FILES["about.txt"].map(t=>L(t))); break;
       case "ls": out(L(<span>{(args.includes("-la")||args.includes("-a"))?"about.txt  skills.txt  projects.txt  contact.txt  .secret":"about.txt  skills.txt  projects.txt  contact.txt"}</span>)); break;
       case "cat": { const f=args[0]; if(!f) out(L(<span className="c-gray">usage: cat &lt;file&gt; — try `ls`</span>));
@@ -489,7 +491,7 @@ export default function TerminalWorld(){
           <h2 aria-label="Welcome.">{"Welcome".split("").map((ch,i)=><span key={i} className="welcome-mask" aria-hidden><span style={{["--li" as any]:i}}>{ch}</span></span>)}<span className="welcome-mask welcome-dot-mask" aria-hidden><span className="welcome-dot" style={{["--li" as any]:7}}>.</span></span></h2>
           <p className="welcome-name">Gurkamalpreet Singh</p>
           <p className="welcome-rule" aria-hidden><i/></p>
-          <p className="welcome-ser">software engineer — India, remote worldwide</p>
+          <p className="welcome-ser">software engineer — Punjab, India, remote worldwide</p>
         </div>
         <div className="welcome-bottom">
           <span className="welcome-quote hide-m">“A wizard is never late.”</span>
@@ -503,7 +505,7 @@ export default function TerminalWorld(){
           <button className="logobtn" title="GS — click to spin" onClick={e=>{e.stopPropagation();setSpin(s=>s+360);}}><Logo spin={spin}/></button>
           <div className="headmeta">
             <span><span className="c-green">guest</span><span className="c-gray">@</span><span className="c-aqua">portfolio</span><span className="c-gray"> · terminal world</span></span>
-            <span className="c-gray hide-m">India · remote worldwide</span>
+            <span className="c-gray hide-m">Punjab, India · remote worldwide</span>
           </div>
           <button className="headcentre" title="next quote" onClick={e=>{e.stopPropagation();setQuoteIdx(i=>(i+1)%QUOTES.length);}}>
             <span className="headname">GURKAMALPREET SINGH</span>

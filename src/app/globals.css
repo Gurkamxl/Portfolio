@@ -5767,3 +5767,52 @@ button:focus-visible .roll-c,a:focus-visible .roll-c{transform:translateY(-1.36e
 @media(max-width:960px){.c-opening,.c-desk{grid-template-columns:1fr}.c-envelope{max-width:460px;width:100%;margin:0 auto}}
 @media(max-width:600px){.c-grid2{grid-template-columns:1fr}.c-envelope{height:300px}.c-cat{width:92px;right:0}.c-letter p{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.c-letter,.c-env-flap,.c-seal,.c-cat,.c-cat .c-paw,.c-chip.live i{transition:none!important;animation:none!important}}
+
+/* ===== Retro -> Contact transition + final data polish ===== */
+/* Scroll bridge: pixel steps dimming into dawn, sticky line, never blank */
+.r-bridge{position:relative;height:52dvh;background:linear-gradient(180deg,#14101f 0,#241a2e 34%,#4a2c22 68%,#8a5a2e 88%,#171310 100%);overflow:hidden}
+.r-bridge::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(250,189,47,.14) 0 14px,transparent 14px 28px),repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 26px);opacity:.55;mask-image:linear-gradient(180deg,#000 0,transparent 78%)}
+.r-bridge::after{content:"";position:absolute;left:50%;bottom:-18vw;width:90vw;height:36vw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(250,189,47,.5),rgba(232,163,61,.18) 55%,transparent 72%)}
+.r-bridge-in{position:sticky;top:34dvh;z-index:2;text-align:center;padding:0 20px;color:#f2e8d5}
+.r-bridge-pixels{display:block;font-family:var(--font-mono),monospace;letter-spacing:.5em;color:#fabd2f;opacity:.85;font-size:13px}
+.r-bridge-in p{margin:18px 0;display:flex;flex-direction:column;gap:8px}
+.r-bridge-in em{font-family:var(--font-serif),Georgia,serif;font-style:italic;font-size:clamp(1.15rem,2.6vw,1.7rem);color:#c9bce0}
+.r-bridge-in strong{font-size:clamp(1.5rem,4.4vw,3rem);font-weight:900;letter-spacing:-.02em;color:#f7ead2;text-shadow:0 6px 34px rgba(232,163,61,.45)}
+@supports (animation-timeline:view()){.r-bridge-in{animation:r-bridge-rise linear both;animation-timeline:view();animation-range:entry 0% exit 100%}}
+@keyframes r-bridge-rise{from{opacity:.25;transform:translateY(46px) scale(.97)}45%{opacity:1;transform:none}to{opacity:.9;transform:translateY(-30px)}}
+/* Button paths: doors close, lights dim, pixel dawn dissolves into letter */
+.r-leaving{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.r-leaving-door{position:absolute;top:0;bottom:0;width:51%;z-index:2;display:grid;place-items:center;background:linear-gradient(180deg,#1a1428,#14101f);border-color:rgba(250,189,47,.55);transition:transform .72s cubic-bezier(.76,0,.24,1)}
+.r-leaving-door.left{left:0;transform:translateX(-102%);border-right:3px solid rgba(250,189,47,.55)}
+.r-leaving-door.right{right:0;transform:translateX(102%);border-left:3px solid rgba(250,189,47,.55)}
+.r-leaving-door span{font-weight:900;font-size:clamp(2.4rem,6vw,4.6rem);color:transparent;-webkit-text-stroke:1.5px rgba(250,189,47,.7)}
+.r-leaving{animation:r-leaving-fade 1.75s ease forwards}
+.r-leaving .r-leaving-door{animation:r-door-close .72s cubic-bezier(.76,0,.24,1) forwards}
+.r-leaving-sign{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:0;font-family:var(--font-mono),monospace;letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:#fabd2f;text-align:center;padding:20px;animation:r-sign 1.75s ease forwards}
+.r-leaving-sign em{font-family:var(--font-serif),Georgia,serif;font-style:italic;text-transform:none;letter-spacing:.02em;font-size:clamp(1.3rem,3vw,2rem);color:#f7ead2}
+.r-leaving-dawn{position:absolute;inset:0;z-index:1;background:radial-gradient(90% 70% at 50% 108%,rgba(250,189,47,.85),rgba(194,84,42,.45) 45%,rgba(20,16,31,0) 75%);opacity:0;animation:r-dawn 1.75s ease forwards}
+@keyframes r-door-close{to{transform:translateX(0)}}
+@keyframes r-sign{0%,18%{opacity:0;transform:translateY(14px)}38%,62%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-18px)}}
+@keyframes r-dawn{0%,42%{opacity:0}72%{opacity:1}100%{opacity:0}}
+@keyframes r-leaving-fade{0%,78%{opacity:1}100%{opacity:0}}
+/* Contact opening copy arrives with the letter */
+.c-opening-copy>*{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.9,.25,1)}
+.contactworld.open .c-opening-copy>*{opacity:1;transform:none}
+.contactworld.open .c-opening-copy>*:nth-child(2){transition-delay:.12s}
+.contactworld.open .c-opening-copy>*:nth-child(3){transition-delay:.24s}
+.contactworld.open .c-opening-copy>*:nth-child(4){transition-delay:.36s}
+.c-resume-btns a{border:1.5px solid #2a2118;background:none;color:#2a2118;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;text-decoration:none;transition:all .3s;display:inline-block}
+.c-resume-btns a:hover{background:#2a2118;color:#f2e8d5;transform:translateY(-2px)}
+.c-resume-card.show ul{max-height:340px}
+@media(max-width:700px){
+ .r-bridge{height:44dvh}.r-bridge-in{top:30dvh}
+ .c-rows em{white-space:normal;overflow-wrap:anywhere;text-align:right}
+ .c-rows a,.c-rows button{gap:10px}
+ .c-form-btns button{flex:1 1 100%}
+ .c-chip{font-size:10.5px;padding:7px 11px}
+ .c-intro{font-size:16px;line-height:1.65}
+}
+@media(prefers-reduced-motion:reduce){
+ .r-bridge-in,.r-leaving,.r-leaving-door,.r-leaving-sign,.r-leaving-dawn{animation:none!important;transition:none!important}
+ .c-opening-copy>*{opacity:1;transform:none;transition:none}
+}

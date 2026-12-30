@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
+const EMAIL = "gurkamal556880@gmail.com";
+const LINKEDIN = "https://www.linkedin.com/in/gurkamal-preet-singh-410b91249";
+const RESUME = "/Gurkamalpreet-Singh-Resume.pdf";
 type GameId = "maze" | "snake" | "brick" | "memory" | "block" | "pong";
 const GAMES: { id: GameId; n: string; title: string; line: string; keys: string }[] = [
   { id: "maze", n: "01", title: "Maze Chomper", line: "Eat every pellet. One ghost, no mercy, original maze.", keys: "arrows / WASD · d-pad on touch" },
@@ -125,6 +128,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const [entering, setEntering] = useState(false);
   const [poster, setPoster] = useState<number | null>(null);
   const [letterOpen, setLetterOpen] = useState(false);
+  const [leaving, setLeaving] = useState<"" | "skip" | "exit">("");
   const [form, setForm] = useState({ name:"", email:"", kind:"A role / job", detail:"", message:"" });
   const [errors, setErrors] = useState<Record<string,string>>({});
   const [sentNote, setSentNote] = useState("");
@@ -143,8 +147,8 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     setErrors(e); return Object.keys(e).length===0; };
   const sendDraft=()=>{ if(!validate()){ setSentNote(""); return; }
     const subject=encodeURIComponent(`${form.kind} — ${form.name}`);
-    window.location.href=`mailto:?subject=${subject}&body=${encodeURIComponent(draftText())}`;
-    setSentNote("Draft opened in your mail app — add the final address (coming with the data pass) and hit send. Or copy the message below."); };
+    window.location.href=`mailto:${EMAIL}?subject=${subject}&body=${encodeURIComponent(draftText())}`;
+    setSentNote(`Draft opened in your mail app, addressed to ${EMAIL} — hit send and it lands with me.`); };
   const copyDraft=async()=>{ if(!validate()) return;
     try{ await navigator.clipboard.writeText(draftText()); setSentNote("Copied. Paste it anywhere — GitHub, mail, carrier pigeon."); }
     catch{ setSentNote("Copy blocked by the browser — select the message text and copy manually."); } };
@@ -198,8 +202,22 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       }
     }, reduced ? 60 : 1050));
   };
-  const skipArcade = () => { setPlaying(false); stopMusicRef.current?.(); scrollToId("contact"); };
-  const exitArcade = () => { setPlaying(false); stopMusicRef.current?.(); scrollToId("contact"); };
+  /* Retro -> Contact: arcade lights dim, pixel doors close over the
+     screen, then dissolve into dawn as the sealed letter opens.
+     Same choreography for skip-gate and exit-door; reduced motion jumps. */
+  const goContact = (mode: "skip" | "exit") => {
+    setPlaying(false); setPaused(false); stopMusicRef.current?.();
+    const jump = () => { const el = document.getElementById("contact");
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "auto" }); };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { jump(); setLetterOpen(true); return; }
+    if (leaving) return;
+    setLeaving(mode); setLetterOpen(false);
+    gateTimers.current.push(setTimeout(jump, 780));
+    gateTimers.current.push(setTimeout(() => setLetterOpen(true), 980));
+    gateTimers.current.push(setTimeout(() => setLeaving(""), 1750));
+  };
+  const skipArcade = () => goContact("skip");
+  const exitArcade = () => goContact("exit");
   const backToGate = () => { setPlaying(false); setPaused(false); stopMusicRef.current?.(); setInside(false);
     const jump = () => { const el = document.getElementById("retro");
       if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "auto" }); };
@@ -799,6 +817,21 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       </section>
       )}
 
+      <div className="r-bridge" aria-hidden>
+        <div className="r-bridge-in">
+          <span className="r-bridge-pixels">▚ ▞ ▚ ▞ ▚ ▞ ▚</span>
+          <p><em>lights down in the arcade…</em><strong>dawn, and a sealed letter ↓</strong></p>
+          <span className="r-bridge-pixels">▞ ▚ ▞ ▚ ▞ ▚ ▞</span>
+        </div>
+      </div>
+      {leaving && (
+        <div className={`r-leaving ${leaving}`} aria-hidden>
+          <div className="r-leaving-door left"><span>GS</span></div>
+          <div className="r-leaving-door right"><span>03</span></div>
+          <p className="r-leaving-sign">{leaving === "skip" ? "no coin — lights down" : "game over — lights down"}<em>…dawn next</em></p>
+          <div className="r-leaving-dawn" />
+        </div>
+      )}
       <section className={`contactworld ${letterOpen?"open":""}`} id="contact" aria-label="Contact Gurkamalpreet Singh">
         <span className="c-ghost" aria-hidden>HELLO</span>
         <span className="r-float rf1" aria-hidden>✳</span><span className="r-float rf2" aria-hidden>↗</span><span className="r-float rf3" aria-hidden>●</span>
@@ -809,7 +842,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             <div className="c-letter">
               <span className="c-letter-k">FROM THE HOUSE CAT</span>
               <p>“He builds. I supervise.<br/>Write to him — I read first.”</p>
-              <span className="c-letter-sig">— GS HQ, India</span>
+              <span className="c-letter-sig">— GS HQ, Punjab, India</span>
             </div>
             <div className="c-env-body" />
             <div className="c-env-flap" />
@@ -824,10 +857,10 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           </div>
           <div className="c-opening-copy">
             <h2 className="c-h">Let&apos;s build<br /><em>something real.</em></h2>
-            <p className="c-intro">I&apos;m Gurkamalpreet Singh — software engineer, B.E. CSE Cloud Computing 2026. One flagship product already live, this whole portfolio built by hand. The next build could be yours.</p>
+            <p className="c-intro">I&apos;m Gurkamalpreet Singh — B.E. CSE (Cloud Computing), Chandigarh University, 2026, based in Punjab. New to tech, already shipping: one flagship product live and this whole portfolio built end to end. Any tech seat where real things get built — frontend, full-stack, cloud, DevOps — I&apos;m in.</p>
             <div className="c-chips">
               <span className="c-chip live"><i/>Open to work</span>
-              <span className="c-chip">India · remote worldwide</span>
+              <span className="c-chip">Punjab, India · remote worldwide</span>
               <span className="c-chip">IST {ist || "--:--"}</span>
               <span className="c-chip">Replies within a day</span>
             </div>
@@ -855,7 +888,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
                 </select>
               </label>
               <label>Role or budget <span className="c-opt">optional</span>
-                <input value={form.detail} onChange={e=>setForm({...form,detail:e.target.value})} placeholder="Frontend engineer · or $ range"/>
+                <input value={form.detail} onChange={e=>setForm({...form,detail:e.target.value})} placeholder="Any tech role · or project budget"/>
               </label>
             </div>
             <label>The message *
@@ -867,7 +900,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
               <button type="submit" className="c-send">Seal it &amp; open mail draft →</button>
               <button type="button" className="c-copy" onClick={copyDraft}>Copy message</button>
             </div>
-            <p className="c-form-note">No fake backend: the draft opens in your mail app. Final email address lands with the data pass — until then GitHub is fastest.</p>
+            <p className="c-form-note">No fake backend: the draft opens in your mail app, addressed to {EMAIL}. Prefer plain email? The address is in the rows below — one click copies it.</p>
             {sentNote&&<p className="c-sent" role="status">{sentNote}</p>}
           </form>
 
@@ -875,26 +908,28 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             <div className="c-resume">
               <p className="c-form-k">THE RESUME <span>one page, no fluff</span></p>
               <div className={`c-resume-card ${showResume?"show":""}`}>
-                <div className="c-resume-head"><b>GS.</b><div><strong>Gurkamalpreet Singh</strong><span>Software Engineer · Cloud Computing 2026</span></div></div>
+                <div className="c-resume-head"><b>GS.</b><div><strong>Gurkamalpreet Singh</strong><span>Software Engineer · B.E. CSE Cloud Computing, Chandigarh University 2026</span></div></div>
                 <ul>
                   <li>Flagship gym system — live, multi-country, owner console</li>
                   <li>This portfolio — terminal, 3D hero, arcade, all hand-built</li>
                   <li>React · Next.js · TypeScript · Supabase · Vercel</li>
-                  <li>India based · remote worldwide · IST</li>
+                  <li>Punjab, India · remote worldwide · IST</li>
+                  <li>Open to any tech role — frontend, full-stack, cloud, DevOps</li>
                 </ul>
                 <div className="c-resume-btns">
                   <button onClick={()=>setShowResume(v=>!v)}>{showResume?"Hide highlights":"View highlights"}</button>
-                  <button onClick={()=>showToast("Final resume PDF is being built next — highlights above are the honest preview.")}>Download PDF ↓</button>
+                  <a href={RESUME} download="Gurkamalpreet-Singh-Resume.pdf">Download PDF ↓</a>
+                  <a href={RESUME} target="_blank" rel="noreferrer">View PDF ↗</a>
                 </div>
-                <p className="c-resume-note">PDF arrives with the resume pass — nothing fake to download yet.</p>
+                <p className="c-resume-note">One page, ATS-friendly, links clickable. No phone on it — email reaches me fastest.</p>
               </div>
             </div>
             <div className="c-faq">
               <p className="c-form-k">BEFORE YOU ASK</p>
-              {[["Are you available now?","Yes — open to roles and freelance builds. The January calendar is the cat's, not mine."],
-                ["Remote or relocate?","Remote worldwide from India (IST). Relocation: let's talk."],
+              {[["Are you available now?","Yes — open to any tech role and freelance builds. Frontend, full-stack, cloud, DevOps: if it ships software, I want in."],
+                ["Remote or relocate?","Remote worldwide from Punjab, India (IST). Relocation: let's talk."],
                 ["What do you build best?","Full products: dashboards, booking systems, sites with motion — shipped live, not screenshots."],
-                ["How fast do you reply?","Within a day, usually faster. GitHub messages reach me first."]].map(([q,a])=>(
+                ["How fast do you reply?","Within a day, usually faster. Email reaches me first."]].map(([q,a])=>(
                 <details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>))}
             </div>
           </aside>
@@ -903,8 +938,8 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         <div className="c-rows">
           <a href={GITHUB} target="_blank" rel="noreferrer"><sup>01</sup><span>GitHub</span><em>github.com/Gurkamxl ↗</em></a>
           <a href={GYM} target="_blank" rel="noreferrer"><sup>02</sup><span>Gym system — live demo</span><em>the flagship, running ↗</em></a>
-          <button onClick={()=>showToast("Email address lands with the final data pass — GitHub reaches me today.")}><sup>03</sup><span>Email</span><em>final address soon →</em></button>
-          <button onClick={()=>showToast("LinkedIn profile is part of the profile pass — coming with the resume.")}><sup>04</sup><span>LinkedIn</span><em>profile pass soon →</em></button>
+          <a href={`mailto:${EMAIL}`} onClick={async e=>{ try{ await navigator.clipboard.writeText(EMAIL); showToast("Email copied — " + EMAIL); }catch{} }}><sup>03</sup><span>Email</span><em>{EMAIL} · click copies + opens mail ↗</em></a>
+          <a href={LINKEDIN} target="_blank" rel="noreferrer"><sup>04</sup><span>LinkedIn</span><em>gurkamal-preet-singh ↗</em></a>
           <button onClick={onBack}><sup>05</sup><span>Back to the terminal</span><em>type `contact` there too →</em></button>
           <button onClick={enterArcade}><sup>06</sup><span>One more game</span><em>back through the arcade gate →</em></button>
           <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>07</sup><span>Back to the name</span><em>the engineer, from the top ↑</em></button>
@@ -912,7 +947,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
         <p className="c-quote">“Believe in the me that believes in you.” <span>— and then check the GitHub. Proof beats quotes.</span></p>
         <footer className="c-footer">
           <button className="c-logo" title="GS — click" onClick={() => showToast("GS. Gurkamalpreet Singh. That is the whole brand.")}>GS<i>.</i></button>
-          <p>Gurkamalpreet Singh — Software Engineer · India · remote worldwide</p>
+          <p>Gurkamalpreet Singh — Software Engineer · Punjab, India · remote worldwide</p>
           <p className="c-foot-meta">terminal · hero · paper · projects · retro · contact — three worlds, one engineer · © 2026</p>
         </footer>
       </section>

@@ -5,40 +5,52 @@ engineer: a terminal you actually type in, a 3D hero with paper
 sections and projects, and a retro arcade.
 
 **Live:** https://portfolio-murex-eta-90.vercel.app
+**Resume:** https://portfolio-murex-eta-90.vercel.app/Gurkamalpreet-Singh-Resume.pdf
+**Contact:** gurkamal556880@gmail.com ·
+[GitHub](https://github.com/Gurkamxl) ·
+[LinkedIn](https://www.linkedin.com/in/gurkamal-preet-singh-410b91249)
+
+Gurkamalpreet Singh — software engineer from Punjab, India.
+B.E. CSE, Cloud Computing, Chandigarh University, 2026.
+Open to any tech role: frontend, full-stack, cloud or DevOps.
 
 ## World 01 — Terminal
 
 - Boot sequence, light welcome shutter, auto-typing guided tour
-  (typing sound after one tap — browsers insist)
 - Real inline prompt: history, Tab autocomplete, Ctrl+L / Ctrl+C
 - 40+ commands: `help`, `whoami`, `fastfetch`, `top`, `skills`,
   `projects`, `contact`, `matrix`, `fortune`, `rules`, `quote`, more
-- A cat at a clickable workspace — books, coffee, keyboard, mouse,
-  monitor, lamp, plant, sticky note — live IST clock, live status
-  bars, rotating tips and one big enter button
+- A cat at a clickable workspace, live IST clock, live status bars,
+  rotating tips and one big enter button
 - Easter eggs throughout, including a hidden file
 
 ## World 02 — The Engineer
 
-- Centre-aligned kinetic name (variable-font letters react to your
-  pointer), GS monogram sculpture in Three.js, small liquid ripple
-- Work index with live preview, rotating stack, keyboard driving
-  (press `?`), achievements, cat companion
-- Pinned scroll sentence, then paper world: About, Stack with
-  click-to-explain tools
-- Projects: one live flagship (gym management system) plus concept
-  builds, clearly labelled — flip a card for details
+- Huge kinetic name, cute 3D robo cat, cursor reveal of the
+  blueprint underside, small liquid ripple
+- Pinned scroll sentence, then paper world: About, Stack drawers
+  with technology logos, Projects on a 3D stage — one live flagship
+  (gym management system), this portfolio live, and concept builds
+  clearly labelled
+- Contact: sealed-letter opening, full form, resume card with a
+  real one-page PDF download, FAQ
 
 ## World 03 — Retro Arcade
 
-- Four playable cabinets: Maze Chomper, Snake, Brick Breaker,
-  House Memory — keyboard, touch d-pad, high scores on-device
-- Insert coin, pixel cat, chiptune toggle, then contact
+- Optional world behind an insert-coin gate: enter or skip
+  straight to Contact
+- Six playable cabinets: Maze Chomper, Snake, Brick Breaker,
+  House Memory, Block Stack, Neon Pong — keyboard, touch,
+  high scores on-device
+- Poster wall: anime, films, cars, bikes, sneakers, watches,
+  gaming, fashion and more — click any poster
 
 ## Stack
 
-Next.js, TypeScript, Three.js, WebAudio. No heavy assets; music and
-sounds are generated in code and off by default. Reduced-motion and
-mobile are handled throughout.
+Next.js, TypeScript, React, Tailwind CSS, Node.js, PostgreSQL,
+Supabase, Vercel, Three.js, GSAP, Git/GitHub. Docker and CI/CD
+basics are familiar and being learned in the open.
+Music and sounds are generated in code and off by default.
+Reduced-motion and mobile are handled throughout.
 
 Vibe coded, professionally finished.
