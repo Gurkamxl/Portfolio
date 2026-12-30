@@ -58,7 +58,7 @@ function Rolling({ text }: { text: string }) {
 }
 
 export default function HeroWorld({ onBack }: { onBack: () => void }) {
-  const [welcome, setWelcome] = useState(false);
+  const [welcome, setWelcome] = useState(true); /* covered from first paint — effect lifts it if already seen */
   const [lifting, setLifting] = useState(false);
   const [intro, setIntro] = useState(0);
   const [introFade, setIntroFade] = useState(false);
@@ -111,6 +111,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     setReducedMotion(reduced.current);
     const force = new URLSearchParams(location.search).has("welcome");
     let seen = false; try { seen = localStorage.getItem("gs-welcome-hero") === "1"; } catch {}
+    if (reduced.current || (seen && !force)) { setWelcome(false); return; }
     if (!reduced.current && (force || !seen)) {
       setWelcome(true);
       welcomeTimers.current = [
@@ -399,6 +400,21 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <span className="rc-under-tag" style={{ right: "7%", top: "14%" }}>unit GS-01 · online</span>
             <span className="rc-under-tag" style={{ right: "10%", bottom: "18%" }}>x: cursor · y: cursor · reveal: on</span>
             <span className="rc-under-tag" style={{ left: "44%", top: "12%" }}>#01 — introduction</span>
+            <span className="rc-under-doodle d-code" style={{ left: "9%", top: "30%" }}>{"const engineer = ship(idea);"}</span>
+            <span className="rc-under-doodle d-code" style={{ right: "8%", top: "34%" }}>{"{ cloud: true, motion: true }"}</span>
+            <span className="rc-under-doodle d-secret" style={{ left: "16%", top: "58%" }}>“the cat approves this section”</span>
+            <span className="rc-under-doodle d-secret" style={{ right: "14%", top: "62%" }}>secret: press G · S · ?</span>
+            <span className="rc-under-doodle d-gs" style={{ left: "30%", top: "20%" }}>GS.</span>
+            <span className="rc-under-doodle d-gs" style={{ right: "26%", bottom: "12%" }}>GS-01</span>
+            <span className="rc-under-doodle d-star" style={{ left: "24%", top: "42%" }}>✦</span>
+            <span className="rc-under-doodle d-star" style={{ right: "20%", top: "24%" }}>✦</span>
+            <span className="rc-under-doodle d-star" style={{ left: "58%", top: "66%" }}>✦</span>
+            <span className="rc-under-doodle d-star" style={{ left: "70%", top: "48%" }}>✳</span>
+            <span className="rc-under-doodle d-code" style={{ left: "40%", bottom: "24%" }}>deploy → verify → breathe</span>
+            <span className="rc-under-doodle d-code" style={{ right: "34%", top: "8%" }}>punjab · ist · worldwide</span>
+            <span className="rc-under-paws" aria-hidden><i /><i /><i /><i /><i /></span>
+            <span className="rc-under-ring" aria-hidden />
+            <span className="rc-under-cat" aria-hidden>🐾 unit GS-01 was here</span>
           </div>
           <div className="rc-margin" aria-hidden><span>01</span><i /></div>
           <span className="rc-floater rc-f1" aria-hidden>&lt;/&gt;</span>

@@ -47,9 +47,11 @@ Open to any tech role: frontend, full-stack, cloud or DevOps.
 
 ## Stack
 
-Next.js, TypeScript, React, Tailwind CSS, Node.js, PostgreSQL,
-Supabase, Vercel, Three.js, GSAP, Git/GitHub. Docker and CI/CD
-basics are familiar and being learned in the open.
+Next.js, TypeScript, React, Tailwind CSS, Node.js, Express,
+REST APIs, PostgreSQL, Supabase, SQL, Vercel, AWS basics, Linux,
+Three.js, GSAP, Git/GitHub, VS Code, Postman. Python, MySQL,
+MongoDB, Docker and GitHub Actions CI/CD are familiar/learning,
+labelled as such on the site.
 Music and sounds are generated in code and off by default.
 Reduced-motion and mobile are handled throughout.
 

@@ -37,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${archivo.variable} ${display.variable} ${serif.variable} ${mono.variable}`}>
       <head><style dangerouslySetInnerHTML={{__html:"html,body{background:#1d2021;color:#ebdbb2;margin:0;min-height:100%}"}}/></head>
       <body style={{background:"#1d2021"}}>
+        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement.dataset,f=new URLSearchParams(location.search).has('welcome');d.gsForce=f?'1':'0';d.gsEntered=localStorage.getItem('gs-entered')==='1'?'1':'0';d.gsVisited=localStorage.getItem('gs-terminal-visited')==='1'?'1':'0';d.gsHeroSeen=localStorage.getItem('gs-welcome-hero')==='1'?'1':'0';d.gsReduced=matchMedia('(prefers-reduced-motion: reduce)').matches?'1':'0'}catch(e){}" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
         {children}
       </body>

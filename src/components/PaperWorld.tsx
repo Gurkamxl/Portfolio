@@ -18,21 +18,32 @@ const STACK: ToolGroup[] = [
   ]},
   { cat: "Backend", note: "the machinery behind the screen", accent: "#5b4a8a", tools: [
     { name: "Node.js", logo: "node", color: "#3c873a", job: "Server & APIs", detail: "JavaScript on the server — APIs, auth, the machinery behind the interface.", used: "gym APIs" },
+    { name: "Express", logo: "express", color: "#57452f", job: "API routes", detail: "Small, honest server routes: request in, answer out, no ceremony.", used: "API work" },
+    { name: "REST APIs", logo: "rest", color: "#5b4a8a", job: "Contracts", detail: "Clean endpoints with predictable shapes — the contract between screen and server.", used: "gym + portfolio" },
+    { name: "Python", logo: "python", color: "#b8860b", job: "Familiar", detail: "Scripting and problem-solving basics. Familiar, growing — not dressed up as expertise.", used: "learning" },
   ]},
   { cat: "Data", note: "where the truth lives", accent: "#1d6f5f", tools: [
     { name: "PostgreSQL", logo: "postgres", color: "#336791", job: "Database", detail: "Members, payments, bookings — precise questions, exact answers.", used: "gym records" },
     { name: "Supabase", logo: "supabase", color: "#1a9e6b", job: "Database + auth", detail: "Database, auth and storage in one place. The gym system runs on it.", used: "gym system" },
+    { name: "SQL", logo: "sql", color: "#8a5a12", job: "Queries", detail: "Asking the database exact questions and getting exact answers back.", used: "gym records" },
+    { name: "MySQL", logo: "mysql", color: "#00758f", job: "Familiar", detail: "The other relational workhorse — schemas, joins and indexes, familiar ground.", used: "coursework + practice" },
+    { name: "MongoDB", logo: "mongo", color: "#3f9142", job: "Learning", detail: "Document data when tables are the wrong shape. Learning it properly, labelled as such.", used: "learning" },
   ]},
   { cat: "Cloud", note: "where products live", accent: "#a03d1c", tools: [
     { name: "Cloud Computing", logo: "cloud", color: "#4a7fa5", job: "Specialisation", detail: "My degree specialisation — deploying, scaling and keeping things up.", used: "B.E. specialisation" },
     { name: "Vercel", logo: "vercel", color: "#211a13", job: "Hosting", detail: "Where my projects go live. Push code, get a URL, watch it deploy.", used: "live sites" },
+    { name: "AWS", logo: "aws", color: "#e47911", job: "Cloud basics", detail: "Cloud fundamentals from the degree specialisation — compute, storage, deploying with intent.", used: "B.E. specialisation" },
+    { name: "Linux", logo: "linux", color: "#57452f", job: "Shell & servers", detail: "The terminal is home turf: files, processes, permissions, servers that stay up.", used: "daily shell" },
     { name: "Docker", logo: "docker", color: "#1d63ed", job: "Learning", detail: "Containers and CI/CD basics — familiar, learning in the open, not pretending expertise.", used: "learning now" },
+    { name: "GitHub Actions", logo: "actions", color: "#2088ff", job: "CI/CD · learning", detail: "Automated checks on every push, so broken code never reaches a visitor.", used: "learning" },
   ]},
   { cat: "Motion & Tools", note: "how it moves, how it ships", accent: "#8a5a12", tools: [
     { name: "Three.js", logo: "three", color: "#211a13", job: "3D in browser", detail: "Real 3D in the browser — the robo cat in the hero, for one.", used: "hero cat" },
     { name: "GSAP", logo: "gsap", color: "#5a9e06", job: "Animation", detail: "Motion with intent: entrances, scroll stories, things that answer your hand.", used: "motion work" },
     { name: "Git", logo: "git", color: "#f05033", job: "Version control", detail: "Every change tracked, every mistake reversible.", used: "daily" },
     { name: "GitHub", logo: "github", color: "#211a13", job: "Code home", detail: "Public where it should be — proof, not promises. Sellable code stays private.", used: "github.com/Gurkamxl" },
+    { name: "VS Code", logo: "vscode", color: "#007acc", job: "Editor", detail: "Where the code actually gets written, debugged and shipped from.", used: "daily" },
+    { name: "Postman", logo: "postman", color: "#ff6c37", job: "API testing", detail: "Poking APIs before users do — requests, responses, edge cases.", used: "API checks" },
   ]},
 ];
 const ALL_TOOLS = STACK.flatMap(g => g.tools);
@@ -58,6 +69,17 @@ function ToolLogo({ logo, color }: { logo: string; color: string }) {
     case "git": return <svg viewBox="0 0 48 48" aria-hidden><rect x="11" y="11" width="26" height="26" rx="5" transform="rotate(45 24 24)" fill={color}/><circle cx="18" cy="30" r="3.2" fill="#fff"/><circle cx="18" cy="18" r="3.2" fill="#fff"/><circle cx="31" cy="24" r="3.2" fill="#fff"/><path d="M18 27v-6m0 3c5 0 6-1 10 0" stroke="#fff" strokeWidth="2.6" fill="none"/></svg>;
     case "docker": return <svg viewBox="0 0 48 48" aria-hidden><path d="M6 30h36l-4 8H14z" fill={color}/><rect x="12" y="20" width="7" height="7" fill={color}/><rect x="21" y="20" width="7" height="7" fill={color}/><rect x="21" y="11" width="7" height="7" fill={color}/><rect x="30" y="20" width="7" height="7" fill={color}/></svg>;
     case "github": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 4a20 20 0 0 0-6.3 39c1 .2 1.4-.4 1.4-1v-5.2c-5.6 1.2-6.8-2.7-6.8-2.7-.9-2.3-2.2-3-2.2-3-1.8-1.2.1-1.2.1-1.2 2 .1 3.1 2.1 3.1 2.1 1.8 3.1 4.7 2.2 5.9 1.7.2-1.3.7-2.2 1.3-2.7-4.4-.5-9-2.2-9-9.8 0-2.2.8-3.9 2-5.3-.2-.5-.9-2.5.2-5.2 0 0 1.6-.5 5.4 2a18.6 18.6 0 0 1 9.8 0c3.8-2.5 5.4-2 5.4-2 1.1 2.7.4 4.7.2 5.2 1.3 1.4 2 3.1 2 5.3 0 7.6-4.6 9.3-9 9.8.7.6 1.3 1.8 1.3 3.6v5.3c0 .6.4 1.2 1.4 1A20 20 0 0 0 24 4z" fill="#211a13"/></svg>;
+    case "express": return <svg viewBox="0 0 48 48" aria-hidden><rect x="5" y="9" width="38" height="30" rx="5" fill="#211a13"/><text x="24" y="31" textAnchor="middle" fontSize="15" fill="#f7efdb" style={t}>ex</text></svg>;
+    case "rest": return <svg viewBox="0 0 48 48" aria-hidden fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 15h24M25 8l7 7-7 7"/><path d="M41 33H17M23 26l-7 7 7 7"/></svg>;
+    case "python": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 4c6 0 10 3 10 8v8H14v-8c0-5 4-8 10-8z" fill="#3776ab"/><path d="M24 44c-6 0-10-3-10-8v-8h20v8c0 5-4 8-10 8z" fill="#ffd343"/><circle cx="19" cy="11" r="2.4" fill="#fff"/><circle cx="29" cy="37" r="2.4" fill="#211a13"/></svg>;
+    case "sql": return <svg viewBox="0 0 48 48" aria-hidden><ellipse cx="24" cy="11" rx="16" ry="6" fill={color}/><path d="M8 11v26c0 3.3 7.2 6 16 6s16-2.7 16-6V11c0 3.3-7.2 6-16 6S8 14.3 8 11z" fill={color} opacity=".72"/><path d="M8 24c0 3.3 7.2 6 16 6s16-2.7 16-6" fill="none" stroke="#f7efdb" strokeWidth="2.4"/></svg>;
+    case "mysql": return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="20" fill="#e8f2f7"/><path d="M10 30c6-11 16-16 27-13-3 2-4 4-4 7 3-1 5 0 6 1-5 8-14 12-23 10l3 5H13l2-5c-2-1-4-3-5-5z" fill={color}/><circle cx="31" cy="22" r="2" fill="#fff"/></svg>;
+    case "mongo": return <svg viewBox="0 0 48 48" aria-hidden><path d="M24 3c7 8 11 15 11 23a11 11 0 1 1-22 0c0-8 4-15 11-23z" fill="#47a248"/><path d="M24 12v30" stroke="#1d4d1f" strokeWidth="3" strokeLinecap="round"/></svg>;
+    case "aws": return <svg viewBox="0 0 48 48" aria-hidden><text x="24" y="26" textAnchor="middle" fontSize="16" fill="#211a13" style={t}>aws</text><path d="M9 31c9 6 21 6 30-1" fill="none" stroke="#ff9900" strokeWidth="3.6" strokeLinecap="round"/><path d="M34 26l6 3-5 4" fill="none" stroke="#ff9900" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    case "linux": return <svg viewBox="0 0 48 48" aria-hidden><ellipse cx="24" cy="25" rx="14" ry="19" fill="#211a13"/><ellipse cx="24" cy="31" rx="9" ry="12" fill="#f7efdb"/><circle cx="19" cy="16" r="2.6" fill="#fff"/><circle cx="29" cy="16" r="2.6" fill="#fff"/><path d="M20 21h8l-4 4z" fill="#f5b301"/><path d="M13 43h9M26 43h9" stroke="#f5b301" strokeWidth="4" strokeLinecap="round"/></svg>;
+    case "actions": return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="19" fill={color}/><path d="M19 15l15 9-15 9z" fill="#fff"/></svg>;
+    case "vscode": return <svg viewBox="0 0 48 48" aria-hidden><path d="M34 5L15 19l-6-5-5 3v14l5 3 6-5 19 14 7-3V8z" fill={color}/><path d="M15 19l10 5-10 5M34 5v38l-9-7V12z" fill="#fff" opacity=".28"/></svg>;
+    case "postman": return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="20" fill={color}/><path d="M15 33c7-1 16-8 18-18-10 2-17 11-18 18z" fill="#fff"/><circle cx="29" cy="19" r="3" fill={color}/><path d="M15 33l-3 6 7-3" fill="#fff"/></svg>;
     default: return <svg viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="18" fill={color}/></svg>;
   }
 }
@@ -164,7 +186,7 @@ const PROJ_META: { a: string; g: string; short: string; v: [number, number, numb
   { a: "#8ec07c", g: "+", short: "Doctor", v: [12, -15, 17, -44, .5, 9] },         // top-right spiral
   { a: "#fabd2f", g: "🎟", short: "Tickets", v: [-5, -11, -8, 104, .52, -12] },          // spin-in flip
 ];
-const PROJ_INTRO = .8;    // vh of scroll for the tools -> stage handover
+const PROJ_INTRO = 1.05;    // vh of scroll for the tools -> stage handover
 const PROJ_BEAT = .44;    // vh of scroll per project
 const PROJ_OUTRO = .6;    // vh of scroll shelving the last build into Retro
 const easeInOut = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
@@ -232,7 +254,12 @@ export default function PaperWorld() {
       /* section 2 -> 3: pinned handoff, scrubbed end to end */
       const tr = transRef.current;
       if (tr) { const r = tr.getBoundingClientRect();
-        setTransP(clamp01(-r.top / Math.max(1, r.height - innerHeight))); }
+        setTransP(clamp01(-r.top / Math.max(1, r.height - innerHeight)));
+        /* entry: while the pin is still rising into view, pull the
+           stage up so ABOUT is composed mid-screen, never cropped
+           at the bottom edge; offset eases to 0 as the pin sticks */
+        tr.style.setProperty("--aboff", `${(-Math.max(0, r.top) * .72).toFixed(1)}px`);
+        tr.style.setProperty("--abpre", clamp01((innerHeight - r.top) / innerHeight).toFixed(3)); }
       /* each chapter is a tall track with a sticky card inside: the card
          scrolls in, stops (pins), and its own progress then reveals the
          words one by one before the card releases into the next one */
@@ -430,7 +457,7 @@ export default function PaperWorld() {
           <p className="ab-trans-corner abr" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
             punjab, india → worldwide<br /><em>open to work</em></p>
           <div className="ab-trans-stage" style={{
-            transform: `translateY(${(-wordOut * 90).toFixed(0)}px) scale(${(1 - wordOut * .08).toFixed(3)})`,
+            transform: `translateY(calc(var(--aboff,0px) + ${(-wordOut * 90).toFixed(0)}px)) scale(${(1 - wordOut * .08).toFixed(3)})`,
             opacity: 1 - wordOut * .92 }}>
             <p className="ab-trans-kicker" style={{ opacity: .35 + seg(transP, 0, .18) * .65 }}>
               <span>#02</span><i style={{ transform: `scaleX(${seg(transP, .04, .4)})` }} /><span>#03</span> section three — about</p>
@@ -453,6 +480,13 @@ export default function PaperWorld() {
             transform: `translateY(${((1 - seg(transP, .28, .62)) * 46).toFixed(0)}px) rotate(${(-8 + seg(transP, .28, .72) * 22).toFixed(0)}deg)` }}>&lt;/&gt;</span>
           <span className="ab-trans-obj ato3" aria-hidden style={{ opacity: seg(transP, .34, .54) * (1 - seg(transP, .54, .72)),
             transform: `translate(${(seg(transP, .34, .72) * 54).toFixed(0)}px, ${(-seg(transP, .34, .72) * 54).toFixed(0)}px) scale(${(.5 + seg(transP, .34, .58) * .5).toFixed(2)})` }}>↗</span>
+          <div className="ab-trans-notes" aria-hidden style={{ opacity: seg(transP, .02, .2) * (1 - seg(transP, .5, .68)),
+            transform: `translateY(calc(var(--aboff,0px) + ${((1 - easeOut(seg(transP, .02, .26))) * 40).toFixed(0)}px))` }}>
+            <span className="ab-tnote tn1"><b>01 · who</b><em>engineer, Punjab → worldwide</em></span>
+            <span className="ab-tnote tn2"><b>02 · proof</b><em>one flagship, already live</em></span>
+            <span className="ab-tnote tn3"><b>03 · how</b><em>motion with a job</em></span>
+            <span className="ab-tnote tn4"><b>04 · now</b><em>open to work — cat supervises</em></span>
+          </div>
           <div className="ab-trans-paws" aria-hidden>
             {[0,1,2,3,4,5].map(i => <span key={i} className={`ab-trans-paw paw${i}`}
               style={{ opacity: seg(transP, .12 + i * .06, .24 + i * .06) * (1 - seg(transP, .56, .74)),
@@ -750,7 +784,7 @@ export default function PaperWorld() {
             })}
             <div className="pw-intro-core">
               <div className="pw-intro-top" aria-hidden>
-                <span>about, done ✓</span><i /><span>the toolbox opens next</span><i /><span>16 tools · 5 drawers · 1 cat</span>
+                <span>about, done ✓</span><i /><span>the toolbox opens next</span><i /><span>{ALL_TOOLS.length} tools · 5 drawers · 1 cat</span>
               </div>
               <div className="pw-intro-mid">
               <p className="pw-intro-kicker"><span>#04</span> section four — the workbench</p>
@@ -807,7 +841,7 @@ export default function PaperWorld() {
                 </div>
                 <p key={skill.name + "d"} className="pw-skill-desc">{skill.detail}</p>
                 <p className="pw-inspect-meta"><span>job — {skill.job}</span><span>seen in — {skill.used}</span></p>
-                <p className="pw-skill-foot">No percentages. Either I can build with it, or it is not on this page.</p>
+                <p className="pw-skill-foot">No percentages. Shipped, familiar or learning — every tool labelled honestly.</p>
               </aside>
               <div className="pw-bench-cat">
                 <button type="button" aria-label="Workbench cat — click for an inspection note"
@@ -861,13 +895,10 @@ export default function PaperWorld() {
                         </button>
                       ))}
                       {g.cat === "Backend" && (
-                        <span className="pw-drawer-note" aria-hidden><b>routes → auth → data</b><span className="pw-note-chips"><i>APIs</i><i>roles</i><i>payments</i><i>bookings</i></span><em>one runtime, whole machinery</em></span>
+                        <span className="pw-drawer-note compact" aria-hidden><b>routes → auth → data</b><em>one runtime, whole machinery</em></span>
                       )}
                       {g.cat === "Data" && (
-                        <span className="pw-drawer-note" aria-hidden><b>tables → relations → exact answers</b><span className="pw-note-chips"><i>members</i><i>payments</i><i>bookings</i><i>auth</i></span><em>where the truth lives, kept precise</em></span>
-                      )}
-                      {g.cat === "Cloud" && (
-                        <span className="pw-drawer-note" aria-hidden><b>build → deploy → watch it live</b><span className="pw-note-chips"><i>deploy</i><i>scale</i><i>uptime</i><i>degree specialisation</i></span><em>not a logo — the discipline behind the sites</em></span>
+                        <span className="pw-drawer-note compact" aria-hidden><b>tables → exact answers</b><em>where the truth lives</em></span>
                       )}
                     </div>
                   </div>
@@ -896,7 +927,7 @@ export default function PaperWorld() {
           const jump = (i: number) => { const el = projRef.current; if (!el) return;
             const top = el.getBoundingClientRect().top + scrollY;
             scrollTo({ top: top + (PROJ_INTRO + i * PROJ_BEAT + PROJ_BEAT * .8) * innerHeight, behavior: "smooth" }); };
-          const chipNames = ["React", "TypeScript", "Next.js", "Node.js", "PostgreSQL", "Supabase", "Three.js", "GitHub"];
+          const chipNames = ["React", "TypeScript", "Next.js", "Node.js", "PostgreSQL", "Supabase", "AWS", "Docker", "Three.js", "GitHub", "VS Code", "Postman"];
           return (
           <div className="pj-pin" ref={pinRef} onPointerMove={e => {
               const r = e.currentTarget.getBoundingClientRect();
@@ -974,10 +1005,23 @@ export default function PaperWorld() {
                           <span className="pj-stamp" aria-hidden>{p.live ? "live ✓" : "concept"}</span>
                         </div>
                         <div className="pj-mock" aria-hidden>
-                          <span className="pj-mock-bar"><i /><i /><i /><b>{p.live ? "live product" : "concept build"}</b></span>
-                          <span className="pj-mock-glyph">{m.g}</span>
-                          <span className="pj-mock-rows"><i /><i /><i /></span>
-                          <span className="pj-mock-chips">{p.feats.slice(0, 3).map(f => <i key={f}>{f}</i>)}</span>
+                          <span className="pj-mock-bar"><i /><i /><i /><b>{p.live ? "live product" : "concept build"} · {m.short.toLowerCase()}</b></span>
+                          <span className="pj-mock-side">
+                            <b>{m.g}</b>
+                            {p.feats.map(f => <i key={f}>{f.split(" ")[0]}</i>)}
+                          </span>
+                          <span className="pj-mock-main">
+                            <span className="pj-mock-stats">
+                              {p.feats.slice(0, 3).map((f, fi) => <i key={f}><b>{["live", "ready", "open"][fi]}</b>{f}</i>)}
+                            </span>
+                            <span className="pj-mock-chart">
+                              {[38, 62, 45, 78, 55, 88, 66, 95].map((h, hi) => <i key={hi} style={{ height: `${(h + i * 7) % 72 + 24}%` }} />)}
+                              <em>this week</em>
+                            </span>
+                            <span className="pj-mock-list">
+                              {p.feats.slice(0, 3).map((f, fi) => <i key={f}><b />{f}<em>{["done ✓", "today", "next"][fi]}</em></i>)}
+                            </span>
+                          </span>
                         </div>
                         <h3>{p.name}</h3>
                         <p className="pj-line">{p.line}</p>
@@ -1094,10 +1138,22 @@ export default function PaperWorld() {
             {/* tools -> projects handover: paper doors fold open,
                 drawers shut, tool logos fly into the projector */}
             <div className="pj-intro" aria-hidden style={{ visibility: ip >= 1 ? "hidden" : "visible" }}>
-              <span className="pj-door pj-door-l" style={{ transform: `rotateY(${(easeInOut(seg(ip, .2, .82)) * -84).toFixed(1)}deg)` }}>
+              <span className="pj-door pj-door-l" style={{ transform: `rotateY(${(easeInOut(seg(ip, .24, .86)) * -84).toFixed(1)}deg)` }}>
+                <span className="pj-door-face" style={{ opacity: 1 - seg(ip, .3, .55) }}>
+                  <b className="pj-door-no">04</b>
+                  <span className="pj-door-list">{STACK.map(g => <i key={g.cat}><b>{g.cat}</b><em>{g.tools.length} tools</em></i>)}</span>
+                  <span className="pj-door-stamp">drawers closed ✓</span>
+                  <span className="pj-door-paws" aria-hidden><i /><i /><i /></span>
+                </span>
                 <b className="pj-door-word" style={{ opacity: 1 - seg(ip, .1, .3) }}>TOOLS</b><i className="pj-hinge pj-hinge-t" /><i className="pj-hinge pj-hinge-b" /><i className="pj-knob" />
               </span>
-              <span className="pj-door pj-door-r" style={{ transform: `rotateY(${(easeInOut(seg(ip, .2, .82)) * 84).toFixed(1)}deg)` }}>
+              <span className="pj-door pj-door-r" style={{ transform: `rotateY(${(easeInOut(seg(ip, .24, .86)) * 84).toFixed(1)}deg)` }}>
+                <span className="pj-door-face" style={{ opacity: 1 - seg(ip, .3, .55) }}>
+                  <b className="pj-door-no">05</b>
+                  <span className="pj-door-list">{PROJECTS.slice(0, 5).map((p, i) => <i key={p.name}><b>{String(i + 1).padStart(2, "0")} {PROJ_META[i].short}</b><em>{p.live ? "live" : "concept"}</em></i>)}</span>
+                  <span className="pj-door-stamp">+ six more inside →</span>
+                  <span className="pj-door-paws" aria-hidden><i /><i /><i /></span>
+                </span>
                 <b className="pj-door-word" style={{ opacity: 1 - seg(ip, .1, .3) }}>WORK</b><i className="pj-hinge pj-hinge-t" /><i className="pj-hinge pj-hinge-b" /><i className="pj-knob" />
               </span>
               <div className="pj-intro-drawers" style={{ opacity: 1 - seg(ip, .42, .66), transform: `translateY(${(-seg(ip, .42, .68) * 60).toFixed(0)}px)` }}>
@@ -1112,7 +1168,7 @@ export default function PaperWorld() {
                 const tool = ALL_TOOLS.find(t => t.name === name);
                 if (!tool) return null;
                 const fly = easeInOut(seg(ip, .3 + i * .03, .8 + i * .015));
-                const sx = i % 2 ? 86 : 14, sy = 24 + Math.floor(i / 2) * 13;
+                const sx = i % 2 ? 87 : 13, sy = 20 + Math.floor(i / 2) * 11.5;
                 const x = sx + (21 - sx) * fly, y = sy + (84 - sy) * fly;
                 return (
                   <span key={name} className="pj-chip" style={{ left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%`,
@@ -1131,7 +1187,10 @@ export default function PaperWorld() {
                     transform: `translateY(${((1 - lp) * 70).toFixed(0)}px) rotate(${((1 - lp) * (i % 2 ? 7 : -7)).toFixed(1)}deg)` }}>{ch}</span>;
                 })}</p>
                 <p className="pj-intro-sub">eleven builds, <em>each flown in differently.</em></p>
-                <p className="pj-intro-state">{ip < .8 ? "cat is loading the projector — keep scrolling" : "projector loaded — first build incoming ↓"}</p>
+                <div className="pj-intro-stats" aria-hidden>
+                  <span><b>02</b> live</span><span><b>09</b> concepts, labelled</span><span><b>11</b> entries</span><span><b>01</b> cat, projector duty</span>
+                </div>
+                <p className="pj-intro-state">{ip < .82 ? "cat is loading the projector — keep scrolling" : "projector loaded — first build incoming ↓"}</p>
               </div>
             </div>
 
@@ -1152,6 +1211,7 @@ export default function PaperWorld() {
                     <sup>{String(i + 1).padStart(2, "0")}</sup>
                     <b>{PROJ_META[i].g}</b>
                     <em>{PROJ_META[i].short}</em>
+                    <small>{p.live ? "live ✓" : "concept"}</small>
                   </span>
                 ))}
               </div>
@@ -1163,6 +1223,11 @@ export default function PaperWorld() {
                   ))}
                 </div>
                 <p className="pj-outro-sub">the retro arcade ↓ insert coin, stay a while</p>
+              </div>
+              <div className="pj-outro-foot" style={{ opacity: seg(op, .5, .72) }}>
+                <span className="pj-outro-cat" aria-hidden>🐾</span>
+                <p>“Stage cleared. The arcade gate is next — <em>enter, or skip straight to contact.</em> Your call.”</p>
+                <span className="pj-outro-arrow" aria-hidden>↓</span>
               </div>
               <p className="pj-outro-pixels">▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚</p>
             </div>

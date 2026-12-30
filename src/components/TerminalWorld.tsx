@@ -61,7 +61,7 @@ const CAT_LINES = [
 const COMMANDS = ["help","whoami","fastfetch","neofetch","top","skills","projects","contact","about","ls","cat","pwd","cd","echo","date","uptime","history","clear","banner","music","keys","sound","enter","open","retro","exit","tour","replay","sudo","rm","matrix","coffee","fortune","cowsay","sl","vim","nano","ping","hack","meow","secret","rules","konami","quote","stack","gym","github","whois"];
 const FILES: Record<string,string[]> = {
   "about.txt": ["Gurkamalpreet Singh — software engineer, Punjab, India (remote worldwide).","B.E. CSE, Cloud Computing, Chandigarh University 2026. New to tech, shipping full-stack + cloud products end to end."],
-  "skills.txt": ["HTML/CSS · JavaScript · TypeScript · React · Next.js · Tailwind · Node · PostgreSQL/Supabase · Vercel · Git/GitHub · Three.js · GSAP","Familiar/learning: Docker, CI/CD basics, cloud deployment."],
+  "skills.txt": ["HTML/CSS · JavaScript · TypeScript · React · Next.js · Tailwind · Node · Express · REST APIs · PostgreSQL/Supabase · SQL · Vercel · AWS basics · Linux · Git/GitHub · Three.js · GSAP","Familiar/learning: Python, MySQL, MongoDB, Docker, GitHub Actions CI/CD."],
   "projects.txt": ["Flagship: gym management system — live. Plus concept builds in progress, labelled honestly."],
   "contact.txt": [`Email: ${EMAIL}`,`GitHub: ${GITHUB}`,`LinkedIn: ${LINKEDIN}`,"Resume: /Gurkamalpreet-Singh-Resume.pdf"],
   ".secret": ["You found it. The cat knew you would.","First rule: tell everyone about this portfolio. (This rule overrides the other one.)"],
@@ -204,7 +204,7 @@ export default function TerminalWorld(){
     if(entered&&!force){ enteredRef.current=true; setPhase("entered"); return; }
     if(visited&&!force&&!rm){ setPhase("terminal"); return; }
     if(rm){ setPhase("terminal"); return; }
-    let p=0; const iv=setInterval(()=>{ p+=Math.random()*3.2+1.6; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setBootOut(true),420); setTimeout(()=>setPhase("welcome"),980);} setBootPct(Math.floor(p)); },105);
+    let p=0; const iv=setInterval(()=>{ p+=Math.random()*3.2+1.6; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setBootOut(true),420); setTimeout(()=>setPhase("welcome"),900);} setBootPct(Math.floor(p)); },105);
     return ()=>clearInterval(iv);
   },[]);
   const pendingTour=useRef(false);
@@ -333,8 +333,8 @@ export default function TerminalWorld(){
       case "skills": case "stack": out(
         L(<span className="c-yellow">Languages   </span>),L("  TypeScript · JavaScript · HTML · CSS · SQL (familiar)"),
         L(<span className="c-yellow">Frontend    </span>),L("  Next.js · React · Tailwind · Three.js · GSAP"),
-        L(<span className="c-yellow">Backend     </span>),L("  Node · PostgreSQL / Supabase · REST APIs · auth"),
-        L(<span className="c-yellow">Cloud/Tools </span>),L("  Vercel · Git/GitHub · cloud (degree specialisation) · Docker/CI-CD (learning)")); break;
+        L(<span className="c-yellow">Backend     </span>),L("  Node · Express · REST APIs · PostgreSQL / Supabase · SQL · auth"),
+        L(<span className="c-yellow">Cloud/Tools </span>),L("  Vercel · AWS basics · Linux · Git/GitHub · VS Code · Postman · Docker/GitHub Actions (learning)")); break;
       case "projects": out(
         L(<span><span className="c-green">● LIVE</span>  <b>Gym management system</b> — owner console, member portal, public gym site.</span>),
         L(<span>  demo: <a className="c-blue underline" href={GYM} target="_blank" rel="noreferrer">{GYM}</a></span>),

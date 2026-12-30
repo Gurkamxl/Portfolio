@@ -135,8 +135,21 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   const [showResume, setShowResume] = useState(false);
   const [ist, setIst] = useState("");
   useEffect(()=>{ const el=document.getElementById("contact"); if(!el) return;
-    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setLetterOpen(true); }),{threshold:.12});
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setLetterOpen(true); }),{threshold:0,rootMargin:"0px 0px -18% 0px"});
     io.observe(el); return ()=>io.disconnect(); },[]);
+  /* bridge choreography + contact reveals, scrubbed by scroll */
+  useEffect(()=>{ let raf=0;
+    const f=()=>{ raf=0;
+      const b=document.querySelector<HTMLElement>(".r-bridge");
+      if(b){ const r=b.getBoundingClientRect(); const p=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-innerHeight))); b.style.setProperty("--bp",p.toFixed(3)); }
+      const c=document.getElementById("contact");
+      if(c){ const r=c.getBoundingClientRect(); c.style.setProperty("--cpar",Math.min(1,Math.max(0,(innerHeight-r.top)/Math.max(1,r.height))).toFixed(3)); }
+    };
+    const on=()=>{ if(!raf) raf=requestAnimationFrame(f); };
+    f(); addEventListener("scroll",on,{passive:true}); addEventListener("resize",on);
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+    document.querySelectorAll(".c-reveal").forEach(el=>io.observe(el));
+    return ()=>{ removeEventListener("scroll",on); removeEventListener("resize",on); io.disconnect(); if(raf) cancelAnimationFrame(raf); }; },[]);
   useEffect(()=>{ const f=()=>setIst(new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"}));
     f(); const t=setInterval(f,30000); return ()=>clearInterval(t); },[]);
   const draftText=()=>`Name: ${form.name}\nEmail: ${form.email}\nAbout: ${form.kind}${form.detail?` — ${form.detail}`:""}\n\n${form.message}`;
@@ -212,9 +225,9 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { jump(); setLetterOpen(true); return; }
     if (leaving) return;
     setLeaving(mode); setLetterOpen(false);
-    gateTimers.current.push(setTimeout(jump, 780));
-    gateTimers.current.push(setTimeout(() => setLetterOpen(true), 980));
-    gateTimers.current.push(setTimeout(() => setLeaving(""), 1750));
+    gateTimers.current.push(setTimeout(jump, 950));
+    gateTimers.current.push(setTimeout(() => setLetterOpen(true), 1250));
+    gateTimers.current.push(setTimeout(() => setLeaving(""), 2250));
   };
   const skipArcade = () => goContact("skip");
   const exitArcade = () => goContact("exit");
@@ -819,16 +832,24 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
 
       <div className="r-bridge" aria-hidden>
         <div className="r-bridge-in">
+          <span className="r-bridge-stars"><i /><i /><i /><i /><i /><i /><i /><i /></span>
+          <span className="r-bridge-sun" />
+          <span className="r-bridge-cabs"><i>▚</i><i>▞</i><i>▚</i><i>▞</i><i>▚</i></span>
           <span className="r-bridge-pixels">▚ ▞ ▚ ▞ ▚ ▞ ▚</span>
-          <p><em>lights down in the arcade…</em><strong>dawn, and a sealed letter ↓</strong></p>
+          <p><em className="rb-l1">lights down in the arcade…</em><strong className="rb-l2">dawn, and a sealed letter ↓</strong><span className="rb-l3">the engineer, again — section #07</span></p>
+          <span className="r-bridge-envelope"><i>GS</i></span>
+          <span className="r-bridge-paws"><i /><i /><i /><i /></span>
           <span className="r-bridge-pixels">▞ ▚ ▞ ▚ ▞ ▚ ▞</span>
+          <span className="r-bridge-meter"><i /></span>
         </div>
       </div>
       {leaving && (
         <div className={`r-leaving ${leaving}`} aria-hidden>
           <div className="r-leaving-door left"><span>GS</span></div>
           <div className="r-leaving-door right"><span>03</span></div>
-          <p className="r-leaving-sign">{leaving === "skip" ? "no coin — lights down" : "game over — lights down"}<em>…dawn next</em></p>
+          <p className="r-leaving-sign">{leaving === "skip" ? "no coin — lights down" : "game over — lights down"}<em>…dawn next · a sealed letter waits</em></p>
+          <span className="r-leaving-pixels" aria-hidden>▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚</span>
+          <span className="r-leaving-cat" aria-hidden>🐾</span>
           <div className="r-leaving-dawn" />
         </div>
       )}
@@ -867,7 +888,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           </div>
         </div>
 
-        <div className="c-desk">
+        <div className="c-desk c-reveal">
           <form className="c-form" noValidate onSubmit={e=>{e.preventDefault();sendDraft();}}>
             <p className="c-form-k">WRITE THE LETTER <span>every field earns its place</span></p>
             <div className="c-grid2">
@@ -935,7 +956,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           </aside>
         </div>
 
-        <div className="c-rows">
+        <div className="c-rows c-reveal">
           <a href={GITHUB} target="_blank" rel="noreferrer"><sup>01</sup><span>GitHub</span><em>github.com/Gurkamxl ↗</em></a>
           <a href={GYM} target="_blank" rel="noreferrer"><sup>02</sup><span>Gym system — live demo</span><em>the flagship, running ↗</em></a>
           <a href={`mailto:${EMAIL}`} onClick={async e=>{ try{ await navigator.clipboard.writeText(EMAIL); showToast("Email copied — " + EMAIL); }catch{} }}><sup>03</sup><span>Email</span><em>{EMAIL} · click copies + opens mail ↗</em></a>
@@ -944,12 +965,17 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
           <button onClick={enterArcade}><sup>06</sup><span>One more game</span><em>back through the arcade gate →</em></button>
           <button onClick={() => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><sup>07</sup><span>Back to the name</span><em>the engineer, from the top ↑</em></button>
         </div>
-        <p className="c-quote">“Believe in the me that believes in you.” <span>— and then check the GitHub. Proof beats quotes.</span></p>
-        <footer className="c-footer">
+        <p className="c-quote c-reveal">“Believe in the me that believes in you.” <span>— and then check the GitHub. Proof beats quotes.</span></p>
+        <footer className="c-footer c-reveal">
           <button className="c-logo" title="GS — click" onClick={() => showToast("GS. Gurkamalpreet Singh. That is the whole brand.")}>GS<i>.</i></button>
           <p>Gurkamalpreet Singh — Software Engineer · Punjab, India · remote worldwide</p>
           <p className="c-foot-meta">terminal · hero · paper · projects · retro · contact — three worlds, one engineer · © 2026</p>
         </footer>
+        <div className="c-end c-reveal" aria-hidden>
+          <span className="c-end-gs">GS.</span>
+          <span className="c-end-paws"><i /><i /><i /><i /><i /></span>
+          <p>fin. — <em>scroll up to replay, or write the letter ↑</em></p>
+        </div>
       </section>
     </>
   );
