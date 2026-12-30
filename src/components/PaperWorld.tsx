@@ -928,7 +928,12 @@ export default function PaperWorld() {
           const cur = PROJECTS[Math.max(0, active)];
           const jump = (i: number) => { const el = projRef.current; if (!el) return;
             const top = el.getBoundingClientRect().top + scrollY;
-            scrollTo({ top: top + (PROJ_INTRO + i * PROJ_BEAT + PROJ_BEAT * .62) * innerHeight, behavior: "smooth" }); };
+            /* instant + settled beat (t=.62): smooth jumps froze cards
+               tilted mid-flight overlapping index/detail; reset pointer
+               tilt so the landed card is flat and composed */
+            pinRef.current?.style.setProperty("--px", "0");
+            pinRef.current?.style.setProperty("--py", "0");
+            scrollTo({ top: top + (PROJ_INTRO + i * PROJ_BEAT + PROJ_BEAT * .62) * innerHeight, behavior: "auto" }); };
           const chipNames = ["React", "TypeScript", "Next.js", "Node.js", "PostgreSQL", "Supabase", "AWS", "Docker", "Three.js", "GitHub", "VS Code", "Postman"];
           return (
           <div className="pj-pin" ref={pinRef} onPointerMove={e => {

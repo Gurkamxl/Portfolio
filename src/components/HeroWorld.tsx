@@ -248,7 +248,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       else if (digit >= 0 || ["1","2","3","4","5","6","7"].includes(k)) { e.preventDefault(); jumpSec(digit >= 0 ? digit : Number(k) - 1); }
       else if (scrollY > innerHeight * 1.6) return; /* other hero keys only in hero — never hijack paper/retro games */
       else if (k === "g") window.open(GITHUB, "_blank", "noopener,noreferrer");
-      else if (k === "w") go("projects");
+      else if (k === "w") jumpSec(4);
       else if (k === "t") { stopMusic(); onBack(); }
       else if (k === "m") toggleMusic();
       else if (k === "c") { setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); achieve("cat", "cat person"); }
@@ -366,11 +366,22 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" });
   const jumpSec = useCallback((i: number) => {
     const s = SECTIONS[i]; setActiveSec(i);
-    if (i === 0) { scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" }); return; }
+    /* Index jumps land on SETTLED states, instantly: smooth-scrolling
+       across pinned scrub sections froze mid-transition (half-risen
+       stack sheet / division doors) and #05 landed on the division
+       instead of the first settled project card. */
+    const goY = (y: number) => scrollTo({ top: Math.max(0, y), behavior: "auto" });
+    if (i === 0) { goY(0); return; }
+    const el = document.getElementById(s.id); if (!el) return;
+    const top = el.getBoundingClientRect().top + scrollY;
+    const range = Math.max(0, el.offsetHeight - innerHeight);
+    if (s.id === "h-next") { goY(top + range * .96); return; }        // final lockup
     if (s.id === "about") { const tr = document.querySelector(".ab-trans") as HTMLElement | null;
-      if (tr) { const top = tr.getBoundingClientRect().top + scrollY;
-        scrollTo({ top: top + Math.max(0, tr.offsetHeight - innerHeight) * .985, behavior: reduced.current ? "auto" : "smooth" }); return; } }
-    document.getElementById(s.id)?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth" });
+      if (tr) { const tt = tr.getBoundingClientRect().top + scrollY;
+        goY(tt + Math.max(0, tr.offsetHeight - innerHeight) * .985); return; } }
+    if (s.id === "stack") { goY(top + range * .92); return; }          // bench settled, drawers open
+    if (s.id === "projects") { goY(top + (1.15 + .62 * .58) * innerHeight); return; } // past division, card 01 settled
+    goY(top);
   }, []);
   /* active section + pause infinite animations in off-screen sections
      (same look, no wasted paint) */
@@ -387,9 +398,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     };
     setup(); return () => io?.disconnect();
   }, []);
-  const navGo = (n: string) => { if (n === "About") { const tr=document.querySelector(".ab-trans") as HTMLElement|null;
-      if (tr) { const top=tr.getBoundingClientRect().top+scrollY; const y=top+Math.max(0,tr.offsetHeight-innerHeight)*.985;
-        scrollTo({top:y,behavior:reduced.current?"auto":"smooth"}); } else go("about"); } else if (n === "Projects") go("projects"); else if (n === "Retro") go("retro"); else if (n === "Contact") go("contact"); };
+  const navGo = (n: string) => { const idx = SECTIONS.findIndex(x => x.label === n); if (idx >= 0) jumpSec(idx); };
   const name = (s: string, off: number) => s.split("").map((c, i) => <span key={i} aria-hidden className="h-letter" onClick={() => {
     dispatchEvent(new Event("gs-pulse")); achieve("name", "poked the name");
     showToast("“Believe in the me that believes in you.”"); }}>{c}</span>);
@@ -433,7 +442,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       </button>
 
       <nav className="sec-rail" aria-label="Section index — jump to any section">
-        <span className="sec-rail-k" aria-hidden>index</span>
         {SECTIONS.map((s, i) => (
           <button key={s.id} type="button" className={activeSec === i ? "on" : ""}
             aria-current={activeSec === i || undefined}
@@ -704,9 +712,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <RetroWorld onBack={() => { stopMusic(); onBack(); }} />
       </main>
 
-      <div className="h-progress" aria-hidden>
-        <span>02</span><i><b style={{ transform: `scaleY(${progress / 100})` }} /></i>
-      </div>
       {keysOpen && (
         <div className="h-overlay" role="dialog" aria-modal="true" aria-label="keyboard shortcuts" onClick={() => setKeysOpen(false)}>
           <div className="h-keys" onClick={e => e.stopPropagation()}>

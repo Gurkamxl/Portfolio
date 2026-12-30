@@ -6284,3 +6284,89 @@ img,canvas{content-visibility:visible}
 .c-end-gs{line-height:1}
 .r-ghost{top:10px}
 @media(prefers-reduced-motion:reduce){.sec-rail button span{transition:none}}
+
+/* ===== Rail gutter / flip hit-test / jump-settled fixes (3ea8822) =====
+   1) FLIP: the invisible back face (rotateY 180, backface hidden)
+      still hit-tests in preserve-3d; its "flip back" button sits at
+      the same spot as the front FLIP button, swallowed the click
+      (stopPropagation + setFlipped(null)) on first entry. Only the
+      visible face may receive pointer events. */
+.pj-card:not(.flipped) .pj-back,
+.pj-card.flipped .pj-front{pointer-events:none!important}
+.pj-card:not(.flipped) .pj-front,
+.pj-card.flipped .pj-back{pointer-events:auto}
+.pj-plate,.pj-shadow,.pj-beam,.pj-projector,.pj-intro,.pj-outro,
+.pj-ghost,.pj-ring,.pj-floor,.pj-grid,.pj-glow{pointer-events:none!important}
+
+/* 2) Rail: fixed-width, label under number, never expands over
+   content. One label set only (no index header / right progress). */
+.sec-rail{left:12px;width:62px;box-sizing:border-box;padding:8px 5px;gap:2px}
+.sec-rail button{flex-direction:column;align-items:center;justify-content:center;
+ gap:2px;min-width:0;width:100%;min-height:46px;padding:6px 2px;text-align:center}
+.sec-rail button sup{font-size:11px}
+.sec-rail button span{max-width:100%;opacity:.72;font-size:7.5px;letter-spacing:.08em;
+ overflow:visible;transition:none}
+.sec-rail button:hover span,.sec-rail button:focus-visible span,
+.sec-rail button.on span{max-width:100%;opacity:1}
+.sec-rail button i{left:2px}
+.sec-rail-p{padding-top:5px}
+.h-progress{display:none!important}
+
+/* reserved rail gutter: content starts clear of the 74px rail zone */
+@media(min-width:901px){
+ .rc-hero{padding-left:104px;box-sizing:border-box}
+ .rc-strip{margin-left:84px}
+ .h-top{padding-left:104px}
+ .hs-phrase,.hs-ibuild,.hs-accum,.hs-ghostprev,.hs-lockup{
+   max-width:calc(100vw - 208px);translate:46px 0}
+ .hs-kicker,.h-sentence-meta{translate:46px 0}
+ .atl,.abl{left:104px}
+ .ab-tnote.tn1{left:104px}.ab-tnote.tn3{left:120px}
+ .ab-trans-stage{padding-left:92px;box-sizing:border-box}
+ .ab-trans-sheet{padding-left:104px}
+ .ab2-grid{padding-left:96px;box-sizing:border-box}
+ .ab2-endzone{padding-left:96px;box-sizing:border-box}
+ .pw-stack-pin{padding-left:110px}
+ .pw-intro-core{padding-left:104px}
+ .pw-intro-logo:nth-of-type(3){left:12%}
+ .pw-intro-logo:nth-of-type(4){left:10.5%}
+ .pw-intro-logo:nth-of-type(5){left:11%}
+ .pw-intro-logo:nth-of-type(6){left:13%}
+ .pj-top{padding-left:116px}
+ .pj-index{left:104px;width:240px}
+ .pj-shelf{padding-left:96px;box-sizing:border-box}
+ .pj-outro{padding-left:116px}
+ .pj-intro-core{padding-left:104px;padding-right:24px;box-sizing:border-box}
+ .pj-intro-drawers{max-width:calc(100vw - 208px)}
+ .contactworld{padding-left:96px;box-sizing:border-box}
+ .r-gate-core,.r-room,.r-bridge-in{padding-left:96px;box-sizing:border-box}
+}
+@media(max-width:900px){
+ .sec-rail{left:6px;width:46px;padding:6px 3px}
+ .sec-rail button{min-height:40px;padding:5px 1px}
+ .sec-rail button span{display:block;font-size:6.5px;letter-spacing:.04em}
+ .rc-hero,.ab2-grid,.contactworld{padding-left:62px;box-sizing:border-box}
+ .pw-stack-pin{padding-left:66px}
+ .hs-phrase,.hs-ibuild{max-width:calc(100vw - 124px);translate:28px 0}
+ .ab-trans-sheet{padding-left:66px}
+}
+
+/* 3) paused/jump states composed: intro overlays fully gone once out */
+.pw-stack-intro{visibility:visible}
+.paperworld .pw-stack{--intro-done:clamp(0,calc((var(--ip) - .985)*80),1)}
+.pw-bench{transform:translateY(calc((1 - var(--bp))*56px))}
+.pj-card.cur{transform-origin:50% 50%}
+
+/* 4) stack note cards: never clip right — shrinkable, no push-out */
+.pw-tools>*{min-width:0}
+.pw-drawer-note{flex:1.35 1 0!important;min-width:0;max-width:100%;
+ translate:calc((1 - var(--open))*-14px) 0;padding:10px 12px;overflow:hidden}
+.pw-drawer-note b,.pw-drawer-note em{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.pw-tool-name,.pw-tool-job{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* 5) GS watermark: behind everything, faint, inside the edge */
+.ab-trans-ghost{z-index:0;right:2%!important;top:2%;opacity:.16!important;
+ max-width:52vw;overflow:hidden;pointer-events:none!important}
+.ab-trans-stage,.ab-trans-notes{z-index:2}
+.ab-sheet-ghost{z-index:0;opacity:.5;pointer-events:none!important}
+.ab-sheet-top,.ab-sheet-main,.ab-sheet-contents,.ab-sheet-bottom{position:relative;z-index:1}
