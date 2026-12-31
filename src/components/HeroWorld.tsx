@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import { CAT_FACE } from "./catFace";
 const PaperWorld = dynamic(() => import("./PaperWorld"), { ssr: false });
 const RetroWorld = dynamic(() => import("./RetroWorld"), { ssr: false });
@@ -8,8 +9,8 @@ const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
 const CAT = ["GS-01, studio cat. I guard world two.", "Move your cursor. I am watching. Politely.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
-const NAV = ["About", "Projects", "Retro", "Contact"] as const;
-const NAV_NO: Record<string,string> = { About:"#03", Projects:"#05", Retro:"#06", Contact:"#07" };
+const NAV = ["About", "Stack", "Projects", "Retro", "Contact"] as const;
+const NAV_NO: Record<string,string> = { About:"#03", Stack:"#04", Projects:"#05", Retro:"#06", Contact:"#07" };
 const SECTIONS = [
   { no:"01", label:"Hero", id:"hero" }, { no:"02", label:"Sentence", id:"h-next" },
   { no:"03", label:"About", id:"about" }, { no:"04", label:"Stack", id:"stack" },
@@ -132,8 +133,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     if (!reduced.current && (force || !seen)) {
       setWelcome(true);
       welcomeTimers.current = [
-        setTimeout(() => setLifting(true), 2300),
-        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, 3100),
+        setTimeout(() => setLifting(true), 1500),
+        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, 2150),
       ];
       return () => welcomeTimers.current.forEach(clearTimeout);
     }
@@ -162,27 +163,26 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const i = setInterval(() => { if (!catHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
     return () => clearInterval(i); }, [reducedMotion]);
 
-  /* cat face: subtle head follow (eyes lead via slight overshoot),
-     damped and clamped; touch drag works the same way */
-  const catFaceRef = useRef<HTMLImageElement>(null);
+  /* cat face tracking: Framer Motion springs — eyes lead, head follows */
+  const catMX = useMotionValue(0), catMY = useMotionValue(0);
+  const catX = useSpring(catMX, { stiffness: 85, damping: 15, mass: .7 });
+  const catY = useSpring(catMY, { stiffness: 85, damping: 15, mass: .7 });
+  const catR = useSpring(useMotionValue(0), { stiffness: 70, damping: 14, mass: .7 });
+  const eyeMX = useMotionValue(0), eyeMY = useMotionValue(0);
+  const eyeX = useSpring(eyeMX, { stiffness: 160, damping: 18, mass: .4 });
+  const eyeY = useSpring(eyeMY, { stiffness: 160, damping: 18, mass: .4 });
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0, lastT = performance.now();
     const move = (e: PointerEvent) => {
-      tx = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
-      ty = Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1));
-      if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
-    };
-    const tick = () => {
-      const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastT)/1000)); lastT = now;
-      const a = 1 - Math.exp(-7 * dt); cx += (tx-cx)*a; cy += (ty-cy)*a;
-      const el = catFaceRef.current;
-      if (el) el.style.transform = `translate3d(${(cx*14).toFixed(1)}px,${(cy*10).toFixed(1)}px,0) rotate(${(cx*2.2).toFixed(2)}deg) scale(1.04)`;
-      raf = Math.hypot(tx-cx, ty-cy) > .002 ? requestAnimationFrame(tick) : 0;
+      if (scrollY > innerHeight * 1.1) return;
+      const nx = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1));
+      catMX.set(nx * 16); catMY.set(ny * 11); catR.set(nx * 2.6);
+      eyeMX.set(nx * 22); eyeMY.set(ny * 15);
     };
     addEventListener("pointermove", move, { passive: true });
-    return () => { removeEventListener("pointermove", move); if (raf) cancelAnimationFrame(raf); };
-  }, []);
+    return () => removeEventListener("pointermove", move);
+  }, [catMX, catMY, catR, eyeMX, eyeMY]);
 
   /* kinetic variable-font name: proximity swell, rAF lerp, mount-safe */
   useEffect(() => {
@@ -209,14 +209,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         const c = centres[i]; if (!c) return;
         const d = Math.hypot(px - c.x, py - (c.y - scrollY));
         let k = Math.max(0, 1 - d / 340); k = k * k * (3 - 2 * k);
-        if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .3);
+        if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .12);
         const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * alpha;
         if (Math.abs(next - cur) < .002 && next < .004) return;
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(700 + next * 200)}, "wdth" ${Math.round(100 + next * 28)}`;
-        L.style.transform = `translateY(${(-14 * next).toFixed(1)}px) rotate(${(-2.4 * next).toFixed(2)}deg) skewX(${(-4 * next).toFixed(1)}deg) scale(${(1 + next * .08).toFixed(3)},${(1 + next * .13).toFixed(3)})`;
-        L.style.color = next > .03 ? `color-mix(in srgb, #f2e8d5 ${100 - next * 85}%, #e8a33d ${next * 85}%)` : "";
-        L.style.textShadow = next > .03 ? `0 0 ${(36 * next).toFixed(0)}px rgba(232,163,61,${(.35 * next).toFixed(2)})` : "";
+        L.style.transform = `translateY(${(-8 * next).toFixed(1)}px) scale(${(1 + next * .05).toFixed(3)},${(1 + next * .08).toFixed(3)})`;
+        L.style.color = next > .03 ? `rgb(${Math.round(242 - 10*next)},${Math.round(232 - 69*next)},${Math.round(213 - 152*next)})` : "";
       });
     };
     raf = requestAnimationFrame(tick);
@@ -253,9 +252,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       const sec = sentenceRef.current;
       if (sec) { const r = sec.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-        setSentenceP(prev => Math.abs(prev - p) > .004 ? p : prev);
+        setSentenceP(prev => Math.abs(prev - p) > .012 ? p : prev);
         const e = clamp01((innerHeight - r.top) / Math.max(1, innerHeight));
-        setEntryP(prev => Math.abs(prev - e) > .004 ? e : prev); }
+        setEntryP(prev => Math.abs(prev - e) > .012 ? e : prev); }
       const br = bridgeRef.current;
       if (br) { const r = br.getBoundingClientRect();
         const bp = clamp01((innerHeight - r.top) / Math.max(1, innerHeight * .85));
@@ -452,7 +451,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       if (els.length < SECTIONS.length && tries++ < 20) { setTimeout(setup, 400); return; }
       io = new IntersectionObserver(es => es.forEach(e => {
         e.target.classList.toggle("perf-off", !e.isIntersecting);
-      }), { rootMargin: "-42% 0px -52% 0px", threshold: 0 });
+      }), { rootMargin: "-4% 0px -4% 0px", threshold: 0 });
       els.forEach(el => io!.observe(el));
       compute();
     };
@@ -532,8 +531,20 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       </nav>
       <main>
         <section className="rc-hero" id="hero" ref={heroRef} aria-label="Introduction">
+          <div className="rc-under" aria-hidden>
+            <span className="rc-under-tag" style={{ left: "6%", top: "16%" }}>// underside · blueprint layer</span>
+            <span className="rc-under-tag" style={{ right: "7%", top: "22%" }}>GS-01 · watching politely</span>
+            <span className="rc-under-tag" style={{ left: "9%", bottom: "18%" }}>database → interface → live</span>
+            <span className="rc-under-tag" style={{ right: "10%", bottom: "14%" }}>nothing decorative without a job</span>
+            <span className="rc-under-doodle d-code" style={{ left: "38%", top: "12%" }}>{"const ship = () => live;"}</span>
+            <span className="rc-under-doodle d-secret" style={{ left: "44%", bottom: "10%" }}>“Plus Ultra.”</span>
+            <span className="rc-under-doodle d-gs" style={{ right: "38%", top: "64%" }}>GS</span>
+            <span className="rc-under-doodle d-star" style={{ left: "52%", top: "30%" }}>✳</span>
+            <span className="rc-under-doodle d-star" style={{ left: "16%", top: "52%" }}>✳</span>
+            <span className="rc-under-paws" aria-hidden><i>🐾</i><i>🐾</i><i>🐾</i></span>
+          </div>
           <div className="rc-grid">
-            <div className="rc-left">
+            <motion.div className="rc-left" initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, ease: [0.2, 0.9, 0.25, 1] }}>
               <p className="rc-status"><span className="rc-dot" aria-hidden />Available for work
                 <em>Punjab, India · remote worldwide</em></p>
               <p className="rc-hello">Hello, I&rsquo;m</p>
@@ -545,8 +556,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
               <p className="rc-bio">B.E. CSE in Cloud Computing, Chandigarh University 2026. New to tech, already shipping — I take products from
                 database to interface and put them live — then keep them running.</p>
               <div className="rc-ctas">
-                <button className="rc-btn rc-primary" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}
-                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; jumpSec(4); }}>See the work <span aria-hidden>↓</span></button>
+                <motion.button whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: .97 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} className="rc-btn rc-primary" onBlur={e => { e.currentTarget.style.transform = ""; }}
+                  onClick={e => { e.currentTarget.blur(); jumpSec(4); }}>See the work <span aria-hidden>↓</span></motion.button>
                 <a className="rc-btn rc-ghost" href={GITHUB} target="_blank" rel="noreferrer"
                   onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet}
                   onBlur={e => { e.currentTarget.style.transform = ""; }}
@@ -561,9 +572,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   onPointerLeave={e => { if (document.activeElement === e.currentTarget && !e.currentTarget.matches(":focus-visible")) e.currentTarget.blur(); }}
                   onClick={e => e.currentTarget.blur()}>flagship, live ↗</a>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="rc-stage">
+            <motion.div className="rc-stage" initial={{ opacity: 0, scale: .96, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .9, delay: .15, ease: [0.2, 0.9, 0.25, 1] }}>
               <button className="rc-catbtn" aria-label="GS-01, the studio cat — tap for a line"
                 onPointerEnter={() => { catHover.current = true; }}
                 onPointerLeave={() => { catHover.current = false; }}
@@ -573,21 +584,21 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
                 <span className="rc-catface-wrap" key={catJump}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img ref={catFaceRef} className="rc-catface" src={CAT_FACE} alt="GS-01 — a cute white and silver robot cat face with large cyan eyes" width={768} height={768} draggable={false} />
-                  <span className="rc-eyelid left" aria-hidden /><span className="rc-eyelid right" aria-hidden />
+                  <motion.img style={{ x: catX, y: catY, rotate: catR, scale: 1.05 }} className="rc-catface" src={CAT_FACE} alt="GS-01 — a cute white and silver robot cat face with large cyan eyes" width={768} height={768} draggable={false} />
+                  <motion.span style={{ x: eyeX, y: eyeY }} className="rc-eyeglow left" aria-hidden /><motion.span style={{ x: eyeX, y: eyeY }} className="rc-eyeglow right" aria-hidden /><span className="rc-eyelid left" aria-hidden /><span className="rc-eyelid right" aria-hidden />
                 </span>
               </button>
               <p className="rc-say" key={catSay || catIdx} aria-live="polite">
                 <span aria-hidden>GS-01</span>{catSay || CAT[catIdx]}
               </p>
-            </div>
+            </motion.div>
           </div>
 
-          <dl className="rc-proof rc-proof-slim" aria-label="Proof">
-            <div><dt>Live</dt><dd>gym flagship</dd></div>
-            <div><dt>2026</dt><dd>B.E. CSE · cloud</dd></div>
-            <div><dt>Open</dt><dd>to tech roles</dd></div>
-          </dl>
+          <motion.dl className="rc-proof rc-proof-slim" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: .6, ease: "easeOut" }} aria-label="Proof">
+            <div><dt>Gym system</dt><dd>flagship · live product</dd></div>
+            <div><dt>11 builds</dt><dd>2 live · 9 labelled concepts</dd></div>
+            <div><dt>B.E. CSE 2026</dt><dd>cloud computing · open to roles</dd></div>
+          </motion.dl>
         </section>
 
 
@@ -601,10 +612,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                  -> clause diagonal-stagger flatten -> keyword huge centre ->
                  shrink into accumulating line, previous clause ghost behind ->
                  wedge colour flips between clauses -> final lockup hold. */
-              const shrink = ease(seg(p, .05, .14));
-              const burst = ease(seg(p, .14, .25));
-              const noText = seg(p, .255, .27) * (1 - seg(p, .285, .30));
-              const clauseStart = .30, clauseLen = .125;
+              const shrink = ease(seg(p, .04, .11));
+              const burst = ease(seg(p, .11, .20));
+              const noText = seg(p, .198, .206) * (1 - seg(p, .21, .22)) * .4;
+              const clauseStart = .215, clauseLen = .142;
               const finalT = ease(seg(p, .925, .965));
               const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - clauseStart) / clauseLen)));
               const onLight = p >= clauseStart && finalT < .5 && (active === 0 || active === 2 || active === 4);
@@ -631,7 +642,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 {PHRASES.map((ph, i) => (
                   <div key={i} className="hs-cover" aria-hidden style={{ background: ph.cover,
                     clipPath: i === 0
-                      ? wedge(ease(seg(p, .16, .26)), 30, 20)
+                      ? wedge(ease(seg(p, .13, .215)), 30, 20)
                       : wedge(ease(seg(clauseT(i), 0, .3)), i % 2 ? 82 : 18, i % 2 ? 78 : 22) }} />
                 ))}
                 <div className="hs-cover" aria-hidden style={{ background: "#14100c",
@@ -654,7 +665,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 {/* ghost of previous clause behind the current one */}
                 {active > 0 && p >= clauseStart && finalT < .5 && (
                   <div className="hs-ghostprev" aria-hidden style={{
-                    opacity: .21 * (1 - ease(seg(clauseT(active), .55, .85))),
+                    opacity: .09 * (1 - ease(seg(clauseT(active), .55, .85))),
                     fontSize: PHRASES[active - 1].t.length > 18 ? "clamp(2.4rem,9vw,9.5rem)" : "clamp(2.8rem,11vw,11.5rem)",
                     color: PHRASES[active].ink }}>{PHRASES[active - 1].t}</div>
                 )}
@@ -687,7 +698,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   let li = 0;
                   return <div key={i} className="hs-phrase" aria-hidden style={{
                     color: ph.ink, opacity: (1 - settle) * (1 - finalT),
-                    fontSize: ph.t.length > 24 ? "clamp(2.4rem,9vw,9.5rem)" : ph.t.length > 15 ? "clamp(2.8rem,11.4vw,12rem)" : "clamp(3.2rem,14.6vw,15.5rem)",
+                    fontSize: ph.t.length > 24 ? "clamp(2rem,7.6vw,8rem)" : ph.t.length > 15 ? "clamp(2.4rem,9.6vw,10rem)" : "clamp(2.8rem,12.4vw,13rem)",
                     transform: `translate(-50%, calc(-46% + ${(-settle * 36).toFixed(1)}vh)) scale(${(1 - settle * .8).toFixed(3)})` }}>
                     {words.map((word, wi) => {
                       const isKey = word === ph.key;

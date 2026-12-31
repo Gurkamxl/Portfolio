@@ -203,7 +203,7 @@ export default function TerminalWorld(){
     if(entered&&!force){ enteredRef.current=true; setPhase("entered"); return; }
     if(visited&&!force&&!rm){ setPhase("terminal"); return; }
     if(rm){ setPhase("terminal"); return; }
-    let p=0; const iv=setInterval(()=>{ p+=Math.random()*3.2+1.6; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setBootOut(true),420); setTimeout(()=>setPhase("welcome"),900);} setBootPct(Math.floor(p)); },105);
+    let p=0; const iv=setInterval(()=>{ p+=Math.random()*5.4+3.2; if(p>=100){p=100;clearInterval(iv); setTimeout(()=>setBootOut(true),420); setTimeout(()=>setPhase("welcome"),900);} setBootPct(Math.floor(p)); },78);
     return ()=>clearInterval(iv);
   },[]);
   const pendingTour=useRef(false);
@@ -212,8 +212,8 @@ export default function TerminalWorld(){
     const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); enter(); } };
     window.addEventListener("keydown",key); return ()=>window.removeEventListener("keydown",key); },[phase]); // eslint-disable-line
   useEffect(()=>{ if(phase!=="welcome")return; setLifting(false);
-    const t1=setTimeout(()=>setLifting(true),2300);
-    const t2=setTimeout(finishWelcome,3100);
+    const t1=setTimeout(()=>setLifting(true),1550);
+    const t2=setTimeout(finishWelcome,2200);
     const key=(e:KeyboardEvent)=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); setLifting(true); setTimeout(finishWelcome,520); } };
     window.addEventListener("keydown",key);
     return ()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener("keydown",key);}; },[phase,finishWelcome]);

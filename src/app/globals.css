@@ -6997,3 +6997,77 @@ img,canvas{content-visibility:visible}
  .rc-catbtn{width:min(320px,88vw)}
  .rc-grid{row-gap:16px}
 }
+
+/* ===== polish batch: coherence, cat, reveal, perf (nothing removed) ===== */
+:root{--ink:#14100c;--ink2:#1d1712;--cream:#f2e8d5;--amber:#e8a33d;--rust:#c2542a;--teal:#4fae9b;--line:rgba(242,232,213,.16)}
+::selection{background:#e8a33d;color:#221006}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+/* pause infinite animations in off-screen sections (perf-off toggled by IO) */
+.perf-off *,.perf-off *::before,.perf-off *::after{animation-play-state:paused!important}
+/* hero cat: no box/sticker — face blends into stage, breathing, eye tracking */
+.rc-catbtn{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;aspect-ratio:1}
+.rc-catface-wrap{overflow:visible;animation:rc-breathe 4.6s ease-in-out infinite;
+ -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 46%,#000 62%,transparent 98%);
+ mask-image:radial-gradient(ellipse 72% 72% at 50% 46%,#000 62%,transparent 98%)}
+@keyframes rc-breathe{0%,100%{translate:0 0}50%{translate:0 -9px}}
+.rc-catface{filter:drop-shadow(0 34px 44px rgba(0,0,0,.55)) drop-shadow(0 0 42px rgba(79,174,155,.14))}
+.rc-eyeglow{position:absolute;top:57%;width:9%;height:9%;border-radius:50%;pointer-events:none;z-index:3;
+ background:radial-gradient(circle,rgba(160,245,255,.95),rgba(64,200,230,.35) 45%,transparent 70%);
+ transform:translate(calc(-50% + var(--ex,0px)),calc(-50% + var(--ey,0px)));mix-blend-mode:screen;opacity:.85}
+.rc-eyeglow.left{left:33.5%}.rc-eyeglow.right{left:66.5%}
+/* armour-shutter blink matched to new face geometry */
+.rc-eyelid{top:50.5%!important;width:18.5%!important;height:19%!important;border-radius:46% 46% 52% 52%/58% 58% 42% 42%;
+ background:linear-gradient(180deg,#ffffff,#e9e4da 78%,#d8d0c2)!important;border-bottom:3px solid #c9a24a;z-index:4}
+.rc-eyelid.left{left:24.2%!important}.rc-eyelid.right{right:24.2%!important}
+.rc-stage{isolation:isolate}
+.rc-stage::before{content:"";position:absolute;inset:4% -2% 12%;z-index:-1;border-radius:50%;
+ background:radial-gradient(closest-side,rgba(232,163,61,.16),rgba(79,174,155,.07) 55%,transparent 72%)}
+/* reveal layer above bg, below copy; doodles readable */
+.rc-under{z-index:1}.rc-grid,.rc-proof-slim{position:relative;z-index:2}
+.rc-under-paws i{font-style:normal;font-size:20px;opacity:.75}
+/* sentence readability: accum pill shadow, phrase contained, objects softer */
+.hs-accum{text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hs-phrase{max-width:94vw;text-wrap:balance}
+.hs-bigobj{opacity:.92}
+.hs-ghostprev{letter-spacing:-.02em}
+@media(max-width:760px){
+ .hs-ibuild{font-size:21vw}
+ .hs-phrase{width:94vw}
+ .hs-accum{top:9.5%}
+ .hs-bigobj.pair-l,.hs-bigobj.pair-r{width:64px;opacity:.8}
+}
+/* music pill: compact, never covers much; safe-area aware */
+.h-music-float{max-width:150px}
+@media(max-width:760px){
+ .h-music-float.travelled{right:12px;transform:translateY(calc(100dvh - 66px - env(safe-area-inset-bottom,0px)))!important;
+  padding:7px 11px;font-size:11.5px;opacity:.94}
+ .h-music-float.travelled:hover{transform:translateY(calc(100dvh - 70px - env(safe-area-inset-bottom,0px)))!important}
+}
+/* coherence: shared section rhythm accents */
+.rc-proof dt{font-size:clamp(19px,1.9vw,27px)}
+.h-nav{gap:clamp(10px,2vw,26px)}
+@media(max-width:900px){.h-nav button:nth-child(2){display:none}}
+/* About readability */
+.ab2-card p,.ab2-focus p{line-height:1.55}
+@media(max-width:760px){.ab2-card{max-width:100%}}
+/* cheaper paint: drop heavy blur where it repaints on scroll */
+.h-top.capsule{backdrop-filter:blur(8px)}
+@media(prefers-reduced-motion:reduce){.rc-catface-wrap{animation:none}.rc-eyeglow{display:none}}
+
+/* user: no grid around cat/hero — reveal is soft light + doodles only */
+.rc-under{background:radial-gradient(circle at var(--mx,-600px) var(--my,-600px),rgba(232,163,61,.14),transparent 260px),
+ radial-gradient(700px 500px at 74% 42%,rgba(79,174,155,.10),transparent 66%),#1d1712!important;
+ background-size:100% 100%!important}
+.rc-hero{background:radial-gradient(900px 620px at 74% 40%,rgba(194,84,42,.12),transparent 66%),
+ radial-gradient(760px 520px at 12% 88%,rgba(79,174,155,.06),transparent 62%),
+ linear-gradient(180deg,#171310 0%,#14100c 58%,#120e0a 100%)!important}
+/* cat proportion: smaller, balanced with name/text */
+.rc-catbtn{width:min(400px,100%)!important}
+.rc-stage{gap:10px}
+@media(max-width:900px){.rc-catbtn{width:min(280px,78vw)!important}}
+@media(max-width:480px){.rc-catbtn{width:min(252px,74vw)!important}}
+.hs-lockup{word-spacing:.09em}
+.rc-eyeglow{transform:none;margin:-4.5% 0 0 -4.5%}
+.rc-eyelid{opacity:.96}
+.h-music-float{white-space:nowrap}
+@media(max-width:760px){.h-music-float{max-width:none}.hs-kicker{opacity:1!important}}
