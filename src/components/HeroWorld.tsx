@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
+import { CAT_FACE } from "./catFace";
 const PaperWorld = dynamic(() => import("./PaperWorld"), { ssr: false });
 const RetroWorld = dynamic(() => import("./RetroWorld"), { ssr: false });
 const GITHUB = "https://github.com/Gurkamxl";
@@ -161,6 +161,28 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   useEffect(() => { if (reducedMotion) return;
     const i = setInterval(() => { if (!catHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
     return () => clearInterval(i); }, [reducedMotion]);
+
+  /* cat face: subtle head follow (eyes lead via slight overshoot),
+     damped and clamped; touch drag works the same way */
+  const catFaceRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0, lastT = performance.now();
+    const move = (e: PointerEvent) => {
+      tx = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
+      ty = Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1));
+      if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
+    };
+    const tick = () => {
+      const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastT)/1000)); lastT = now;
+      const a = 1 - Math.exp(-7 * dt); cx += (tx-cx)*a; cy += (ty-cy)*a;
+      const el = catFaceRef.current;
+      if (el) el.style.transform = `translate3d(${(cx*14).toFixed(1)}px,${(cy*10).toFixed(1)}px,0) rotate(${(cx*2.2).toFixed(2)}deg) scale(1.04)`;
+      raf = Math.hypot(tx-cx, ty-cy) > .002 ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener("pointermove", move, { passive: true });
+    return () => { removeEventListener("pointermove", move); if (raf) cancelAnimationFrame(raf); };
+  }, []);
 
   /* kinetic variable-font name: proximity swell, rAF lerp, mount-safe */
   useEffect(() => {
@@ -510,33 +532,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       </nav>
       <main>
         <section className="rc-hero" id="hero" ref={heroRef} aria-label="Introduction">
-          {/* underside: blueprint/circuit layer revealed under the cursor */}
-          <div className="rc-under" aria-hidden>
-            <span className="rc-under-tag" style={{ left: "6%", top: "10.5%" }}>// world_02 · the engineer</span>
-            <span className="rc-under-tag" style={{ left: "38%", top: "78%" }}>db → api → interface → motion</span>
-            <span className="rc-under-tag" style={{ right: "7%", top: "14%" }}>GS-01 · studio cat</span>
-            <span className="rc-under-tag" style={{ right: "10%", bottom: "18%" }}>x: cursor · y: cursor · reveal: on</span>
-            <span className="rc-under-tag" style={{ left: "44%", top: "12%" }}>#01 — introduction</span>
-            <span className="rc-under-doodle d-code" style={{ left: "9%", top: "30%" }}>{"const engineer = ship(idea);"}</span>
-            <span className="rc-under-doodle d-code" style={{ right: "8%", top: "34%" }}>{"{ cloud: true, motion: true }"}</span>
-            <span className="rc-under-doodle d-secret" style={{ left: "16%", top: "58%" }}>“the cat approves this section”</span>
-            <span className="rc-under-doodle d-secret" style={{ right: "14%", top: "62%" }}>secret: press G · S · ?</span>
-            <span className="rc-under-doodle d-gs" style={{ left: "30%", top: "20%" }}>GS.</span>
-            <span className="rc-under-doodle d-gs" style={{ right: "26%", bottom: "12%" }}>GS-01</span>
-            <span className="rc-under-doodle d-star" style={{ left: "24%", top: "42%" }}>✦</span>
-            <span className="rc-under-doodle d-star" style={{ right: "20%", top: "24%" }}>✦</span>
-            <span className="rc-under-doodle d-star" style={{ left: "58%", top: "66%" }}>✦</span>
-            <span className="rc-under-doodle d-star" style={{ left: "70%", top: "48%" }}>✳</span>
-            <span className="rc-under-doodle d-code" style={{ left: "40%", bottom: "24%" }}>deploy → verify → breathe</span>
-            <span className="rc-under-doodle d-code" style={{ right: "34%", top: "8%" }}>punjab · ist · worldwide</span>
-            <span className="rc-under-paws" aria-hidden><i /><i /><i /><i /><i /></span>
-            <span className="rc-under-ring" aria-hidden />
-            <span className="rc-under-cat" aria-hidden>🐾 GS-01 was here</span>
-          </div>
-          <div className="rc-margin" aria-hidden><span>01</span><i /></div>
-          <span className="rc-floater rc-f1" aria-hidden>&lt;/&gt;</span>
-          <span className="rc-floater rc-f2" aria-hidden>✳</span>
-          <span className="rc-floater rc-f3" aria-hidden>{"{ }"}</span>
           <div className="rc-grid">
             <div className="rc-left">
               <p className="rc-status"><span className="rc-dot" aria-hidden />Available for work
@@ -566,19 +561,21 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   onPointerLeave={e => { if (document.activeElement === e.currentTarget && !e.currentTarget.matches(":focus-visible")) e.currentTarget.blur(); }}
                   onClick={e => e.currentTarget.blur()}>flagship, live ↗</a>
               </div>
-              <p className="rc-keys">press <b>?</b> to drive with keys · move the cursor, the surface gives way · scroll for the sentence ↓</p>
             </div>
 
             <div className="rc-stage">
-              <p className="rc-stage-tag" aria-hidden>GS-01 — STUDIO CAT</p>
-              <button className="rc-catbtn" aria-label="Studio cat companion — tap and it raises a paw"
+              <button className="rc-catbtn" aria-label="GS-01, the studio cat — tap for a line"
                 onPointerEnter={() => { catHover.current = true; }}
                 onPointerLeave={() => { catHover.current = false; }}
                 onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}
                 onClick={() => { setWave(v => v + 1); dispatchEvent(new Event("gs-pulse"));
-                  say("GS-01 reporting. Paw raised, flagship live, resume ready.");
+                  say("GS-01 reporting. Flagship live, resume ready.");
                   setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
-                <HeroCanvas wave={wave} />
+                <span className="rc-catface-wrap" key={catJump}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img ref={catFaceRef} className="rc-catface" src={CAT_FACE} alt="GS-01 — a cute white and silver robot cat face with large cyan eyes" width={768} height={768} draggable={false} />
+                  <span className="rc-eyelid left" aria-hidden /><span className="rc-eyelid right" aria-hidden />
+                </span>
               </button>
               <p className="rc-say" key={catSay || catIdx} aria-live="polite">
                 <span aria-hidden>GS-01</span>{catSay || CAT[catIdx]}
@@ -586,29 +583,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             </div>
           </div>
 
-          {/* bottom index strip: work, proof and stack in one ruled band */}
-          <div className="rc-strip">
-            <nav className="rc-index" aria-label="work index">
-              {WORK.map((w,i) => (
-                <button key={w.n} className={preview===i ? "on" : ""}
-                  onPointerEnter={() => previewWork(i)} onPointerLeave={e => { previewWork(null); if (document.activeElement === e.currentTarget && !e.currentTarget.matches(":focus-visible")) e.currentTarget.blur(); }}
-                  onFocus={() => previewWork(i)} onBlur={() => previewWork(null)}
-                  onClick={e => { e.currentTarget.blur(); i===0 ? window.open(GYM,"_blank","noopener,noreferrer") : i===1 ? go("projects") : i===3 ? showToast("pwd \u2192 ~/world-02 \u2014 you are here") : go("retro"); }}>
-                  <sup>{w.n}</sup><span>{w.t}</span><em>{w.st}</em>
-                </button>))}
-            </nav>
-            <dl className="rc-proof">
-              <div><dt>01</dt><dd>flagship, live</dd></div>
-              <div><dt>2026</dt><dd>B.E. CSE · cloud</dd></div>
-              <div><dt>03</dt><dd>worlds in this site</dd></div>
-            </dl>
-            <button className="rc-stack" title="next tool" onClick={() => setStackIdx(v => (v + 1) % STACK.length)}>
-              <small>working with</small><b>{STACK[stackIdx]}</b>
-              <span>{STACK.map((tool, i) => (
-                <span key={tool}><em className={i === stackIdx ? "on" : ""}>{tool}</em>{i < STACK.length - 1 ? " · " : ""}</span>
-              ))}</span>
-            </button>
-          </div>
+          <dl className="rc-proof rc-proof-slim" aria-label="Proof">
+            <div><dt>Live</dt><dd>gym flagship</dd></div>
+            <div><dt>2026</dt><dd>B.E. CSE · cloud</dd></div>
+            <div><dt>Open</dt><dd>to tech roles</dd></div>
+          </dl>
         </section>
 
 

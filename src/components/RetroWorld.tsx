@@ -140,8 +140,6 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
   /* bridge choreography + contact reveals, scrubbed by scroll */
   useEffect(()=>{ let raf=0;
     const f=()=>{ raf=0;
-      const b=document.querySelector<HTMLElement>(".r-bridge");
-      if(b){ const r=b.getBoundingClientRect(); const p=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-innerHeight))); b.style.setProperty("--bp",p.toFixed(3)); }
       const c=document.getElementById("contact");
       if(c){ const r=c.getBoundingClientRect(); c.style.setProperty("--cpar",Math.min(1,Math.max(0,(innerHeight-r.top)/Math.max(1,r.height))).toFixed(3)); }
     };
@@ -215,19 +213,16 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       }
     }, reduced ? 60 : 1050));
   };
-  /* Retro -> Contact: arcade lights dim, pixel doors close over the
-     screen, then dissolve into dawn as the sealed letter opens.
-     Same choreography for skip-gate and exit-door; reduced motion jumps. */
+  /* Retro -> Contact: one smooth scroll straight into Contact.
+     No bridge screen, no doors, no hold — the gradient fade between
+     the sections carries the colour change while scrolling. */
   const goContact = (mode: "skip" | "exit") => {
+    void mode;
     setPlaying(false); setPaused(false); stopMusicRef.current?.();
-    const jump = () => { const el = document.getElementById("contact");
-      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "auto" }); };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { jump(); setLetterOpen(true); return; }
-    if (leaving) return;
-    setLeaving(mode); setLetterOpen(false);
-    gateTimers.current.push(setTimeout(jump, 950));
-    gateTimers.current.push(setTimeout(() => setLetterOpen(true), 1250));
-    gateTimers.current.push(setTimeout(() => setLeaving(""), 2250));
+    const el = document.getElementById("contact");
+    if (!el) return;
+    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    gateTimers.current.push(setTimeout(() => setLetterOpen(true), 650));
   };
   const skipArcade = () => goContact("skip");
   const exitArcade = () => goContact("exit");
@@ -834,29 +829,7 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
       </section>
       )}
 
-      <div className="r-bridge" aria-hidden>
-        <div className="r-bridge-in">
-          <span className="r-bridge-stars"><i /><i /><i /><i /><i /><i /><i /><i /></span>
-          <span className="r-bridge-sun" />
-          <span className="r-bridge-cabs"><i>◉</i><i>∿</i><i>▦</i><i>▣</i><i>⊞</i><i>◐</i></span>
-          <span className="r-bridge-pixels">▚ ▞ ▚ ▞ ▚ ▞ ▚</span>
-          <p><em className="rb-l1">lights down in the arcade…</em><strong className="rb-l2">dawn, and a sealed letter ↓</strong><span className="rb-l3">the engineer, again — section #07</span></p>
-          <span className="r-bridge-envelope"><i>GS</i></span>
-          <span className="r-bridge-paws"><i /><i /><i /><i /></span>
-          <span className="r-bridge-pixels">▞ ▚ ▞ ▚ ▞ ▚ ▞</span>
-          <span className="r-bridge-meter"><i /></span>
-        </div>
-      </div>
-      {leaving && (
-        <div className={`r-leaving ${leaving}`} aria-hidden>
-          <div className="r-leaving-door left"><span>GS</span></div>
-          <div className="r-leaving-door right"><span>03</span></div>
-          <p className="r-leaving-sign">{leaving === "skip" ? "no coin — lights down" : "game over — lights down"}<em>…dawn next · a sealed letter waits</em></p>
-          <span className="r-leaving-pixels" aria-hidden>▚ ▞ ▚ ▞ ▚ ▞ ▚ ▞ ▚</span>
-          <span className="r-leaving-cat" aria-hidden>🐾</span>
-          <div className="r-leaving-dawn" />
-        </div>
-      )}
+      <div className="r-contact-fade" aria-hidden />
       <section className={`contactworld ${letterOpen?"open":""}`} id="contact" aria-label="Contact Gurkamalpreet Singh">
         <span className="c-ghost" aria-hidden>HELLO</span>
         <span className="r-float rf1" aria-hidden>✳</span><span className="r-float rf2" aria-hidden>↗</span><span className="r-float rf3" aria-hidden>●</span>
