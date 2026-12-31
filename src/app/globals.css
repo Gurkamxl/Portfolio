@@ -7071,3 +7071,40 @@ img,canvas{content-visibility:visible}
 .rc-eyelid{opacity:.96}
 .h-music-float{white-space:nowrap}
 @media(max-width:760px){.h-music-float{max-width:none}.hs-kicker{opacity:1!important}}
+
+/* ===== Perf foundations (append-only, no visual change) =====
+   content-visibility:auto is deliberately NOT applied to any section:
+   .h-sentence is a 520dvh scroll runway, .ab2/.pw-stack/.pw-projects hold
+   sticky pins (.ab2-cardwrap/.ab2-ch-pin/.pw-stack-pin/.pj-pin, the last
+   also position:fixed), and scroll progress in JS reads
+   scrollHeight/offsetHeight/getBoundingClientRect throughout. A
+   contain-intrinsic-size placeholder would shift that math, anchor jumps
+   and pin ranges. Containment goes on leaf widgets only instead. */
+/* fixed chrome + toasts: isolate layout/style from page reflow */
+.sec-rail,.h-persistnav,.h-toast,.toast2,.r-toast,.h-keyshint{contain:layout style}
+/* already overflow:hidden, so paint containment clips nothing new;
+   own shadows/transforms are unaffected (descendants only) */
+.pw-tool,.pj-mock,.c-resume-card{contain:layout paint style}
+/* game screen: layout/style only (no paint: keeps glow/shadow spill) */
+.r-screen{contain:layout style}
+/* will-change discipline: hover-only buttons promote on intent, not idle */
+.h-btn{will-change:auto}
+.h-btn:hover,.h-btn:focus-visible{will-change:transform}
+/* coarse pointers / reduced motion: drop permanent layer promotion on the
+   many-instance word/letter/floater classes (scroll transforms still run;
+   browser promotes on demand). Desktop fine-pointer look/motion unchanged. */
+@media(pointer:coarse),(prefers-reduced-motion:reduce){
+ .h-letter,.hs-letter,.ab2-word,.ab-body .pw-word,.hs-obj,.hs-bigobj,
+ .h2-floater,.ab-trans-obj,.ab-trans-paw,.ab-trans-mask>span,.ab-trans-mask>em,
+ .ab-sheet-mask>span,.ab-sheet-mask>em{will-change:auto}
+ /* project cards: only the current card keeps its promoted layer */
+ .pj-card:not(.cur){will-change:auto}
+ /* backdrop blur is the priciest repaint on touch GPUs, so halve the radius
+    instead of removing it: the warm glass depth/saturation of the pills is
+    part of the design and must not flatten. Backgrounds unchanged.
+    (.h-top/.h-music-float/.h-overlay/.sec-rail already blur-free above.) */
+ .h-persistnav{backdrop-filter:blur(7px) saturate(1.15)}
+ .h2-side-l,.h2-side-r{backdrop-filter:blur(6px)}
+ .welcome-skip,.h-welcome-skip,.r-welcome-skip{backdrop-filter:blur(4px)}
+ .welcome-text{backdrop-filter:blur(3px)}
+}

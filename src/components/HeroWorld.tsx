@@ -1,14 +1,15 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import { CAT_FACE } from "./catFace";
+import { motion } from "framer-motion";
+import "./hero-fix.css";
 const PaperWorld = dynamic(() => import("./PaperWorld"), { ssr: false });
 const RetroWorld = dynamic(() => import("./RetroWorld"), { ssr: false });
+const OrbitCore = dynamic(() => import("./OrbitCore"), { ssr: false });
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
-const CAT = ["GS-01, studio cat. I guard world two.", "Move your cursor. I am watching. Politely.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
+const CAT = ["GS-01 instrument, calibrated. I guard world two.", "Move your cursor. The blueprint is underneath.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Stack", "Projects", "Retro", "Contact"] as const;
 const NAV_NO: Record<string,string> = { About:"#03", Stack:"#04", Projects:"#05", Retro:"#06", Contact:"#07" };
 const SECTIONS = [
@@ -20,7 +21,7 @@ const STACK = ["TypeScript", "React", "Next.js", "Cloud", "Three.js", "Node"];
 const WORK = [
   { n:"01", t:"Gym system", st:"live", ghost:"GYM", cmd:"open gym-system --live", desc:"a real product, live — members, payments, bookings, the lot.", cat:"That's the flagship. It is live, go poke it." },
   { n:"02", t:"Concept builds", st:"in progress", ghost:"CONCEPT", cmd:"ls ~/concepts", desc:"honest concept builds, labelled as concepts — proof of range, not fake clients.", cat:"Concepts, labelled honestly. No fake clients here." },
-  { n:"03", t:"Retro arcade", st:"playable", ghost:"RETRO", cmd:"cd ~/world-03", desc:"world three: six playable cabinets — maze, snake, bricks, memory, blocks, pong. Insert coin.", cat:"World three. I am pixel there. It suits me." },
+  { n:"03", t:"Retro arcade", st:"playable", ghost:"RETRO", cmd:"cd ~/world-03", desc:"world three: six playable cabinets — maze, snake, bricks, memory, blocks, pong. Insert coin.", cat:"World three. Pixel instruments there. It suits me." },
   { n:"04", t:"This portfolio", st:"you are here", ghost:"GS", cmd:"pwd", desc:"three worlds — a terminal you typed in, this hero, paper, projects and a retro arcade. The site is the proof.", cat:"You are standing in the portfolio. Meta, I know." },
 ] as const;
 const PHRASES = [
@@ -69,14 +70,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [intro, setIntro] = useState(0);
   const [introFade, setIntroFade] = useState(false);
   const [catIdx, setCatIdx] = useState(0);
-  const [catJump, setCatJump] = useState(0);
+  const [orbitPulse, setOrbitPulse] = useState(0);
   const [music, setMusic] = useState(false);
   const [clock, setClock] = useState("");
   const [toast, setToast] = useState("");
   const [spin, setSpin] = useState(0);
   const [stackIdx, setStackIdx] = useState(0);
   const [preview, setPreview] = useState<number | null>(null);
-  const [wave, setWave] = useState(0);
   const [keysOpen, setKeysOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [sentenceP, setSentenceP] = useState(0);
@@ -117,7 +117,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const reduced = useRef(false);
   const welcomeTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const catHover = useRef(false);
+  const sayHover = useRef(false);
 
   useEffect(() => { document.body.style.overflow = "auto"; return () => { document.body.style.overflow = ""; }; }, []);
   useEffect(() => { let target = ""; try { target = sessionStorage.getItem("gs-target") || ""; sessionStorage.removeItem("gs-target"); } catch {}
@@ -158,31 +158,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   useEffect(() => { if (reducedMotion) return;
     const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 1800);
     return () => clearInterval(i); }, [reducedMotion]);
-  /* cat speaks on its own too, pausing while hovered/focused so a line can be read */
+  /* GS-01 speaks on its own too, pausing while hovered/focused so a line can be read */
   useEffect(() => { if (reducedMotion) return;
-    const i = setInterval(() => { if (!catHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
+    const i = setInterval(() => { if (!sayHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
     return () => clearInterval(i); }, [reducedMotion]);
-
-  /* cat face tracking: Framer Motion springs — eyes lead, head follows */
-  const catMX = useMotionValue(0), catMY = useMotionValue(0);
-  const catX = useSpring(catMX, { stiffness: 85, damping: 15, mass: .7 });
-  const catY = useSpring(catMY, { stiffness: 85, damping: 15, mass: .7 });
-  const catR = useSpring(useMotionValue(0), { stiffness: 70, damping: 14, mass: .7 });
-  const eyeMX = useMotionValue(0), eyeMY = useMotionValue(0);
-  const eyeX = useSpring(eyeMX, { stiffness: 160, damping: 18, mass: .4 });
-  const eyeY = useSpring(eyeMY, { stiffness: 160, damping: 18, mass: .4 });
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const move = (e: PointerEvent) => {
-      if (scrollY > innerHeight * 1.1) return;
-      const nx = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
-      const ny = Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1));
-      catMX.set(nx * 16); catMY.set(ny * 11); catR.set(nx * 2.6);
-      eyeMX.set(nx * 22); eyeMY.set(ny * 15);
-    };
-    addEventListener("pointermove", move, { passive: true });
-    return () => removeEventListener("pointermove", move);
-  }, [catMX, catMY, catR, eyeMX, eyeMY]);
 
   /* kinetic variable-font name: proximity swell, rAF lerp, mount-safe */
   useEffect(() => {
@@ -285,7 +264,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       else if (k === "w") jumpSec(4);
       else if (k === "t") { stopMusic(); onBack(); }
       else if (k === "m") toggleMusic();
-      else if (k === "c") { setCatIdx(v => (v + 1) % CAT.length); setCatJump(v => v + 1); achieve("cat", "cat person"); }
+      else if (k === "c") { setCatIdx(v => (v + 1) % CAT.length); setOrbitPulse(v => v + 1); achieve("cat", "cat person"); }
     };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   });
@@ -299,8 +278,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     let raf = 0, tx = -600, ty = -600, x = -600, y = -600, on = false, lastT = performance.now();
     const move = (e: PointerEvent) => { const r = el.getBoundingClientRect();
       tx = e.clientX - r.left; ty = e.clientY - r.top; on = true; };
-    const leave = () => { on = false; };
+    const leave = (e: PointerEvent) => { if (e.pointerType === "mouse") on = false; };
     el.addEventListener("pointermove", move, { passive: true });
+    el.addEventListener("pointerdown", move, { passive: true });
     el.addEventListener("pointerleave", leave);
     const tick = () => { raf = requestAnimationFrame(tick);
       const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastT)/1000)); lastT = now;
@@ -310,7 +290,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       el.style.setProperty("--my", `${y.toFixed(1)}px`);
       el.style.setProperty("--reveal", on ? "1" : "0"); };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerdown", move); el.removeEventListener("pointerleave", leave); };
   }, []);
 
   /* small transparent liquid ripple pointer ~70px */
@@ -533,7 +513,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         <section className="rc-hero" id="hero" ref={heroRef} aria-label="Introduction">
           <div className="rc-under" aria-hidden>
             <span className="rc-under-tag" style={{ left: "6%", top: "16%" }}>// underside · blueprint layer</span>
-            <span className="rc-under-tag" style={{ right: "7%", top: "22%" }}>GS-01 · watching politely</span>
+            <span className="rc-under-tag" style={{ right: "7%", top: "22%" }}>GS-01 · calibrated, watching politely</span>
             <span className="rc-under-tag" style={{ left: "9%", bottom: "18%" }}>database → interface → live</span>
             <span className="rc-under-tag" style={{ right: "10%", bottom: "14%" }}>nothing decorative without a job</span>
             <span className="rc-under-doodle d-code" style={{ left: "38%", top: "12%" }}>{"const ship = () => live;"}</span>
@@ -541,20 +521,24 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <span className="rc-under-doodle d-gs" style={{ right: "38%", top: "64%" }}>GS</span>
             <span className="rc-under-doodle d-star" style={{ left: "52%", top: "30%" }}>✳</span>
             <span className="rc-under-doodle d-star" style={{ left: "16%", top: "52%" }}>✳</span>
+            <span className="rc-under-arch" style={{ left: "4%", top: "12%" }}><b>database</b><i>→</i><b>api</b><i>→</i><b>interface</b><i>→</i><b>live</b></span>
+            <span className="rc-under-code" style={{ right: "4%", top: "14%" }}>{"async function ship() {"}<br />{"  "}<b>await</b>{" build(); "}<b>await</b>{" test();"}</span>
+            <span className="rc-under-code" style={{ left: "38%", bottom: "16%" }}>{"// no fake clients."}<br />{"// concepts labelled "}<em>concept</em>{"."}</span>
+            <span className="rc-under-tag" style={{ left: "46%", top: "82%" }}>secret: press ? — keyboard drives this site</span>
             <span className="rc-under-paws" aria-hidden><i>🐾</i><i>🐾</i><i>🐾</i></span>
           </div>
           <div className="rc-grid">
             <motion.div className="rc-left" initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, ease: [0.2, 0.9, 0.25, 1] }}>
               <p className="rc-status"><span className="rc-dot" aria-hidden />Available for work
-                <em>Punjab, India · remote worldwide</em></p>
+                <em>Punjab, India · remote worldwide</em>
+                <span className="rc-meta-time">{clock} IST</span></p>
               <p className="rc-hello">Hello, I&rsquo;m</p>
               <h1 className="rc-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
                 <span className="rc-line">{name("GURKAMALPREET", 0)}</span>
                 <span className="rc-line rc-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
               </h1>
               <p className="rc-role">Software engineer <span>—</span> <b key={intro} className={introFade ? "rc-fading" : ""}>{INTRO[intro]}</b></p>
-              <p className="rc-bio">B.E. CSE in Cloud Computing, Chandigarh University 2026. New to tech, already shipping — I take products from
-                database to interface and put them live — then keep them running.</p>
+              <p className="rc-bio">B.E. CSE, Cloud Computing — Chandigarh University 2026. New to tech, already shipping live products end to end.</p>
               <div className="rc-ctas">
                 <motion.button whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: .97 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} className="rc-btn rc-primary" onBlur={e => { e.currentTarget.style.transform = ""; }}
                   onClick={e => { e.currentTarget.blur(); jumpSec(4); }}>See the work <span aria-hidden>↓</span></motion.button>
@@ -575,18 +559,17 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             </motion.div>
 
             <motion.div className="rc-stage" initial={{ opacity: 0, scale: .96, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .9, delay: .15, ease: [0.2, 0.9, 0.25, 1] }}>
-              <button className="rc-catbtn" aria-label="GS-01, the studio cat — tap for a line"
-                onPointerEnter={() => { catHover.current = true; }}
-                onPointerLeave={() => { catHover.current = false; }}
-                onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}
-                onClick={() => { setWave(v => v + 1); dispatchEvent(new Event("gs-pulse"));
+              <span className="rc-sat s-db" aria-hidden>database</span>
+              <span className="rc-sat s-api" aria-hidden>api</span>
+              <span className="rc-sat s-ui" aria-hidden>interface</span>
+              <button className="rc-orbitbtn" aria-label="GS-01, the orbit core instrument — tap for a line"
+                onPointerEnter={() => { sayHover.current = true; }}
+                onPointerLeave={() => { sayHover.current = false; }}
+                onFocus={() => { sayHover.current = true; }} onBlur={() => { sayHover.current = false; }}
+                onClick={() => { setOrbitPulse(v => v + 1);
                   say("GS-01 reporting. Flagship live, resume ready.");
-                  setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
-                <span className="rc-catface-wrap" key={catJump}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <motion.img style={{ x: catX, y: catY, rotate: catR, scale: 1.05 }} className="rc-catface" src={CAT_FACE} alt="GS-01 — a cute white and silver robot cat face with large cyan eyes" width={768} height={768} draggable={false} />
-                  <motion.span style={{ x: eyeX, y: eyeY }} className="rc-eyeglow left" aria-hidden /><motion.span style={{ x: eyeX, y: eyeY }} className="rc-eyeglow right" aria-hidden /><span className="rc-eyelid left" aria-hidden /><span className="rc-eyelid right" aria-hidden />
-                </span>
+                  achieve("cat", "cat person"); }}>
+                <OrbitCore pulse={orbitPulse} />
               </button>
               <p className="rc-say" key={catSay || catIdx} aria-live="polite">
                 <span aria-hidden>GS-01</span>{catSay || CAT[catIdx]}
@@ -594,6 +577,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             </motion.div>
           </div>
 
+          <button className="rc-scrollcue" onClick={e => { e.currentTarget.blur(); jumpSec(1); }}
+            aria-label="Scroll to the sentence">scroll<i aria-hidden /></button>
           <motion.dl className="rc-proof rc-proof-slim" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: .6, ease: "easeOut" }} aria-label="Proof">
             <div><dt>Gym system</dt><dd>flagship · live product</dd></div>
             <div><dt>11 builds</dt><dd>2 live · 9 labelled concepts</dd></div>

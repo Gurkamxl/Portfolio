@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useEffect, useRef, useState } from "react";
+import "./paper-fix.css";
 
 const GYM = "https://gym-v2-five.vercel.app";
 const GITHUB = "https://github.com/Gurkamxl";
@@ -47,6 +48,9 @@ const STACK: ToolGroup[] = [
   ]},
 ];
 const ALL_TOOLS = STACK.flatMap(g => g.tools);
+type ToolFilter = "all" | "live" | "learning";
+const isLearning = (t: Tool) => /learning|familiar/i.test(`${t.job} ${t.used}`);
+const toolMatches = (t: Tool, f: ToolFilter) => f === "all" || (f === "learning" ? isLearning(t) : !isLearning(t));
 
 /* Recognisable logo marks, drawn locally as inline SVG (no hotlinks). */
 function ToolLogo({ logo, color }: { logo: string; color: string }) {
@@ -186,7 +190,7 @@ const PROJ_META: { a: string; g: string; short: string; v: [number, number, numb
   { a: "#8ec07c", g: "+", short: "Doctor", v: [12, -15, 17, -44, .5, 9] },         // top-right spiral
   { a: "#fabd2f", g: "🎟", short: "Tickets", v: [-5, -11, -8, 104, .52, -12] },          // spin-in flip
 ];
-const PROJ_INTRO = 1.15;    // vh of scroll for the tools -> stage handover
+const PROJ_INTRO = 1.5;    // vh of scroll for the tools -> stage handover
 const PROJ_BEAT = .58;    // vh of scroll per project
 const PROJ_OUTRO = .75;    // vh of scroll shelving the last build into Retro
 const easeInOut = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
@@ -215,7 +219,6 @@ export default function PaperWorld() {
   const [flipped, setFlipped] = useState<number | null>(null);
   const [catIdx, setCatIdx] = useState(0);
   const [factFlip, setFactFlip] = useState<number[]>([]);
-  const [stretch, setStretch] = useState(0);
   const [term, setTerm] = useState<string[]>(["guest@about:~$ type help"]);
   const [termIn, setTermIn] = useState("");
   const [termHist, setTermHist] = useState<string[]>([]);
@@ -232,6 +235,11 @@ export default function PaperWorld() {
   const [transP, setTransP] = useState(0);
   const [aboutP, setAboutP] = useState(0);
   const [chapterP, setChapterP] = useState<number[]>([0,0,0,0]);
+  const [toolFilter, setToolFilter] = useState<ToolFilter>("all");
+  const [drawerUser, setDrawerUser] = useState<(boolean | null)[]>(STACK.map(() => null));
+  const [stackUser, setStackUser] = useState(false);
+  const drawersRef = useRef<HTMLDivElement>(null);
+  const pointerRaf = useRef(0);
 
   useEffect(() => {
     const root = rootRef.current; if (!root) return;
@@ -239,18 +247,25 @@ export default function PaperWorld() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("in")); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .04, rootMargin: "0px 0px 18% 0px" });
     els.forEach(e => io.observe(e));
-    return () => io.disconnect();
+    /* pause decorative animation loops in off-screen scenes */
+    const scenes = root.querySelectorAll(".ab-trans,.ab2,.pw-stack,.pw-projects");
+    const sio = new IntersectionObserver(es => es.forEach(e =>
+      e.target.classList.toggle("pf-paused", !e.isIntersecting)), { rootMargin: "12% 0px" });
+    scenes.forEach(e => sio.observe(e));
+    return () => { io.disconnect(); sio.disconnect(); };
   }, []);
 
   useEffect(() => {
     const sec = aboutRef.current; if (!sec) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setTransP(1); setAboutP(1); setChapterP([1,1,1,1]); return; }
-    let raf = 0; let lastY = scrollY; let decay = 0;
+    let raf = 0; let lastY = scrollY; let decay = 0; let stretchV = 0;
+    const setStretchVar = (v: number) => { stretchV = v; sec.style.setProperty("--stretch", v.toFixed(3)); };
     const update = () => {
       raf = 0;
       const v = Math.max(-1, Math.min(1, (scrollY - lastY) / 90)); lastY = scrollY;
-      if (Math.abs(v) > .04) { setStretch(v); cancelAnimationFrame(decay);
-        const fade = () => setStretch(cur => { const n = cur * .82; if (Math.abs(n) > .02) decay = requestAnimationFrame(fade); return Math.abs(n) > .02 ? n : 0; });
+      if (Math.abs(v) > .04) { setStretchVar(v); cancelAnimationFrame(decay);
+        const fade = () => { const n = stretchV * .82; setStretchVar(Math.abs(n) > .02 ? n : 0);
+          if (Math.abs(n) > .02) decay = requestAnimationFrame(fade); };
         decay = requestAnimationFrame(fade); }
       /* section 2 -> 3: pinned handoff, scrubbed end to end */
       const tr = transRef.current;
@@ -260,11 +275,13 @@ export default function PaperWorld() {
         /* entry: while the pin is still rising into view, pull the
            stage up so ABOUT is composed mid-screen, never cropped
            at the bottom edge; offset eases to 0 as the pin sticks */
-        tr.style.setProperty("--aboff", `${(-Math.max(0, r.top) * .92).toFixed(1)}px`);
+        tr.style.setProperty("--aboff", `${(-Math.max(0, r.top)).toFixed(1)}px`);
         tr.style.setProperty("--abpre", clamp01((innerHeight - r.top) / innerHeight).toFixed(3)); }
       /* each chapter is a tall track with a sticky card inside: the card
          scrolls in, stops (pins), and its own progress then reveals the
          words one by one before the card releases into the next one */
+      const secR = sec.getBoundingClientRect();
+      if (secR.bottom < -innerHeight || secR.top > innerHeight * 2) return;
       const ps = CHAPTERS.map((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return 0;
         const cr = el.getBoundingClientRect();
         return clamp01(-cr.top / Math.max(1, cr.height - innerHeight)); });
@@ -302,6 +319,7 @@ export default function PaperWorld() {
     const update = () => { raf = 0;
       root.querySelectorAll<HTMLElement>(".pw-stack,.pw-projects,.ab2-endzone").forEach(sec => {
         const r = sec.getBoundingClientRect();
+        if (r.bottom < -innerHeight || r.top > innerHeight * 2) return;
         const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .55)));
         sec.style.setProperty("--sp", p.toFixed(4));
       });
@@ -361,7 +379,7 @@ export default function PaperWorld() {
         stackSec.style.setProperty("--pre", clamp01((innerHeight - r.top) / innerHeight).toFixed(4));
         /* intro sheet blocks tool clicks only while it covers the bench */
         const intro = stackSec.querySelector<HTMLElement>(".pw-stack-intro");
-        if (intro) intro.style.pointerEvents = wp < .18 ? "auto" : "none";
+        if (intro) intro.style.pointerEvents = wp < .3 ? "auto" : "none";
       }
       if (endzone) {
         const r = endzone.getBoundingClientRect();
@@ -401,22 +419,28 @@ export default function PaperWorld() {
     requestAnimationFrame(() => termInRef.current?.focus());
   };
   const spot = (e: React.PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-    const gx = Math.max(-26, Math.min(26, (e.clientX - r.left - r.width * .82) * .12));
-    const gy = Math.max(-20, Math.min(20, (e.clientY - r.top - r.height * .22) * .12));
-    e.currentTarget.style.setProperty("--gx", `${gx}px`);
-    e.currentTarget.style.setProperty("--gy", `${gy}px`);
+    if (pointerRaf.current) return;
+    const el = e.currentTarget, cx = e.clientX, cy = e.clientY;
+    pointerRaf.current = requestAnimationFrame(() => { pointerRaf.current = 0;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${cx - r.left}px`);
+      el.style.setProperty("--my", `${cy - r.top}px`);
+      el.style.setProperty("--gx", `${Math.max(-26, Math.min(26, (cx - r.left - r.width * .82) * .12))}px`);
+      el.style.setProperty("--gy", `${Math.max(-20, Math.min(20, (cy - r.top - r.height * .22) * .12))}px`);
+    });
   };
   const tilt = (e: React.PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - r.left) / Math.max(1, r.width) - .5;
-    const y = (e.clientY - r.top) / Math.max(1, r.height) - .5;
-    e.currentTarget.style.setProperty("--rx", `${(-y * 7).toFixed(2)}deg`);
-    e.currentTarget.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+    if (pointerRaf.current) return;
+    const el = e.currentTarget, cx = e.clientX, cy = e.clientY;
+    pointerRaf.current = requestAnimationFrame(() => { pointerRaf.current = 0;
+      const r = el.getBoundingClientRect();
+      const x = (cx - r.left) / Math.max(1, r.width) - .5;
+      const y = (cy - r.top) / Math.max(1, r.height) - .5;
+      el.style.setProperty("--rx", `${(-y * 7).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
+      el.style.setProperty("--mx", `${cx - r.left}px`);
+      el.style.setProperty("--my", `${cy - r.top}px`);
+    });
   };
   const untilt = (e: React.PointerEvent<HTMLElement>) => {
     e.currentTarget.style.setProperty("--rx", "0deg");
@@ -433,13 +457,33 @@ export default function PaperWorld() {
     e.currentTarget.blur();
   };
 
+  const toggleDrawer = (gi: number) => {
+    setStackUser(true);
+    setDrawerUser(prev => prev.map((v, i) => i === gi ? !(v ?? true) : v));
+  };
+  const stepTool = (dir: 1 | -1) => {
+    const list = ALL_TOOLS.filter(t => toolMatches(t, toolFilter));
+    const i = Math.max(0, list.findIndex(t => t.name === skill.name));
+    const next = list[(i + dir + list.length) % list.length];
+    if (next) { setSkill(next);
+      drawersRef.current?.querySelector<HTMLElement>(`[data-tool="${next.name}"]`)?.focus({ preventScroll: true }); }
+  };
+  const onDrawerKeys = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); stepTool(1); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); stepTool(-1); }
+    else if (e.key === "Home" || e.key === "End") { e.preventDefault();
+      const list = ALL_TOOLS.filter(t => toolMatches(t, toolFilter));
+      const t = e.key === "Home" ? list[0] : list[list.length - 1];
+      if (t) { setSkill(t); drawersRef.current?.querySelector<HTMLElement>(`[data-tool="${t.name}"]`)?.focus({ preventScroll: true }); } }
+  };
+
   /* About handoff beats: ABOUT assembles, then the paper sheet rises and
      the "Hi, I'm Gurkamalpreet." intro reveals inside it — one screen,
      no plain duplicate title block below it */
-  const sheetP = easeOut(seg(transP, .4, .74));
-  const wordOut = easeOut(seg(transP, .44, .68));
-  const hiP = seg(transP, .52, .9);
-  const introP = easeOut(seg(transP, .62, .95));
+  const sheetP = easeInOut(seg(transP, .3, .6));
+  const wordOut = easeOut(seg(transP, .26, .46));
+  const hiP = easeOut(seg(transP, .62, .82));
+  const introP = easeOut(seg(transP, .72, .94));
 
   return (
     <div className="paperworld" ref={rootRef}>
@@ -448,45 +492,35 @@ export default function PaperWorld() {
           covers the screen — the About section continues on that sheet */}
       <div className="ab-trans" ref={transRef}>
         <div className="ab-trans-pin">
-          <span className="ab-trans-ghost" aria-hidden style={{
-            transform: `translate(${(-transP * 70).toFixed(0)}px, ${(-transP * 40).toFixed(0)}px) rotate(${(-4 + transP * 5).toFixed(1)}deg)`,
-            opacity: .5 + seg(transP, 0, .4) * .5 }}>GS</span>
           <span className="ab-trans-ring" aria-hidden style={{
             transform: `translate(-50%,-50%) rotate(${(transP * 130).toFixed(0)}deg) scale(${(.82 + seg(transP, 0, .55) * .3).toFixed(2)})`,
-            opacity: (.75 + seg(transP, 0, .25) * .25) * (1 - seg(transP, .5, .7)) }} />
-          <p className="ab-trans-corner atl" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
+            opacity: (.75 + seg(transP, 0, .25) * .25) * (1 - seg(transP, .24, .44)) }} />
+          <p className="ab-trans-corner atl" aria-hidden style={{ opacity: `calc(var(--abpre,1) * ${(.92 * (1 - seg(transP, .24, .42))).toFixed(3)})` }}>
             section<br /><em>#03 / #07</em></p>
-          <p className="ab-trans-corner atr" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
+          <p className="ab-trans-corner atr" aria-hidden style={{ opacity: `calc(var(--abpre,1) * ${(.92 * (1 - seg(transP, .24, .42))).toFixed(3)})` }}>
             software engineer<br /><em>cloud · 2026</em></p>
-          <p className="ab-trans-corner abl" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
+          <p className="ab-trans-corner abl" aria-hidden style={{ opacity: `calc(var(--abpre,1) * ${(.92 * (1 - seg(transP, .24, .42))).toFixed(3)})` }}>
             who · proof<br /><em>how · now</em></p>
-          <p className="ab-trans-corner abr" aria-hidden style={{ opacity: .92 * (1 - seg(transP, .5, .7)) }}>
+          <p className="ab-trans-corner abr" aria-hidden style={{ opacity: `calc(var(--abpre,1) * ${(.92 * (1 - seg(transP, .24, .42))).toFixed(3)})` }}>
             punjab, india → worldwide<br /><em>open to work</em></p>
           <div className="ab-trans-stage" style={{
-            transform: `translateY(calc(var(--aboff,0px) + ${(-wordOut * 90).toFixed(0)}px)) scale(${(1 - wordOut * .08).toFixed(3)})`,
-            opacity: 1 - wordOut * .92 }}>
-            <p className="ab-trans-kicker" style={{ opacity: .35 + seg(transP, 0, .18) * .65 }}>
-              <span>#02</span><i style={{ transform: `scaleX(${seg(transP, .04, .4)})` }} /><span>#03</span> section three — about</p>
+            transform: `translateY(calc(var(--aboff,0px) + ${(-wordOut * 64).toFixed(0)}px)) scale(${(1 - wordOut * .05).toFixed(3)})`,
+            opacity: `calc(var(--abpre,1) * ${(1 - wordOut).toFixed(3)})` }}>
+            <p className="ab-trans-kicker">
+              <span>#02</span><i style={{ transform: `scaleX(${seg(transP, .02, .24)})` }} /><span>#03</span> section three — about</p>
             <div className="ab-trans-word" aria-hidden>
-              {"ABOUT".split("").map((ch, i) => { const lp = easeOut(seg(transP, i * .04, .26 + i * .04));
-                return <span key={i} className="ab-trans-mask"><span style={{
-                  transform: `translateY(${((1 - lp) * 42).toFixed(1)}%) rotate(${((1 - lp) * -4).toFixed(1)}deg)`,
-                  opacity: .3 + lp * .7 }}>{ch}</span></span>; })}
-              <span className="ab-trans-mask"><em style={{
-                transform: `translateY(${((1 - easeOut(seg(transP, .24, .44))) * 112).toFixed(1)}%) rotate(${((1 - easeOut(seg(transP, .24, .44))) * 6).toFixed(1)}deg)`,
-                opacity: easeOut(seg(transP, .24, .44)) }}>me.</em></span>
+              {"ABOUT".split("").map((ch, i) => <span key={i} className="ab-trans-mask"><span>{ch}</span></span>)}
+              <span className="ab-trans-mask"><em>me.</em></span>
             </div>
-            <p className="ab-trans-sub" style={{ opacity: seg(transP, .28, .46),
-              transform: `translateY(${((1 - easeOut(seg(transP, .28, .46))) * 22).toFixed(0)}px)` }}>
-              four short notes, <em>read by scrolling.</em></p>
+            <p className="ab-trans-sub">four short notes, <em>read by scrolling.</em></p>
           </div>
-          <span className="ab-trans-obj ato1" aria-hidden style={{ opacity: seg(transP, .22, .42) * (1 - seg(transP, .54, .72)),
+          <span className="ab-trans-obj ato1" aria-hidden style={{ opacity: seg(transP, .22, .42) * (1 - seg(transP, .26, .44)),
             transform: `rotate(${(-14 + seg(transP, .22, .72) * 80).toFixed(0)}deg) scale(${(.4 + seg(transP, .22, .48) * .6).toFixed(2)})` }}>✳</span>
-          <span className="ab-trans-obj ato2" aria-hidden style={{ opacity: seg(transP, .28, .48) * (1 - seg(transP, .54, .72)),
+          <span className="ab-trans-obj ato2" aria-hidden style={{ opacity: seg(transP, .28, .48) * (1 - seg(transP, .26, .44)),
             transform: `translateY(${((1 - seg(transP, .28, .62)) * 46).toFixed(0)}px) rotate(${(-8 + seg(transP, .28, .72) * 22).toFixed(0)}deg)` }}>&lt;/&gt;</span>
-          <span className="ab-trans-obj ato3" aria-hidden style={{ opacity: seg(transP, .34, .54) * (1 - seg(transP, .54, .72)),
+          <span className="ab-trans-obj ato3" aria-hidden style={{ opacity: seg(transP, .34, .54) * (1 - seg(transP, .26, .44)),
             transform: `translate(${(seg(transP, .34, .72) * 54).toFixed(0)}px, ${(-seg(transP, .34, .72) * 54).toFixed(0)}px) scale(${(.5 + seg(transP, .34, .58) * .5).toFixed(2)})` }}>↗</span>
-          <div className="ab-trans-notes" aria-hidden style={{ opacity: seg(transP, .02, .2) * (1 - seg(transP, .5, .68)),
+          <div className="ab-trans-notes" aria-hidden style={{ opacity: `calc(var(--abpre,1) * ${(seg(transP, .02, .16) * (1 - seg(transP, .24, .42))).toFixed(3)})`,
             transform: `translateY(calc(var(--aboff,0px) + ${((1 - easeOut(seg(transP, .02, .26))) * 40).toFixed(0)}px))` }}>
             <span className="ab-tnote tn1"><b>01 · who</b><em>engineer, Punjab → worldwide</em></span>
             <span className="ab-tnote tn2"><b>02 · proof</b><em>one flagship, already live</em></span>
@@ -495,68 +529,66 @@ export default function PaperWorld() {
           </div>
           <div className="ab-trans-paws" aria-hidden>
             {[0,1,2,3,4,5].map(i => <span key={i} className={`ab-trans-paw paw${i}`}
-              style={{ opacity: seg(transP, .12 + i * .06, .24 + i * .06) * (1 - seg(transP, .56, .74)),
+              style={{ opacity: seg(transP, .12 + i * .06, .24 + i * .06) * (1 - seg(transP, .26, .44)),
                 transform: `rotate(${i % 2 ? 18 : -14}deg) scale(${(.6 + seg(transP, .12 + i * .06, .28 + i * .06) * .4).toFixed(2)})` }} />)}
           </div>
           {/* the paper sheet IS the intro screen: Hi, I'm Gurkamalpreet.
               assembles inside it as it covers the stage */}
           <div className="ab-trans-sheet" style={{
-            transform: `translateY(${((1 - sheetP) * 104).toFixed(1)}%) rotate(${((1 - sheetP) * -1.6).toFixed(2)}deg)` }}>
+            transform: `translateY(${((1 - sheetP) * 102).toFixed(2)}%)` }}>
             <span className="ab-sheet-ghost" aria-hidden style={{
               transform: `translateX(${((1 - hiP) * 90).toFixed(0)}px) rotate(${(-3 + hiP * 3).toFixed(1)}deg)` }}>03</span>
             <span className="ab-sheet-star" aria-hidden style={{
               transform: `rotate(${(hiP * 220).toFixed(0)}deg) scale(${(.5 + hiP * .5).toFixed(2)})`, opacity: seg(hiP, .1, .4) }}>✳</span>
-            <div className="ab-sheet-top" style={{ opacity: seg(transP, .56, .78),
-              transform: `translateY(${((1 - easeOut(seg(transP, .56, .78))) * -18).toFixed(0)}px)` }}>
+            <div className="ab-sheet-top">
               <p className="ab-trans-sheet-k"><span>#03</span> about — notes from the desk</p><p className="ab-sheet-top-mid" aria-hidden>four notes · who — proof — how — now</p>
               <p className="ab-sheet-avail"><i /> open to work · Punjab, India → worldwide</p>
             </div>
             <div className="ab-sheet-main">
-              <h2 className="ab-sheet-title">
-                <span className="ab-sheet-line">
-                  {["Hi,", "I’m"].map((w, i) => { const wp2 = easeOut(seg(hiP, i * .12, .34 + i * .12));
-                    return <Fragment key={w}><span className="ab-sheet-mask"><span style={{
-                      transform: `translateY(${((1 - wp2) * 112).toFixed(1)}%) rotate(${((1 - wp2) * -4).toFixed(1)}deg)`,
-                      opacity: wp2 }}>{w}</span></span>{" "}</Fragment>; })}
-                </span>
-                <span className="ab-sheet-line ab-sheet-name" aria-label="Gurkamalpreet.">
-                  {"Gurkamalpreet.".split("").map((ch, i) => { const lp = easeOut(seg(hiP, .22 + i * .028, .55 + i * .028));
-                    return <span key={i} className="ab-sheet-mask" aria-hidden><em style={{
-                      transform: `translateY(${((1 - lp) * 112).toFixed(1)}%) rotate(${((1 - lp) * (i % 2 ? 6 : -6)).toFixed(1)}deg)`,
-                      opacity: lp }}>{ch}</em></span>; })}
-                </span>
+              <h2 className="ab-sheet-title" style={{ opacity: hiP,
+                transform: `translateY(${((1 - hiP) * 34).toFixed(0)}px)` }}>
+                <span className="ab-sheet-line">Hi, I’m</span>
+                <span className="ab-sheet-line ab-sheet-name"><em>Gurkamalpreet.</em></span>
               </h2>
               <div className="ab-sheet-intro" style={{ opacity: introP,
-                transform: `translateX(${((1 - introP) * 44).toFixed(0)}px)` }}>
+                transform: `translateY(${((1 - introP) * 26).toFixed(0)}px)` }}>
                 <span className="ab-sheet-rule" aria-hidden style={{ transform: `scaleY(${introP.toFixed(3)})` }} />
                 <p>Software engineer, cloud computing graduate, and the person who built everything you have scrolled through so far. Four short notes below — who I am, what I have shipped, how I work, and what is next. The panel on the left keeps the receipts.</p>
                 <p className="ab-sheet-sign" aria-hidden>— G.S. <span>✳</span> est. 2026</p>
               </div>
             </div>
 
-            <div className="ab-sheet-contents" aria-label="The four notes">
-              {CHAPTERS.map((c,i)=>{const rp=easeOut(seg(introP,.12+i*.14,.5+i*.14));return (
+            <div className="ab-sheet-contents" aria-label="The four notes" style={{ pointerEvents: introP > .6 ? "auto" : "none" }}>
+              {CHAPTERS.map((c,i)=>{const rp=easeOut(seg(introP,.08+i*.16,.52+i*.16));return (
                 <button key={c.no} type="button" className="ab-sheet-row" style={{opacity:rp,transform:`translateY(${((1-rp)*34).toFixed(0)}px)`}}
                   onClick={()=>{const el=document.getElementById(`ab-ch-${i}`);if(!el)return;const top=el.getBoundingClientRect().top+scrollY;scrollTo({top:top+Math.max(0,el.offsetHeight-innerHeight)*.9,behavior:"smooth"});}}>
                   <sup>{c.no}</sup><span className="ab-sheet-row-label">{c.label}</span>
                   <span className="ab-sheet-row-title">{c.title.replaceAll("*","")}</span><i aria-hidden>↓</i>
                 </button>);})}
             </div>
-            <div className="ab-sheet-bottom" style={{ opacity: seg(transP, .72, .92),
-              transform: `translateY(${((1 - easeOut(seg(transP, .72, .92))) * 24).toFixed(0)}px)` }}>
+            <div className="ab-sheet-receipts" style={{ opacity: introP, pointerEvents: introP > .6 ? "auto" : "none",
+              transform: `translateY(${((1 - introP) * 20).toFixed(0)}px)` }}>
+              <a href={GYM} target="_blank" rel="noreferrer"><span>gym system</span><em>live ↗</em></a>
+              <p><span>B.E. CSE · cloud</span><em>2026</em></p>
+              <p><span>Punjab, India</span><em>remote, worldwide</em></p>
+              <button type="button" onClick={() => setCatIdx(v => (v + 1) % CAT_LINES.length)}>
+                <span>cat note</span><em>{CAT_LINES[catIdx]}</em></button>
+            </div>
+            <div className="ab-sheet-bottom" style={{ opacity: seg(transP, .8, .96),
+              transform: `translateY(${((1 - easeOut(seg(transP, .8, .96))) * 20).toFixed(0)}px)` }}>
               <div className="ab-trans-sheet-index">
                 {CHAPTERS.map(c => <span key={c.no}><sup>{c.no}</sup>{" "}{c.label}</span>)}
               </div>
               <p className="ab-sheet-scroll">keep scrolling — the notes read themselves ↓</p>
             </div>
           </div>
-          <p className="ab-trans-meta" aria-hidden style={{ opacity: (1 - seg(transP, .52, .7)) }}>
+          <p className="ab-trans-meta" aria-hidden style={{ opacity: (1 - seg(transP, .28, .46)) }}>
             <span>{String(Math.round(transP * 100)).padStart(3, "0")}%</span><span>keep scrolling ↓</span></p>
         </div>
       </div>
       <section className="ab2" id="about" ref={aboutRef} aria-label="About Gurkamalpreet Singh"
         data-chapter={activeChapter}
-        style={{ ["--ap" as string]: aboutP, ["--stretch" as string]: stretch }}>
+        style={{ ["--ap" as string]: aboutP }}>
         <div className="ab2-grid">
           <aside className="ab2-cardwrap">
             <div className="ab2-card">
@@ -666,12 +698,14 @@ export default function PaperWorld() {
                           const now = local > 0 && local < 1;
                           return <Fragment key={wi}><span aria-hidden className={`ab2-word ${key ? "key" : ""} ${now ? "now" : ""}`}
                             style={{ opacity: .13 + local * .87,
-                              transform: `translateY(${((1 - local) * 18).toFixed(1)}px) rotate(${((1 - local) * 3).toFixed(2)}deg) scale(${(1 + Math.sin(local * Math.PI) * .13).toFixed(3)})`,
-                              filter: `blur(${((1 - local) * 2.6).toFixed(2)}px)` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
+                              transform: `translateY(${((1 - local) * 14).toFixed(1)}px) rotate(${((1 - local) * 2).toFixed(2)}deg) scale(${(1 + Math.sin(local * Math.PI) * .08).toFixed(3)})` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
                         })}
                       </p>
                       <div className="ab2-ch-foot">
-                        <p className="ab2-tag">{c.tag}</p>
+                        <button type="button" className="ab2-tag" aria-label={`${c.tag} — continue to ${ci < 3 ? "the next note" : "the desk"}`}
+                        onClick={() => { const el = document.getElementById(ci < 3 ? `ab-ch-${ci + 1}` : "stack");
+                          if (!el) return; const top = el.getBoundingClientRect().top + scrollY;
+                          scrollTo({ top: ci < 3 ? top + Math.max(0, (el as HTMLElement).offsetHeight - innerHeight) * .9 : top, behavior: "smooth" }); }}>{c.tag} ↓</button>
                         <p className="ab2-egg">{EGGS[ci]}</p>
                       </div>
                       <div className="ab2-reveal-meter" aria-hidden>
@@ -732,8 +766,10 @@ export default function PaperWorld() {
                 <em aria-hidden>{"Ask the desk.".split(" ").map((w, i) => <span key={i} className="ab2-end-word" style={{ ["--wi" as string]: i }}>{w}{i < 2 ? "\u00a0" : ""}</span>)}</em>
               </p>
               <p className="ab2-end-note">A small terminal, because world one was a terminal. Type <button type="button" onClick={() => runTerm("help")}>help</button>, or tap a command — it answers with the short version of everything above.</p>
-              <div className="ab2-end-meta" aria-hidden>
-                <span>04 facts</span><span>06 commands</span><span>01 cat on duty</span>
+              <div className="ab2-end-meta">
+                <button type="button" onClick={() => document.querySelector(".ab2-facts")?.scrollIntoView({ behavior: "smooth", block: "center" })}>04 facts ↑</button>
+                <button type="button" onClick={() => runTerm("help")}>06 commands</button>
+                <button type="button" onClick={() => runTerm("cat")}>01 cat on duty</button>
               </div>
               <a className="ab2-end-link" href="#stack" onPointerMove={magnet} onPointerLeave={unmagnet}>
                 <span>then see the tools</span><b aria-hidden>↓</b>
@@ -741,7 +777,11 @@ export default function PaperWorld() {
             </div>
             <div className="ab2-term" aria-label="Mini terminal" onPointerMove={tilt} onPointerLeave={untilt}>
               <span className="ab2-term-scan" aria-hidden />
-              <p className="ab2-term-head"><i /><i /><i /> about — mini terminal <span>try: whoami · flagship · cat</span></p>
+              <p className="ab2-term-head">
+                <button type="button" className="ab2-term-dot d-r" aria-label="Clear terminal" onClick={() => runTerm("clear")} />
+                <button type="button" className="ab2-term-dot d-y" aria-label="Show commands" onClick={() => runTerm("help")} />
+                <button type="button" className="ab2-term-dot d-g" aria-label="Ask the cat" onClick={() => runTerm("cat")} />
+                about — mini terminal <span>try: whoami · flagship · cat</span></p>
               <div className="ab2-term-out" aria-live="polite" ref={termOutRef}>{term.map((l, i) => <p key={`${i}-${l}`} className={l.startsWith("guest@") ? "cmd" : "out"}>{l}</p>)}</div>
               <label className="ab2-term-row"><span>guest@about:~$</span>
                 <input ref={termInRef} value={termIn} onChange={e => setTermIn(e.target.value)}
@@ -798,6 +838,10 @@ export default function PaperWorld() {
                 <span key={i} className="pw-intro-ch" style={{ ["--ci" as string]: i }}>{ch}</span>))}
               </p>
               <p className="pw-intro-sub">tools with <em>a job each.</em></p>
+              <div className="pw-intro-legend">
+                {STACK.map(g => <span key={g.cat}><i style={{ background: g.accent }} />{g.cat}<b>{g.tools.length}</b></span>)}
+              </div>
+              <p className="pw-intro-stats"><span><b>{ALL_TOOLS.length}</b> tools</span><span><b>5</b> drawers</span><span><b>{ALL_TOOLS.filter(t => !isLearning(t)).length}</b> in live use</span><span><b>{ALL_TOOLS.filter(isLearning).length}</b> learning, labelled</span></p>
               </div>
               <div className="pw-intro-open">
                 <svg className="pw-intro-catbox" viewBox="0 0 220 150" fill="none" aria-hidden>
@@ -831,10 +875,25 @@ export default function PaperWorld() {
             <div className="pw-bench-side">
               <p className="pw-kicker">SECTION #04 · STACK — THE WORKBENCH</p>
               <h2 className="pw-h">Tools with <em>a job each.</em></h2>
-              <p className="pw-bench-sub">Keep scrolling — the drawers open one by one. Click any tool to inspect it.</p>
+              <p className="pw-bench-sub">Keep scrolling — the drawers open one by one. Then it is yours: toggle drawers, filter, click a tool or use ← → keys to inspect.</p>
               <div className="pw-bench-progress" aria-hidden>
                 <span className="pw-bench-track"><i /></span>
-                <span className="pw-bench-ticks" aria-hidden>{STACK.map((g,i)=><i key={g.cat} style={{["--di" as string]:i}} />)}</span><span className="pw-bench-count">scroll — drawers open</span>
+                <span className="pw-bench-ticks">{STACK.map((g,i)=>(
+                  <button key={g.cat} type="button" style={{["--di" as string]:i}}
+                    aria-label={`${g.cat} drawer — inspect its first tool`}
+                    onClick={() => { setStackUser(true);
+                      setDrawerUser(prev => prev.map((v,di) => di === i ? true : v));
+                      const t = g.tools.find(x => toolMatches(x, toolFilter)) ?? g.tools[0]; setSkill(t); }} />))}</span>
+                <span className="pw-bench-count">{stackUser ? "your bench now" : "scroll — drawers open"}</span>
+              </div>
+              <div className="pw-filters" role="group" aria-label="Filter tools">
+                {([["all","All"],["live","Live-used"],["learning","Learning"]] as [ToolFilter,string][]).map(([f,label]) => (
+                  <button key={f} type="button" aria-pressed={toolFilter === f}
+                    className={toolFilter === f ? "on" : ""}
+                    onClick={() => { setToolFilter(f);
+                      if (!toolMatches(skill, f)) { const t = ALL_TOOLS.find(x => toolMatches(x, f)); if (t) setSkill(t); } }}>
+                    {label}<b>{ALL_TOOLS.filter(t => toolMatches(t, f)).length}</b>
+                  </button>))}
               </div>
               <aside className="pw-inspect" aria-live="polite">
                 <div className="pw-inspect-top">
@@ -848,6 +907,11 @@ export default function PaperWorld() {
                 <p key={skill.name + "d"} className="pw-skill-desc">{skill.detail}</p>
                 <p className="pw-inspect-meta"><span>job — {skill.job}</span><span>seen in — {skill.used}</span></p>
                 <p className="pw-skill-foot">No percentages. Shipped, familiar or learning — every tool labelled honestly.</p>
+                <div className="pw-inspect-nav">
+                  <button type="button" onClick={() => stepTool(-1)} aria-label="Previous tool">← prev</button>
+                  <span>{ALL_TOOLS.filter(t => toolMatches(t, toolFilter)).findIndex(t => t.name === skill.name) + 1} / {ALL_TOOLS.filter(t => toolMatches(t, toolFilter)).length}</span>
+                  <button type="button" onClick={() => stepTool(1)} aria-label="Next tool">next →</button>
+                </div>
               </aside>
               <div className="pw-bench-cat">
                 <button type="button" aria-label="Workbench cat — click for an inspection note"
@@ -875,31 +939,47 @@ export default function PaperWorld() {
                   "Click a tool. He wrote the explanations himself."][catTool]}</p>
               </div>
             </div>
-            <div className="pw-drawers">
-              {STACK.map((g, gi) => (
-                <div key={g.cat} className={`pw-drawer pw-drawer-${gi}`} style={{ ["--di" as string]: gi, ["--da" as string]: g.accent }}>
+            <div className={`pw-drawers ${stackUser ? "user-control" : ""}`} ref={drawersRef} onKeyDown={onDrawerKeys}>
+              {STACK.map((g, gi) => {
+                const userOpen = drawerUser[gi];
+                const open = userOpen ?? true;
+                return (
+                <div key={g.cat} className={`pw-drawer pw-drawer-${gi} ${stackUser && !open ? "user-closed" : ""}`}
+                  style={{ ["--di" as string]: gi, ["--da" as string]: g.accent,
+                    ...(stackUser ? { ["--open" as string]: open ? 1 : 0 } : {}) }}>
                   <div className="pw-drawer-head">
                     <sup>04.{gi + 1}</sup>
                     <span className="pw-drawer-cat">{g.cat}</span>
                     <em>— {g.note}</em>
-                    <span className="pw-drawer-handle" aria-hidden><i /></span>
-                    <span className="pw-drawer-state" aria-hidden><b className="pw-state-closed">closed</b><b className="pw-state-open">open ✓</b></span>
+                    <button type="button" className="pw-drawer-toggle" aria-expanded={open}
+                      aria-label={`${g.cat} drawer — ${open ? "close" : "open"} it`}
+                      onClick={() => toggleDrawer(gi)}>
+                      <span className="pw-drawer-handle" aria-hidden><i /></span>
+                      <span className="pw-drawer-state" aria-hidden>
+                        {stackUser
+                          ? <b className={open ? "pw-state-open" : "pw-state-closed"}>{open ? "open ✓" : "closed"}</b>
+                          : <><b className="pw-state-closed">closed</b><b className="pw-state-open">open ✓</b></>}
+                      </span>
+                    </button>
                   </div>
-                  <div className="pw-drawer-body">
+                  <div className="pw-drawer-body" aria-hidden={stackUser && !open}>
                     <div className="pw-tools">
-                      {g.tools.map((tool, ti) => (
-                        <button key={tool.name} type="button"
-                          className={`pw-tool ${skill.name === tool.name ? "on" : ""}`}
+                      {g.tools.map((tool, ti) => {
+                        const match = toolMatches(tool, toolFilter);
+                        return (
+                        <button key={tool.name} type="button" data-tool={tool.name}
+                          className={`pw-tool ${skill.name === tool.name ? "on" : ""} ${match ? "" : "filtered-out"}`}
                           style={{ ["--ti" as string]: ti, ["--tc" as string]: tool.color }}
                           aria-pressed={skill.name === tool.name}
+                          aria-hidden={!match || (stackUser && !open)}
+                          tabIndex={match && !(stackUser && !open) ? 0 : -1}
                           aria-label={`${tool.name} — ${tool.job}. Click to inspect`}
-                          onClick={() => setSkill(tool)}
+                          onClick={() => { setStackUser(true); setSkill(tool); }}
                           onFocus={() => setSkill(tool)}>
                           <span className="pw-tool-logo"><ToolLogo logo={tool.logo} color={tool.color} /></span>
                           <span className="pw-tool-name">{tool.name}</span>
                           <span className="pw-tool-job">{tool.job}</span>
-                        </button>
-                      ))}
+                        </button>);})}
                       {g.cat === "Backend" && (
                         <span className="pw-drawer-note compact" aria-hidden><b>routes → auth → data</b><em>one runtime, whole machinery</em></span>
                       )}
@@ -908,8 +988,7 @@ export default function PaperWorld() {
                       )}
                     </div>
                   </div>
-                </div>
-              ))}
+                </div>);})}
               <p className="pw-bench-foot">Frontend to cloud, one pair of hands — <em>that is the whole stack story.</em> <span aria-hidden>↓ projects next</span></p>
             </div>
           </div>
@@ -946,14 +1025,14 @@ export default function PaperWorld() {
               e.currentTarget.style.setProperty("--py", (((e.clientY - r.top) / r.height - .5) * 2).toFixed(3));
             }}>
             <span className="pj-ghost" aria-hidden style={{ transform: `translateX(${(1.2 - Math.min(s, 6) * .35).toFixed(2)}vw) rotate(-2deg)` }}>WORK</span>
-            <span className="pj-ring" aria-hidden style={{ opacity: seg(ip, .25, .6) * (1 - seg(op, .1, .5)) }} />
-            <span className="pj-floor" aria-hidden style={{ opacity: seg(ip, .3, .65) * (1 - seg(op, .1, .5)) }} />
+            <span className="pj-ring" aria-hidden style={{ opacity: seg(ip, .86, .98) * (1 - seg(op, .1, .5)) }} />
+            <span className="pj-floor" aria-hidden style={{ opacity: seg(ip, .86, .98) * (1 - seg(op, .1, .5)) }} />
             <span className="pj-grid" aria-hidden />
             <span className="pj-glow pj-glow-a" aria-hidden />
             <span className="pj-glow pj-glow-b" aria-hidden style={{ background: `radial-gradient(circle, ${PROJ_META[Math.max(0, active)].a}33, transparent 65%)` }} />
 
             {/* top bar */}
-            <div className="pj-top" style={{ opacity: seg(ip, .72, .94) * (1 - seg(op, .06, .26)), pointerEvents: "none" }}>
+            <div className="pj-top" style={{ opacity: seg(ip, .86, .98) * (1 - seg(op, .06, .26)), pointerEvents: "none" }}>
               <p className="pj-kicker"><span>#05</span> projects — the build stage</p>
               <p className="pj-top-mid" aria-hidden>one live flagship · concepts labelled honestly · no fake metrics</p>
               <p className="pj-count" aria-label={active < 0 ? "Intro" : `Project ${active + 1} of ${PROJECTS.length}`}>
@@ -961,7 +1040,7 @@ export default function PaperWorld() {
             </div>
 
             {/* recruiter index — jump straight to any project */}
-            <nav className="pj-index" aria-label="Project index" style={{ opacity: seg(ip, .78, .96) * (1 - seg(op, .06, .26)), pointerEvents: ip > .92 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .78, .96))) * -46).toFixed(0)}px)` }}>
+            <nav className="pj-index" aria-label="Project index" style={{ opacity: seg(ip, .86, .98) * (1 - seg(op, .06, .26)), pointerEvents: ip > .94 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .86, .98))) * -46).toFixed(0)}px)` }}>
               <p className="pj-index-k">index — jump in</p>
               {PROJECTS.map((p, i) => (
                 <button key={p.name} type="button" className={active === i ? "on" : ""}
@@ -992,7 +1071,7 @@ export default function PaperWorld() {
                 const x = vx * (1 - enter) + shelfX * exit;
                 const y = vy * (1 - enter) + 27 * exit;
                 const scale = (vs + (1 - vs) * enter) * (1 - exit) + .16 * exit;
-                const opacity = t <= 0 ? 0 : seg(t, 0, .07) * (1 - seg(exit, .42, .82));
+                const opacity = t <= 0 ? 0 : seg(t, 0, .07) * (1 - seg(exit, .42, .82)) * seg(ip, .9, .99);
                 const isCur = active === i;
                 /* clickable as soon as readable/dominant on a natural
                    slow-scroll pause — not only at the snapped settle */
@@ -1071,7 +1150,7 @@ export default function PaperWorld() {
 
             {/* now-showing detail panel */}
             <aside className="pj-detail" aria-live="polite"
-              style={{ opacity: seg(ip, .8, .97) * (1 - seg(op, .06, .26)), pointerEvents: ip > .92 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .8, .97))) * 52).toFixed(0)}px)` }}>
+              style={{ opacity: seg(ip, .86, .98) * (1 - seg(op, .06, .26)), pointerEvents: ip > .94 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .86, .98))) * 52).toFixed(0)}px)` }}>
               <div key={Math.max(0, active)} className="pj-detail-in">
                 <p className="pj-detail-k">{active < 0 ? "first build incoming — 01" : `now showing — ${String(active + 1).padStart(2, "0")}`}</p>
                 <h3>{cur.name}</h3>
@@ -1093,7 +1172,7 @@ export default function PaperWorld() {
             </aside>
 
             {/* shelf of finished projects + progress */}
-            <div className="pj-shelf" style={{ opacity: seg(ip, .82, .98) * (1 - seg(op, .08, .3)), pointerEvents: ip > .94 && op < .12 ? "auto" : "none" }}>
+            <div className="pj-shelf" style={{ opacity: seg(ip, .88, .99) * (1 - seg(op, .08, .3)), pointerEvents: ip > .95 && op < .12 ? "auto" : "none" }}>
               <div className="pj-flight" aria-hidden>
                 <span className="pj-flight-k">flight log</span>
                 <b>{active < 0 ? "flagship incoming" : ["deep-centre zoom","top-left spiral","bottom-right flip","left barrel roll","right drop","top unfold","bottom rise + rotate","bottom-left diagonal","bottom-right diagonal","top-right spiral","spin-in flip"][active]}</b>
@@ -1126,7 +1205,7 @@ export default function PaperWorld() {
             </div>
 
             {/* cat projector operator */}
-            <div className="pj-projector" aria-hidden style={{ opacity: seg(ip, .58, .82) * (1 - seg(op, .08, .3)) }}>
+            <div className="pj-projector" aria-hidden style={{ opacity: seg(ip, .88, .99) * (1 - seg(op, .08, .3)) }}>
               <span className="pj-beam" style={{ opacity: active >= 0 ? .55 * (1 - seg(op, .05, .4)) : 0 }} />
               <svg viewBox="0 0 150 120" fill="none">
                 <path d="M38 44 L31 16 L57 30 M94 44 L101 16 L75 30" fill="#f7efdb" stroke="#171310" strokeWidth="6" strokeLinejoin="round"/>
@@ -1146,62 +1225,86 @@ export default function PaperWorld() {
                  "slots patients can book.", "the door list updates itself."][active]}</p>
             </div>
 
-            {/* tools -> projects handover: paper doors fold open,
-                drawers shut, tool logos fly into the projector */}
+            {/* tools -> work: the projector-room gate. Beat A drawers
+                close + tool chips fly into the projector medallion while
+                the dark doors cover 100% of the stage. Beat B doors slide
+                fully off-screen, revealing only the WORK backdrop — the
+                projects stage stays covered. Beat C backdrop fades and
+                the stage + first build appear. Pure function of ip, so
+                reverse scroll closes the gate cleanly. */}
             <div className="pj-intro" aria-hidden style={{ visibility: ip >= 1 ? "hidden" : "visible" }}>
-              <span className="pj-door pj-door-l" style={{ transform: `rotateY(${(easeInOut(seg(ip, .24, .86)) * -84).toFixed(1)}deg)` }}>
-                <span className="pj-door-face" style={{ opacity: 1 - seg(ip, .3, .55) }}>
-                  <b className="pj-door-no">04</b>
-                  <span className="pj-door-list">{STACK.map(g => <i key={g.cat}><b>{g.cat}</b><em>{g.tools.length} tools</em></i>)}</span>
-                  <span className="pj-door-stamp">drawers closed ✓</span>
-                  <span className="pj-door-paws" aria-hidden><i /><i /><i /></span>
-                </span>
-                <b className="pj-door-word" style={{ opacity: 1 - seg(ip, .1, .3) }}>TOOLS</b><i className="pj-hinge pj-hinge-t" /><i className="pj-hinge pj-hinge-b" /><i className="pj-knob" />
+              <span className="pj-gate-backdrop" style={{ opacity: 1 - seg(ip, .85, .98) }} />
+              {(() => {
+                const doorP = easeInOut(seg(ip, .55, .85));
+                const parked = ip >= .86;
+                return (<>
+              <span className="pj-door pj-door-l" style={{
+                transform: `translateX(${(-doorP * 104).toFixed(2)}%)`,
+                visibility: parked ? "hidden" : "visible" }}>
+                <span className="pj-door-top"><b>#04</b><em>tools down</em></span>
+                <b className="pj-door-letters">WO</b>
+                <span className="pj-door-counts"><i><b>28</b> tools shelved</i><i><b>5</b> drawers closed</i></span>
+                <i className="pj-hinge pj-hinge-t" /><i className="pj-hinge pj-hinge-b" /><i className="pj-knob" />
               </span>
-              <span className="pj-door pj-door-r" style={{ transform: `rotateY(${(easeInOut(seg(ip, .24, .86)) * 84).toFixed(1)}deg)` }}>
-                <span className="pj-door-face" style={{ opacity: 1 - seg(ip, .3, .55) }}>
-                  <b className="pj-door-no">05</b>
-                  <span className="pj-door-list">{PROJECTS.slice(0, 5).map((p, i) => <i key={p.name}><b>{String(i + 1).padStart(2, "0")} {PROJ_META[i].short}</b><em>{p.live ? "live" : "concept"}</em></i>)}</span>
-                  <span className="pj-door-stamp">+ six more inside →</span>
-                  <span className="pj-door-paws" aria-hidden><i /><i /><i /></span>
-                </span>
-                <b className="pj-door-word" style={{ opacity: 1 - seg(ip, .1, .3) }}>WORK</b><i className="pj-hinge pj-hinge-t" /><i className="pj-hinge pj-hinge-b" /><i className="pj-knob" />
+              <span className="pj-door pj-door-r" style={{
+                transform: `translateX(${(doorP * 104).toFixed(2)}%)`,
+                visibility: parked ? "hidden" : "visible" }}>
+                <span className="pj-door-top"><em>products up</em><b>#05</b></span>
+                <b className="pj-door-letters">RK</b>
+                <span className="pj-door-counts"><i><b>02</b> live</i><i><b>09</b> concepts, labelled</i><i><b>11</b> entries</i></span>
+                <i className="pj-hinge pj-hinge-t" /><i className="pj-hinge pj-hinge-b" /><i className="pj-knob" />
               </span>
-              <div className="pj-intro-drawers" style={{ opacity: 1 - seg(ip, .42, .66), transform: `translateY(${(-seg(ip, .42, .68) * 60).toFixed(0)}px)` }}>
+              <span className="pj-gate-seam" style={{ opacity: seg(ip, .3, .55) * (1 - seg(ip, .55, .7)) }} />
+                </>);})()}
+              <div className="pj-intro-drawers" style={{ opacity: 1 - seg(ip, .48, .62),
+                transform: `translate(-50%, ${(-seg(ip, .48, .62) * 34).toFixed(0)}px)` }}>
                 {STACK.map((g, gi) => (
                   <span key={g.cat} className="pj-mini-drawer" style={{ ["--da" as string]: g.accent }}>
-                    <i style={{ transform: `translateY(${(seg(ip, gi * .05, .3 + gi * .05) * 100).toFixed(0)}%)` }} />
-                    <b>{g.cat}</b><em>{seg(ip, gi * .05, .3 + gi * .05) > .85 ? "closed ✓" : "closing…"}</em>
+                    <i style={{ transform: `translateY(${(seg(ip, gi * .045, .26 + gi * .045) * 100).toFixed(0)}%)` }} />
+                    <b>{g.cat}</b><em>{seg(ip, gi * .045, .26 + gi * .045) > .85 ? "closed ✓" : "closing…"}</em>
                   </span>
                 ))}
               </div>
               {chipNames.map((name, i) => {
                 const tool = ALL_TOOLS.find(t => t.name === name);
                 if (!tool) return null;
-                const fly = easeInOut(seg(ip, .3 + i * .03, .8 + i * .015));
-                const sx = i % 2 ? 88 : 12, sy = 16 + Math.floor(i / 2) * 12;
-                const x = sx + (18 - sx) * fly, y = sy + (88 - sy) * fly;
+                const fly = easeInOut(seg(ip, .1 + i * .022, .46 + i * .014));
+                const sx = i % 2 ? 88 : 12, sy = 18 + Math.floor(i / 2) * 11;
+                const x = sx + (50 - sx) * fly, y = sy + (84 - sy) * fly;
                 return (
                   <span key={name} className="pj-chip" style={{ left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%`,
-                    opacity: seg(ip, .2 + i * .025, .4 + i * .025) * (1 - seg(fly, .6, .82)),
-                    transform: `translate(-50%,-50%) rotate(${((1 - fly) * (i % 2 ? 14 : -14)).toFixed(1)}deg) scale(${(1 - fly * .55).toFixed(2)})`,
+                    opacity: seg(ip, .04 + i * .02, .18 + i * .02) * (1 - seg(fly, .72, .94)),
+                    transform: `translate(-50%,-50%) rotate(${((1 - fly) * (i % 2 ? 12 : -12)).toFixed(1)}deg) scale(${(1 - fly * .6).toFixed(2)})`,
                     ["--tc" as string]: tool.color }}>
                     <ToolLogo logo={tool.logo} color={tool.color} /><b>{tool.name}</b>
                   </span>);
               })}
-              <div className="pj-intro-core" style={{ opacity: seg(ip, .14, .36) * (1 - seg(ip, .8, .97)),
-                transform: `translateY(${((1 - easeOut(seg(ip, .14, .42))) * 60 - seg(ip, .8, .97) * 90).toFixed(0)}px) scale(${(1 - seg(ip, .8, .97) * .25).toFixed(3)})` }}>
+              <div className="pj-gate-medallion" style={{ opacity: 1 - seg(ip, .82, .95),
+                transform: `translate(-50%, ${((1 - easeOut(seg(ip, .04, .24))) * 26).toFixed(0)}px)` }}>
+                <span className="pj-gate-beam" style={{ opacity: seg(ip, .3, .55) * (1 - seg(ip, .8, .94)) }} />
+                <svg viewBox="0 0 150 120" fill="none" aria-hidden>
+                  <path d="M38 44 L31 16 L57 30 M94 44 L101 16 L75 30" fill="#f7efdb" stroke="#171310" strokeWidth="6" strokeLinejoin="round"/>
+                  <ellipse cx="66" cy="56" rx="36" ry="32" fill="#fff8e8" stroke="#171310" strokeWidth="6"/>
+                  <circle cx="53" cy="53" r="5" fill="#171310"/><circle cx="79" cy="53" r="5" fill="#171310"/>
+                  <path d="M62 64q4 4 8 0M66 60v4" stroke="#171310" strokeWidth="4" strokeLinecap="round"/>
+                  <ellipse cx="66" cy="98" rx="32" ry="20" fill="#f7efdb" stroke="#171310" strokeWidth="6"/>
+                  <rect x="104" y="72" width="38" height="30" rx="5" fill="#241b12" stroke="#e8a33d" strokeWidth="4"/>
+                  <circle cx="123" cy="87" r="9" fill="#8ec07c" stroke="#f7efdb" strokeWidth="3"/>
+                  <circle cx="123" cy="87" r="3.5" fill="#fff8e8"/>
+                  <path d="M112 102l-5 13m24-13 5 13" stroke="#e8a33d" strokeWidth="5" strokeLinecap="round"/>
+                </svg>
+                <p className="pj-intro-state">{ip < .3 ? "cat is loading the projector — keep scrolling"
+                  : ip < .55 ? "projector loaded — doors next"
+                  : ip < .85 ? "doors opening…" : "first build incoming ↓"}</p>
+              </div>
+              <div className="pj-intro-core" style={{ opacity: seg(ip, .6, .8) * (1 - seg(ip, .86, .98)),
+                transform: `translateY(${((1 - easeOut(seg(ip, .6, .82))) * 44 - seg(ip, .86, .98) * 40).toFixed(0)}px) scale(${(0.96 + easeOut(seg(ip, .6, .82)) * .04).toFixed(3)})` }}>
                 <p className="pj-intro-k"><span>#04 → #05</span> tools down — products up</p>
-                <p className="pj-intro-title">{"WORK".split("").map((ch, i) => {
-                  const lp = easeOut(seg(ip, .2 + i * .055, .48 + i * .055));
-                  return <span key={i} className="pj-intro-ch" style={{ opacity: .1 + lp * .9,
-                    transform: `translateY(${((1 - lp) * 70).toFixed(0)}px) rotate(${((1 - lp) * (i % 2 ? 7 : -7)).toFixed(1)}deg)` }}>{ch}</span>;
-                })}</p>
+                <p className="pj-intro-title">WORK</p>
                 <p className="pj-intro-sub">eleven builds, <em>each flown in differently.</em></p>
-                <div className="pj-intro-stats" aria-hidden>
+                <div className="pj-intro-stats">
                   <span><b>02</b> live</span><span><b>09</b> concepts, labelled</span><span><b>11</b> entries</span><span><b>01</b> cat, projector duty</span>
                 </div>
-                <p className="pj-intro-state">{ip < .82 ? "cat is loading the projector — keep scrolling" : "projector loaded — first build incoming ↓"}</p>
               </div>
             </div>
 
