@@ -7,7 +7,7 @@ const RetroWorld = dynamic(() => import("./RetroWorld"), { ssr: false });
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
-const CAT = ["Unit GS-01. I guard world two.", "Move your cursor. I am watching. Politely.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
+const CAT = ["GS-01, studio cat. I guard world two.", "Move your cursor. I am watching. Politely.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Projects", "Retro", "Contact"] as const;
 const NAV_NO: Record<string,string> = { About:"#03", Projects:"#05", Retro:"#06", Contact:"#07" };
 const SECTIONS = [
@@ -88,6 +88,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [railOpen, setRailOpen] = useState(false);
   const [railScrolling, setRailScrolling] = useState(false);
   const railTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const railOpenedAt = useRef(0);
   useEffect(() => { const f = () => { setRailScrolling(true); setRailOpen(false);
       if (railTimer.current) clearTimeout(railTimer.current);
       railTimer.current = setTimeout(() => setRailScrolling(false), 900); };
@@ -164,7 +165,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   /* kinetic variable-font name: proximity swell, rAF lerp, mount-safe */
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0, px = -9999, py = -9999, lastMove = Date.now();
+    let raf = 0, px = -9999, py = -9999, lastMove = Date.now(), lastT = performance.now();
     let centres: { x: number; y: number }[] = [];
     const measure = () => { const el = nameRef.current; if (!el) return;
       centres = [...el.querySelectorAll<HTMLElement>(".h-letter")].map(L => {
@@ -176,6 +177,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     addEventListener("pointermove", move, { passive: true });
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastT)/1000)); lastT = now;
+      const alpha = 1 - Math.exp(-11 * dt);
       if (scrollY > innerHeight * .95 || document.hidden) return;
       const el = nameRef.current; if (!el) return;
       const letters = el.querySelectorAll<HTMLElement>(".h-letter");
@@ -185,7 +188,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         const d = Math.hypot(px - c.x, py - (c.y - scrollY));
         let k = Math.max(0, 1 - d / 340); k = k * k * (3 - 2 * k);
         if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .3);
-        const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * .16;
+        const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * alpha;
         if (Math.abs(next - cur) < .002 && next < .004) return;
         L.dataset.k = String(next);
         L.style.fontVariationSettings = `"wght" ${Math.round(700 + next * 200)}, "wdth" ${Math.round(100 + next * 28)}`;
@@ -271,16 +274,17 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
      dark surface — soft circular mask with smooth lag */
   useEffect(() => {
     const el = heroRef.current; if (!el) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches) return;
-    let raf = 0, tx = -600, ty = -600, x = -600, y = -600, on = false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0, tx = -600, ty = -600, x = -600, y = -600, on = false, lastT = performance.now();
     const move = (e: PointerEvent) => { const r = el.getBoundingClientRect();
       tx = e.clientX - r.left; ty = e.clientY - r.top; on = true; };
     const leave = () => { on = false; };
     el.addEventListener("pointermove", move, { passive: true });
     el.addEventListener("pointerleave", leave);
     const tick = () => { raf = requestAnimationFrame(tick);
+      const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastT)/1000)); lastT = now;
       if (document.hidden || scrollY > innerHeight * 1.05) return;
-      x += (tx - x) * .14; y += (ty - y) * .14;
+      const a = 1 - Math.exp(-13 * dt); x += (tx - x) * a; y += (ty - y) * a;
       el.style.setProperty("--mx", `${x.toFixed(1)}px`);
       el.style.setProperty("--my", `${y.toFixed(1)}px`);
       el.style.setProperty("--reveal", on ? "1" : "0"); };
@@ -294,19 +298,23 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches) return;
     const cv = rippleRef.current; if (!cv) return;
     const ctx = cv.getContext("2d"); if (!ctx) return;
-    let raf = 0, last = 0;
+    let raf = 0, last = 0, lastX = -999, lastY = -999, lastDraw = performance.now();
     const rings: { x: number; y: number; r: number; a: number }[] = [];
     const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
     size(); addEventListener("resize", size);
     const move = (e: PointerEvent) => { document.documentElement.style.setProperty("--ex", String((e.clientX/innerWidth-.5)*11));
       document.documentElement.style.setProperty("--ey", String((e.clientY/innerHeight-.5)*8));
-      const n = performance.now(); if (n - last < 45) return; last = n;
-      if (scrollY < innerHeight) { rings.push({ x: e.clientX, y: e.clientY, r: 3, a: .42 });
-        if (rings.length > 10) rings.shift(); if (!raf) raf = requestAnimationFrame(draw); } };
+      const n = performance.now(); if (n - last < 28) return; last = n;
+      if (scrollY < innerHeight) {
+        const steps = lastX < -100 ? 1 : Math.min(4, Math.max(1, Math.round(Math.hypot(e.clientX-lastX, e.clientY-lastY) / 46)));
+        for (let i = 1; i <= steps; i++) rings.push({ x: lastX + (e.clientX-lastX)*i/steps, y: lastY + (e.clientY-lastY)*i/steps, r: 3, a: .34 });
+        lastX = e.clientX; lastY = e.clientY;
+        if (rings.length > 14) rings.splice(0, rings.length - 14); if (!raf) raf = requestAnimationFrame(draw); } };
     addEventListener("pointermove", move, { passive: true });
     const draw = () => { raf = rings.length ? requestAnimationFrame(draw) : 0;
+      const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastDraw)/1000)); lastDraw = now;
       ctx.clearRect(0, 0, cv.width, cv.height);
-      for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += 2.1; g.a *= .88;
+      for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += 126 * dt; g.a *= Math.exp(-7.2 * dt);
         if (g.r > 40 || g.a < .01) { rings.splice(i, 1); continue; }
         ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(242,232,213,${g.a})`; ctx.lineWidth = 1.6; ctx.stroke(); } };
@@ -317,16 +325,18 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const dotRef = useRef<HTMLDivElement>(null); const ringRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (matchMedia("(pointer: coarse)").matches) return;
-    let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, raf = 0, hov = false, down = false;
+    let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, raf = 0, hov = false, down = false, lastT = performance.now();
     const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY;
       hov = !!(e.target as HTMLElement).closest?.("a,button,.h-letter");
-      if (!raf) raf = requestAnimationFrame(loop);
-      if (dotRef.current) { dotRef.current.style.opacity = "1"; dotRef.current.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${down?.7:hov?1.8:1})`; } };
+      if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(loop); } };
     const dn = () => { down = true; }; const up = () => { down = false; };
-    const loop = () => { rx += (x-rx)*.38; ry += (y-ry)*.38;
-      raf = Math.hypot(x-rx, y-ry) > .4 ? requestAnimationFrame(loop) : 0;
+    const loop = () => { const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastT)/1000)); lastT = now;
+      const a = 1 - Math.exp(-22 * dt); rx += (x-rx)*a; ry += (y-ry)*a;
+      raf = Math.hypot(x-rx, y-ry) > .25 ? requestAnimationFrame(loop) : 0;
+      if (dotRef.current) { dotRef.current.style.opacity = "1";
+        dotRef.current.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${down?.7:hov?1.8:1})`; }
       if (ringRef.current) { ringRef.current.style.opacity = "1";
-        ringRef.current.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%) scale(${down?.75:hov?1.35:1})`; } };
+        ringRef.current.style.transform = `translate3d(${rx}px,${ry}px,0) translate(-50%,-50%) scale(${down?.75:hov?1.35:1})`; } };
     const hide = () => { if (dotRef.current) dotRef.current.style.opacity = "0"; if (ringRef.current) ringRef.current.style.opacity = "0"; };
     addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", dn); addEventListener("pointerup", up);
     document.documentElement.addEventListener("pointerleave", hide); addEventListener("blur", hide);
@@ -385,6 +395,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const el = document.getElementById(s.id); if (!el) return;
     const top = el.getBoundingClientRect().top + scrollY;
     const range = Math.max(0, el.offsetHeight - innerHeight);
+    if (innerWidth < 1024 && s.id === "about") { goY(top); return; }
+    if (innerWidth < 1024 && s.id === "stack") { goY(top); return; }
     if (s.id === "h-next") { goY(top + range * .96); return; }        // final lockup
     if (s.id === "about") { const tr = document.querySelector(".ab-trans") as HTMLElement | null;
       if (tr) { const tt = tr.getBoundingClientRect().top + scrollY;
@@ -437,6 +449,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     <div className="heroworld">
       <canvas ref={rippleRef} className="ripplecv" aria-hidden />
       <div ref={dotRef} className="h-cursor-dot" aria-hidden />
+      <div ref={ringRef} className="h-cursor-ring" aria-hidden />
       {toast && <div className="h-toast" role="status">{toast}</div>}
       {welcome && (
         <div className={`h-welcome ${lifting ? "lifting" : ""}`} onClick={skipWelcome} role="button" tabIndex={0} aria-label="Welcome to world two, the engineer. Activate or press Enter to skip."
@@ -473,13 +486,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
 
       <nav className={`sec-rail ${railOpen ? "open" : ""} ${railScrolling ? "scrolling" : ""}`}
         aria-label="Section index — jump to any section"
-        onMouseEnter={() => setRailOpen(true)} onMouseLeave={() => setRailOpen(false)}
-        onFocus={() => setRailOpen(true)}
+        onPointerEnter={e => { if (e.pointerType === "mouse") { railOpenedAt.current = Date.now(); setRailOpen(true); } }} onPointerLeave={e => { if (e.pointerType === "mouse") setRailOpen(false); }}
+        onFocus={() => { railOpenedAt.current = Date.now(); setRailOpen(true); }}
         onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setRailOpen(false); }}>
         <button type="button" className="sec-rail-handle" aria-expanded={railOpen}
           aria-label={`Section index, currently #${SECTIONS[activeSec].no} ${SECTIONS[activeSec].label}. ${railOpen ? "Close" : "Open"} index`}
           title="Index — sections #01–#07 (keys 1–7)"
-          onClick={() => setRailOpen(v => !v)}>
+          onClick={() => { if (!railOpen) { railOpenedAt.current = Date.now(); setRailOpen(true); } else if (Date.now() - railOpenedAt.current > 700) setRailOpen(false); }}>
           <span className="sec-rail-dots" aria-hidden>{SECTIONS.map((s, i) => <i key={s.id} className={activeSec === i ? "on" : ""} />)}</span>
           <sup aria-hidden>{SECTIONS[activeSec].no}</sup>
         </button>
@@ -501,7 +514,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           <div className="rc-under" aria-hidden>
             <span className="rc-under-tag" style={{ left: "6%", top: "10.5%" }}>// world_02 · the engineer</span>
             <span className="rc-under-tag" style={{ left: "38%", top: "78%" }}>db → api → interface → motion</span>
-            <span className="rc-under-tag" style={{ right: "7%", top: "14%" }}>unit GS-01 · online</span>
+            <span className="rc-under-tag" style={{ right: "7%", top: "14%" }}>GS-01 · studio cat</span>
             <span className="rc-under-tag" style={{ right: "10%", bottom: "18%" }}>x: cursor · y: cursor · reveal: on</span>
             <span className="rc-under-tag" style={{ left: "44%", top: "12%" }}>#01 — introduction</span>
             <span className="rc-under-doodle d-code" style={{ left: "9%", top: "30%" }}>{"const engineer = ship(idea);"}</span>
@@ -518,7 +531,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <span className="rc-under-doodle d-code" style={{ right: "34%", top: "8%" }}>punjab · ist · worldwide</span>
             <span className="rc-under-paws" aria-hidden><i /><i /><i /><i /><i /></span>
             <span className="rc-under-ring" aria-hidden />
-            <span className="rc-under-cat" aria-hidden>🐾 unit GS-01 was here</span>
+            <span className="rc-under-cat" aria-hidden>🐾 GS-01 was here</span>
           </div>
           <div className="rc-margin" aria-hidden><span>01</span><i /></div>
           <span className="rc-floater rc-f1" aria-hidden>&lt;/&gt;</span>
@@ -538,11 +551,17 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 database to interface and put them live — then keep them running.</p>
               <div className="rc-ctas">
                 <button className="rc-btn rc-primary" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}
-                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; go("projects"); }}>See the work <span aria-hidden>↓</span></button>
+                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; jumpSec(4); }}>See the work <span aria-hidden>↓</span></button>
                 <a className="rc-btn rc-ghost" href={GITHUB} target="_blank" rel="noreferrer"
                   onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet}
                   onBlur={e => { e.currentTarget.style.transform = ""; }}
                   onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>GitHub <span aria-hidden>↗</span></a>
+                <a className="rc-btn rc-ghost" href="/Gurkamalpreet-Singh-Resume.pdf" target="_blank" rel="noreferrer"
+                  onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet}
+                  onBlur={e => { e.currentTarget.style.transform = ""; }}
+                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>Resume <span aria-hidden>↓</span></a>
+                <button className="rc-btn rc-ghost" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}
+                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; jumpSec(6); }}>Contact</button>
                 <a className="rc-textlink" href={GYM} target="_blank" rel="noreferrer"
                   onPointerLeave={e => { if (document.activeElement === e.currentTarget && !e.currentTarget.matches(":focus-visible")) e.currentTarget.blur(); }}
                   onClick={e => e.currentTarget.blur()}>flagship, live ↗</a>
@@ -551,13 +570,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             </div>
 
             <div className="rc-stage">
-              <p className="rc-stage-tag" aria-hidden>UNIT GS-01 — COMPANION</p>
-              <button className="rc-catbtn" aria-label="Robo cat companion — click and it waves"
+              <p className="rc-stage-tag" aria-hidden>GS-01 — STUDIO CAT</p>
+              <button className="rc-catbtn" aria-label="Studio cat companion — tap and it raises a paw"
                 onPointerEnter={() => { catHover.current = true; }}
                 onPointerLeave={() => { catHover.current = false; }}
                 onFocus={() => { catHover.current = true; }} onBlur={() => { catHover.current = false; }}
                 onClick={() => { setWave(v => v + 1); dispatchEvent(new Event("gs-pulse"));
-                  say("Unit GS-01 reporting. Paw raised, systems friendly.");
+                  say("GS-01 reporting. Paw raised, flagship live, resume ready.");
                   setCatJump(v => v + 1); achieve("cat", "cat person"); }}>
                 <HeroCanvas wave={wave} />
               </button>

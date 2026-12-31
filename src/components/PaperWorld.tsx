@@ -38,7 +38,7 @@ const STACK: ToolGroup[] = [
     { name: "GitHub Actions", logo: "actions", color: "#2088ff", job: "CI/CD · learning", detail: "Automated checks on every push, so broken code never reaches a visitor.", used: "learning" },
   ]},
   { cat: "Motion & Tools", note: "how it moves, how it ships", accent: "#8a5a12", tools: [
-    { name: "Three.js", logo: "three", color: "#211a13", job: "3D in browser", detail: "Real 3D in the browser — the robo cat in the hero, for one.", used: "hero cat" },
+    { name: "Three.js", logo: "three", color: "#211a13", job: "3D in browser", detail: "Real 3D in the browser — the studio cat in the hero, for one.", used: "hero cat" },
     { name: "GSAP", logo: "gsap", color: "#5a9e06", job: "Animation", detail: "Motion with intent: entrances, scroll stories, things that answer your hand.", used: "motion work" },
     { name: "Git", logo: "git", color: "#f05033", job: "Version control", detail: "Every change tracked, every mistake reversible.", used: "daily" },
     { name: "GitHub", logo: "github", color: "#211a13", job: "Code home", detail: "Public where it should be — proof, not promises. Sellable code stays private.", used: "github.com/Gurkamxl" },
@@ -128,7 +128,7 @@ const PROJECTS: Project[] = [
     feats: ["Owner + receptionist roles", "Payments & plans", "Classes & bookings", "Public gym website"],
     stack: "Next.js · Supabase · Vercel", href: GYM, live: true },
   { name: "This Portfolio", status: "Live · you are here", line: "A terminal, a 3D hero, paper, retro — one site, several worlds.",
-    back: "The site you are standing in. Typed commands in world one, kinetic type and a 3D robo cat in world two, this paper section, flip-card projects, a retro arcade. The portfolio is itself the proof of range.",
+    back: "The site you are standing in. Typed commands in world one, kinetic type and a 3D studio cat in world two, this paper section, flip-card projects, a retro arcade. The portfolio is itself the proof of range.",
     feats: ["Working terminal", "Three.js hero", "Scroll sentence", "Easter eggs everywhere"],
     stack: "Next.js · Three.js · GSAP", href: GITHUB, live: true },
   { name: "Salon & Clinic Booking", status: "Concept · in progress", line: "Appointments, chairs, reminders — the gym engine, re-aimed.",

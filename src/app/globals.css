@@ -6867,3 +6867,66 @@ img,canvas{content-visibility:visible}
  .pj-detail{position:static;width:auto;padding:14px 18px}
  .pj-stage{position:static}
 }
+
+/* ===== Professional upgrade (2026-12-31) =====
+   Rules applied: who/what/proof/contact scannable in seconds,
+   consistent hierarchy/spacing, WCAG AA contrast for small text,
+   >=44px primary targets, visible focus, no clipped/overlapping
+   controls, honest concept labels, purposeful motion only. */
+:focus-visible{outline:2px solid #e8a33d;outline-offset:3px}
+.rc-cat-canvas-wrap{position:relative;display:block;width:100%;height:100%}
+.rc-cat-poster{position:absolute;inset:8% 12%;width:76%;height:84%}
+.rc-3d-canvas{position:relative;z-index:1}
+.h-cursor-dot,.h-cursor-ring{display:block;will-change:transform;contain:layout style}
+.h-cursor-ring{width:30px;height:30px;border:1.4px solid #fff;z-index:119}
+.cursor-block{left:0;top:0;will-change:transform;contain:layout style}
+.rc-ctas{gap:12px}
+.rc-btn{min-height:48px}
+.rc-textlink{min-height:44px;display:inline-flex;align-items:center}
+.sec-rail-handle{min-width:44px;min-height:112px}
+.sec-rail-panel button{min-height:44px}
+.pj-flipbtn{min-height:44px;padding:12px 18px 12px 0;display:inline-flex;align-items:center}
+.pj-index button{min-height:44px}
+.pw-tool{min-height:44px}
+.ab2-nav button,.ab-sheet-row{min-height:44px}
+.r-room{padding-inline:clamp(24px,6vw,90px);box-sizing:border-box}
+.r-room .r-kicker,.r-room .r-h,.r-room .r-intro,.r-room .r-touch{max-width:min(920px,100%)}
+.r-intro{line-height:1.65}
+.h-music-float{min-height:44px;box-shadow:0 12px 32px rgba(0,0,0,.42)}
+.ab-sheet-title{overflow:visible;padding-bottom:.08em}
+.ab-sheet-mask{overflow:visible}
+.ab-sheet-line{overflow:visible}
+.c-chip,.rc-status em{color:#e9dcc2}
+.pj-detail-k,.pj-back-stack,.pj-detail-stack{color:#c9b995}
+@media(max-width:1023px){
+ .sec-rail-handle{min-width:44px;min-height:112px}
+ .rc-ctas .rc-btn{flex:1 1 calc(50% - 6px);justify-content:center;text-align:center}
+ .rc-ctas .rc-textlink{flex:1 1 100%;justify-content:center}
+ .r-room{padding-inline:18px}
+ .h-music-float{max-width:calc(100vw - 24px)}
+ .pj-flipbtn{min-height:48px;padding:12px 16px}
+}
+@media(pointer:coarse){.h-cursor-dot,.h-cursor-ring{display:none}}
+.sec-rail .sec-rail-handle{width:44px;min-width:44px;flex-direction:column}
+.sec-rail .sec-rail-handle .sec-rail-dots{width:auto;max-width:none;opacity:1;overflow:visible}
+@media(max-width:1023px){.mobilecat{display:none!important}}
+.sec-rail{width:44px}
+.sec-rail button.sec-rail-handle{width:44px;min-width:44px;min-height:112px;height:112px;flex:0 0 44px}
+.sec-rail-panel{position:absolute;left:44px;top:50%;translate:-12px -50%}
+.sec-rail.open .sec-rail-panel{translate:0 -50%}
+.sec-rail button .sec-rail-dots i{position:static;width:5px;height:5px;translate:none;background:rgba(242,232,213,.45)}
+.sec-rail button .sec-rail-dots i.on{background:#e8a33d}
+@media(max-width:1023px){.rc-under{display:none}}
+.sec-rail button .sec-rail-dots{max-width:none;opacity:1;overflow:visible;display:flex}
+@media(max-width:1023px){
+ .pw-tools{flex-wrap:wrap!important}
+ .pw-tool{flex:1 1 29%!important;min-width:0;padding:12px 6px;min-height:76px}
+ .pw-drawer-note{flex:1 1 100%!important}
+ .h-music-float.travelled{font-size:12px;padding:9px 12px}
+}
+@media(max-width:1023px){
+ .rc-ctas .rc-btn{white-space:nowrap;padding-inline:10px;font-size:15px}
+ .sec-rail button.sec-rail-handle{background:transparent;border-color:transparent;opacity:.9}
+ .pj-mock-side i{overflow-wrap:normal;word-break:normal;font-size:10px;letter-spacing:.08em}
+ .pj-mock-stats i{overflow-wrap:normal;word-break:normal}
+}

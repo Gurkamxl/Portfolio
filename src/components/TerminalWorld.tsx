@@ -275,15 +275,19 @@ export default function TerminalWorld(){
   },[lines,tourStep,topMode]);
   useEffect(()=>{ if(!topMode)return; const iv=setInterval(()=>setTopTick(t=>t+1),700); return ()=>clearInterval(iv); },[topMode]);
   useEffect(()=>{ if(phase==="entered")return; let idle:ReturnType<typeof setTimeout>; let down=false;
-    const paint=(x:number,y:number)=>{ const el=cursorRef.current; if(!el)return;
-      el.style.left=x+"px"; el.style.top=y+"px"; el.style.opacity="1";
-      el.style.transform=`translate(-50%,-50%) scale(${down?.8:1})`; };
+    let raf=0,tx=0,ty=0,cx=0,cy=0,lastT=performance.now();
+    const loop=()=>{ const now=performance.now(),dt=Math.min(.05,Math.max(1/240,(now-lastT)/1000));lastT=now;
+      const a=1-Math.exp(-24*dt);cx+=(tx-cx)*a;cy+=(ty-cy)*a;
+      raf=Math.hypot(tx-cx,ty-cy)>.25?requestAnimationFrame(loop):0;
+      const el=cursorRef.current;if(el){el.style.opacity="1";
+        el.style.transform=`translate3d(${cx}px,${cy}px,0) translate(-50%,-50%) scale(${down?.8:1})`;} };
+    const paint=(x:number,y:number)=>{ tx=x;ty=y;if(!raf){lastT=performance.now();raf=requestAnimationFrame(loop);} };
     const mv=(e:PointerEvent)=>{ paint(e.clientX,e.clientY); clearTimeout(idle);
       idle=setTimeout(()=>{ if(cursorRef.current) cursorRef.current.style.opacity="0"; },2600); };
     const dn=(e:PointerEvent)=>{ down=true; paint(e.clientX,e.clientY); };
     const up=(e:PointerEvent)=>{ down=false; paint(e.clientX,e.clientY); };
     window.addEventListener("pointermove",mv,{passive:true}); window.addEventListener("pointerdown",dn); window.addEventListener("pointerup",up);
-    return ()=>{clearTimeout(idle);window.removeEventListener("pointermove",mv);window.removeEventListener("pointerdown",dn);window.removeEventListener("pointerup",up);}; },[phase]);
+    return ()=>{clearTimeout(idle);cancelAnimationFrame(raf);window.removeEventListener("pointermove",mv);window.removeEventListener("pointerdown",dn);window.removeEventListener("pointerup",up);}; },[phase]);
   /* konami + typed eggs */
   useEffect(()=>{ if(phase==="entered")return; const seq=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"]; let i=0; let typed="";
     const h=(e:KeyboardEvent)=>{ i=(e.key===seq[i])?i+1:(e.key===seq[0]?1:0); if(i===seq.length){i=0;showToast("Konami accepted. The cat bows. 🐾"); setSpeech("30 lives. Spend them shipping.");}
