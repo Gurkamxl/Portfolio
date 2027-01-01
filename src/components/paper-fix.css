@@ -274,3 +274,26 @@
   .paperworld .pj-intro{display:none}
   .paperworld .ab-sheet-row,.paperworld .pw-tool,.paperworld .pw-filters button{transition:none}
 }
+
+/* ===== Stack intro stick fix + paint discipline =====
+   Root cause: --ip was max(wp/.36, pre*.3). While the section rose
+   into view ip capped at .3 (half letters), then at pin start wp=0
+   so ip stayed .3 for ~39vh of scroll — the visible stick.
+   Continuous mapping: pre contributes its .108 of wp-range, so ip
+   keeps moving the moment the pin sticks. No dead zone, no half pause. */
+.paperworld .pw-stack{
+  --ip:clamp(0,calc((var(--pre,0)*.108 + var(--wp))/.36),1);
+  --dp:clamp(0,calc((var(--wp) - .36)/.64),1)}
+/* letters land sooner with a spring-like overshoot settle */
+.paperworld .pw-intro-ch{
+  --lp:clamp(0,calc((var(--ip) - .02 - var(--ci)*.04)*5.2),1);
+  transform:translateY(calc((1 - var(--lp))*104%))
+    rotate(calc((1 - var(--lp))*(var(--ci) - 2)*4deg))
+    scale(calc(.92 + var(--lp)*.08))}
+/* intro sheet: own paint layer, no repaint of bench beneath */
+.paperworld .pw-stack-intro{contain:layout paint style;will-change:transform}
+.paperworld .pw-intro-logo{will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){
+  .paperworld .pw-stack-intro{will-change:auto}
+  .paperworld .pw-intro-logo{will-change:auto}
+}

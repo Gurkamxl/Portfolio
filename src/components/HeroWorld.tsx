@@ -5,7 +5,14 @@ import { motion } from "framer-motion";
 import "./hero-fix.css";
 const PaperWorld = dynamic(() => import("./PaperWorld"), { ssr: false });
 const RetroWorld = dynamic(() => import("./RetroWorld"), { ssr: false });
-const OrbitCore = dynamic(() => import("./OrbitCore"), { ssr: false });
+const EngineerMachine = dynamic(() => import("./EngineerMachine"), { ssr: false });
+type MachineNode = "interface" | "api" | "database" | "cloud";
+const NODES: { id: MachineNode; label: string; line: string }[] = [
+  { id: "interface", label: "Interface", line: "Interface — the terminal you typed in. Motion with a job, every button answers." },
+  { id: "api", label: "API core", line: "API core — Node routes, auth and business rules. The machine room." },
+  { id: "database", label: "Database", line: "Database — Postgres via Supabase. Tables in, exact answers out." },
+  { id: "cloud", label: "Cloud", line: "Cloud — deployed on Vercel, live worldwide. B.E. CSE, cloud computing." },
+];
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
 const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
@@ -60,6 +67,16 @@ const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+function HeroClock({ suffix = " IST" }: { suffix?: string }) {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const f = () => setNow(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date()));
+    f(); const i = setInterval(f, 1000); return () => clearInterval(i);
+  }, []);
+  return <>{now}{suffix}</>;
+}
+
 function Rolling({ text }: { text: string }) {
   return <span className="roll"><span className="h-sr">{text}</span><span className="roll-in" aria-hidden>{text.split("").map((c, i) => <span key={i} className="roll-c" style={{ transitionDelay: `${i * 22}ms` }}><i>{c === " " ? "\u00a0" : c}</i><i>{c === " " ? "\u00a0" : c}</i></span>)}</span></span>;
 }
@@ -71,11 +88,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
   const [introFade, setIntroFade] = useState(false);
   const [catIdx, setCatIdx] = useState(0);
   const [orbitPulse, setOrbitPulse] = useState(0);
+  const [node, setNode] = useState<MachineNode>("api");
+  const [quoteIdx, setQuoteIdx] = useState(0);
   const [music, setMusic] = useState(false);
-  const [clock, setClock] = useState("");
   const [toast, setToast] = useState("");
   const [spin, setSpin] = useState(0);
-  const [stackIdx, setStackIdx] = useState(0);
   const [preview, setPreview] = useState<number | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -146,18 +163,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") skipWelcome(); };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, [welcome, skipWelcome]);
 
-  useEffect(() => { const f = () => setClock(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date())); f(); const i = setInterval(f, 1000); return () => clearInterval(i); }, []);
   /* sequential fades: old line fully out before the next appears,
      so rotating text never ghosts over itself */
   useEffect(() => { if (reducedMotion) return; let t: ReturnType<typeof setTimeout>;
     const i = setInterval(() => { setIntroFade(true);
       t = setTimeout(() => { setIntro(v => (v + 1) % INTRO.length); setIntroFade(false); }, 260); }, 3000);
     return () => { clearInterval(i); clearTimeout(t); }; }, [reducedMotion]);
-  /* stack swaps instantly: the highlighted tool is never absent,
-     and with no crossfade there is nothing to ghost */
-  useEffect(() => { if (reducedMotion) return;
-    const i = setInterval(() => setStackIdx(v => (v + 1) % STACK.length), 1800);
-    return () => clearInterval(i); }, [reducedMotion]);
   /* GS-01 speaks on its own too, pausing while hovered/focused so a line can be read */
   useEffect(() => { if (reducedMotion) return;
     const i = setInterval(() => { if (!sayHover.current && !document.hidden) setCatIdx(v => (v + 1) % CAT.length); }, 7000);
@@ -168,8 +179,10 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0, px = -9999, py = -9999, lastMove = Date.now(), lastT = performance.now();
     let centres: { x: number; y: number }[] = [];
+    let letters: HTMLElement[] = [];
     const measure = () => { const el = nameRef.current; if (!el) return;
-      centres = [...el.querySelectorAll<HTMLElement>(".h-letter")].map(L => {
+      letters = [...el.querySelectorAll<HTMLElement>(".h-letter")];
+      centres = letters.map(L => {
         const r = L.getBoundingClientRect();
         return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY }; }); };
     measure(); addEventListener("resize", measure);
@@ -181,8 +194,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastT)/1000)); lastT = now;
       const alpha = 1 - Math.exp(-11 * dt);
       if (scrollY > innerHeight * .95 || document.hidden) return;
-      const el = nameRef.current; if (!el) return;
-      const letters = el.querySelectorAll<HTMLElement>(".h-letter");
+      if (!letters.length) return;
       const idle = Date.now() - lastMove > 1200, t = Date.now() / 1000;
       letters.forEach((L, i) => {
         const c = centres[i]; if (!c) return;
@@ -190,9 +202,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
         let k = Math.max(0, 1 - d / 340); k = k * k * (3 - 2 * k);
         if (idle) k = Math.max(k, Math.max(0, Math.sin(t * 2.6 - i * .5)) ** 3 * .12);
         const cur = Number(L.dataset.k || 0), next = cur + (k - cur) * alpha;
-        if (Math.abs(next - cur) < .002 && next < .004) return;
+        if (Math.abs(next - cur) < .004) return;
         L.dataset.k = String(next);
-        L.style.fontVariationSettings = `"wght" ${Math.round(700 + next * 200)}, "wdth" ${Math.round(100 + next * 28)}`;
+        L.style.fontVariationSettings = `"wght" ${700 + Math.round(next * 8) * 25}, "wdth" ${100 + Math.round(next * 4) * 7}`;
         L.style.transform = `translateY(${(-8 * next).toFixed(1)}px) scale(${(1 + next * .05).toFixed(3)},${(1 + next * .08).toFixed(3)})`;
         L.style.color = next > .03 ? `rgb(${Math.round(242 - 10*next)},${Math.round(232 - 69*next)},${Math.round(213 - 152*next)})` : "";
       });
@@ -227,13 +239,14 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       /* one wheel tick must visibly misplace everything: full scatter by 62% of a screen */
       el.style.setProperty("--sp", String(Math.min(1, y / Math.max(1, innerHeight))));
       const max = document.documentElement.scrollHeight - innerHeight;
-      setProgress(max > 0 ? Math.round(Math.min(1, y / max) * 100) : 0);
+      const pct = max > 0 ? Math.round(Math.min(1, y / max) * 100) : 0;
+      setProgress(prev => prev === pct ? prev : pct);
       const sec = sentenceRef.current;
       if (sec) { const r = sec.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-        setSentenceP(prev => Math.abs(prev - p) > .012 ? p : prev);
+        setSentenceP(prev => Math.abs(prev - p) > .02 ? p : prev);
         const e = clamp01((innerHeight - r.top) / Math.max(1, innerHeight));
-        setEntryP(prev => Math.abs(prev - e) > .012 ? e : prev); }
+        setEntryP(prev => Math.abs(prev - e) > .02 ? e : prev); }
       const br = bridgeRef.current;
       if (br) { const r = br.getBoundingClientRect();
         const bp = clamp01((innerHeight - r.top) / Math.max(1, innerHeight * .85));
@@ -264,7 +277,11 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       else if (k === "w") jumpSec(4);
       else if (k === "t") { stopMusic(); onBack(); }
       else if (k === "m") toggleMusic();
-      else if (k === "c") { setCatIdx(v => (v + 1) % CAT.length); setOrbitPulse(v => v + 1); achieve("cat", "cat person"); }
+      else if (k === "c" || e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const dir = e.key === "ArrowLeft" ? -1 : 1;
+        setNode(prev => { const n = NODES[(NODES.findIndex(x => x.id === prev) + dir + NODES.length) % NODES.length];
+          say(n.line); return n.id; });
+        setOrbitPulse(v => v + 1); achieve("machine", "ran the machine"); }
     };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   });
@@ -286,8 +303,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       const now = performance.now(), dt = Math.min(.05, Math.max(1/240, (now-lastT)/1000)); lastT = now;
       if (document.hidden || scrollY > innerHeight * 1.05) return;
       const a = 1 - Math.exp(-13 * dt); x += (tx - x) * a; y += (ty - y) * a;
+      if (Math.abs(tx - x) < .15 && Math.abs(ty - y) < .15 && el.dataset.rv === (on ? "1" : "0")) return;
+      el.dataset.rv = on ? "1" : "0";
       el.style.setProperty("--mx", `${x.toFixed(1)}px`);
       el.style.setProperty("--my", `${y.toFixed(1)}px`);
+      el.style.setProperty("--nx", (x / Math.max(1, el.clientWidth) - .5).toFixed(3));
+      el.style.setProperty("--ny", (y / Math.max(1, el.clientHeight) - .5).toFixed(3));
       el.style.setProperty("--reveal", on ? "1" : "0"); };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerdown", move); el.removeEventListener("pointerleave", leave); };
@@ -475,7 +496,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
           {NAV.map((n) => <button key={n} onClick={e => { navGo(n); e.currentTarget.blur(); }}><sup>{NAV_NO[n]}</sup><Rolling text={n} /></button>)}
         </nav>
         <div className="h-topright">
-          <span className="h-clock" title="India time">{clock} IST</span>
+          <span className="h-clock" title="India time"><HeroClock /></span>
         </div>
       </header>
       {/* music escapes the top bar: rides down to a floating pill for the rest of the page */}
@@ -516,22 +537,47 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <span className="rc-under-tag" style={{ right: "7%", top: "22%" }}>GS-01 · calibrated, watching politely</span>
             <span className="rc-under-tag" style={{ left: "9%", bottom: "18%" }}>database → interface → live</span>
             <span className="rc-under-tag" style={{ right: "10%", bottom: "14%" }}>nothing decorative without a job</span>
-            <span className="rc-under-doodle d-code" style={{ left: "38%", top: "12%" }}>{"const ship = () => live;"}</span>
-            <span className="rc-under-doodle d-secret" style={{ left: "44%", bottom: "10%" }}>“Plus Ultra.”</span>
+            <span className="rc-under-doodle d-code" style={{ left: "42%", top: "21%" }}>{"const ship = () => live;"}</span>
+            <span className="rc-under-doodle d-secret" style={{ left: "30%", bottom: "7%" }}>“Plus Ultra.”</span>
             <span className="rc-under-doodle d-gs" style={{ right: "38%", top: "64%" }}>GS</span>
             <span className="rc-under-doodle d-star" style={{ left: "52%", top: "30%" }}>✳</span>
             <span className="rc-under-doodle d-star" style={{ left: "16%", top: "52%" }}>✳</span>
-            <span className="rc-under-arch" style={{ left: "4%", top: "12%" }}><b>database</b><i>→</i><b>api</b><i>→</i><b>interface</b><i>→</i><b>live</b></span>
-            <span className="rc-under-code" style={{ right: "4%", top: "14%" }}>{"async function ship() {"}<br />{"  "}<b>await</b>{" build(); "}<b>await</b>{" test();"}</span>
-            <span className="rc-under-code" style={{ left: "38%", bottom: "16%" }}>{"// no fake clients."}<br />{"// concepts labelled "}<em>concept</em>{"."}</span>
-            <span className="rc-under-tag" style={{ left: "46%", top: "82%" }}>secret: press ? — keyboard drives this site</span>
+            <span className="rc-under-arch" style={{ left: "3%", top: "36%" }}><b>database</b><i>→</i><b>api</b><i>→</i><b>interface</b><i>→</i><b>live</b></span>
+            <span className="rc-under-code" style={{ right: "3%", top: "38%" }}>{"async function ship() {"}<br />{"  "}<b>await</b>{" build(); "}<b>await</b>{" test();"}</span>
+            <span className="rc-under-code" style={{ left: "56%", bottom: "24%" }}>{"// no fake clients."}<br />{"// concepts labelled "}<em>concept</em>{"."}</span>
+            <span className="rc-under-tag" style={{ right: "6%", top: "84%" }}>secret: press ? — keyboard drives this site</span>
             <span className="rc-under-paws" aria-hidden><i>🐾</i><i>🐾</i><i>🐾</i></span>
           </div>
+          <div className="rc-field" aria-hidden>
+            <span style={{ left: "4%", top: "24%" }}>✳</span><span style={{ left: "47%", top: "15%" }}>{"{ }"}</span>
+            <span style={{ right: "5%", top: "30%" }}>200 OK</span><span style={{ left: "52%", bottom: "20%" }}>→ live</span>
+            <span style={{ right: "42%", bottom: "12%" }}>✳</span>
+          </div>
+          <motion.div className="rc-strip" initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: .65, ease: [0.2, 0.9, 0.25, 1] }} aria-label="Status and shortcuts">
+            <button type="button" className="rc-strip-live" onClick={e => { e.currentTarget.blur(); jumpSec(6); }}
+              aria-label="Available for work — jump to contact">
+              <span className="rc-dot" aria-hidden />Available for work<em>Punjab, India · remote worldwide</em>
+            </button>
+            <button type="button" className="rc-strip-clock" aria-label="India time — copy email address"
+              onClick={e => { e.currentTarget.blur();
+                navigator.clipboard?.writeText("gurkamal556880@gmail.com").catch(() => {});
+                showToast("email copied · gurkamal556880@gmail.com"); }}><HeroClock suffix=" IST ⧉" /></button>
+            <span className="rc-strip-keys" aria-label="Section shortcuts">
+              {([["03 About", 2], ["04 Stack", 3], ["05 Projects", 4]] as const).map(([label, i]) => (
+                <button key={label} type="button" onClick={e => { e.currentTarget.blur(); jumpSec(i); }}>{label}</button>))}
+            </span>
+            <button type="button" className="rc-strip-quote" aria-label="Next quote"
+              onClick={e => { e.currentTarget.blur(); setQuoteIdx(v => (v + 1) % CAT.length); }}>
+              “{CAT[quoteIdx].replace(/^GS-01[^.]*\. /, "")}” ↻
+            </button>
+            <button type="button" className="rc-strip-help" aria-label="Keyboard shortcuts"
+              onClick={e => { e.currentTarget.blur(); setKeysOpen(true); }}>press ?</button>
+          </motion.div>
           <div className="rc-grid">
             <motion.div className="rc-left" initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, ease: [0.2, 0.9, 0.25, 1] }}>
-              <p className="rc-status"><span className="rc-dot" aria-hidden />Available for work
-                <em>Punjab, India · remote worldwide</em>
-                <span className="rc-meta-time">{clock} IST</span></p>
+              <p className="rc-status"><span className="rc-dot" aria-hidden />World 02 — the engineer
+                <em>drag the machine · click its nodes</em></p>
               <p className="rc-hello">Hello, I&rsquo;m</p>
               <h1 className="rc-name" ref={nameRef} aria-label="Gurkamalpreet Singh">
                 <span className="rc-line">{name("GURKAMALPREET", 0)}</span>
@@ -559,21 +605,30 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             </motion.div>
 
             <motion.div className="rc-stage" initial={{ opacity: 0, scale: .96, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .9, delay: .15, ease: [0.2, 0.9, 0.25, 1] }}>
-              <span className="rc-sat s-db" aria-hidden>database</span>
-              <span className="rc-sat s-api" aria-hidden>api</span>
-              <span className="rc-sat s-ui" aria-hidden>interface</span>
-              <button className="rc-orbitbtn" aria-label="GS-01, the orbit core instrument — tap for a line"
+              <div className="rc-machine" role="img"
+                aria-label="The Engineer's Machine: interface terminal, API core, database and cloud, connected by light. Drag to rotate, click a node."
                 onPointerEnter={() => { sayHover.current = true; }}
-                onPointerLeave={() => { sayHover.current = false; }}
-                onFocus={() => { sayHover.current = true; }} onBlur={() => { sayHover.current = false; }}
-                onClick={() => { setOrbitPulse(v => v + 1);
-                  say("GS-01 reporting. Flagship live, resume ready.");
-                  achieve("cat", "cat person"); }}>
-                <OrbitCore pulse={orbitPulse} />
-              </button>
+                onPointerLeave={() => { sayHover.current = false; }}>
+                <EngineerMachine active={node} pulse={orbitPulse}
+                  onSelect={n => { setNode(n); setOrbitPulse(v => v + 1);
+                    say(NODES.find(x => x.id === n)?.line ?? ""); achieve("machine", "ran the machine"); }} />
+              </div>
+              <div className="rc-nodechips" role="group" aria-label="Machine nodes">
+                {NODES.map(n => (
+                  <motion.button key={n.id} type="button" data-node={n.id}
+                    className={`rc-nodechip${node === n.id ? " on" : ""}`}
+                    aria-pressed={node === n.id}
+                    whileHover={{ y: -3 }} whileTap={{ scale: .95 }}
+                    transition={{ type: "spring", stiffness: 380, damping: 22 }}
+                    onClick={e => { e.currentTarget.blur(); setNode(n.id); setOrbitPulse(v => v + 1);
+                      say(n.line); achieve("machine", "ran the machine"); }}>
+                    <i aria-hidden />{n.label}
+                  </motion.button>))}
+              </div>
               <p className="rc-say" key={catSay || catIdx} aria-live="polite">
                 <span aria-hidden>GS-01</span>{catSay || CAT[catIdx]}
               </p>
+              <p className="rc-draghint" aria-hidden>drag to rotate · click a node · hover for the blueprint</p>
             </motion.div>
           </div>
 

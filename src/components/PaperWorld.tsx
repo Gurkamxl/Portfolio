@@ -259,6 +259,7 @@ export default function PaperWorld() {
     const sec = aboutRef.current; if (!sec) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setTransP(1); setAboutP(1); setChapterP([1,1,1,1]); return; }
     let raf = 0; let lastY = scrollY; let decay = 0; let stretchV = 0;
+    const chapters = CHAPTERS.map((_, i) => document.getElementById(`ab-ch-${i}`));
     const setStretchVar = (v: number) => { stretchV = v; sec.style.setProperty("--stretch", v.toFixed(3)); };
     const update = () => {
       raf = 0;
@@ -282,14 +283,14 @@ export default function PaperWorld() {
          words one by one before the card releases into the next one */
       const secR = sec.getBoundingClientRect();
       if (secR.bottom < -innerHeight || secR.top > innerHeight * 2) return;
-      const ps = CHAPTERS.map((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return 0;
+      const ps = CHAPTERS.map((_, i) => { const el = chapters[i]; if (!el) return 0;
         const cr = el.getBoundingClientRect();
         return clamp01(-cr.top / Math.max(1, cr.height - innerHeight)); });
-      setChapterP(prev => ps.some((v, i) => Math.abs(prev[i] - v) > .003) ? ps : prev);
+      setChapterP(prev => ps.some((v, i) => Math.abs(prev[i] - v) > .006) ? ps : prev);
       const ap = ps.reduce((a, b) => a + b, 0) / CHAPTERS.length;
       setAboutP(prev => Math.abs(prev - ap) > .003 ? ap : prev);
       let best = 0;
-      CHAPTERS.forEach((_, i) => { const el = document.getElementById(`ab-ch-${i}`); if (!el) return;
+      CHAPTERS.forEach((_, i) => { const el = chapters[i]; if (!el) return;
         if (el.getBoundingClientRect().top <= innerHeight * .55) best = i; });
       setActiveChapter(prev => prev === best ? prev : best);
     };
@@ -316,8 +317,12 @@ export default function PaperWorld() {
     const endzone = root.querySelector<HTMLElement>(".ab2-endzone");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { endzone?.style.setProperty("--ep", "1"); root.querySelector<HTMLElement>(".pw-stack")?.style.setProperty("--wp", "1"); return; }
     let raf = 0;
+    const scrubSecs = [...root.querySelectorAll<HTMLElement>(".pw-stack,.pw-projects,.ab2-endzone")];
+    const stackSecEl = root.querySelector<HTMLElement>(".pw-stack");
+    const stackIntroEl = stackSecEl?.querySelector<HTMLElement>(".pw-stack-intro") ?? null;
+    const stripEl = endzone?.querySelector<HTMLElement>(".ab2-next-strip") ?? null;
     const update = () => { raf = 0;
-      root.querySelectorAll<HTMLElement>(".pw-stack,.pw-projects,.ab2-endzone").forEach(sec => {
+      scrubSecs.forEach(sec => {
         const r = sec.getBoundingClientRect();
         if (r.bottom < -innerHeight || r.top > innerHeight * 2) return;
         const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .55)));
@@ -369,7 +374,7 @@ export default function PaperWorld() {
          so the cascade is seen, reverses on scroll-up, and is fully
          settled once the desk is on screen. Position-derived, so a
          jump/anchor landing mid-zone shows the matching state. */
-      const stackSec = root.querySelector<HTMLElement>(".pw-stack");
+      const stackSec = stackSecEl;
       if (stackSec) {
         const r = stackSec.getBoundingClientRect();
         const wp = innerWidth < 900 ? 1 : clamp01(-r.top / Math.max(1, r.height - innerHeight));
@@ -378,8 +383,7 @@ export default function PaperWorld() {
            so the sheet is never a blank page before the pin */
         stackSec.style.setProperty("--pre", clamp01((innerHeight - r.top) / innerHeight).toFixed(4));
         /* intro sheet blocks tool clicks only while it covers the bench */
-        const intro = stackSec.querySelector<HTMLElement>(".pw-stack-intro");
-        if (intro) intro.style.pointerEvents = wp < .3 ? "auto" : "none";
+        if (stackIntroEl) stackIntroEl.style.pointerEvents = wp < .3 ? "auto" : "none";
       }
       if (endzone) {
         const r = endzone.getBoundingClientRect();
@@ -387,7 +391,7 @@ export default function PaperWorld() {
         endzone.style.setProperty("--ep", ep.toFixed(4));
         /* desk exit: as the marquee strip leaves the top of the screen,
            the desk lifts/fades out instead of just scrolling away */
-        const strip = endzone.querySelector<HTMLElement>(".ab2-next-strip");
+        const strip = stripEl;
         if (strip) {
           const sr = strip.getBoundingClientRect();
           const xp = clamp01((innerHeight * .42 - sr.top) / Math.max(1, innerHeight * .42));
