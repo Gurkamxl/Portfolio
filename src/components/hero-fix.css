@@ -276,3 +276,25 @@
   .rc-nodechips{max-width:92vw;margin-inline:auto}
 }
 @media(max-width:480px){.rc-machine{width:min(320px,86vw)}}
+
+/* Manus batch: quieter project/GitHub links under primary CTAs */
+.rc-quiet{display:inline-flex;gap:18px;align-items:center;flex-wrap:wrap}
+.rc-quiet button,.rc-quiet a{background:none;border:0;cursor:pointer;color:#c9b995;
+ font:inherit;font-size:14px;text-decoration:underline dotted;text-underline-offset:4px;padding:10px 2px;min-height:44px}
+.rc-quiet button:hover,.rc-quiet a:hover,.rc-quiet button:focus-visible,.rc-quiet a:focus-visible{color:#f2e8d5}
+
+/* subtle 3D depth behind machine: distant architecture, soft parallax */
+.rc-depth{position:absolute;inset:-4%;z-index:0;pointer-events:none;overflow:hidden;
+ transform:translate3d(calc(var(--nx,0)*-18px),calc(var(--ny,0)*-12px),0)}
+.rc-depth svg{width:100%;height:100%}
+.rc-depth-lines path{fill:none;stroke:rgba(232,163,61,.16);stroke-width:1.2;
+ stroke-dasharray:5 9;animation:rc-depth-drift 46s linear infinite}
+.rc-depth-lines path:nth-child(2){stroke:rgba(79,174,155,.15);animation-duration:64s;animation-direction:reverse}
+.rc-depth-nodes circle{fill:rgba(240,185,94,.5)}
+.rc-depth-nodes circle:nth-child(3n){fill:rgba(79,174,155,.55)}
+.rc-depth-labels text{font-family:var(--font-mono),monospace;font-size:13px;
+ letter-spacing:.18em;fill:rgba(201,185,149,.42)}
+@keyframes rc-depth-drift{to{stroke-dashoffset:-560}}
+@media(pointer:coarse){.rc-depth{transform:none}.rc-depth-lines path{animation-duration:90s}}
+@media(prefers-reduced-motion:reduce){.rc-depth{transform:none}
+ .rc-depth-lines path{animation:none}}

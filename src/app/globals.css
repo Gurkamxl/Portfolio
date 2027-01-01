@@ -7113,3 +7113,31 @@ img,canvas{content-visibility:visible}
 .boot .skip{padding:12px 16px;border:1px solid rgba(250,189,47,.65);border-radius:999px;background:rgba(29,32,33,.72);color:#fabd2f;text-decoration:none;min-height:44px}
 .welcome-enter{cursor:pointer;padding:12px 18px;border:1px solid rgba(250,189,47,.7);border-radius:999px;background:rgba(29,32,33,.65);color:#fabd2f!important;min-height:44px}
 .welcome-enter:hover,.welcome-enter:focus-visible{background:#fabd2f;color:#1d2021!important}
+
+/* Manus batch: persistent recruiter skip across boot/welcome/terminal */
+.recruiter-skip{position:fixed;top:18px;right:20px;z-index:120;cursor:pointer;
+ padding:12px 18px;border:1px solid rgba(250,189,47,.75);border-radius:999px;
+ background:rgba(29,32,33,.82);color:#fabd2f;font:600 13px/1 var(--font-mono),monospace;
+ min-height:44px;backdrop-filter:blur(6px)}
+.recruiter-skip:hover,.recruiter-skip:focus-visible{background:#fabd2f;color:#1d2021;outline:2px solid #fbf1c7;outline-offset:2px}
+@media(max-width:640px){.recruiter-skip{top:12px;right:12px;padding:10px 14px;font-size:12px}}
+.c-err-summary{color:#b3401e;font-weight:600;margin:10px 0 0}
+
+/* subtle terminal background motion: layered parallax, slower than fg */
+.term-bg{position:absolute;inset:-6%;z-index:0;pointer-events:none;overflow:hidden}
+.term-bg>span{position:absolute;inset:0;display:block;will-change:transform}
+.term-bg-grid{background:
+ linear-gradient(rgba(131,165,152,.07) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(131,165,152,.07) 1px,transparent 1px);
+ background-size:60px 60px;
+ transform:translate3d(calc(var(--bgx,0px)*.45),calc(var(--bgy,0px)*.45),0)}
+.term-bg-code{inset:auto;right:3vw;bottom:5vh;text-align:right;white-space:pre;
+ font-family:var(--font-mono),monospace;font-weight:700;
+ font-size:clamp(34px,4.6vw,72px);line-height:1.55;letter-spacing:.08em;
+ color:rgba(235,219,178,.045);
+ transform:translate3d(calc(var(--bgx,0px)*.8),calc(var(--bgy,0px)*.8),0)}
+.term-bg-glow{background:
+ radial-gradient(ellipse 42% 38% at 86% 82%,rgba(254,128,25,.10),transparent 70%),
+ radial-gradient(ellipse 38% 34% at 12% 10%,rgba(142,192,124,.08),transparent 70%);
+ transform:translate3d(var(--bgx,0px),var(--bgy,0px),0)}
+@media(prefers-reduced-motion:reduce){.term-bg>span{transform:none;will-change:auto}}

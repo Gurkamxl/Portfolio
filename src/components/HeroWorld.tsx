@@ -16,7 +16,7 @@ const NODES: { id: MachineNode; label: string; line: string }[] = [
 ];
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
-const INTRO = ["open to any tech role", "full-stack · cloud · interfaces with motion", "I build live products, end to end", "one flagship live, more on the way"];
+const INTRO = ["frontend · full-stack · cloud · DevOps", "full-stack · cloud · interfaces with motion", "I build live products, end to end", "one flagship live, more on the way"];
 const CAT = ["GS-01 instrument, calibrated. I guard world two.", "Move your cursor. The blueprint is underneath.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Stack", "Projects", "Retro", "Contact"] as const;
 const NAV_NO: Record<string,string> = { About:"#03", Stack:"#04", Projects:"#05", Retro:"#06", Contact:"#07" };
@@ -107,7 +107,9 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     setReducedMotion(reduced.current);
     const force = new URLSearchParams(location.search).has("welcome");
     let seen = false, viaEnter = ""; try { seen = localStorage.getItem("gs-welcome-hero") === "1";
-      viaEnter = sessionStorage.getItem("gs-hero-welcome") || ""; sessionStorage.removeItem("gs-hero-welcome"); } catch {}
+      viaEnter = sessionStorage.getItem("gs-hero-welcome") || ""; } catch {}
+    /* flag is cleared only when the welcome finishes/skips (below), so a
+       remount or double effect can never consume it and lose the welcome */
     /* normal Enter from terminal always shows Engineer welcome;
        recruiter skip (viaEnter==="0") bypasses it */
     if (reduced.current || viaEnter === "0" || (seen && !force && viaEnter !== "1")) { setWelcome(false); return; }
@@ -115,13 +117,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       setWelcome(true);
       welcomeTimers.current = [
         setTimeout(() => setLifting(true), 1500),
-        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); } catch {} }, 2150),
+        setTimeout(() => { setWelcome(false); try { localStorage.setItem("gs-welcome-hero", "1"); sessionStorage.removeItem("gs-hero-welcome"); } catch {} }, 2150),
       ];
       return () => welcomeTimers.current.forEach(clearTimeout);
     }
   }, []);
   const skipWelcome = useCallback(() => { welcomeTimers.current.forEach(clearTimeout); setLifting(true);
-    try { localStorage.setItem("gs-welcome-hero", "1"); } catch {}
+    try { localStorage.setItem("gs-welcome-hero", "1"); sessionStorage.removeItem("gs-hero-welcome"); } catch {}
     welcomeTimers.current = [setTimeout(() => { setWelcome(false); setLifting(false); }, 520)]; }, []);
   useEffect(() => { if (!welcome) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") skipWelcome(); };
@@ -495,6 +497,24 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
       </nav>
       <main>
         <section className="rc-hero" id="hero" ref={heroRef} aria-label="Introduction">
+          <div className="rc-depth" aria-hidden>
+            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+              <g className="rc-depth-lines">
+                <path d="M120 720 L420 560 L700 620 L980 420 L1240 480"/>
+                <path d="M240 180 L560 300 L860 220 L1180 330 L1380 240"/>
+                <path d="M420 560 L560 300 M700 620 L860 220 M980 420 L1180 330"/>
+                <path d="M120 720 L240 180 M1240 480 L1380 240"/>
+              </g>
+              <g className="rc-depth-nodes">
+                {[[120,720],[420,560],[700,620],[980,420],[1240,480],[240,180],[560,300],[860,220],[1180,330],[1380,240]].map(([cx,cy],i)=>(
+                  <circle key={i} cx={cx} cy={cy} r={i%3?4:7}/>))}
+              </g>
+              <g className="rc-depth-labels">
+                <text x="428" y="548">api</text><text x="988" y="408">cloud</text>
+                <text x="248" y="168">interface</text><text x="1250" y="468">live</text>
+              </g>
+            </svg>
+          </div>
           <div className="rc-under" aria-hidden>
             <span className="rc-under-tag" style={{ left: "6%", top: "16%" }}>// underside · blueprint layer</span>
             <span className="rc-under-tag" style={{ right: "7%", top: "22%" }}>GS-01 · calibrated, watching politely</span>
@@ -505,10 +525,13 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <span className="rc-under-doodle d-gs" style={{ right: "38%", top: "64%" }}>GS</span>
             <span className="rc-under-doodle d-star" style={{ left: "52%", top: "30%" }}>✳</span>
             <span className="rc-under-doodle d-star" style={{ left: "16%", top: "52%" }}>✳</span>
-            <span className="rc-under-arch" style={{ left: "3%", top: "36%" }}><b>database</b><i>→</i><b>api</b><i>→</i><b>interface</b><i>→</i><b>live</b></span>
+            <span className="rc-under-arch" style={{ left: "4%", bottom: "9%" }}><b>database</b><i>→</i><b>api</b><i>→</i><b>interface</b><i>→</i><b>live</b></span>
             <span className="rc-under-code" style={{ right: "3%", top: "38%" }}>{"async function ship() {"}<br />{"  "}<b>await</b>{" build(); "}<b>await</b>{" test();"}</span>
             <span className="rc-under-code" style={{ left: "56%", bottom: "24%" }}>{"// no fake clients."}<br />{"// concepts labelled "}<em>concept</em>{"."}</span>
             <span className="rc-under-tag" style={{ right: "6%", top: "84%" }}>secret: press ? — keyboard drives this site</span>
+            <span className="rc-under-code" style={{ left: "44%", top: "58%" }}>{"POST /api/bookings → 201"}<br />{"db · row locked · owner notified"}</span>
+            <span className="rc-under-tag" style={{ left: "58%", top: "12%" }}>deploy · vercel · ready ✓</span>
+            <span className="rc-under-tag" style={{ right: "14%", bottom: "30%" }}>request → api → database → live</span>
             <span className="rc-under-paws" aria-hidden><i>🐾</i><i>🐾</i><i>🐾</i></span>
           </div>
           <div className="rc-field" aria-hidden>
@@ -546,24 +569,22 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 <span className="rc-line">{name("GURKAMALPREET", 0)}</span>
                 <span className="rc-line rc-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
               </h1>
-              <p className="rc-role">Fresher software engineer <span>—</span> <b>open to any tech role</b></p>
+              <p className="rc-role">Fresher Software Engineer <span>—</span> <b>Frontend &amp; Full-Stack, with a Cloud Computing focus</b></p>
               <p className="rc-role-sub" aria-live="polite">{INTRO[(intro+1)%INTRO.length]}</p>
-              <p className="rc-bio">B.E. CSE, Cloud Computing — Chandigarh University 2026. I build and ship live products end to end: interface, API, database, cloud.</p>
+              <p className="rc-bio">B.E. CSE (Cloud Computing), Chandigarh University, 2026. I built a live gym management system and this portfolio. Open to junior frontend, full-stack, cloud, or DevOps roles.</p>
               <div className="rc-ctas">
                 <motion.a whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: .97 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} className="rc-btn rc-primary" href={GYM} target="_blank" rel="noreferrer"
-                  onClick={e => e.currentTarget.blur()}>Live gym project <span aria-hidden>↗</span></motion.a>
-                <button className="rc-btn rc-ghost" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}
-                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; jumpSec(4); }}>See the work <span aria-hidden>↓</span></button>
-                <a className="rc-btn rc-ghost" href={GITHUB} target="_blank" rel="noreferrer"
-                  onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet}
-                  onBlur={e => { e.currentTarget.style.transform = ""; }}
-                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>GitHub <span aria-hidden>↗</span></a>
+                  onClick={e => e.currentTarget.blur()}>Open the live gym system <span aria-hidden>↗</span></motion.a>
                 <a className="rc-btn rc-ghost" href="/Gurkamalpreet-Singh-Resume.pdf" target="_blank" rel="noreferrer"
                   onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet}
                   onBlur={e => { e.currentTarget.style.transform = ""; }}
-                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>Resume <span aria-hidden>↓</span></a>
+                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>Download resume <span aria-hidden>↓</span></a>
                 <button className="rc-btn rc-ghost" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}
-                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; jumpSec(6); }}>Contact</button>
+                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; jumpSec(6); }}>Contact me</button>
+                <span className="rc-quiet">
+                  <button type="button" onClick={e => { e.currentTarget.blur(); jumpSec(4); }}>See all projects <span aria-hidden>↓</span></button>
+                  <a href={GITHUB} target="_blank" rel="noreferrer" onClick={e => e.currentTarget.blur()}>GitHub <span aria-hidden>↗</span></a>
+                </span>
               </div>
             </motion.div>
 

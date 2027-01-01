@@ -290,6 +290,27 @@ export default function TerminalWorld(){
     const h=(e:KeyboardEvent)=>{ i=(e.key===seq[i])?i+1:(e.key===seq[0]?1:0); if(i===seq.length){i=0;showToast("Konami accepted. The cat bows. 🐾"); setSpeech("30 lives. Spend them shipping.");}
       if(e.key.length===1){ typed=(typed+e.key.toLowerCase()).slice(-6); if(typed.endsWith("meow")){showToast("meow received. 🐾");} if(typed.endsWith("hire")){showToast("hire — excellent command. Try `contact`.");} } };
     window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h); },[phase]);
+  /* subtle background parallax: grid/code/glow drift slower than the
+     foreground, mouse-led, wheel adds a drift that settles back.
+     Transform-only, one damped rAF, off under reduced motion. */
+  const bgRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{ if(phase==="entered")return;
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const amp=window.matchMedia("(pointer: coarse)").matches?.35:1;
+    let tx=0,ty=0,x=0,y=0,wheel=0,raf=0;
+    const loop=()=>{ x+=(tx-x)*.045; y+=(ty+wheel-y)*.045; wheel*=.92;
+      const el=bgRef.current;
+      if(el){ el.style.setProperty("--bgx",(x*amp).toFixed(2)+"px");
+        el.style.setProperty("--bgy",(y*amp).toFixed(2)+"px"); }
+      if(Math.abs(tx-x)>.05||Math.abs(ty+wheel-y)>.05||Math.abs(wheel)>.05) raf=requestAnimationFrame(loop);
+      else raf=0; };
+    const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+    const mv=(e:PointerEvent)=>{ tx=(e.clientX/innerWidth-.5)*-26; ty=(e.clientY/innerHeight-.5)*-18; kick(); };
+    const wh=(e:WheelEvent)=>{ wheel=Math.max(-34,Math.min(34,wheel+e.deltaY*.045)); kick(); };
+    window.addEventListener("pointermove",mv,{passive:true});
+    window.addEventListener("wheel",wh,{passive:true});
+    return ()=>{ cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove",mv); window.removeEventListener("wheel",wh); }; },[phase]);
   /* matrix rain */
   useEffect(()=>{ if(!matrix)return; const cv=matrixRef.current; if(!cv)return; const ctx=cv.getContext("2d")!; cv.width=innerWidth; cv.height=innerHeight;
     const cols=Math.floor(cv.width/16), drops=Array(cols).fill(0).map(()=>Math.random()*40);
@@ -323,7 +344,7 @@ export default function TerminalWorld(){
         L(<span className="c-yellow">— explore</span>),
         L(<span className="c-gray">  ls · cat &lt;file&gt; · about · stack · gym · github · date · uptime · history · banner · clear</span>),
         L(<span className="c-yellow">— system</span>),
-        L(<span className="c-gray">  top · music on/off · keys on/off · open github/gym · enter · retro · exit</span>),
+        L(<span className="c-gray">  top · music on/off · keys on/off · open github/gym/contact/projects/about/retro · enter · retro · exit</span>),
         L(<span className="c-yellow">— do not press</span>),
         L(<span className="c-gray">  sudo · rm · matrix · coffee · fortune · quote · cowsay · sl · vim · ping · hack · meow · secret · rules · konami</span>)); break;
       case "whoami": case "whois": out(L(<b>Gurkamalpreet Singh</b>),L(<span className="c-gray">Software Engineer — B.E. CSE, Cloud Computing, Chandigarh University 2026 · Punjab, India, remote worldwide.</span>),L("I build full-stack and cloud products end to end — database to the last pixel of motion.")); break;
@@ -472,13 +493,18 @@ export default function TerminalWorld(){
     <main className="termworld" onClick={e=>{ const t=e.target as HTMLElement;
       if(t.closest("button,a,input,.speech")||window.getSelection()?.toString()) return;
       inputRef.current?.focus(); }}>
+      <div ref={bgRef} className="term-bg" aria-hidden>
+        <span className="term-bg-grid"/><span className="term-bg-code">{"{ }  </>  $ _\n=>  ;  [ ]  ( )\n#  ~/  *  &&  ||"}</span>
+        <span className="term-bg-glow"/>
+      </div>
       <div ref={cursorRef} className="cursor-block" aria-hidden style={{left:0,top:0,opacity:0}}/>
       {toast&&<div className="toast2">{toast}</div>}
       {matrix&&<canvas ref={matrixRef} className="matrixcv" onClick={()=>setMatrix(false)}/>}
       {crash&&<div className="crash"><p className="c-red">KERNEL PANIC — rm -rf /</p><p className="c-gray">rebooting… the cat is holding the power button</p></div>}
 
+      <button type="button" className="recruiter-skip" onClick={e=>{e.stopPropagation();enter("skip");}}
+        aria-label="Recruiter route — skip intro and view portfolio">Recruiter route — view portfolio →</button>
       {phase==="boot"&&<div className={`boot ${bootOut?"leaving":""}`}>
-        <button className="skip" onClick={e=>{e.stopPropagation();enter("skip");}}>Recruiter route — skip to portfolio →</button>
         <div className="boot-inner">
           <div className="boot-logo"><Logo spin={0}/></div>
           <p className="boot-kicker"><i/>world 01 · terminal<i/></p>
@@ -507,7 +533,6 @@ export default function TerminalWorld(){
         <div className="welcome-bottom">
           <span className="welcome-quote hide-m">“A wizard is never late.”</span>
           <span className="welcome-paws" aria-hidden><i/><i/><i/></span>
-          <button type="button" className="welcome-skip welcome-enter" onClick={e=>{e.stopPropagation();enter("skip");}}>Recruiter route — enter portfolio →</button>
         </div>
       </div>}
 
@@ -525,7 +550,6 @@ export default function TerminalWorld(){
           <div className="headbtns">
             <button aria-pressed={keysOn&&soundReady} onClick={e=>{e.stopPropagation(); toggleKeys();}} title="typing sound on/off">{keysOn?"keys on":"keys off"}</button>
             <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"music on":"music off"}</button>
-            <button onClick={e=>{e.stopPropagation();enter("skip");}}>portfolio →</button>
           </div>
         </header>
 

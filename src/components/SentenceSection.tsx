@@ -114,7 +114,7 @@ export default function SentenceSection() {
       (update as { e?: number }).e = e; lastP = p;
       const shrink = ease(seg(p, .04, .11));
       const burstT = ease(seg(p, .11, .20));
-      const noText = seg(p, .198, .206) * (1 - seg(p, .21, .22)) * .4;
+      const noText = seg(p, .198, .206) * (1 - seg(p, .21, .22)) * .12; /* shortened, shallow dim — copy stays readable through the burst */
       const finalT = ease(seg(p, .925, .965));
       const active = Math.min(PHRASES.length - 1, Math.max(0, Math.floor((p - CLAUSE_START) / CLAUSE_LEN)));
       const onLight = p >= CLAUSE_START && finalT < .5 && (active === 0 || active === 2 || active === 4);
@@ -152,9 +152,9 @@ export default function SentenceSection() {
         setS(ghost, "opacity", op(.09 * (1 - ease(seg(clauseT(active), .55, .85)))));
       }
 
-      setS(ibuild, "opacity", op((1 - seg(burstT, .55, .95)) * (1 - noText)));
+      setS(ibuild, "opacity", op(Math.max(.88 * (1 - seg(p, .205, .235)), (1 - seg(burstT, .55, .95))) * (1 - noText)));
       setS(ibuild, "transform",
-        `translate(calc(-50% + ${(-shrink * 33).toFixed(1)}vw), calc(-50% + ${((1 - e) * 74 - shrink * 33).toFixed(1)}vh)) scale(${(1 - shrink * .78).toFixed(3)})`);
+        `translate(calc(-50% + ${(-shrink * 33).toFixed(1)}vw), calc(-50% + ${((1 - e) * 74 - shrink * 33).toFixed(1)}vh)) scale(${(1 - shrink * .58).toFixed(3)})`);
       setS(objCode, "opacity", op((1 - seg(burstT, .4, .9)) * (1 - noText)));
       setS(objCode, "transform",
         `translate(${(shrink * 16).toFixed(1)}vw, ${((1 - e) * 48 - shrink * 12).toFixed(1)}vh) rotate(${(-8 + shrink * 26).toFixed(1)}deg)`);

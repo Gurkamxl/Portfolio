@@ -715,7 +715,7 @@ export default function PaperWorld() {
                           const key = w.includes("*");
                           const now = local > 0 && local < 1;
                           return <Fragment key={wi}><span aria-hidden className={`ab2-word ${key ? "key" : ""} ${now ? "now" : ""}`}
-                            style={{ opacity: .13 + local * .87,
+                            style={{ opacity: .42 + local * .58,
                               transform: `translateY(${((1 - local) * 14).toFixed(1)}px) rotate(${((1 - local) * 2).toFixed(2)}deg) scale(${(1 + Math.sin(local * Math.PI) * .08).toFixed(3)})` }}>{w.replaceAll("*", "")}</span>{" "}</Fragment>;
                         })}
                       </p>

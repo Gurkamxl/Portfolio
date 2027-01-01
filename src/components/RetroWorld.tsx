@@ -157,7 +157,9 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     if(form.name.trim().length<2) e.name="Your name, please — the cat insists on introductions.";
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email="That email looks off — check it once.";
     if(form.message.trim().length<10) e.message="A line or two more — what are we building?";
-    setErrors(e); return Object.keys(e).length===0; };
+    setErrors(e); const first=Object.keys(e)[0];
+    if(first) requestAnimationFrame(()=>document.getElementById(`c-${first}`)?.focus());
+    return Object.keys(e).length===0; };
   const sendDraft=()=>{ if(!validate()){ setSentNote(""); return; }
     const subject=encodeURIComponent(`${form.kind} — ${form.name}`);
     window.location.href=`mailto:${EMAIL}?subject=${subject}&body=${encodeURIComponent(draftText())}`;
@@ -872,12 +874,12 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
             <p className="c-form-k">WRITE THE LETTER <span>every field earns its place</span></p>
             <div className="c-grid2">
               <label>Your name *
-                <input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Ada Lovelace" autoComplete="name" aria-invalid={!!errors.name}/>
-                {errors.name&&<em className="c-err">{errors.name}</em>}
+                <input id="c-name" name="name" required aria-required="true" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Ada Lovelace" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name?"c-name-err":undefined}/>
+                {errors.name&&<em className="c-err" id="c-name-err">{errors.name}</em>}
               </label>
               <label>Your email *
-                <input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@company.com" autoComplete="email" aria-invalid={!!errors.email}/>
-                {errors.email&&<em className="c-err">{errors.email}</em>}
+                <input id="c-email" name="email" type="email" required aria-required="true" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@company.com" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email?"c-email-err":undefined}/>
+                {errors.email&&<em className="c-err" id="c-email-err">{errors.email}</em>}
               </label>
             </div>
             <div className="c-grid2">
@@ -892,10 +894,12 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
               </label>
             </div>
             <label>The message *
-              <textarea rows={5} value={form.message} onChange={e=>setForm({...form,message:e.target.value})}
-                placeholder="What are we building, by when, and what does success look like?" aria-invalid={!!errors.message}/>
-              {errors.message&&<em className="c-err">{errors.message}</em>}
+              <textarea id="c-message" name="message" rows={5} required aria-required="true" value={form.message} onChange={e=>setForm({...form,message:e.target.value})}
+                placeholder="What are we building, by when, and what does success look like?" aria-invalid={!!errors.message} aria-describedby={errors.message?"c-message-err":undefined}/>
+              {errors.message&&<em className="c-err" id="c-message-err">{errors.message}</em>}
             </label>
+            {Object.keys(errors).length>0&&<p className="c-err-summary" role="alert" aria-live="assertive">
+              {Object.keys(errors).length} field{Object.keys(errors).length>1?"s":""} need{Object.keys(errors).length>1?"":"s"} attention: {Object.values(errors).join(" ")}</p>}
             <div className="c-form-btns">
               <button type="submit" className="c-send">Seal it &amp; open mail draft →</button>
               <button type="button" className="c-copy" onClick={copyDraft}>Copy message</button>
