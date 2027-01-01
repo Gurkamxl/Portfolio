@@ -1,0 +1,22 @@
+/* Section #02 sentence — paint-cost fixes only, same look/mechanics.
+   Scroll-driven values must land instantly: CSS transitions on them made
+   every scroll tick spawn trailing animation frames. */
+.hs-accum,.hs-accum span,.hs-floor,.hs-kicker{transition:none!important}
+.hs-accum{text-shadow:none}
+/* wedge covers: clip-path is written only for the cover actually wedging;
+   permanent will-change on six full-screen layers cost more than it saved */
+.hs-cover{will-change:auto}
+/* burst is a 175vmax gradient disc: promote only while it is on screen
+   (visibility toggled by the driver), contain its paint */
+.hs-burst{contain:paint}
+.hs-burst[style*="visible"]{will-change:transform}
+/* clause objects already carry baked offset shadows in the SVG;
+   the CSS drop-shadow filter repainted on every transform tick */
+.hs-bigobj svg{filter:none}
+.hs-obj-code{text-shadow:none}
+/* letters: browser promotes on demand; 30 permanent layers thrash memory */
+.hs-letter{will-change:auto}
+/* mobile: overflow-x:clip on html/body (globals mobile pass) breaks the
+   sticky sentence pin — pin scrolled away, leaving black screens.
+   .heroworld keeps overflow-x:clip, so sideways scroll stays contained. */
+@media(max-width:760px){html,body{overflow-x:visible!important}}

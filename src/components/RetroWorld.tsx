@@ -138,16 +138,18 @@ export default function RetroWorld({ onBack }: { onBack: () => void }) {
     const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setLetterOpen(true); }),{threshold:0,rootMargin:"0px 0px 25% 0px"});
     io.observe(el); return ()=>io.disconnect(); },[]);
   /* bridge choreography + contact reveals, scrubbed by scroll */
-  useEffect(()=>{ let raf=0;
-    const f=()=>{ raf=0;
+  useEffect(()=>{ let raf=0; let near=false;
+    const f=()=>{ raf=0; if(!near) return;
       const c=document.getElementById("contact");
       if(c){ const r=c.getBoundingClientRect(); c.style.setProperty("--cpar",Math.min(1,Math.max(0,(innerHeight-r.top)/Math.max(1,r.height))).toFixed(3)); }
     };
-    const on=()=>{ if(!raf) raf=requestAnimationFrame(f); };
-    f(); addEventListener("scroll",on,{passive:true}); addEventListener("resize",on);
+    const on=()=>{ if(near && !raf) raf=requestAnimationFrame(f); };
+    const gate=new IntersectionObserver(es=>es.forEach(e=>{ near=e.isIntersecting; if(near) on(); }),{rootMargin:"100% 0px"});
+    const cEl=document.getElementById("contact"); if(cEl) gate.observe(cEl);
+    addEventListener("scroll",on,{passive:true}); addEventListener("resize",on);
     const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
     document.querySelectorAll(".c-reveal").forEach(el=>io.observe(el));
-    return ()=>{ removeEventListener("scroll",on); removeEventListener("resize",on); io.disconnect(); if(raf) cancelAnimationFrame(raf); }; },[]);
+    return ()=>{ gate.disconnect(); removeEventListener("scroll",on); removeEventListener("resize",on); io.disconnect(); if(raf) cancelAnimationFrame(raf); }; },[]);
   useEffect(()=>{ const f=()=>setIst(new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"}));
     f(); const t=setInterval(f,30000); return ()=>clearInterval(t); },[]);
   const draftText=()=>`Name: ${form.name}\nEmail: ${form.email}\nAbout: ${form.kind}${form.detail?` — ${form.detail}`:""}\n\n${form.message}`;

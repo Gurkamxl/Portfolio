@@ -258,7 +258,7 @@ export default function PaperWorld() {
   useEffect(() => {
     const sec = aboutRef.current; if (!sec) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setTransP(1); setAboutP(1); setChapterP([1,1,1,1]); return; }
-    let raf = 0; let lastY = scrollY; let decay = 0; let stretchV = 0;
+    let raf = 0; let lastY = scrollY; let decay = 0; let stretchV = 0; let near = false;
     const chapters = CHAPTERS.map((_, i) => document.getElementById(`ab-ch-${i}`));
     const setStretchVar = (v: number) => { stretchV = v; sec.style.setProperty("--stretch", v.toFixed(3)); };
     const update = () => {
@@ -294,11 +294,19 @@ export default function PaperWorld() {
         if (el.getBoundingClientRect().top <= innerHeight * .55) best = i; });
       setActiveChapter(prev => prev === best ? prev : best);
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    /* gated: this handler writes CSS vars + state; running it through
+       the sentence (far above About) invalidated this subtree per tick */
+    const onScroll = () => { if (near && !raf) raf = requestAnimationFrame(update); };
+    const nearSet = new Set<Element>();
+    const gate = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) nearSet.add(e.target); else nearSet.delete(e.target);
+      near = nearSet.size > 0; if (near) { lastY = scrollY; onScroll(); } }), { rootMargin: "100% 0px" });
+    gate.observe(sec);
+    const trEl = transRef.current; if (trEl) gate.observe(trEl);
     update();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
-    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(decay); };
+    return () => { gate.disconnect(); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(decay); };
   }, []);
 
   /* a flipped card resets the moment its project stops being the
@@ -399,9 +407,13 @@ export default function PaperWorld() {
         }
       }
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    let near = false;
+    const onScroll = () => { if (near && !raf) raf = requestAnimationFrame(update); };
+    const gate = new IntersectionObserver(es => es.forEach(e => {
+      near = e.isIntersecting; if (near) onScroll(); }), { rootMargin: "100% 0px" });
+    gate.observe(root);
     update(); addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
-    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+    return () => { gate.disconnect(); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
   useEffect(() => { const el = termOutRef.current; if (el) el.scrollTop = el.scrollHeight; }, [term]);
