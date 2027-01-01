@@ -125,16 +125,18 @@ const CAT_LINES = [
   "Scroll on — projects flip. I checked. Twice.",
 ];
 
-type Project = { name: string; status: string; line: string; back: string; feats: string[]; stack: string; href?: string; live?: boolean };
+type Project = { name: string; status: string; line: string; back: string; feats: string[]; stack: string; href?: string; live?: boolean; evidence?: string[] };
 const PROJECTS: Project[] = [
   { name: "Gym Management System", status: "Live · flagship", line: "Members, payments, bookings — one console for independent gyms.",
     back: "The real one. A full product a gym owner runs their business on: member records, plans, payments, class bookings, a public gym website and an owner console. Built to be sold, priced and used — not a demo screenshot.",
     feats: ["Owner + receptionist roles", "Payments & plans", "Classes & bookings", "Public gym website"],
-    stack: "Next.js · Supabase · Vercel", href: GYM, live: true },
+    stack: "Next.js · Supabase · Vercel", href: GYM, live: true,
+    evidence: ["Architecture: public gym site + owner console, one shared app with per-gym data separation", "Workflow: enquiry → member → plan → payment → class booking", "Evidence: live demo, role-based access, owner-editable prices and sections", "Deployed on Vercel with Supabase data — open it and run the flow"] },
   { name: "This Portfolio", status: "Live · you are here", line: "A terminal, a 3D hero, paper, retro — one site, several worlds.",
     back: "The site you are standing in. Typed commands in world one, kinetic type and a 3D studio cat in world two, this paper section, flip-card projects, a retro arcade. The portfolio is itself the proof of range.",
     feats: ["Working terminal", "Three.js hero", "Scroll sentence", "Easter eggs everywhere"],
-    stack: "Next.js · Three.js · GSAP", href: GITHUB, live: true },
+    stack: "Next.js · Three.js · GSAP", href: GITHUB, live: true,
+    evidence: ["Second live build: the site itself — terminal, 3D machine, paper sections, retro arcade", "Source on GitHub; motion, accessibility and mobile passes shipped iteratively"] },
   { name: "Salon & Clinic Booking", status: "Concept · in progress", line: "Appointments, chairs, reminders — the gym engine, re-aimed.",
     back: "Concept build, labelled honestly. The booking core from the gym system pointed at salons and clinics: slots, staff, services, reminders, no double-booking.",
     feats: ["Slot booking", "Staff calendars", "Reminders", "Service menu"],
@@ -197,7 +199,7 @@ const easeInOut = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 *
 
 const CHAPTERS: { no: string; label: string; title: string; body: string; tag: string }[] = [
   { no: "01", label: "who", title: "Engineer first, *decorator never.*",
-    body: "I am Gurkamalpreet Singh, a software engineer from Punjab, India. B.E. in Computer Science, specialised in *Cloud Computing* — Chandigarh University, class of 2026. New to tech and honest about it: the proof here is shipped, live work. I build products end to end, database to interface, and I would rather ship one real thing than describe ten imaginary ones.",
+    body: "I am Gurkamalpreet Singh, a software engineer from Punjab, India. B.E. in Computer Science, specialised in *Cloud Computing* — Chandigarh University, class of 2026. Fresher, open to any tech role — and the proof here is shipped, live work. I build products end to end, database to interface, and I would rather ship one real thing than describe ten imaginary ones.",
     tag: "Punjab, India · remote, worldwide" },
   { no: "02", label: "proof", title: "The proof is *already live.*",
     body: "A gym management system that independent gyms can run members, payments, classes and bookings on — owner console, receptionist roles, public gym website, the whole machine. Not a screenshot. Not a mockup. A product built to be *sold and used.*",
@@ -1058,13 +1060,15 @@ export default function PaperWorld() {
             {/* recruiter index — jump straight to any project */}
             <nav className="pj-index" aria-label="Project index" style={{ opacity: seg(ip, .86, .98) * (1 - seg(op, .06, .26)), pointerEvents: ip > .94 && op < .2 ? "auto" : "none", transform: `translateX(${((1 - easeOut(seg(ip, .86, .98))) * -46).toFixed(0)}px)` }}>
               <p className="pj-index-k">index — jump in</p>
-              {PROJECTS.map((p, i) => (
+              {PROJECTS.map((p, i) => (<>
+                {i === 0 && <p className="pj-index-group">live evidence</p>}
+                {i === 2 && <p className="pj-index-group">concept lab — labelled</p>}
                 <button key={p.name} type="button" className={active === i ? "on" : ""}
                   aria-current={active === i || undefined} onClick={() => jump(i)}>
                   <sup>{String(i + 1).padStart(2, "0")}</sup>
                   <span>{PROJ_META[i].short}</span>
                   <em className={p.live ? "live" : ""}>{p.live ? "live" : "concept"}</em>
-                </button>
+                </button></>
               ))}
               <p className="pj-index-foot">in a hurry? <a href={GYM} target="_blank" rel="noreferrer">gym demo ↗</a> · <a href={GITHUB} target="_blank" rel="noreferrer">github ↗</a></p>
             </nav>
@@ -1178,6 +1182,8 @@ export default function PaperWorld() {
                   <span><b>{cur.live ? "live" : "concept"}</b> status</span>
                 </div>
                 <div className="pj-feats">{cur.feats.map(f => <i key={f}>{f}</i>)}</div>
+                {cur.evidence && <ul className="pj-evidence">{cur.evidence.map(e => <li key={e}>{e}</li>)}</ul>}
+                {!cur.live && <p className="pj-evidence-note">Concept Lab — planned build, labelled honestly, not shipped yet.</p>}
                 <p className="pj-detail-stack">{cur.stack}</p>
                 {cur.href
                   ? <a className="pj-open" href={cur.href} target="_blank" rel="noreferrer">

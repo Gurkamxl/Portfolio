@@ -60,7 +60,7 @@ const CAT_LINES = [
 ];
 const COMMANDS = ["help","whoami","fastfetch","neofetch","top","skills","projects","contact","about","ls","cat","pwd","cd","echo","date","uptime","history","clear","banner","music","keys","sound","enter","open","retro","exit","tour","replay","sudo","rm","matrix","coffee","fortune","cowsay","sl","vim","nano","ping","hack","meow","secret","rules","konami","quote","stack","gym","github","whois"];
 const FILES: Record<string,string[]> = {
-  "about.txt": ["Gurkamalpreet Singh — software engineer, Punjab, India (remote worldwide).","B.E. CSE, Cloud Computing, Chandigarh University 2026. New to tech, shipping full-stack + cloud products end to end."],
+  "about.txt": ["Gurkamalpreet Singh — software engineer, Punjab, India (remote worldwide).","B.E. CSE, Cloud Computing, Chandigarh University 2026. Fresher software engineer, open to any tech role — shipping full-stack + cloud products end to end."],
   "skills.txt": ["HTML/CSS · JavaScript · TypeScript · React · Next.js · Tailwind · Node · Express · REST APIs · PostgreSQL/Supabase · SQL · Vercel · AWS basics · Linux · Git/GitHub · Three.js · GSAP","Familiar/learning: Python, MySQL, MongoDB, Docker, GitHub Actions CI/CD."],
   "projects.txt": ["Flagship: gym management system — live. Plus concept builds in progress, labelled honestly."],
   "contact.txt": [`Email: ${EMAIL}`,`GitHub: ${GITHUB}`,`LinkedIn: ${LINKEDIN}`,"Resume: /Gurkamalpreet-Singh-Resume.pdf"],
@@ -302,7 +302,7 @@ export default function TerminalWorld(){
     L(<span><b>Gurkamalpreet Singh</b> <span className="c-gray">— Software Engineer</span></span>),
     L(<><span className="c-gray">Type </span><button className="cmdlink" onClick={()=>runRef.current("help")}>help</button><span className="c-gray"> to explore, or </span><span className="c-green">Enter</span><span className="c-gray"> to go inside. Secrets: </span><span className="c-purple">fortune · rules · quote · ls -la</span></>)]); },[]); // eslint-disable-line
 
-  const enter=useCallback(()=>{ tourToken.current++; stopBlips(); setMusic(false); setMusicState(false); enteredRef.current=true;
+  const enter=useCallback((mode:"normal"|"skip"="normal")=>{ try{sessionStorage.setItem("gs-hero-welcome",mode==="skip"?"0":"1");}catch{} tourToken.current++; stopBlips(); setMusic(false); setMusicState(false); enteredRef.current=true;
     try{ localStorage.setItem("gs-entered","1"); localStorage.setItem("gs-terminal-visited","1"); }catch{} setPhase("entered"); },[]);
   const toggleMusic=(on?:boolean)=>{ const v=on??!music; setMusicState(v); setMusic(v); };
   const toggleKeys=()=>{ if(keysOn&&soundReady){ keysEnabled=false; setKeysOn(false); stopBlips(); return; }
@@ -478,7 +478,7 @@ export default function TerminalWorld(){
       {crash&&<div className="crash"><p className="c-red">KERNEL PANIC — rm -rf /</p><p className="c-gray">rebooting… the cat is holding the power button</p></div>}
 
       {phase==="boot"&&<div className={`boot ${bootOut?"leaving":""}`}>
-        <button className="skip" onClick={e=>{e.stopPropagation();enter();}}>skip boot →</button>
+        <button className="skip" onClick={e=>{e.stopPropagation();enter("skip");}}>Recruiter route — skip to portfolio →</button>
         <div className="boot-inner">
           <div className="boot-logo"><Logo spin={0}/></div>
           <p className="boot-kicker"><i/>world 01 · terminal<i/></p>
@@ -507,7 +507,7 @@ export default function TerminalWorld(){
         <div className="welcome-bottom">
           <span className="welcome-quote hide-m">“A wizard is never late.”</span>
           <span className="welcome-paws" aria-hidden><i/><i/><i/></span>
-          <span className="welcome-skip">press Enter or Esc to skip</span>
+          <button type="button" className="welcome-skip welcome-enter" onClick={e=>{e.stopPropagation();enter("skip");}}>Recruiter route — enter portfolio →</button>
         </div>
       </div>}
 
@@ -525,7 +525,7 @@ export default function TerminalWorld(){
           <div className="headbtns">
             <button aria-pressed={keysOn&&soundReady} onClick={e=>{e.stopPropagation(); toggleKeys();}} title="typing sound on/off">{keysOn?"keys on":"keys off"}</button>
             <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"music on":"music off"}</button>
-            <button onClick={e=>{e.stopPropagation();enter();}}>skip →</button>
+            <button onClick={e=>{e.stopPropagation();enter("skip");}}>portfolio →</button>
           </div>
         </header>
 
@@ -674,7 +674,7 @@ export default function TerminalWorld(){
                 <div><span className="c-gray">commands</span><span>{typedCount} run this session</span></div>
                 <div><span className="c-gray">hint</span><span className="c-purple">try `rules` · `secret` · `top`</span></div>
               </div>
-              <button className="enter-btn big" onClick={enter}><span>ENTER THE SITE <i className="enter-arrow">-&gt;</i></span></button>
+              <button className="enter-btn big" onClick={() => enter()}><span>ENTER THE SITE <i className="enter-arrow">-&gt;</i></span></button>
             </div>
           </aside>
         </div>

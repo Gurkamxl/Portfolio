@@ -297,3 +297,23 @@
   .paperworld .pw-stack-intro{will-change:auto}
   .paperworld .pw-intro-logo{will-change:auto}
 }
+
+/* approved batch: projects evidence + concept separation */
+.paperworld .pj-index-group{margin:12px 0 4px;font-family:var(--font-mono),monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#e8a33d}
+.paperworld .pj-evidence{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.paperworld .pj-evidence li{position:relative;padding-left:18px;font-size:13.5px;line-height:1.45;color:#e6d9bc}
+.paperworld .pj-evidence li::before{content:"✓";position:absolute;left:0;color:#8ec07c;font-weight:700}
+.paperworld .pj-evidence-note{margin-top:12px;font-size:13px;font-style:italic;color:#c9b48f}
+/* stack letters land faster, no half-state stick */
+.paperworld .pw-intro-ch{--lp:clamp(0,calc((var(--ip) - .01 - var(--ci)*.03)*7),1)}
+/* About mobile resting reflow: readable, no overlap */
+@media(max-width:620px){
+  .paperworld .ab-sheet{padding-inline:18px;overflow-x:clip}
+  .paperworld .ab-sheet-title{font-size:clamp(2.4rem,13vw,3.4rem);line-height:1.02}
+  .paperworld .ab-sheet-main{gap:18px}
+  .paperworld .ab-sheet-row{grid-template-columns:auto 1fr auto;column-gap:12px}
+  .paperworld .ab-sheet-row-title{overflow-wrap:anywhere}
+  .paperworld .ab-sheet-receipts{grid-template-columns:1fr 1fr;gap:0}
+  .paperworld .ab2-ch-main{max-width:100%}
+  .paperworld .ab2-bigword{font-size:clamp(3rem,16vw,5rem)}
+}

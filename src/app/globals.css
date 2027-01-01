@@ -7108,3 +7108,8 @@ img,canvas{content-visibility:visible}
  .welcome-skip,.h-welcome-skip,.r-welcome-skip{backdrop-filter:blur(4px)}
  .welcome-text{backdrop-filter:blur(3px)}
 }
+
+/* approved batch: obvious recruiter bypass, terminal stays optional */
+.boot .skip{padding:12px 16px;border:1px solid rgba(250,189,47,.65);border-radius:999px;background:rgba(29,32,33,.72);color:#fabd2f;text-decoration:none;min-height:44px}
+.welcome-enter{cursor:pointer;padding:12px 18px;border:1px solid rgba(250,189,47,.7);border-radius:999px;background:rgba(29,32,33,.65);color:#fabd2f!important;min-height:44px}
+.welcome-enter:hover,.welcome-enter:focus-visible{background:#fabd2f;color:#1d2021!important}

@@ -16,7 +16,7 @@ const NODES: { id: MachineNode; label: string; line: string }[] = [
 ];
 const GITHUB = "https://github.com/Gurkamxl";
 const GYM = "https://gym-v2-five.vercel.app";
-const INTRO = ["I build live products, end to end", "full-stack · cloud · interfaces with motion", "one flagship live, more on the way", "currently building in public"];
+const INTRO = ["open to any tech role", "full-stack · cloud · interfaces with motion", "I build live products, end to end", "one flagship live, more on the way"];
 const CAT = ["GS-01 instrument, calibrated. I guard world two.", "Move your cursor. The blueprint is underneath.", "The gym system is live. Open the demo link.", "I'll be back. — me, every section.", "Plus Ultra. Scroll when ready.", "First rule: tell everyone about this portfolio."];
 const NAV = ["About", "Stack", "Projects", "Retro", "Contact"] as const;
 const NAV_NO: Record<string,string> = { About:"#03", Stack:"#04", Projects:"#05", Retro:"#06", Contact:"#07" };
@@ -106,9 +106,12 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
     reduced.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReducedMotion(reduced.current);
     const force = new URLSearchParams(location.search).has("welcome");
-    let seen = false; try { seen = localStorage.getItem("gs-welcome-hero") === "1"; } catch {}
-    if (reduced.current || (seen && !force)) { setWelcome(false); return; }
-    if (!reduced.current && (force || !seen)) {
+    let seen = false, viaEnter = ""; try { seen = localStorage.getItem("gs-welcome-hero") === "1";
+      viaEnter = sessionStorage.getItem("gs-hero-welcome") || ""; sessionStorage.removeItem("gs-hero-welcome"); } catch {}
+    /* normal Enter from terminal always shows Engineer welcome;
+       recruiter skip (viaEnter==="0") bypasses it */
+    if (reduced.current || viaEnter === "0" || (seen && !force && viaEnter !== "1")) { setWelcome(false); return; }
+    if (!reduced.current && (force || !seen || viaEnter === "1")) {
       setWelcome(true);
       welcomeTimers.current = [
         setTimeout(() => setLifting(true), 1500),
@@ -441,7 +444,7 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
             <div className="h-welcome-corners" aria-hidden><span>● REC</span><span>AF · GS</span><span>WORLD 02 / 03</span><span>#01–#07</span></div><p className="h-welcome-kicker">WORLD 02 / 03 — THE ENGINEER</p>
             <h2 aria-label="Welcome.">Welcome<span aria-hidden>.</span></h2>
             <p className="h-welcome-sub">the engineer, in person — sections #01 to #07</p>
-            <p className="h-welcome-skip">click or press Enter to skip</p>
+            <p className="h-welcome-skip">Recruiter route: click or press Enter to skip straight in</p>
           </div>
         </div>
       )}
@@ -543,11 +546,14 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                 <span className="rc-line">{name("GURKAMALPREET", 0)}</span>
                 <span className="rc-line rc-outline">{name("SINGH", 13)}<em className="h-letter" aria-hidden>.</em></span>
               </h1>
-              <p className="rc-role">Software engineer <span>—</span> <b key={intro} className={introFade ? "rc-fading" : ""}>{INTRO[intro]}</b></p>
-              <p className="rc-bio">B.E. CSE, Cloud Computing — Chandigarh University 2026. New to tech, already shipping live products end to end.</p>
+              <p className="rc-role">Fresher software engineer <span>—</span> <b>open to any tech role</b></p>
+              <p className="rc-role-sub" aria-live="polite">{INTRO[(intro+1)%INTRO.length]}</p>
+              <p className="rc-bio">B.E. CSE, Cloud Computing — Chandigarh University 2026. I build and ship live products end to end: interface, API, database, cloud.</p>
               <div className="rc-ctas">
-                <motion.button whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: .97 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} className="rc-btn rc-primary" onBlur={e => { e.currentTarget.style.transform = ""; }}
-                  onClick={e => { e.currentTarget.blur(); jumpSec(4); }}>See the work <span aria-hidden>↓</span></motion.button>
+                <motion.a whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: .97 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} className="rc-btn rc-primary" href={GYM} target="_blank" rel="noreferrer"
+                  onClick={e => e.currentTarget.blur()}>Live gym project <span aria-hidden>↗</span></motion.a>
+                <button className="rc-btn rc-ghost" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}
+                  onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; jumpSec(4); }}>See the work <span aria-hidden>↓</span></button>
                 <a className="rc-btn rc-ghost" href={GITHUB} target="_blank" rel="noreferrer"
                   onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet}
                   onBlur={e => { e.currentTarget.style.transform = ""; }}
@@ -558,9 +564,6 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                   onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; }}>Resume <span aria-hidden>↓</span></a>
                 <button className="rc-btn rc-ghost" onPointerMove={magnet} onPointerLeave={unmagnet} onPointerCancel={unmagnet} onBlur={e => { e.currentTarget.style.transform = ""; }}
                   onClick={e => { e.currentTarget.blur(); e.currentTarget.style.transform = ""; jumpSec(6); }}>Contact</button>
-                <a className="rc-textlink" href={GYM} target="_blank" rel="noreferrer"
-                  onPointerLeave={e => { if (document.activeElement === e.currentTarget && !e.currentTarget.matches(":focus-visible")) e.currentTarget.blur(); }}
-                  onClick={e => e.currentTarget.blur()}>flagship, live ↗</a>
               </div>
             </motion.div>
 
@@ -580,6 +583,8 @@ export default function HeroWorld({ onBack }: { onBack: () => void }) {
                     aria-pressed={node === n.id}
                     whileHover={{ y: -3 }} whileTap={{ scale: .95 }}
                     transition={{ type: "spring", stiffness: 380, damping: 22 }}
+                    onPointerEnter={() => { setNode(n.id); say(n.line); }}
+                    onFocus={() => { setNode(n.id); say(n.line); }}
                     onClick={e => { e.currentTarget.blur(); setNode(n.id); setOrbitPulse(v => v + 1);
                       say(n.line); achieve("machine", "ran the machine"); }}>
                     <i aria-hidden />{n.label}

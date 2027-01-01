@@ -264,3 +264,15 @@
   .rc-strip .rc-strip-quote{display:none}
   .rc-strip{row-gap:4px}
 }
+
+/* approved batch: role clarity + mobile 3D clip */
+.rc-hero{overflow-x:clip}
+.rc-role-sub{margin-top:8px;font-family:var(--font-serif),Georgia,serif;font-style:italic;font-size:clamp(16px,1.5vw,20px);color:#e8a33d}
+.rc-hero .rc-stage{max-width:100%;overflow:visible}
+@media(max-width:900px){
+  .rc-hero .rc-grid{max-width:100%}
+  .rc-hero .rc-stage::before{inset:0}
+  .rc-machine{width:min(380px,86vw)}
+  .rc-nodechips{max-width:92vw;margin-inline:auto}
+}
+@media(max-width:480px){.rc-machine{width:min(320px,86vw)}}
