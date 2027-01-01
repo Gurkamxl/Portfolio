@@ -502,8 +502,6 @@ export default function TerminalWorld(){
       {matrix&&<canvas ref={matrixRef} className="matrixcv" onClick={()=>setMatrix(false)}/>}
       {crash&&<div className="crash"><p className="c-red">KERNEL PANIC — rm -rf /</p><p className="c-gray">rebooting… the cat is holding the power button</p></div>}
 
-      <button type="button" className="recruiter-skip" onClick={e=>{e.stopPropagation();enter("skip");}}
-        aria-label="Recruiter route — skip intro and view portfolio">Recruiter route — view portfolio →</button>
       {phase==="boot"&&<div className={`boot ${bootOut?"leaving":""}`}>
         <div className="boot-inner">
           <div className="boot-logo"><Logo spin={0}/></div>
@@ -515,14 +513,14 @@ export default function TerminalWorld(){
           <div className="boot-log" aria-hidden>{[["mounting /home/guest",8],["loading gruvbox palette",28],["waking the cat",52],["compiling motion + 3d",76],["opening guest shell",94]].map(([t,at])=><p key={t as string} className={bootPct>=(at as number)?"on":""}><span>[ {bootPct>=(at as number)?"OK":"··"} ]</span>{t}</p>)}</div>
           <p className="boot-quote">“A wizard is never late.”</p>
         </div>
-        <div className="boot-meta" aria-hidden><span>GS.</span><span>EST. 2026 · INDIA → WORLDWIDE</span><span>WORLD 01 / 03</span></div>
+        <div className="boot-meta"><span aria-hidden>GS.</span><span aria-hidden className="hide-m">EST. 2026 · INDIA → WORLDWIDE</span><span className="intro-skip-wrap"><span aria-hidden>WORLD 01 / 03</span><button type="button" className="intro-skip" onClick={e=>{e.stopPropagation();enter("skip");}} aria-label="Skip intro and view portfolio">skip intro →</button></span></div>
       </div>}
 
       {phase==="welcome"&&<div className={`welcome ${lifting?"lifting":""}`} role="button" tabIndex={0} aria-label="Welcome. Press Enter or Escape to skip. Click to enable typing sound."
         onClick={e=>{e.stopPropagation(); void unlockAudio().then(ok=>setSoundReady(ok));}}>
         {[0,1,2,3,4,5,6,7].map(i=><div key={i} className={`slat ${i%2?"alt":""}`} style={{top:`${i*12.5}%`,["--i" as any]:i}}/>)}
         <div className="welcome-frame" aria-hidden/>
-        <div className="welcome-top" aria-hidden><span className="welcome-mark">GS<span className="welcome-dot">.</span></span><span>WORLD 01 / 03 — TERMINAL</span><span className="hide-m">EST. 2026 · INDIA</span></div>
+        <div className="welcome-top"><span className="welcome-mark" aria-hidden>GS<span className="welcome-dot">.</span></span><span aria-hidden>WORLD 01 / 03 — TERMINAL</span><button type="button" className="intro-skip" onClick={e=>{e.stopPropagation();enter("skip");}} aria-label="Skip intro and view portfolio">skip intro →</button></div>
         <div className="welcome-text">
           <p className="welcome-prompt" aria-hidden><span>guest@portfolio</span>:~$ ./welcome<span className="welcome-cursor"/></p><p className="welcome-kicker"><i/>THE PORTFOLIO OF<i/></p>
           <h2 aria-label="Welcome.">{"Welcome".split("").map((ch,i)=><span key={i} className="welcome-mask" aria-hidden><span style={{["--li" as any]:i}}>{ch}</span></span>)}<span className="welcome-mask welcome-dot-mask" aria-hidden><span className="welcome-dot" style={{["--li" as any]:7}}>.</span></span></h2>
@@ -548,6 +546,7 @@ export default function TerminalWorld(){
             <span className="headquote" key={quoteIdx}>"{QUOTES[quoteIdx][0]}" <span className="c-gray">— {QUOTES[quoteIdx][1]}</span></span>
           </button>
           <div className="headbtns">
+            <button type="button" className="intro-skip head-skip" onClick={e=>{e.stopPropagation();enter("skip");}} aria-label="Skip intro and view portfolio">skip intro →</button>
             <button aria-pressed={keysOn&&soundReady} onClick={e=>{e.stopPropagation(); toggleKeys();}} title="typing sound on/off">{keysOn?"keys on":"keys off"}</button>
             <button onClick={e=>{e.stopPropagation();toggleMusic();}} title="music">{music?"music on":"music off"}</button>
           </div>

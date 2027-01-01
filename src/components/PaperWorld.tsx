@@ -981,6 +981,10 @@ export default function PaperWorld() {
                     </button>
                   </div>
                   <div className="pw-drawer-body" aria-hidden={stackUser && !open}>
+                    <span className="pw-shutter" aria-hidden>
+                      {[0,1,2,3,4,5].map(si=><i key={si} style={{["--si" as string]:si}} />)}
+                      <b><span>04.{gi + 1}</span>{g.cat} shutter</b>
+                    </span>
                     <div className="pw-tools">
                       {g.tools.map((tool, ti) => {
                         const match = toolMatches(tool, toolFilter);
